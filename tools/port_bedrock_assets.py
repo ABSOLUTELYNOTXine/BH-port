@@ -563,7 +563,7 @@ def convert_spawn_rules(entity_ids: set[str]) -> tuple[int, int]:
     return converted, skipped
 
 
-def generate_item_models(items: list[dict[str, Any]], entities: list[dict[str, Any]]) -> int:
+def generate_item_models(items: list[dict[str, Any]], entities: list[dict[str, Any]], blocks: list[dict[str, Any]]) -> int:
     model_root = RES / "assets" / MOD_ID / "models" / "item"
     model_root.mkdir(parents=True, exist_ok=True)
     texture_data = load_json(RP / "textures" / "item_texture.json").get("texture_data", {})
@@ -591,6 +591,14 @@ def generate_item_models(items: list[dict[str, Any]], entities: list[dict[str, A
             egg_id = entity["id"] + "_spawn_egg"
             (model_root / (egg_id + ".json")).write_text(
                 json.dumps({"parent": "minecraft:item/template_spawn_egg"}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            generated += 1
+    for block in blocks:
+        if block.get("placeable"):
+            texture = f"{MOD_ID}:{block['texture'].removeprefix('textures/').removesuffix('.png')}"
+            (model_root / (block["id"] + ".json")).write_text(
+                json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": texture}}, indent=2) + "\n",
                 encoding="utf-8",
             )
             generated += 1
@@ -806,7 +814,8 @@ def main() -> None:
     entities, items, blocks = build_catalog()
     models = copy_models_and_build_entity_map()
     write_generated_catalog(entities, items, blocks, models)
-    item_model_count = generate_item_models(items, entities)
+    item_model_count = generate_item_models(items, entities, blocks)
+    block_model_count = generate_block_models(blocks)
     spawn_count, skipped_spawn_rules = convert_spawn_rules({spec["id"] for spec in entities})
     sound_event_count = convert_entity_sounds()
     loot_count, skipped_loot_tables = convert_loot_tables()
@@ -819,6 +828,7 @@ def main() -> None:
         "entity_count": len(entities),
         "item_count": len(items),
         "block_count": len(blocks),
+        "block_models_generated": block_model_count,
         "mapped_render_entities": len(models),
         "geometry_models": len(list((RP / "models").rglob("*.geo.json"))),
         "textures_copied": texture_count,

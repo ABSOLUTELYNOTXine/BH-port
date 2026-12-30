@@ -312,7 +312,14 @@ public final class ModEntityTypes {
         registerWater(event, PALA_EONISCUM);
         registerWater(event, PLECIOSAURUS);
         registerWater(event, SABERTOOTH_SALMON);
-        registerWater(event, SACABAMBASPIS);
+        event.register(
+                SACABAMBASPIS.get(),
+                SpawnPlacements.Type.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> WaterAnimal.checkSurfaceWaterAnimalSpawnRules(type, level, reason, pos, random)
+                        && (reason != MobSpawnType.NATURAL || hasNearbyLivingCoral(level, pos)),
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerWater(event, SLOVENICUS);
         registerWater(event, THORACOPTERUS);
     }
@@ -328,6 +335,22 @@ public final class ModEntityTypes {
                 Animal::checkAnimalSpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
+    }
+
+    private static boolean hasNearbyLivingCoral(LevelAccessor level, net.minecraft.core.BlockPos origin) {
+        for (int x = -6; x <= 6; x += 2) {
+            for (int z = -6; z <= 6; z += 2) {
+                for (int y = -10; y <= 1; y++) {
+                    var pos = origin.offset(x, y, z);
+                    String blockId = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                            .getKey(level.getBlockState(pos).getBlock()).getPath();
+                    if (blockId.contains("coral") && !blockId.contains("dead_")) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private static <T extends WaterAnimal> void registerWater(

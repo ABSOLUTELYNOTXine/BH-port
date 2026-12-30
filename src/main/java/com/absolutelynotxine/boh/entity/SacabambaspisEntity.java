@@ -1,6 +1,9 @@
 package com.absolutelynotxine.boh.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityType;
@@ -45,7 +48,20 @@ public final class SacabambaspisEntity extends AquaticCreatureEntity {
         }
 
         this.setDeltaMovement(this.getDeltaMovement().add(impulseX, 0.28D, impulseZ));
+        this.level().playSound(
+                null,
+                this.blockPosition(),
+                SoundEvents.COD_FLOP,
+                SoundSource.NEUTRAL,
+                0.8F,
+                0.9F + this.random.nextFloat() * 0.3F
+        );
         this.hasImpulse = true;
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
     }
 
     private BlockPos findNearestWater() {

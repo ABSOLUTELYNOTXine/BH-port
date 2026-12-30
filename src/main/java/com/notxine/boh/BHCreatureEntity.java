@@ -2,6 +2,14 @@ package com.notxine.boh;
 
 import com.notxine.boh.generated.BHGeneratedCatalog;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -25,10 +33,22 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class BHCreatureEntity extends net.minecraft.world.entity.animal.Animal implements GeoEntity {
+    private static final EntityDataAccessor<Integer> DATA_VARIANT =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
 
     public BHCreatureEntity(EntityType<? extends BHCreatureEntity> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(DATA_VARIANT, 0);
+    }
+
+    public int getVariant() {
+        return entityData.get(DATA_VARIANT);
     }
 
     public String getSpeciesId() {
@@ -38,6 +58,32 @@ public class BHCreatureEntity extends net.minecraft.world.entity.animal.Animal i
     public BHGeneratedCatalog.EntitySpec getSpec() {
         BHGeneratedCatalog.EntitySpec spec = BHGeneratedCatalog.entity(getSpeciesId());
         return spec == null ? new BHGeneratedCatalog.EntitySpec(getSpeciesId(), "CREATURE", 0.9F, 1.2F, 20.0F, 0.22F, 0.0F) : spec;
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
+                                        SpawnGroupData spawnData, CompoundTag dataTag) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        BHGeneratedCatalog.ModelSpec model = BHGeneratedCatalog.model(getSpeciesId());
+        String[] variants = isBaby() ? model.babyTextures() : model.textures();
+        if (variants != null && variants.length > 1) {
+            entityData.set(DATA_VARIANT, random.nextInt(variants.length));
+        }
+        return result;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("BHVariant", getVariant());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("BHVariant")) {
+            entityData.set(DATA_VARIANT, tag.getInt("BHVariant"));
+        }
     }
 
     @Override

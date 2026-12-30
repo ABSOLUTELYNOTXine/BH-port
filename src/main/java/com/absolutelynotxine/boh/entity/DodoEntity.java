@@ -99,14 +99,14 @@ public final class DodoEntity extends TamableAnimal {
             return;
         }
 
-        if (this.isBaby() || this.isOrderedToSit() || this.isInWater() || !this.isOnGround()) {
+        if (this.isBaby() || this.isOrderedToSit() || this.isInWater() || !this.onGround()) {
             this.cropTarget = null;
             this.cropStayTicks = 0;
             return;
         }
 
         this.tickCropForaging();
-        if (!this.isInWater() && this.isOnGround() && !this.isOrderedToSit()
+        if (!this.isInWater() && this.onGround() && !this.isOrderedToSit()
                 && this.tickCount >= this.nextDigTick && this.isDiggableGround(this.blockPosition().below())) {
             this.startDigging(false);
         }
@@ -241,7 +241,7 @@ public final class DodoEntity extends TamableAnimal {
     }
 
     private void startDigging(boolean flowerDig) {
-        if (!this.isOnGround() || this.isInWater() || this.isBaby() || this.isOrderedToSit()
+        if (!this.onGround() || this.isInWater() || this.isBaby() || this.isOrderedToSit()
                 || !this.isDiggableGround(this.blockPosition().below())) {
             return;
         }
@@ -257,7 +257,7 @@ public final class DodoEntity extends TamableAnimal {
 
     private void tickDigging() {
         int elapsed = this.tickCount - this.digStartTick;
-        if (elapsed > DIG_MAX_TICKS || this.isInWater() || !this.isOnGround()) {
+        if (elapsed > DIG_MAX_TICKS || this.isInWater() || !this.onGround()) {
             this.finishDigging();
             return;
         }
@@ -280,7 +280,7 @@ public final class DodoEntity extends TamableAnimal {
         if (elapsed >= DIG_EAT_TICK && !this.digConsumed && !this.diggingItem.isEmpty()) {
             this.digConsumed = true;
             if (this.flowerDig) {
-                Vec3Helper.spawnItemInFront(this, this.diggingItem.copy());
+                this.spawnItemInFront(this.diggingItem.copy());
                 this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                 this.diggingItem = ItemStack.EMPTY;
                 this.playSound(SoundEvents.ITEM_PICKUP, 0.6F, 1.1F);
@@ -301,6 +301,18 @@ public final class DodoEntity extends TamableAnimal {
         this.flowerDig = false;
         this.digConsumed = false;
         this.nextDigTick = this.tickCount + DIG_INTERVAL;
+    }
+
+    private void spawnItemInFront(ItemStack stack) {
+        var direction = this.getLookAngle();
+        var location = this.position().add(direction.x * 0.8D, 0.5D, direction.z * 0.8D);
+        this.level().addFreshEntity(new ItemEntity(
+                this.level(),
+                location.x,
+                location.y,
+                location.z,
+                stack
+        ));
     }
 
     @Override
@@ -366,13 +378,3 @@ public final class DodoEntity extends TamableAnimal {
     }
 }
 
-final class Vec3Helper {
-    private Vec3Helper() {
-    }
-
-    private static void spawnItemInFront(DodoEntity dodo, ItemStack stack) {
-        var direction = dodo.getLookAngle();
-        var location = dodo.position().add(direction.x * 0.8D, 0.5D, direction.z * 0.8D);
-        dodo.level().addFreshEntity(new ItemEntity(dodo.level(), location.x, location.y, location.z, stack));
-    }
-}

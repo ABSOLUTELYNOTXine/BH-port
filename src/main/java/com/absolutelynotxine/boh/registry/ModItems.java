@@ -76,11 +76,6 @@ public final class ModItems {
         items.put("lambeo_crest", ITEMS.register("lambeo_crest", () -> new Item(new Item.Properties())));
         items.put("lambeo_egg", ITEMS.register("lambeo_egg", () -> new Item(new Item.Properties())));
         items.put("lambeo_scale", ITEMS.register("lambeo_scale", () -> new Item(new Item.Properties())));
-        items.put("leefructus_amber", ITEMS.register("leefructus_amber", () -> new Item(new Item.Properties())));
-        items.put("leefructus_amethyst", ITEMS.register("leefructus_amethyst", () -> new Item(new Item.Properties())));
-        items.put("leefructus_lapis", ITEMS.register("leefructus_lapis", () -> new Item(new Item.Properties())));
-        items.put("leefructus_opal", ITEMS.register("leefructus_opal", () -> new Item(new Item.Properties())));
-        items.put("leefructus_ruby", ITEMS.register("leefructus_ruby", () -> new Item(new Item.Properties())));
         items.put("libro_guia_item", ITEMS.register("libro_guia_item", () -> new Item(new Item.Properties())));
         items.put("maip_egg", ITEMS.register("maip_egg", () -> new Item(new Item.Properties())));
         items.put("maip_feather", ITEMS.register("maip_feather", () -> new Item(new Item.Properties())));

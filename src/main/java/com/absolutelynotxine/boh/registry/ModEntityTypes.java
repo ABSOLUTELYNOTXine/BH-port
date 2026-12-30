@@ -48,7 +48,13 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<GroundCreatureEntity>> MAIP = ground("maip", 1.30F, 1.80F);
     public static final RegistryObject<EntityType<GroundCreatureEntity>> MAJUNGASAURUS = ground("majungasaurus", 1.55F, 1.90F);
     public static final RegistryObject<EntityType<GroundCreatureEntity>> MICRORAPTOR = ground("microraptor", 0.55F, 0.65F);
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> PEBASICONCHA = ground("pebasiconcha", 0.65F, 0.55F);
+    public static final RegistryObject<EntityType<PebasiconchaEntity>> PEBASICONCHA = ENTITY_TYPES.register(
+            "pebasiconcha",
+            () -> EntityType.Builder.of(PebasiconchaEntity::new, MobCategory.CREATURE)
+                    .sized(0.65F, 0.55F)
+                    .clientTrackingRange(8)
+                    .build("pebasiconcha")
+    );
     public static final RegistryObject<EntityType<GroundCreatureEntity>> POSTOSUCHUS = ground("postosuchus", 1.40F, 1.40F);
     public static final RegistryObject<EntityType<GroundCreatureEntity>> HUTARAPTOR = ground("hutaraptor", 1.05F, 1.25F);
     public static final RegistryObject<EntityType<GroundCreatureEntity>> STENONICHUS = ground("stenonichus", 0.90F, 1.10F);

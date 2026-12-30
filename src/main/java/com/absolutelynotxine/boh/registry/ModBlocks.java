@@ -65,9 +65,18 @@ public final class ModBlocks {
         }
 
         if (id.equals("pebasiconcha_eggs")) {
-            return new HatchableEggBlock(
-                    () -> ModEntityTypes.PEBASICONCHA.get(),
-                    BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F).randomTicks()
+            return new PebasiconchaEggBlock(
+                    BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.2F).randomTicks()
+            );
+        }
+
+        if (id.equals("slime_trail")) {
+            return new TemporaryTrailBlock(
+                    BlockBehaviour.Properties.copy(Blocks.SLIME_BLOCK)
+                            .noCollission()
+                            .noOcclusion()
+                            .strength(0.0F)
+                            .friction(0.03F)
             );
         }
 

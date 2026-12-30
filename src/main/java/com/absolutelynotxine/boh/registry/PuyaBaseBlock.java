@@ -5,6 +5,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +24,17 @@ public final class PuyaBaseBlock extends BushBlock {
         super(properties);
         this.trunk = trunk;
         this.flower = flower;
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState state = super.getStateForPlacement(context);
+        BlockPos pos = context.getClickedPos();
+        Level level = context.getLevel();
+        if (state == null || !level.isEmptyBlock(pos.above()) || !level.isEmptyBlock(pos.above(2))) {
+            return null;
+        }
+        return state;
     }
 
     @Override

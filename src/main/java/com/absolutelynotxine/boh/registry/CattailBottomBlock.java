@@ -8,6 +8,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -21,6 +22,15 @@ public final class CattailBottomBlock extends BushBlock {
     public CattailBottomBlock(Supplier<? extends Block> upperBlock, BlockBehaviour.Properties properties) {
         super(properties);
         this.upperBlock = upperBlock;
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState state = super.getStateForPlacement(context);
+        if (state == null || !context.getLevel().isEmptyBlock(context.getClickedPos().above())) {
+            return null;
+        }
+        return state;
     }
 
     @Override

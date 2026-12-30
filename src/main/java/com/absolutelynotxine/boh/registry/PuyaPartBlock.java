@@ -3,6 +3,8 @@ package com.absolutelynotxine.boh.registry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -16,6 +18,22 @@ public final class PuyaPartBlock extends Block {
     public PuyaPartBlock(Supplier<? extends Block> support, BlockBehaviour.Properties properties) {
         super(properties);
         this.support = support;
+    }
+
+    @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        return level.getBlockState(pos.below()).is(this.support.get());
+    }
+
+    @Override
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide) {
+            BlockPos below = pos.below();
+            if (level.getBlockState(below).is(this.support.get())) {
+                level.destroyBlock(below, true, player);
+            }
+        }
+        super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override

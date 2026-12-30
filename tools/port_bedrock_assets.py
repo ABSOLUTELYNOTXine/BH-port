@@ -132,7 +132,7 @@ def convert_recipe(document: dict[str, Any]) -> dict[str, Any] | None:
     return None
 
 
-def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
+def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     entity_specs: dict[str, dict[str, Any]] = {}
     for path in sorted((BP / "entities").glob("*.json")):
         document = load_json(path).get("minecraft:entity", {})
@@ -197,13 +197,74 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[st
             "icon": str(icon),
         }
 
-    block_ids: set[str] = set()
+    terrain_data = load_json(RP / "textures" / "terrain_texture.json").get("texture_data", {})
+    segment_map = {
+        "cattail_bottom": ("cattail", 0, 2),
+        "cattail_top": ("cattail", 1, 2),
+        "puya_alpestris_base": ("puya_alpestris", 0, 3),
+        "puya_alpestris_trunk": ("puya_alpestris", 1, 3),
+        "puya_alpestris": ("puya_alpestris", 2, 3),
+        "golden_puya_base": ("golden_puya", 0, 3),
+        "golden_puya_trunk": ("golden_puya", 1, 3),
+        "golden_puya_alpestris": ("golden_puya", 2, 3),
+    }
+    block_specs: dict[str, dict[str, Any]] = {}
     for path in sorted((BP / "blocks").glob("*.json")):
-        raw_id = load_json(path).get("minecraft:block", {}).get("description", {}).get("identifier")
-        if raw_id:
-            block_ids.add(identifier_path(raw_id))
+        document = load_json(path).get("minecraft:block", {})
+        description = document.get("description", {})
+        raw_id = description.get("identifier")
+        if not raw_id:
+            continue
+        key = identifier_path(raw_id)
+        components = document.get("components", {})
+        material_instances = components.get("minecraft:material_instances", {})
+        primary_material = material_instances.get("*") or next(iter(material_instances.values()), {})
+        texture_key = primary_material.get("texture", key) if isinstance(primary_material, dict) else key
+        texture_entry = terrain_data.get(texture_key, {})
+        texture_value = texture_entry.get("textures", f"textures/blocks/{texture_key}") if isinstance(texture_entry, dict) else f"textures/blocks/{texture_key}"
+        if isinstance(texture_value, list):
+            texture_value = texture_value[0] if texture_value else f"textures/blocks/{texture_key}"
+        texture_relative = str(texture_value).removeprefix("textures/").removesuffix(".png")
+        texture_file = RES / "assets" / MOD_ID / "textures" / (texture_relative + ".png")
+        if not texture_file.exists():
+            matches = list((RES / "assets" / MOD_ID / "textures").rglob(texture_key + ".png"))
+            if matches:
+                texture_relative = matches[0].relative_to(RES / "assets" / MOD_ID / "textures").with_suffix("").as_posix()
+            else:
+                texture_relative = "entity/fallback"
+        geometry = str(components.get("minecraft:geometry", ""))
+        model_parent = "minecraft:block/cross" if "cross" in geometry else "minecraft:block/cube_all"
+        if key in {"slime_trail", "pebasiconcha_eggs"}:
+            model_parent = "minecraft:block/thin_block"
+        mining = components.get("minecraft:destructible_by_mining", {})
+        explosion = components.get("minecraft:destructible_by_explosion", {})
+        friction = components.get("minecraft:friction", 0.6)
+        tick = components.get("minecraft:tick", {})
+        interval = tick.get("interval_range", [0, 0]) if isinstance(tick, dict) else [0, 0]
+        if not isinstance(interval, list) or len(interval) != 2:
+            interval = [0, 0]
+        segment_group, segment_index, segment_count = segment_map.get(key, (key, 0, 1))
+        category = description.get("menu_category", {}).get("category")
+        block_specs[key] = {
+            "id": key,
+            "texture": "textures/" + texture_relative + ".png",
+            "model_parent": model_parent,
+            "no_collision": components.get("minecraft:collision_box") is False,
+            "hardness": float(mining.get("seconds_to_destroy", 1.0)) if isinstance(mining, dict) else 1.0,
+            "resistance": float(explosion.get("explosion_resistance", 3.0)) if isinstance(explosion, dict) else 3.0,
+            "friction": float(friction) if isinstance(friction, (int, float)) else 0.6,
+            "placeable": category is not None and category != "none",
+            "segment_group": segment_group,
+            "segment_index": segment_index,
+            "segment_count": 7 if key == "puya_alpestris_giant" else segment_count,
+            "tick_min": int(interval[0]) if isinstance(interval[0], (int, float)) else 0,
+            "tick_max": int(interval[1]) if isinstance(interval[1], (int, float)) else 0,
+            "giant_puya": key == "puya_alpestris_giant",
+            "pebasiconcha_eggs": key == "pebasiconcha_eggs",
+            "slime_trail": key == "slime_trail",
+        }
 
-    return list(entity_specs.values()), list(item_specs.values()), sorted(block_ids)
+    return list(entity_specs.values()), list(item_specs.values()), list(block_specs.values())
 
 
 def copy_models_and_build_entity_map() -> dict[str, dict[str, str]]:
@@ -307,7 +368,7 @@ def java_string_array(values: list[str]) -> str:
     return "new String[] {" + ", ".join(java_string(value) for value in values) + "}"
 
 
-def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str, Any]], blocks: list[str], models: dict[str, dict[str, Any]]) -> None:
+def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str, Any]], blocks: list[dict[str, Any]], models: dict[str, dict[str, Any]]) -> None:
     lines = [
         "package com.notxine.boh.generated;",
         "",

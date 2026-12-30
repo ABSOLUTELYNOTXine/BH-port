@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    " R ",
+    " S "
+  ],
+  "key": {
+    "C": {
+      "item": "boh:raptor_claw"
+    },
+    "R": {
+      "item": "minecraft:string"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "boh:raptor_dagger"
+  }
+}

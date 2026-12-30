@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smoking",
+  "ingredient": {
+    "item": "boh:majungasaurus_tail"
+  },
+  "result": "boh:cooked_majungasaurus_tail",
+  "experience": 0.1,
+  "cookingtime": 100
+}

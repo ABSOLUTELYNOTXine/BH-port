@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smoking",
+  "ingredient": {
+    "item": "boh:raw_fish_skewers_with_cod"
+  },
+  "result": "boh:cooked_fish_skewers_with_cod",
+  "experience": 0.1,
+  "cookingtime": 100
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smoking",
+  "ingredient": {
+    "item": "boh:raw_big_beast_meat"
+  },
+  "result": "boh:cooked_big_beast_meat",
+  "experience": 0.1,
+  "cookingtime": 100
+}

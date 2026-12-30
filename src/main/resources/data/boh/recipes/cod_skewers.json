@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  F",
+    "PC ",
+    "S  "
+  ],
+  "key": {
+    "F": {
+      "item": "minecraft:salmon"
+    },
+    "C": {
+      "item": "minecraft:cod"
+    },
+    "P": {
+      "item": "minecraft:pufferfish"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "boh:raw_fish_skewers_with_cod"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  H",
+    " F ",
+    "S  "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "F": {
+      "item": "boh:thyla_fur"
+    },
+    "H": {
+      "item": "boh:saber_head"
+    }
+  },
+  "result": {
+    "item": "boh:saber_harpoon"
+  }
+}

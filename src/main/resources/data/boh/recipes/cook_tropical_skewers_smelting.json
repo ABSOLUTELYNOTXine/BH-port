@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "boh:raw_fish_skewers_with_tropical_fish"
+  },
+  "result": "boh:cooked_fish_skewers_with_tropical_fish",
+  "experience": 0.1,
+  "cookingtime": 200
+}

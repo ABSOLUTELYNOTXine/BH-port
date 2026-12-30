@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LSL",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "item": "boh:huehue_scale"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "item": "boh:huehue_helmet"
+  }
+}

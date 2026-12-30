@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FCC",
+    "C C"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "boh:ara_feather"
+    }
+  },
+  "result": {
+    "item": "boh:iron_ara_helmet"
+  }
+}

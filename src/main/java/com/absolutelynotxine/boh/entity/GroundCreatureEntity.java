@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
@@ -28,6 +29,9 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.TamableAnimal;
@@ -54,6 +58,21 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
         this.moveControl = new SmoothMoveControl(this, this.getTurnRate());
     }
 
+    private boolean isPredatorySpecies() {
+        return this.species.equals("majungasaurus") || this.species.equals("postosuchus");
+    }
+
+    private boolean canHunt(LivingEntity target) {
+        if (!target.isAlive() || target == this || target.getType() == this.getType()
+                || target instanceof Player) {
+            return false;
+        }
+        if (target instanceof TamableAnimal tameable && tameable.isTame()) {
+            return false;
+        }
+        return target instanceof Animal || target instanceof Monster;
+    }
+
     private float getTurnRate() {
         return switch (this.species) {
             case "lambeosaurus", "maip", "majungasaurus", "postosuchus" -> 3.5F;
@@ -73,7 +92,11 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
         Item[] food = this.getTemptItems();
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
-        this.goalSelector.addGoal(2, new PanicGoal(this, 1.3D));
+        if (this.isPredatorySpecies()) {
+            this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15D, true));
+        } else {
+            this.goalSelector.addGoal(2, new PanicGoal(this, 1.3D));
+        }
         if (this.getBreedingItems().length > 0) {
             this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
             this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1D));
@@ -85,6 +108,16 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.85D));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 7.0F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+        if (this.isPredatorySpecies()) {
+            this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(
+                    this,
+                    LivingEntity.class,
+                    10,
+                    true,
+                    false,
+                    this::canHunt
+            ));
+        }
         this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
     }

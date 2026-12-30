@@ -6,8 +6,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Cod;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -43,6 +47,33 @@ public class AquaticCreatureEntity extends Cod {
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        if (this.isSabertoothSalmon()) {
+            this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0D, true));
+            this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(
+                    this,
+                    LivingEntity.class,
+                    10,
+                    true,
+                    false,
+                    this::canHunt
+            ));
+        }
+    }
+
+    private boolean isSabertoothSalmon() {
+        return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .getKey(this.getType()).getPath().equals("sabertooth_salmon");
+    }
+
+    private boolean canHunt(LivingEntity target) {
+        if (this.isTamed() || !target.isAlive() || target == this
+                || target.getType() == this.getType() || target instanceof Player) {
+            return false;
+        }
+        if (target instanceof TamableAnimal tameable && tameable.isTame()) {
+            return false;
+        }
+        return target instanceof net.minecraft.world.entity.animal.WaterAnimal;
     }
 
     @Override

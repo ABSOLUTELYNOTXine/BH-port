@@ -29,6 +29,10 @@ public final class PlesiosaurusEntity extends AquaticCreatureEntity {
                 true,
                 false,
                 target -> !this.isTamed()
+                        && target != this
+                        && target.getType() != this.getType()
+                        && (!(target instanceof net.minecraft.world.entity.TamableAnimal tameable)
+                        || !tameable.isTame())
                         && (target instanceof WaterAnimal || target instanceof Monster)
         ));
     }

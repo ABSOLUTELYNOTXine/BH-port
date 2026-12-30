@@ -25,6 +25,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
     private final ModelPart rightBack;
     private final ModelPart leftWing;
     private final ModelPart rightWing;
+    private final ModelPart shell;
     private final String species;
     private final boolean flying;
     private final boolean aquatic;
@@ -43,6 +44,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.rightBack = root.getChild("right_back");
         this.leftWing = root.getChild("left_wing");
         this.rightWing = root.getChild("right_wing");
+        this.shell = root.getChild("shell");
         this.flying = isFlying(species);
         this.aquatic = isAquatic(species);
         this.leftWing.visible = this.flying || this.aquatic || species.equals("microraptor") || species.equals("baluar");
@@ -260,6 +262,20 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             this.leftWing.zRot = 0.18F;
             this.rightWing.zRot = -0.18F;
             this.tail.yRot += Mth.cos(ageInTicks * 0.42F) * 0.18F;
+        }
+        if (entity instanceof com.absolutelynotxine.boh.entity.PebasiconchaEntity pebasiconcha) {
+            boolean shelled = pebasiconcha.isShelled();
+            this.shell.visible = true;
+            this.body.visible = !shelled;
+            this.neck.visible = !shelled;
+            this.tail.visible = !shelled;
+            this.leftFront.visible = !shelled;
+            this.rightFront.visible = !shelled;
+            this.leftBack.visible = !shelled;
+            this.rightBack.visible = !shelled;
+            this.head.visible = !shelled || pebasiconcha.isPeeking();
+        } else {
+            this.shell.visible = this.species.equals("pebasiconcha");
         }
         this.body.xRot = this.aquatic
                 ? Mth.clamp((float) -entity.getDeltaMovement().y * 0.6F, -0.22F, 0.22F)

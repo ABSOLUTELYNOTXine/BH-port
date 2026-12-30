@@ -2,6 +2,9 @@ package com.absolutelynotxine.boh.registry;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.entity.AquaticCreatureEntity;
+import com.absolutelynotxine.boh.entity.AnurognathusEntity;
+import com.absolutelynotxine.boh.entity.GallimimusEntity;
+import com.absolutelynotxine.boh.entity.SacabambaspisEntity;
 import com.absolutelynotxine.boh.entity.DodoEntity;
 import com.absolutelynotxine.boh.entity.FertileDodoEggEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEggEntity;
@@ -44,7 +47,13 @@ public final class ModEntityTypes {
 
     public static final RegistryObject<EntityType<GroundCreatureEntity>> BALUAR = ground("baluar", 0.95F, 1.15F);
     public static final RegistryObject<EntityType<GroundCreatureEntity>> CRAB = ground("crab", 0.75F, 0.45F);
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> GALLIMIMUS = ground("gallimimus", 1.15F, 1.70F);
+    public static final RegistryObject<EntityType<GallimimusEntity>> GALLIMIMUS = ENTITY_TYPES.register(
+            "gallimimus",
+            () -> EntityType.Builder.of(GallimimusEntity::new, MobCategory.CREATURE)
+                    .sized(1.15F, 1.70F)
+                    .clientTrackingRange(8)
+                    .build("gallimimus")
+    );
     public static final RegistryObject<EntityType<GroundCreatureEntity>> GRAN_ALCA = ground("gran_alca", 0.80F, 1.15F);
     public static final RegistryObject<EntityType<GroundCreatureEntity>> LAMBEOSAURUS = ground("lambeosaurus", 2.00F, 2.50F);
     public static final RegistryObject<EntityType<GroundCreatureEntity>> MAIP = ground("maip", 1.30F, 1.80F);
@@ -62,7 +71,13 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<GroundCreatureEntity>> STENONICHUS = ground("stenonichus", 0.90F, 1.10F);
     public static final RegistryObject<EntityType<GroundCreatureEntity>> THYLACINE = ground("thylacine", 0.80F, 0.75F);
 
-    public static final RegistryObject<EntityType<FlyingCreatureEntity>> ANUROGNATHUS = flying("anurognathus", 0.55F, 0.45F);
+    public static final RegistryObject<EntityType<AnurognathusEntity>> ANUROGNATHUS = ENTITY_TYPES.register(
+            "anurognathus",
+            () -> EntityType.Builder.of(AnurognathusEntity::new, MobCategory.CREATURE)
+                    .sized(0.55F, 0.45F)
+                    .clientTrackingRange(10)
+                    .build("anurognathus")
+    );
     public static final RegistryObject<EntityType<FlyingCreatureEntity>> ARA = flying("ara", 0.55F, 0.75F);
     public static final RegistryObject<EntityType<FlyingCreatureEntity>> HUEHUECANUH_TLUS = flying("huehuecanauhtlus", 1.30F, 0.90F);
     public static final RegistryObject<EntityType<FlyingCreatureEntity>> ICHTYORNIS = flying("ichtyornis", 0.65F, 0.75F);
@@ -72,13 +87,16 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<AquaticCreatureEntity>> PALA_EONISCUM = aquatic("palaeoniscum", 0.45F, 0.30F);
     public static final RegistryObject<EntityType<AquaticCreatureEntity>> PLECIOSAURUS = aquatic("pleciosaurus", 2.30F, 1.20F);
     public static final RegistryObject<EntityType<AquaticCreatureEntity>> SABERTOOTH_SALMON = aquatic("sabertooth_salmon", 1.10F, 0.75F);
-    public static final RegistryObject<EntityType<AquaticCreatureEntity>> SACABAMBASPIS = aquatic("sacabambaspis", 0.55F, 0.35F);
+    public static final RegistryObject<EntityType<SacabambaspisEntity>> SACABAMBASPIS = ENTITY_TYPES.register(
+            "sacabambaspis",
+            () -> EntityType.Builder.of(SacabambaspisEntity::new, MobCategory.WATER_CREATURE)
+                    .sized(0.55F, 0.35F)
+                    .clientTrackingRange(10)
+                    .build("sacabambaspis")
+    );
     public static final RegistryObject<EntityType<AquaticCreatureEntity>> SLOVENICUS = aquatic("slovenicus", 0.55F, 0.40F);
     public static final RegistryObject<EntityType<AquaticCreatureEntity>> THORACOPTERUS = aquatic("thoracopterus", 0.60F, 0.35F);
 
-    private static final List<RegistryObject<EntityType<GroundCreatureEntity>>> GROUND = List.of(BALUAR, CRAB, GALLIMIMUS, GRAN_ALCA, LAMBEOSAURUS, MAIP, MAJUNGASAURUS, MICRORAPTOR, PEBASICONCHA, POSTOSUCHUS, HUTARAPTOR, STENONICHUS, THYLACINE);
-    private static final List<RegistryObject<EntityType<FlyingCreatureEntity>>> FLYING = List.of(ANUROGNATHUS, ARA, HUEHUECANUH_TLUS, ICHTYORNIS);
-    private static final List<RegistryObject<EntityType<AquaticCreatureEntity>>> AQUATIC = List.of(ARCHELON, DIPLOCAULUS, PALA_EONISCUM, PLECIOSAURUS, SABERTOOTH_SALMON, SACABAMBASPIS, SLOVENICUS, THORACOPTERUS);
 
     public static final RegistryObject<EntityType<FertileDodoEggEntity>> FERTILE_DODO_EGG = ENTITY_TYPES.register(
             "fertile_dodo_egg",
@@ -127,7 +145,7 @@ public final class ModEntityTypes {
         event.put(DUNKLEOSTEUS.get(), DunkleosteusEntity.createAttributes().build());
         event.put(BALUAR.get(), GroundCreatureEntity.createAttributes(16.0D).build());
         event.put(CRAB.get(), GroundCreatureEntity.createAttributes(40.0D).build());
-        event.put(GALLIMIMUS.get(), GroundCreatureEntity.createAttributes(50.0D).build());
+        event.put(GALLIMIMUS.get(), GallimimusEntity.createAttributes().build());
         event.put(GRAN_ALCA.get(), GroundCreatureEntity.createAttributes().build());
         event.put(LAMBEOSAURUS.get(), GroundCreatureEntity.createAttributes(40.0D).build());
         event.put(MAIP.get(), GroundCreatureEntity.createAttributes(100.0D).build());
@@ -138,7 +156,7 @@ public final class ModEntityTypes {
         event.put(HUTARAPTOR.get(), GroundCreatureEntity.createAttributes().build());
         event.put(STENONICHUS.get(), GroundCreatureEntity.createAttributes().build());
         event.put(THYLACINE.get(), GroundCreatureEntity.createAttributes().build());
-        event.put(ANUROGNATHUS.get(), FlyingCreatureEntity.createAttributes(6.0D).build());
+        event.put(ANUROGNATHUS.get(), AnurognathusEntity.createAttributes(6.0D).build());
         event.put(ARA.get(), FlyingCreatureEntity.createAttributes(6.0D).build());
         event.put(HUEHUECANUH_TLUS.get(), FlyingCreatureEntity.createAttributes(50.0D).build());
         event.put(ICHTYORNIS.get(), FlyingCreatureEntity.createAttributes(10.0D).build());
@@ -147,7 +165,7 @@ public final class ModEntityTypes {
         event.put(PALA_EONISCUM.get(), AquaticCreatureEntity.createAttributes(8.0D).build());
         event.put(PLECIOSAURUS.get(), AquaticCreatureEntity.createAttributes(20.0D).build());
         event.put(SABERTOOTH_SALMON.get(), AquaticCreatureEntity.createAttributes().build());
-        event.put(SACABAMBASPIS.get(), AquaticCreatureEntity.createAttributes().build());
+        event.put(SACABAMBASPIS.get(), SacabambaspisEntity.createAttributes(8.0D).build());
         event.put(SLOVENICUS.get(), AquaticCreatureEntity.createAttributes().build());
         event.put(THORACOPTERUS.get(), AquaticCreatureEntity.createAttributes().build());
     }

@@ -57,39 +57,62 @@ public final class HatchableEggBlock extends Block {
     }
 
     @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return this.tickInterval == 0;
+    }
+
+    @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
         super.onPlace(state, level, pos, oldState, moving);
-        if (!level.isClientSide && !oldState.is(this)) {
+        if (!level.isClientSide && !oldState.is(this) && this.tickInterval > 0) {
             level.scheduleTick(pos, this, this.tickInterval);
         }
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (this.advanceChance > 0.0F) {
-            float chance = this.advanceChance;
-            if (this.mossMultiplier > 1.0F && level.getBlockState(pos.below()).is(Blocks.MOSS_BLOCK)) {
-                chance *= this.mossMultiplier;
-            }
-            if (random.nextFloat() >= chance) {
-                level.scheduleTick(pos, this, this.tickInterval);
-                return;
-            }
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (this.tickInterval != 0 || this.advanceChance <= 0.0F) {
+            return;
         }
 
+        float chance = this.getAdvanceChance(level, pos);
+        if (random.nextFloat() < chance) {
+            this.advance(state, level, pos, random, false);
+        }
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (this.tickInterval <= 0) {
+            return;
+        }
+
+        this.advance(state, level, pos, random, true);
+    }
+
+    private float getAdvanceChance(ServerLevel level, BlockPos pos) {
+        float chance = this.advanceChance;
+        if (this.mossMultiplier > 1.0F && level.getBlockState(pos.below()).is(Blocks.MOSS_BLOCK)) {
+            chance *= this.mossMultiplier;
+        }
+        return Math.min(chance, 1.0F);
+    }
+
+    private void advance(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, boolean scheduled) {
         int age = state.getValue(AGE);
         int hatch = state.getValue(HATCH);
 
-        if (age + 1 < this.stepsPerStage) {
+        if (age < this.stepsPerStage - 1) {
             level.setBlock(pos, state.setValue(AGE, age + 1), 3);
-            level.scheduleTick(pos, this, this.tickInterval);
+            this.scheduleNext(level, pos);
             return;
         }
 
         if (hatch < 2) {
             level.setBlock(pos, state.setValue(AGE, 0).setValue(HATCH, hatch + 1), 3);
-            level.playSound(null, pos, SoundEvents.TURTLE_EGG_CRACK, SoundSource.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
-            level.scheduleTick(pos, this, this.tickInterval);
+            level.playSound(null, pos, SoundEvents.TURTLE_EGG_CRACK, SoundSource.BLOCKS,
+                    0.7F, 0.9F + random.nextFloat() * 0.2F);
+            this.scheduleNext(level, pos);
             return;
         }
 
@@ -108,8 +131,15 @@ public final class HatchableEggBlock extends Block {
             level.addFreshEntity(hatchling);
         }
 
-        level.playSound(null, pos, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 0.8F, 0.9F + random.nextFloat() * 0.2F);
+        level.playSound(null, pos, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS,
+                0.8F, 0.9F + random.nextFloat() * 0.2F);
         level.removeBlock(pos, false);
+    }
+
+    private void scheduleNext(ServerLevel level, BlockPos pos) {
+        if (this.tickInterval > 0) {
+            level.scheduleTick(pos, this, this.tickInterval);
+        }
     }
 
     @Override
@@ -122,7 +152,8 @@ public final class HatchableEggBlock extends Block {
             return;
         }
         if (level.random.nextFloat() < this.trampleChance) {
-            level.playSound(null, pos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + level.random.nextFloat() * 0.2F);
+            level.playSound(null, pos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS,
+                    0.7F, 0.9F + level.random.nextFloat() * 0.2F);
             level.removeBlock(pos, false);
         }
     }

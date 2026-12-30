@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "boh:ara_feather",
+          "name": "boh:ara_erythrocephala_feather",
           "functions": [
             {
               "function": "minecraft:set_count",

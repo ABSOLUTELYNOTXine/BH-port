@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "boh:raptor_feather",
+          "name": "boh:hutaraptor_feather",
           "functions": [
             {
               "function": "minecraft:set_count",

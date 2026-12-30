@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "boh:raw_palaeo",
+          "name": "boh:raw_palaeoniscum",
           "functions": [
             {
               "function": "minecraft:set_count",

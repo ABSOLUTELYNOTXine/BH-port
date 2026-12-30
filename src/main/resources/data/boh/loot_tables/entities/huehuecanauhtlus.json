@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "boh:huehue_scale",
+          "name": "boh:huehuecanauhtlus_scale",
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -24,7 +24,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "boh:huehue_hoof",
+          "name": "boh:huehuecanauhtlus_hoof",
           "functions": [
             {
               "function": "minecraft:set_count",

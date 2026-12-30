@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "boh:lambeo_crest",
+          "name": "boh:lambeosaurus_crest",
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -24,7 +24,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "boh:lambeo_scale",
+          "name": "boh:lambeosaurus_scale",
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -42,7 +42,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "boh:raw_lambeo_meat",
+          "name": "boh:raw_lambeosaurus_meat",
           "functions": [
             {
               "function": "minecraft:set_count",

@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "boh:steno_feather",
+          "name": "boh:stenonichus_feather",
           "functions": [
             {
               "function": "minecraft:set_count",

@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "boh:thyla_fur",
+          "name": "boh:thylacine_fur",
           "functions": [
             {
               "function": "minecraft:set_count",

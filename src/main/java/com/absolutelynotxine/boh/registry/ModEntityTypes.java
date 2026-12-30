@@ -5,6 +5,7 @@ import com.absolutelynotxine.boh.entity.AquaticCreatureEntity;
 import com.absolutelynotxine.boh.entity.ArchelonEntity;
 import com.absolutelynotxine.boh.entity.AnurognathusEntity;
 import com.absolutelynotxine.boh.entity.IchtyornisEntity;
+import com.absolutelynotxine.boh.entity.HuehuecanauhtlusEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
 import com.absolutelynotxine.boh.entity.PebasiconchaEntity;
 import com.absolutelynotxine.boh.entity.SacabambaspisEntity;
@@ -130,7 +131,13 @@ public final class ModEntityTypes {
                     .build("anurognathus")
     );
     public static final RegistryObject<EntityType<FlyingCreatureEntity>> ARA = flying("ara", 0.55F, 0.75F);
-    public static final RegistryObject<EntityType<FlyingCreatureEntity>> HUEHUECANUH_TLUS = flying("huehuecanauhtlus", 1.30F, 0.90F);
+    public static final RegistryObject<EntityType<HuehuecanauhtlusEntity>> HUEHUECANUH_TLUS = ENTITY_TYPES.register(
+            "huehuecanauhtlus",
+            () -> EntityType.Builder.of(HuehuecanauhtlusEntity::new, MobCategory.CREATURE)
+                    .sized(1.30F, 0.90F)
+                    .clientTrackingRange(10)
+                    .build("huehuecanauhtlus")
+    );
     public static final RegistryObject<EntityType<IchtyornisEntity>> ICHTYORNIS = ENTITY_TYPES.register(
             "ichtyornis",
             () -> EntityType.Builder.of(IchtyornisEntity::new, MobCategory.CREATURE)
@@ -248,7 +255,7 @@ public final class ModEntityTypes {
         event.put(THYLACINE.get(), ThylacineEntity.createAttributes().build());
         event.put(ANUROGNATHUS.get(), AnurognathusEntity.createAttributes(6.0D).build());
         event.put(ARA.get(), FlyingCreatureEntity.createAttributes(6.0D).build());
-        event.put(HUEHUECANUH_TLUS.get(), FlyingCreatureEntity.createAttributes(50.0D).build());
+        event.put(HUEHUECANUH_TLUS.get(), HuehuecanauhtlusEntity.createAttributes().build());
         event.put(ICHTYORNIS.get(), IchtyornisEntity.createAttributes().build());
         event.put(ARCHELON.get(), ArchelonEntity.createAttributes().build());
         event.put(DIPLOCAULUS.get(), AquaticCreatureEntity.createAttributes(14.0D).build());

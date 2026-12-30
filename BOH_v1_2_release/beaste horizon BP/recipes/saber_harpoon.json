@@ -1,0 +1,30 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "both:saber_harpoon"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "  H",
+      " F ",
+      "S  "
+    ],
+    "key": {
+      "S": {
+        "item": "minecraft:stick"
+      },
+      "F": {
+        "item": "both:thylacine_fur"
+      },
+      "H": {
+        "item": "both:sabertooth_salmon_head"
+      }
+    },
+    "result": {
+      "item": "both:sabertooth_harpoon"
+    }
+  }
+}

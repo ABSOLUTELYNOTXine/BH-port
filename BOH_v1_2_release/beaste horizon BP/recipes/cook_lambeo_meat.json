@@ -1,0 +1,18 @@
+{
+    "format_version": "1.12.50",
+    "minecraft:recipe_furnace": {
+        "description": {
+            "identifier": "boh:cook_lambeo_meat"
+        },
+        "group": "foods",
+        "tags": [
+            "furnace",
+            "smoker",
+            "campfire",
+            "soul_campfire"
+        ],
+
+        "input": "boh:raw_lambeosaurus_meat",
+        "output": "boh:cooked_lambeosaurus_meat"
+    }
+}

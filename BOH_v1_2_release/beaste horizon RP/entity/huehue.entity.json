@@ -1,0 +1,98 @@
+{
+    "format_version": "1.20.80",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "both:huehuecanauhtlus",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "red": "textures/entity/huehue/red",
+                "mesa": "textures/entity/huehue/mesa",
+                "ruby": "textures/entity/huehue/ruby",
+                "green": "textures/entity/huehue/green",
+                "baby_red": "textures/entity/huehue/baby_red",
+                "baby_mesa": "textures/entity/huehue/baby_mesa",
+                "baby_ruby": "textures/entity/huehue/baby_ruby",
+                "baby_green": "textures/entity/huehue/baby_green"
+            },
+            "geometry": {
+                "default": "geometry.huehuecanauhtlus",
+                "baby": "geometry.huehuecanauhtlus.baby"
+            },
+            "spawn_egg": {
+                "texture": "huehue_spawn_egg",
+                "texture_index": 0
+            },
+            "animations": {"zzz": "animation.boh.zzz", 
+                "walk": "animation.huehuecanauhtlus.walk",
+                "idle": "animation.huehuecanauhtlus.idle",
+                "run": "animation.huehuecanauhtlus.run",
+                "roar": "animation.huehuecanauhtlus.roar",
+                "sleep": "animation.huehuecanauhtlus.sleep",
+                "eat": "animation.huehuecanauhtlus.eat",
+                "sit": "animation.huehuecanauhtlus.sit",
+                "attack": "animation.huehuecanauhtlus.attack",
+                "lunge": "animation.huehuecanauhtlus.lunge",
+                "swim": "animation.huehuecanauhtlus.swim",
+                "extra": "animation.huehuecanauhtlus.extra",
+                "irrigating": "animation.huehuecanauhtlus.irrigating",
+                "split": "animation.huehuecanauhtlus.split",
+                "look_at_target": "animation.huehuecanauhtlus.look_at_target",
+                "walk_baby": "animation.huehuecanauhtlus.baby.walk",
+                "idle_baby": "animation.huehuecanauhtlus.baby.idle",
+                "run_baby": "animation.huehuecanauhtlus.baby.run",
+                "sleep_baby": "animation.huehuecanauhtlus.baby.sleep",
+                "eat_baby": "animation.huehuecanauhtlus.baby.eat",
+                "sit_baby": "animation.huehuecanauhtlus.baby.sit",
+                "attack_baby": "animation.huehuecanauhtlus.baby.attack",
+                "swim_baby": "animation.huehuecanauhtlus.baby.swim",
+                "extra_baby": "animation.huehuecanauhtlus.baby.extra",
+                "move_controller": "controller.animation.huehuecanauhtlus.move",
+                "attack_controller": "controller.animation.huehuecanauhtlus.attack",
+                "roar_controller": "controller.animation.huehuecanauhtlus.roar",
+                "irrigating_controller": "controller.animation.huehuecanauhtlus.irrigating",
+                "extra_controller": "controller.animation.huehuecanauhtlus.extra",
+                "look_controller": "controller.animation.huehuecanauhtlus.look",
+                "physics": "animation.huehuecanauhtlus.physics"
+            },
+            "particle_effects": {"zzz": "both:zzz", 
+                "irrigating": "both:water_irrigating",
+                "split": "both:water_split"
+            },
+            "sound_effects": {
+                "stomp": "mob.huehue.stomp",
+                "extra": "mob.huehue.extra",
+                "roar": "mob.huehue.roar",
+                "step": "mob.huehue.step"
+            },
+            "render_controllers": [
+                "controller.render.huehue"
+            ],
+            "scripts": {
+                "animate": [
+                    "move_controller",
+                    "attack_controller",
+                    "roar_controller",
+                    "irrigating_controller",
+                    "extra_controller",
+                    "look_controller",
+                    "physics"
+                ],
+                "initialize": [
+                    "v.gp_i = 0.0; v.gp_a0 = 0.0; v.gp_a1 = 0.0; v.gp_a2 = 0.0; v.gp_root = 0.0; v.gp_t1 = 0.0; v.gp_t2 = 0.0;"
+                ],
+                "pre_animation": [
+                    "v.gp_dt = math.min(q.delta_time, 0.1); v.gp_yaw = q.body_y_rotation;",
+                    "v.gp_a0 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a0; v.gp_a1 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a1; v.gp_a2 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a2; v.gp_i = 1.0;",
+                    "v.gp_a0 = v.gp_a0 + ((v.gp_yaw - v.gp_a0) - 360 * math.floor(((v.gp_yaw - v.gp_a0) + 180) / 360)) * (1.0 - math.exp(-9.0 * v.gp_dt));",
+                    "v.gp_a1 = v.gp_a1 + ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+                    "v.gp_a2 = v.gp_a2 + ((v.gp_a1 - v.gp_a2) - 360 * math.floor(((v.gp_a1 - v.gp_a2) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+                    "v.gp_root = ((v.gp_a0 - v.gp_yaw) - 360 * math.floor(((v.gp_a0 - v.gp_yaw) + 180) / 360));",
+                    "v.gp_t1 = -1.0 * ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360));",
+                    "v.gp_t2 = -1.2 * ((v.gp_a1 - v.gp_a2) - 360 * math.floor(((v.gp_a1 - v.gp_a2) + 180) / 360));"
+                ]
+            }
+        }
+    }
+}

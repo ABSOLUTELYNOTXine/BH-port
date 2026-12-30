@@ -1,0 +1,17 @@
+pack.name=Beasts Of The Horizon v1.2
+pack.description=Emeği geçenler | Yapımcı: Frosty (Discord: dream_356) | Kitap ve kod: Alexx587 | Tasarımcılar: whirldumby_26, arianorg
+
+## Taming messages (scripts)
+boh.majunga.taming=Majungasaurus Evcilleştirme: %1$s%%
+boh.majunga.crouch_hint=Majungasaurus'un güvenini kazanmak için çömel.
+boh.dunkleo.not_trusting=Dunkleosteus henüz sana güvenmiyor. Tekrar dene.
+boh.dunkleo.tamed=Dunkleosteus evcilleştirildi!
+entity.both:gran_alca.name=Büyük Auk
+item.spawn_egg.entity.both:gran_alca.name=Büyük Auk Canlandırma Yumurtası
+
+entity.boh:sacabambaspis.name=Sacabambaspis
+item.spawn_egg.entity.boh:sacabambaspis.name=Sacabambaspis Canlandırma Yumurtası
+entity.both:postosuchus.name=Postosuchus
+item.spawn_egg.entity.both:postosuchus.name=Postosuchus Canlandırma Yumurtası
+item.both:postosuchus_egg=Postosuchus Yumurtası
+entity.both:postosuchus_egg.name=Postosuchus Yumurtası

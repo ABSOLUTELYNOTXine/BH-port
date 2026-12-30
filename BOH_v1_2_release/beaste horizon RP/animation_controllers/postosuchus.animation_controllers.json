@@ -1,0 +1,247 @@
+{
+ "format_version": "1.19.0",
+ "animation_controllers": {
+  "controller.animation.postosuchus.move": {
+   "initial_state": "idle",
+   "states": {
+    "idle": {
+     "animations": [
+      {
+       "idle": "!q.is_baby"
+      },
+      {
+       "idle_baby": "q.is_baby"
+      }
+     ],
+     "transitions": [
+      {
+       "sleep": "q.property('both:posto_sleep')"
+      },
+      {
+       "swim": "!q.property('both:posto_sleep') && (q.is_in_water && !q.property('both:posto_water'))"
+      },
+      {
+       "run": "!q.property('both:posto_sleep') && !(q.is_in_water && !q.property('both:posto_water')) && (q.property('both:posto_water') || (q.ground_speed > 3.0) || (q.has_target && q.ground_speed > 1.2))"
+      },
+      {
+       "walk": "!q.property('both:posto_sleep') && !(q.is_in_water && !q.property('both:posto_water')) && !(q.property('both:posto_water') || (q.ground_speed > 3.0) || (q.has_target && q.ground_speed > 1.2)) && q.ground_speed > 0.15"
+      }
+     ],
+     "blend_transition": 0.3,
+     "blend_via_shortest_path": true
+    },
+    "walk": {
+     "animations": [
+      {
+       "walk": "!q.is_baby"
+      },
+      {
+       "walk_baby": "q.is_baby"
+      }
+     ],
+     "transitions": [
+      {
+       "sleep": "q.property('both:posto_sleep')"
+      },
+      {
+       "swim": "!q.property('both:posto_sleep') && (q.is_in_water && !q.property('both:posto_water'))"
+      },
+      {
+       "run": "!q.property('both:posto_sleep') && !(q.is_in_water && !q.property('both:posto_water')) && (q.property('both:posto_water') || (q.ground_speed > 3.0) || (q.has_target && q.ground_speed > 1.2))"
+      },
+      {
+       "idle": "!q.property('both:posto_sleep') && !(q.is_in_water && !q.property('both:posto_water')) && !(q.property('both:posto_water') || (q.ground_speed > 3.0) || (q.has_target && q.ground_speed > 1.2)) && q.ground_speed <= 0.15"
+      }
+     ],
+     "blend_transition": 0.3,
+     "blend_via_shortest_path": true
+    },
+    "run": {
+     "animations": [
+      {
+       "run": "!q.is_baby"
+      },
+      {
+       "run_baby": "q.is_baby"
+      },
+      {
+       "run_dust": "!q.is_baby && !q.property('both:posto_water') && q.is_on_ground"
+      },
+      {
+       "run_dust_baby": "q.is_baby && !q.property('both:posto_water') && q.is_on_ground"
+      }
+     ],
+     "transitions": [
+      {
+       "sleep": "q.property('both:posto_sleep')"
+      },
+      {
+       "swim": "!q.property('both:posto_sleep') && (q.is_in_water && !q.property('both:posto_water'))"
+      },
+      {
+       "walk": "!q.property('both:posto_sleep') && !(q.is_in_water && !q.property('both:posto_water')) && !(q.property('both:posto_water') || (q.ground_speed > 3.0) || (q.has_target && q.ground_speed > 1.2)) && q.ground_speed > 0.15"
+      },
+      {
+       "idle": "!q.property('both:posto_sleep') && !(q.is_in_water && !q.property('both:posto_water')) && !(q.property('both:posto_water') || (q.ground_speed > 3.0) || (q.has_target && q.ground_speed > 1.2)) && q.ground_speed <= 0.15"
+      }
+     ],
+     "blend_transition": 0.3,
+     "blend_via_shortest_path": true
+    },
+    "swim": {
+     "animations": [
+      {
+       "swim": "!q.is_baby"
+      },
+      {
+       "swim_baby": "q.is_baby"
+      }
+     ],
+     "transitions": [
+      {
+       "sleep": "q.property('both:posto_sleep')"
+      },
+      {
+       "run": "!q.property('both:posto_sleep') && !(q.is_in_water && !q.property('both:posto_water')) && (q.property('both:posto_water') || (q.ground_speed > 3.0) || (q.has_target && q.ground_speed > 1.2))"
+      },
+      {
+       "walk": "!q.property('both:posto_sleep') && !(q.is_in_water && !q.property('both:posto_water')) && !(q.property('both:posto_water') || (q.ground_speed > 3.0) || (q.has_target && q.ground_speed > 1.2)) && q.ground_speed > 0.15"
+      },
+      {
+       "idle": "!q.property('both:posto_sleep') && !(q.is_in_water && !q.property('both:posto_water')) && !(q.property('both:posto_water') || (q.ground_speed > 3.0) || (q.has_target && q.ground_speed > 1.2)) && q.ground_speed <= 0.15"
+      }
+     ],
+     "blend_transition": 0.3,
+     "blend_via_shortest_path": true
+    },
+    "sleep": {
+     "animations": [
+      "zzz",
+      {
+       "sleep": "!q.is_baby"
+      },
+      {
+       "sleep_baby": "q.is_baby"
+      }
+     ],
+     "transitions": [
+      {
+       "swim": "!q.property('both:posto_sleep') && (q.is_in_water && !q.property('both:posto_water'))"
+      },
+      {
+       "run": "!q.property('both:posto_sleep') && !(q.is_in_water && !q.property('both:posto_water')) && (q.property('both:posto_water') || (q.ground_speed > 3.0) || (q.has_target && q.ground_speed > 1.2))"
+      },
+      {
+       "walk": "!q.property('both:posto_sleep') && !(q.is_in_water && !q.property('both:posto_water')) && !(q.property('both:posto_water') || (q.ground_speed > 3.0) || (q.has_target && q.ground_speed > 1.2)) && q.ground_speed > 0.15"
+      },
+      {
+       "idle": "!q.property('both:posto_sleep') && !(q.is_in_water && !q.property('both:posto_water')) && !(q.property('both:posto_water') || (q.ground_speed > 3.0) || (q.has_target && q.ground_speed > 1.2)) && q.ground_speed <= 0.15"
+      }
+     ],
+     "blend_transition": 0.3,
+     "blend_via_shortest_path": true
+    }
+   }
+  },
+  "controller.animation.postosuchus.shake": {
+   "initial_state": "default",
+   "states": {
+    "default": {
+     "transitions": [
+      {
+       "shake": "q.property('both:posto_shake')"
+      }
+     ],
+     "blend_transition": 0.15
+    },
+    "shake": {
+     "animations": [
+      {
+       "shake": "!q.is_baby"
+      },
+      {
+       "shake_baby": "q.is_baby"
+      }
+     ],
+     "transitions": [
+      {
+       "default": "!(q.property('both:posto_shake'))"
+      }
+     ],
+     "blend_transition": 0.15
+    }
+   }
+  },
+  "controller.animation.postosuchus.roar": {
+   "initial_state": "default",
+   "states": {
+    "default": {
+     "transitions": [
+      {
+       "roar": "q.property('both:posto_roar')"
+      }
+     ],
+     "blend_transition": 0.15
+    },
+    "roar": {
+     "animations": [
+      {
+       "roar": "!q.is_baby"
+      },
+      {
+       "roar_baby": "q.is_baby"
+      }
+     ],
+     "transitions": [
+      {
+       "default": "!(q.property('both:posto_roar'))"
+      }
+     ],
+     "blend_transition": 0.15
+    }
+   }
+  },
+  "controller.animation.postosuchus.attack": {
+   "initial_state": "default",
+   "states": {
+    "default": {
+     "transitions": [
+      {
+       "attack": "v.attack_time > 0"
+      }
+     ]
+    },
+    "attack": {
+     "animations": [
+      {
+       "attack": "!q.is_baby"
+      },
+      {
+       "attack_baby": "q.is_baby"
+      }
+     ],
+     "transitions": [
+      {
+       "default": "q.all_animations_finished"
+      }
+     ]
+    }
+   }
+  },
+  "controller.animation.postosuchus.look": {
+   "initial_state": "default",
+   "states": {
+    "default": {
+     "animations": [
+      {
+       "look_at_target": "!q.is_baby && !q.property('both:posto_sleep')"
+      },
+      {
+       "look_at_target_baby": "q.is_baby && !q.property('both:posto_sleep')"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

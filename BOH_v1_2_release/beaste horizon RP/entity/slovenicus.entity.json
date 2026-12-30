@@ -1,0 +1,72 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "boh:slovenicus",
+            "materials": {
+                "default": "cod"
+            },
+            "textures": {
+                "red": "textures/entity/slovenicus/red",
+                "orange": "textures/entity/slovenicus/orange",
+                "pink": "textures/entity/slovenicus/pink",
+                "purple": "textures/entity/slovenicus/purple",
+                "lemon": "textures/entity/slovenicus/lemon",
+                "blue": "textures/entity/slovenicus/blue",
+                "green": "textures/entity/slovenicus/green",
+                "baby_red": "textures/entity/slovenicus/baby",
+                "baby_orange": "textures/entity/slovenicus/baby",
+                "baby_pink": "textures/entity/slovenicus/baby",
+                "baby_purple": "textures/entity/slovenicus/baby",
+                "baby_lemon": "textures/entity/slovenicus/baby",
+                "baby_blue": "textures/entity/slovenicus/baby",
+                "baby_green": "textures/entity/slovenicus/baby"
+            },
+            "geometry": {
+                "default": "geometry.slovenicus"
+            },
+            "animations": {
+                "idle": "animation.slovenicus.idle",
+                "swim": "animation.slovenicus.swim",
+                "special_idle": "animation.slovenicus.special_idle",
+                "land": "animation.slovenicus.land",
+                "dig": "animation.slovenicus.dig",
+                "swim_at_target": "animation.slovenicus.swim_at_target",
+                "main_controller": "controller.animation.slovenicus.main",
+                "dig_controller": "controller.animation.slovenicus.dig",
+                "physics": "animation.slovenicus.physics"
+            },
+            "scripts": {
+                "initialize": [
+                    "variable.rot_v = 0;",
+                    "v.gp_i = 0.0; v.gp_a0 = 0.0; v.gp_a1 = 0.0; v.gp_a2 = 0.0; v.gp_root = 0.0; v.gp_t1 = 0.0; v.gp_t2 = 0.0;"
+                ],
+                "animate": [
+                    {
+                        "swim_at_target": "query.is_in_water"
+                    },
+                    "main_controller",
+                    "dig_controller",
+                    "physics"
+                ],
+                "pre_animation": [
+                    "v.gp_dt = math.min(q.delta_time, 0.1); v.gp_yaw = q.body_y_rotation;",
+                    "v.gp_a0 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a0; v.gp_a1 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a1; v.gp_a2 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a2; v.gp_i = 1.0;",
+                    "v.gp_a0 = v.gp_a0 + ((v.gp_yaw - v.gp_a0) - 360 * math.floor(((v.gp_yaw - v.gp_a0) + 180) / 360)) * (1.0 - math.exp(-9.0 * v.gp_dt));",
+                    "v.gp_a1 = v.gp_a1 + ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+                    "v.gp_a2 = v.gp_a2 + ((v.gp_a1 - v.gp_a2) - 360 * math.floor(((v.gp_a1 - v.gp_a2) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+                    "v.gp_root = ((v.gp_a0 - v.gp_yaw) - 360 * math.floor(((v.gp_a0 - v.gp_yaw) + 180) / 360));",
+                    "v.gp_t1 = -1.0 * ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360));",
+                    "v.gp_t2 = -1.2 * ((v.gp_a1 - v.gp_a2) - 360 * math.floor(((v.gp_a1 - v.gp_a2) + 180) / 360));"
+                ]
+            },
+            "render_controllers": [
+                "controller.render.slovenicus"
+            ],
+            "spawn_egg": {
+                "texture": "slovenicus_spawn_egg",
+                "texture_index": 0
+            }
+        }
+    }
+}

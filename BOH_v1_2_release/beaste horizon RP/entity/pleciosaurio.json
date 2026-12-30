@@ -1,0 +1,84 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "boh:pleciosaurus",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/pleci/pleciosaurus",
+        "variant_2": "textures/entity/pleci/pleciosaurus_2",
+        "variant_3": "textures/entity/pleci/pleciosaurus_3",
+        "baby_default": "textures/entity/pleci/pleciosaurus_baby",
+        "baby_variant_2": "textures/entity/pleci/pleciosaurus_baby_2",
+        "baby_variant_3": "textures/entity/pleci/pleciosaurus_baby_3"
+      },
+      "geometry": {
+        "default": "geometry.plesiosaurus",
+        "baby": "geometry.baby_plesiosaurus"
+      },
+      "animations": {
+        "idle": "animation.plesiosaurus.idle",
+        "walk": "animation.plesiosaurus.walk",
+        "swim": "animation.plesiosaurus.swim",
+        "swim_idle": "animation.plesiosaurus.swim_idle",
+        "land": "animation.plesiosaurus.extra_tierra",
+        "attack": "animation.plesiosaurus.attack_agua",
+        "attack_land": "animation.plesiosaurus.attack_tierra",
+        "roar": "animation.plesiosaurus.roar",
+        "physics": "animation.plesiosaurus.physics",
+
+        "idle_baby": "animation.baby_plesiosaurus.idle",
+        "walk_baby": "animation.baby_plesiosaurus.walk",
+        "swim_baby": "animation.baby_plesiosaurus.swim",
+        "swim_idle_baby": "animation.baby_plesiosaurus.swim_idle",
+        "land_baby": "animation.baby_plesiosaurus.extra_tierra",
+        "attack_baby": "animation.baby_plesiosaurus.attack_agua",
+        "attack_land_baby": "animation.baby_plesiosaurus.attack_tierra",
+        "roar_baby": "animation.baby_plesiosaurus.roar",
+  
+        "swim_at_target": "animation.dunkleosteus.swim_at_target",
+        "main_controller": "controller.animation.elamosaurus.main",
+    "land_controller": "controller.animation.elamosaurus.land",
+        "attack_controller": "controller.animation.elamosaurus.attack"
+      },
+      "scripts": {
+"initialize": [
+  "variable.rot_v = 0;",
+  "v.el_a = 0; v.el_c1 = 0; v.el_c2 = 0; v.el_c3 = 0; v.el_root = 0; v.el_ec = 0; v.el_ed = 0; v.el_ee = 0; v.el_e = 0; v.el_rp = 0; v.el_rc = 0; v.el_jaw = 0; v.el_g = 0; v.el_tn = 0; v.el_fr = 0; v.el_fl = 0; v.el_s = 1;"
+],
+"pre_animation": [
+  "v.el_dt = math.min(q.delta_time, 0.1);",
+  "v.el_a = v.el_a + ((q.body_y_rotation - v.el_a) - 360*math.floor(((q.body_y_rotation - v.el_a) + 180)/360)) * 3 * v.el_dt; v.el_e = ((q.body_y_rotation - v.el_a) - 360*math.floor(((q.body_y_rotation - v.el_a) + 180)/360));",
+  "v.el_root = -v.el_e;",
+  "v.el_c1 = v.el_c1 + ((v.el_a - v.el_c1) - 360*math.floor(((v.el_a - v.el_c1) + 180)/360)) * 8 * v.el_dt; v.el_ec = ((v.el_a - v.el_c1) - 360*math.floor(((v.el_a - v.el_c1) + 180)/360));",
+  "v.el_c2 = v.el_c2 + ((v.el_c1 - v.el_c2) - 360*math.floor(((v.el_c1 - v.el_c2) + 180)/360)) * 8 * v.el_dt; v.el_ed = ((v.el_c1 - v.el_c2) - 360*math.floor(((v.el_c1 - v.el_c2) + 180)/360));",
+  "v.el_c3 = v.el_c3 + ((v.el_c2 - v.el_c3) - 360*math.floor(((v.el_c2 - v.el_c3) + 180)/360)) * 8 * v.el_dt; v.el_ee = ((v.el_c2 - v.el_c3) - 360*math.floor(((v.el_c2 - v.el_c3) + 180)/360));",
+  "v.el_rp = (v.el_rc <= 0) ? 1 : ((v.el_rp > 0) ? (v.el_rp - v.el_dt) : 0); v.el_rc = (v.el_rc <= 0) ? 10 : (v.el_rc - v.el_dt); v.el_jaw = v.el_jaw + (((v.el_rp > 0) ? 0.5 : 0) - v.el_jaw) * 7 * v.el_dt;",
+  "v.el_g = v.el_g + (((q.is_on_ground && !q.is_in_water) ? 1 : 0) - v.el_g) * 8 * v.el_dt; v.el_tn = math.clamp(v.el_e / 25, -1, 1) * v.el_g; v.el_fr = v.el_fr + (math.max(v.el_s * v.el_tn, 0) * 20 - v.el_fr) * 8 * v.el_dt; v.el_fl = v.el_fl + (math.max(-v.el_s * v.el_tn, 0) * 20 - v.el_fl) * 8 * v.el_dt;"
+],
+        "animate": [
+         {
+            "swim_at_target": "query.is_in_water || !query.is_on_ground"
+          },
+          "main_controller",
+    "land_controller",
+         "attack_controller",
+          "physics"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.elamosaurus"
+      ],
+      "spawn_egg": {
+        "texture": "plecio_spawn_egg",
+        "texture_index": 0
+      },
+      "sound_effects": {
+        "attack": "mob.dunkleo.attack",
+        "step": "mob.turtle.step"
+      }
+    }
+  }
+}

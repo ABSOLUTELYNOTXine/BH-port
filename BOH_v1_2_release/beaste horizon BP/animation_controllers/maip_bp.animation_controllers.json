@@ -1,0 +1,21 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.maip.bp_roar": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            { "roar": "query.mark_variant == 1" }
+          ]
+        },
+        "roar": {
+          "animations": [ "bp_roar" ],
+          "transitions": [
+            { "default": "query.mark_variant == 0" }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "format_version": "1.20.80",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "boh:pebasiconcha",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "teal": "textures/entity/pebasiconcha/teal",
+        "orange": "textures/entity/pebasiconcha/orange",
+        "red": "textures/entity/pebasiconcha/red",
+        "baby_light": "textures/entity/pebasiconcha/baby_light",
+        "baby_dark": "textures/entity/pebasiconcha/baby_dark"
+      },
+      "geometry": {
+        "default": "geometry.pebasiconcha"
+      },
+      "spawn_egg": {
+        "texture": "pebasiconcha_spawn_egg",
+        "texture_index": 0
+      },
+      "animations": {
+        "idle": "animation.pebasiconcha.idle",
+        "walk": "animation.pebasiconcha.walk",
+        "fall": "animation.pebasiconcha.fall",
+        "climb": "animation.pebasiconcha.climb",
+        "shell_enter": "animation.pebasiconcha.shell_enter",
+        "shell_inside": "animation.pebasiconcha.shell_inside",
+        "shell_exit": "animation.pebasiconcha.shell_exit",
+        "locomotion": "controller.animation.pebasiconcha.locomotion",
+        "shell": "controller.animation.pebasiconcha.shell"
+      },
+      "scripts": {
+        "animate": [
+          "locomotion",
+          "shell"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.pebasiconcha"
+      ]
+    }
+  }
+}

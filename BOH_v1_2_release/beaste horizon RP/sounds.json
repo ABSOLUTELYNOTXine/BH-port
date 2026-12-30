@@ -1,0 +1,895 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "both:huehuecanauhtlus": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.huehue.idle",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "death": {
+            "sound": "mob.huehue.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.huehue.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "both:huehuecanauhtlus_egg": {
+        "events": {
+          "death": "",
+          "step": "",
+          "hurt": ""
+        },
+        "volume": 0.0
+      },
+      "both:ara_erythrocephala": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.parrot.idle",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "death": {
+            "sound": "mob.parrot.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.parrot.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "both:ara_erythrocephala_egg": {
+        "events": {
+          "death": "",
+          "step": "",
+          "hurt": ""
+        },
+        "volume": 0.0
+      },
+      "both:horseshoe_crab": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": "",
+          "death": {
+            "sound": "mob.turtle.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.turtle.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "both:microraptor": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.micro.idle",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "death": {
+            "sound": "mob.micro.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.micro.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "both:microraptor_egg": {
+        "events": {
+          "death": "",
+          "step": "",
+          "hurt": ""
+        },
+        "volume": 0.0
+      },
+      "both:maip": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.maip.idle",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "death": {
+            "sound": "mob.maip.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.maip.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "both:majungasaurus": {
+        "volume": 1.0,
+        "pitch": [
+          0.95,
+          1.05
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.majunga.idle",
+            "volume": 1.2,
+            "pitch": [
+              0.9,
+              1.05
+            ]
+          },
+          "death": {
+            "sound": "mob.majunga.death",
+            "volume": 2.0,
+            "pitch": [
+              0.95,
+              1.0
+            ]
+          },
+          "hurt": {
+            "sound": "mob.majunga.hurt",
+            "volume": 1.4,
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "both:maip_egg": {
+        "events": {
+          "death": "",
+          "step": "",
+          "hurt": ""
+        },
+        "volume": 0.0
+      },
+      "both:thylacine": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.thyla.idle",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "death": {
+            "sound": "mob.thyla.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.thyla.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "both:sabertooth_salmon": {
+        "events": {
+          "flop": {
+            "pitch": 1.0,
+            "sound": "mob.fish.flop",
+            "volume": 1.0
+          },
+          "hurt": "mob.fish.hurt",
+          "hurt.in.water": "mob.fish.hurt",
+          "step": {
+            "pitch": 1.0,
+            "sound": "mob.fish.step",
+            "volume": 0.15
+          }
+        },
+        "pitch": [
+          0.8,
+          1.2
+        ],
+        "volume": 1.0
+      },
+      "both:stenonichus": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.steno.idle",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "death": {
+            "sound": "mob.steno.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.steno.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "both:stenonichus_egg": {
+        "events": {
+          "death": "",
+          "step": "",
+          "hurt": ""
+        },
+        "volume": 0.0
+      },
+      "boh:dunkleosteus": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.dunkleo.idle",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "death": {
+            "sound": "mob.dunkleo.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.dunkleo.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "boh:hutaraptor_egg": {
+        "events": {
+          "death": "",
+          "step": "",
+          "hurt": ""
+        },
+        "volume": 0.0
+      },
+      "boh:hutaraptor": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.raptor.idle",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "sleep": {
+            "sound": "mob.raptor.mimic",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "death": {
+            "sound": "mob.raptor.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.raptor.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "boh:slovenicus": {
+        "events": {
+          "flop": {
+            "pitch": 1.0,
+            "sound": "mob.fish.flop",
+            "volume": 1.0
+          },
+          "hurt": "mob.fish.hurt",
+          "hurt.in.water": "mob.fish.hurt",
+          "step": {
+            "pitch": 1.0,
+            "sound": "mob.fish.step",
+            "volume": 0.15
+          }
+        },
+        "pitch": [
+          0.8,
+          1.2
+        ],
+        "volume": 1.0
+      },
+      "boh:lambeosaurus": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.lambeo.idle",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "death": {
+            "sound": "mob.lambeo.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.lambeo.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "boh:lambeosaurus_egg": {
+        "events": {
+          "death": "",
+          "step": "",
+          "hurt": ""
+        },
+        "volume": 0.0
+      },
+      "both:gallimimus": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.gallimimus.idle",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "death": {
+            "sound": "mob.gallimimus.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.gallimimus.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          },
+          "attack": {
+            "sound": "mob.gallimimus.attack",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "both:gallimimus_egg": {
+        "events": {
+          "death": "",
+          "step": "",
+          "hurt": ""
+        },
+        "volume": 0.0
+      },
+      "both:dodo": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.dodo.idle",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "death": {
+            "sound": "mob.dodo.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.dodo.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "both:dodo_egg": {
+        "events": {
+          "death": "",
+          "step": "",
+          "hurt": ""
+        },
+        "volume": 0.0
+      },
+      "boh:thoracopterus": {
+        "volume": 0.4,
+        "pitch": [
+          0.9,
+          1.2
+        ],
+        "events": {
+          "ambient": "mob.fish.step",
+          "step": "mob.fish.step",
+          "hurt": "mob.fish.hurt",
+          "death": "mob.fish.hurt",
+          "splash": "random.splash"
+        }
+      },
+      "both:ichtyornis": {
+        "volume": 1.0,
+        "pitch": [
+          0.9,
+          1.1
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.micro.idle",
+            "volume": [
+              3.0,
+              5.0
+            ],
+            "pitch": [
+              0.8,
+              1.0
+            ]
+          },
+          "death": {
+            "sound": "mob.micro.death",
+            "volume": [
+              6.0,
+              8.0
+            ],
+            "pitch": [
+              0.7,
+              0.9
+            ]
+          },
+          "hurt": {
+            "sound": "mob.micro.hurt",
+            "volume": [
+              4.0,
+              6.0
+            ],
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "both:ichtyornis_egg": {
+        "events": {
+          "death": "",
+          "step": "",
+          "hurt": ""
+        },
+        "volume": 0.0
+      },
+      "boh:pebasiconcha": {
+        "volume": 1.0,
+        "pitch": [
+          0.8,
+          1.1
+        ],
+        "events": {
+          "step": {
+            "sound": "mob.slime.small",
+            "volume": 0.45,
+            "pitch": [
+              0.6,
+              0.9
+            ]
+          },
+          "ambient": {
+            "sound": "mob.slime.small",
+            "volume": 0.7,
+            "pitch": [
+              0.5,
+              0.8
+            ]
+          },
+          "hurt": {
+            "sound": "mob.slime.big",
+            "volume": 1.0,
+            "pitch": [
+              0.9,
+              1.2
+            ]
+          },
+          "death": {
+            "sound": "mob.slime.big",
+            "volume": 1.0,
+            "pitch": [
+              0.6,
+              0.8
+            ]
+          },
+          "attack": {
+            "sound": "mob.slime.attack",
+            "volume": 1.0,
+            "pitch": [
+              0.9,
+              1.1
+            ]
+          }
+        }
+      },
+      "boh:anurognathus": {
+        "volume": 1.0,
+        "pitch": [
+          0.95,
+          1.15
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.bat.idle",
+            "volume": 0.6,
+            "pitch": [
+              1.0,
+              1.3
+            ]
+          },
+          "hurt": {
+            "sound": "mob.bat.hurt",
+            "volume": 0.9,
+            "pitch": [
+              1.0,
+              1.3
+            ]
+          },
+          "death": {
+            "sound": "mob.bat.death",
+            "volume": 0.9,
+            "pitch": [
+              1.0,
+              1.3
+            ]
+          }
+        }
+      },
+      "both:gran_alca": {
+        "volume": 1.0,
+        "pitch": [
+          0.95,
+          1.05
+        ],
+        "events": {
+          "hurt": {
+            "sound": "mob.gran_alca.hurt",
+            "volume": 1.5
+          },
+          "death": {
+            "sound": "mob.gran_alca.death",
+            "volume": 2.0
+          }
+        }
+      },
+      "boh:sacabambaspis": {
+        "events": {
+          "flop": {
+            "pitch": 1.0,
+            "sound": "mob.fish.flop",
+            "volume": 1.0
+          },
+          "hurt": "mob.fish.hurt",
+          "hurt.in.water": "mob.fish.hurt",
+          "step": {
+            "pitch": 1.0,
+            "sound": "mob.fish.step",
+            "volume": 0.15
+          }
+        },
+        "pitch": [
+          0.8,
+          1.2
+        ],
+        "volume": 1.0
+      },
+      "both:postosuchus": {
+        "volume": 1.0,
+        "pitch": [
+          0.95,
+          1.05
+        ],
+        "events": {
+          "ambient": {
+            "sound": "mob.posto.idle",
+            "volume": 1.2,
+            "pitch": [
+              0.95,
+              1.05
+            ]
+          },
+          "death": {
+            "sound": "mob.posto.death",
+            "volume": 2.0,
+            "pitch": [
+              0.95,
+              1.05
+            ]
+          },
+          "hurt": {
+            "sound": "mob.posto.hurt",
+            "volume": 1.4,
+            "pitch": [
+              0.95,
+              1.05
+            ]
+          },
+          "step": ""
+        }
+      },
+      "both:postosuchus_egg": {
+        "events": {
+          "death": "",
+          "step": "",
+          "hurt": ""
+        },
+        "volume": 0.0
+      }
+    }
+  }
+}

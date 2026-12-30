@@ -1,0 +1,33 @@
+{
+	"format_version": "1.16.0",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "boh:tropical_skewers"
+		},
+		"tags": [
+ 			"crafting_table"
+		],
+		"pattern": [
+			"  F",
+			"PT ",
+  		"S  "
+		],
+		"key": {
+			"F": {
+				"item": "minecraft:salmon"
+			},
+			"T": {
+				"item": "minecraft:tropical_fish"
+			},
+			"P": {
+				"item": "minecraft:pufferfish"
+			},
+			"S": {
+				"item": "minecraft:stick"
+			}
+		},
+		"result": {
+			"item": "boh:raw_fish_skewers_with_tropical_fish"
+		}
+	}
+}

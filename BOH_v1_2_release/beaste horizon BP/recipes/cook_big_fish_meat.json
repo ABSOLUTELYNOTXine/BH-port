@@ -1,0 +1,18 @@
+{
+    "format_version": "1.12.50",
+    "minecraft:recipe_furnace": {
+        "description": {
+            "identifier": "both:cook_big_fish_meat"
+        },
+        "group": "foods",
+        "tags": [
+            "furnace",
+            "smoker",
+            "campfire",
+            "soul_campfire"
+        ],
+
+        "input": "both:raw_big_fish_meat",
+        "output": "both:cooked_big_fish_meat"
+    }
+}

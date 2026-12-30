@@ -1,0 +1,17 @@
+pack.name=Beasts Of The Horizon v1.2
+pack.description=Créditos | Creador: Frosty (Discord: dream_356) | Libro y código: Alexx587 | Diseñadores: whirldumby_26, arianorg
+
+## Mensajes de domesticación (scripts)
+boh.majunga.taming=Domesticando Majungasaurus: %1$s%%
+boh.majunga.crouch_hint=Agáchate para ganarte la confianza del Majungasaurus.
+boh.dunkleo.not_trusting=El Dunkleosteus aún no confía en ti. Inténtalo de nuevo.
+boh.dunkleo.tamed=¡Dunkleosteus domesticado!
+entity.both:gran_alca.name=Alca gigante
+item.spawn_egg.entity.both:gran_alca.name=Huevo generador de alca gigante
+
+entity.boh:sacabambaspis.name=Sacabambaspis
+item.spawn_egg.entity.boh:sacabambaspis.name=Huevo generador de Sacabambaspis
+entity.both:postosuchus.name=Postosuchus
+item.spawn_egg.entity.both:postosuchus.name=Huevo generador de Postosuchus
+item.both:postosuchus_egg=Huevo de Postosuchus
+entity.both:postosuchus_egg.name=Huevo de Postosuchus

@@ -1,0 +1,17 @@
+pack.name=Beasts Of The Horizon v1.2
+pack.description=제작진 | 제작자: Frosty (Discord: dream_356) | 책과 코드: Alexx587 | 디자이너: whirldumby_26, arianorg
+
+## Taming messages (scripts)
+boh.majunga.taming=Majungasaurus 길들이기: %1$s%%
+boh.majunga.crouch_hint=웅크려서 Majungasaurus의 신뢰를 얻으세요.
+boh.dunkleo.not_trusting=Dunkleosteus가 아직 당신을 신뢰하지 않습니다. 다시 시도하세요.
+boh.dunkleo.tamed=Dunkleosteus를 길들였습니다!
+entity.both:gran_alca.name=큰바다쇠오리
+item.spawn_egg.entity.both:gran_alca.name=큰바다쇠오리 생성 알
+
+entity.boh:sacabambaspis.name=Sacabambaspis
+item.spawn_egg.entity.boh:sacabambaspis.name=Sacabambaspis 생성 알
+entity.both:postosuchus.name=Postosuchus
+item.spawn_egg.entity.both:postosuchus.name=Postosuchus 생성 알
+item.both:postosuchus_egg=Postosuchus 알
+entity.both:postosuchus_egg.name=Postosuchus 알

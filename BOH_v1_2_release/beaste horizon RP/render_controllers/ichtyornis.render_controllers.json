@@ -1,0 +1,30 @@
+{
+  "format_version": "1.16.100",
+  "render_controllers": {
+    "controller.render.ichtyornis": {
+      "arrays": {
+        "textures": {
+          "Array.adult": [
+            "Texture.variant1",
+            "Texture.variant2",
+            "Texture.variant3"
+          ],
+          "Array.baby": [
+            "Texture.baby1",
+            "Texture.baby2",
+            "Texture.baby3"
+          ]
+        }
+      },
+      "geometry": "query.is_baby ? Geometry.baby : Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "query.is_baby ? Array.baby[query.variant] : Array.adult[query.variant]"
+      ]
+    }
+  }
+}

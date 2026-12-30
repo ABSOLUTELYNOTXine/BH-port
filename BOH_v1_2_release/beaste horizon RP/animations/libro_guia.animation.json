@@ -1,0 +1,88 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.libro_guia.mirar": {
+      "loop": true,
+      "bones": {
+        "giro": {
+          "rotation": [
+            0,
+            "query.rotation_to_camera(1) - query.body_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.libro_guia.inclinar": {
+      "loop": true,
+      "bones": {
+        "inclina": {
+          "rotation": [
+            -22,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.libro_guia.caer": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.8,
+      "bones": {
+        "caida": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -90,
+              0,
+              0
+            ],
+            "0.6": [
+              -80,
+              0,
+              0
+            ],
+            "0.8": [
+              -90,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.libro_guia.pasar": {
+      "animation_length": 0.25,
+      "bones": {
+        "caida": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "0.08": [
+              0.95,
+              0.97,
+              1
+            ],
+            "0.17": [
+              1.03,
+              1.02,
+              1
+            ],
+            "0.25": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+ "format_version": 2,
+ "metadata": {},
+ "header": {
+  "name": "Beasts Of The Horizon v1.2",
+  "description": "pack.description",
+  "min_engine_version": [
+   1,
+   21,
+   80
+  ],
+  "uuid": "5760f27f-b4e7-40c5-ad92-4a4598908871",
+  "version": [
+   1,
+   2,
+   0
+  ]
+ },
+ "modules": [
+  {
+   "description": "behavior",
+   "type": "script",
+   "uuid": "54d0ef19-6db8-41ea-8650-5853e6b6ef06",
+   "version": [
+    1,
+    0,
+    0
+   ],
+   "language": "javascript",
+   "entry": "scripts/main.js"
+  }
+ ],
+ "dependencies": [
+  {
+   "module_name": "@minecraft/server",
+   "version": "1.18.0"
+  },
+  {
+   "module_name": "@minecraft/server-ui",
+   "version": "1.2.0"
+  },
+  {
+   "uuid": "1d14d14f-5af1-40cf-a738-09b076ffe252",
+   "version": [
+    1,
+    2,
+    0
+   ]
+  }
+ ],
+ "subpacks": []
+}

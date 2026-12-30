@@ -1,0 +1,17 @@
+pack.name=Beasts Of The Horizon v1.2
+pack.description=Autorzy | Twórca: Frosty (Discord: dream_356) | Książka i kod: Alexx587 | Projektanci: whirldumby_26, arianorg
+
+## Taming messages (scripts)
+boh.majunga.taming=Oswajanie Majungasaurus: %1$s%%
+boh.majunga.crouch_hint=Kucnij, aby zdobyć zaufanie Majungasaurus.
+boh.dunkleo.not_trusting=Dunkleosteus jeszcze ci nie ufa. Spróbuj ponownie.
+boh.dunkleo.tamed=Dunkleosteus oswojony!
+entity.both:gran_alca.name=Alka olbrzymia
+item.spawn_egg.entity.both:gran_alca.name=Jajo przywołujące: Alka olbrzymia
+
+entity.boh:sacabambaspis.name=Sacabambaspis
+item.spawn_egg.entity.boh:sacabambaspis.name=Jajo przywołujące: Sacabambaspis
+entity.both:postosuchus.name=Postosuchus
+item.spawn_egg.entity.both:postosuchus.name=Jajo przywołujące: Postosuchus
+item.both:postosuchus_egg=Jajo: Postosuchus
+entity.both:postosuchus_egg.name=Jajo: Postosuchus

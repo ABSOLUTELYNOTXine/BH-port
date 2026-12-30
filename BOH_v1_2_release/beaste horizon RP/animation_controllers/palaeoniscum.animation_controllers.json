@@ -1,0 +1,62 @@
+{
+	"format_version": "1.19.0",
+	"animation_controllers": {
+		"controller.animation.palaeoniscum.main": {
+			"states": {
+				"default": {
+					"animations": ["idle"],
+					"transitions": [
+						{"swim": "query.is_moving"},
+						{"land": "!query.is_in_water"},
+						{"special_idle": "query.life_time > (variable.special_idle_cooldown ?? 0.0) && math.random(0, 100) < 0.2 && !query.is_digging && query.is_in_water"}
+					],
+					"blend_transition": 0.5
+				},
+				"special_idle": {
+					"animations": ["special_idle"],
+					"on_exit": ["variable.special_idle_cooldown = query.life_time + 60.0;"],
+					"transitions": [
+						{"land": "!query.is_in_water"},
+						{"default": "query.is_digging"},
+						{"default": "query.all_animations_finished && !query.is_moving"},
+						{"swim": "query.all_animations_finished && query.is_moving"}
+					],
+					"blend_transition": 0.5
+				},
+				"swim": {
+					"animations": ["swim"],
+					"transitions": [
+						{"default": "!query.is_moving"},
+						{"land": "!query.is_in_water"},
+						{"special_idle": "query.life_time > (variable.special_idle_cooldown ?? 0.0) && math.random(0, 100) < 0.2 && !query.is_digging && query.is_in_water"}
+					],
+					"blend_transition": 0.5
+				},
+				"land": {
+					"animations": ["land"],
+					"transitions": [
+						{"default": "query.is_in_water"},
+						{"swim": "query.is_moving && query.is_in_water"}
+					],
+					"blend_transition": 0.5
+				}
+			}
+		},
+		"controller.animation.palaeoniscum.attack": {
+			"states": {
+				"default": {
+					"transitions": [
+						{"attack": "query.is_delayed_attacking || variable.attack_time > 0"}
+					]
+				},
+				"attack": {
+					"animations": ["attack"],
+					"transitions": [
+						{"default": "query.all_animations_finished"}
+					],
+					"blend_transition": 0.05
+				}
+			}
+		}
+	}
+}

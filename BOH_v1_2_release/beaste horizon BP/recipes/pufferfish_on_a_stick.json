@@ -1,0 +1,26 @@
+{
+	"format_version": "1.16.0",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "boh:pufferfish_on_a_stick"
+		},
+		"tags": [
+ 			"crafting_table"
+		],
+		"pattern": [
+			"F ",
+			" P"
+		],
+		"key": {
+			"F": {
+				"item": "minecraft:fishing_rod"
+			},
+			"P": {
+				"item": "minecraft:pufferfish"
+			}
+		},
+		"result": {
+			"item": "boh:pufferfish_on_a_stick"
+		}
+	}
+}

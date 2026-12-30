@@ -1,0 +1,557 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.gran_alca.move": {
+      "initial_state": "idle",
+      "states": {
+        "sleep": {
+          "animations": [
+            "zzz",
+            "sleep"
+          ],
+          "transitions": [
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "roar": "!(q.property('both:alca_sleep')) && (q.property('both:alca_roar'))"
+            },
+            {
+              "dive": "q.property('both:alca_dive')"
+            },
+            {
+              "jump": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && (q.property('both:alca_jump'))"
+            },
+            {
+              "slide": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && (q.property('both:alca_slide'))"
+            },
+            {
+              "swim": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && ((v.alca_wet > 0.0))"
+            },
+            {
+              "walk": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0)) && (q.modified_move_speed > 0.05)"
+            },
+            {
+              "idle": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0)) && !(q.modified_move_speed > 0.05)"
+            }
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        },
+        "roar": {
+          "animations": [
+            "roar"
+          ],
+          "transitions": [
+            {
+              "sleep": "(q.property('both:alca_sleep'))"
+            },
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "dive": "q.property('both:alca_dive')"
+            },
+            {
+              "jump": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && (q.property('both:alca_jump'))"
+            },
+            {
+              "slide": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && (q.property('both:alca_slide'))"
+            },
+            {
+              "swim": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && ((v.alca_wet > 0.0))"
+            },
+            {
+              "walk": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0)) && (q.modified_move_speed > 0.05)"
+            },
+            {
+              "idle": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0)) && !(q.modified_move_speed > 0.05)"
+            }
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        },
+        "jump": {
+          "animations": [
+            "jump"
+          ],
+          "transitions": [
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "dive": "q.property('both:alca_dive')"
+            },
+            {
+              "land": "!q.property('both:alca_jump') && !q.property('both:alca_slide') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "sleep": "(q.property('both:alca_sleep'))"
+            },
+            {
+              "roar": "!(q.property('both:alca_sleep')) && (q.property('both:alca_roar'))"
+            },
+            {
+              "slide": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && (q.property('both:alca_slide'))"
+            },
+            {
+              "swim": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && ((v.alca_wet > 0.0))"
+            },
+            {
+              "walk": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0)) && (q.modified_move_speed > 0.05)"
+            },
+            {
+              "idle": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0)) && !(q.modified_move_speed > 0.05)"
+            }
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        },
+        "slide": {
+          "animations": [
+            "slide"
+          ],
+          "transitions": [
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "dive": "q.property('both:alca_dive')"
+            },
+            {
+              "land": "!q.property('both:alca_jump') && !q.property('both:alca_slide') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "sleep": "(q.property('both:alca_sleep'))"
+            },
+            {
+              "roar": "!(q.property('both:alca_sleep')) && (q.property('both:alca_roar'))"
+            },
+            {
+              "jump": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && (q.property('both:alca_jump'))"
+            },
+            {
+              "swim": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && ((v.alca_wet > 0.0))"
+            },
+            {
+              "walk": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0)) && (q.modified_move_speed > 0.05)"
+            },
+            {
+              "idle": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0)) && !(q.modified_move_speed > 0.05)"
+            }
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        },
+        "swim": {
+          "animations": [
+            "swim"
+          ],
+          "transitions": [
+            {
+              "sleep": "(q.property('both:alca_sleep'))"
+            },
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "roar": "!(q.property('both:alca_sleep')) && (q.property('both:alca_roar'))"
+            },
+            {
+              "dive": "q.property('both:alca_dive')"
+            },
+            {
+              "jump": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && (q.property('both:alca_jump'))"
+            },
+            {
+              "slide": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && (q.property('both:alca_slide'))"
+            },
+            {
+              "walk": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0)) && (q.modified_move_speed > 0.05)"
+            },
+            {
+              "idle": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0)) && !(q.modified_move_speed > 0.05)"
+            }
+          ],
+          "blend_transition": 0.35,
+          "blend_via_shortest_path": true
+        },
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "transitions": [
+            {
+              "sleep": "(q.property('both:alca_sleep'))"
+            },
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "roar": "!(q.property('both:alca_sleep')) && (q.property('both:alca_roar'))"
+            },
+            {
+              "dive": "q.property('both:alca_dive')"
+            },
+            {
+              "jump": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && (q.property('both:alca_jump'))"
+            },
+            {
+              "slide": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && (q.property('both:alca_slide'))"
+            },
+            {
+              "swim": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && ((v.alca_wet > 0.0))"
+            },
+            {
+              "idle": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0)) && (q.modified_move_speed < 0.03)"
+            }
+          ],
+          "blend_transition": 0.2,
+          "blend_via_shortest_path": true
+        },
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "transitions": [
+            {
+              "sleep": "(q.property('both:alca_sleep'))"
+            },
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "roar": "!(q.property('both:alca_sleep')) && (q.property('both:alca_roar'))"
+            },
+            {
+              "dive": "q.property('both:alca_dive')"
+            },
+            {
+              "jump": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && (q.property('both:alca_jump'))"
+            },
+            {
+              "slide": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && (q.property('both:alca_slide'))"
+            },
+            {
+              "swim": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && ((v.alca_wet > 0.0))"
+            },
+            {
+              "walk": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_roar')) && !(q.property('both:alca_jump')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0)) && (q.modified_move_speed > 0.1)"
+            }
+          ],
+          "blend_transition": 0.2,
+          "blend_via_shortest_path": true
+        },
+        "land": {
+          "animations": [
+            "land"
+          ],
+          "blend_transition": 0.1,
+          "transitions": [
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "dive": "q.property('both:alca_dive')"
+            },
+            {
+              "jump": "q.property('both:alca_jump')"
+            },
+            {
+              "slide": "q.property('both:alca_slide')"
+            },
+            {
+              "swim": "(v.alca_wet > 0.0)"
+            },
+            {
+              "idle": "q.all_animations_finished"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "sit": {
+          "animations": [
+            "sit"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "sleep": "q.property('both:alca_sleep')"
+            },
+            {
+              "dive": "q.property('both:alca_dive')"
+            },
+            {
+              "idle": "!(q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0))"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "dive": {
+          "animations": [
+            "dive"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "sleep": "q.property('both:alca_sleep')"
+            },
+            {
+              "roar": "q.property('both:alca_roar')"
+            },
+            {
+              "swim": "!q.property('both:alca_dive') && (v.alca_wet > 0.0)"
+            },
+            {
+              "land": "!q.property('both:alca_dive') && !q.property('both:alca_jump') && !(v.alca_wet > 0.0)"
+            }
+          ],
+          "blend_via_shortest_path": true
+        }
+      }
+    },
+    "controller.animation.gran_alca.baby_move": {
+      "initial_state": "idle",
+      "states": {
+        "sleep": {
+          "animations": [
+            "zzz",
+            "baby_sleep"
+          ],
+          "transitions": [
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "swim": "(v.alca_wet > 0.0)"
+            },
+            {
+              "slide": "!(q.property('both:alca_sleep')) && (q.property('both:alca_slide'))"
+            },
+            {
+              "run": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_slide')) && ((v.alca_wet > 0.0) || q.modified_move_speed > 0.6)"
+            },
+            {
+              "walk": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0) || q.modified_move_speed > 0.6) && (q.modified_move_speed > 0.05)"
+            },
+            {
+              "idle": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0) || q.modified_move_speed > 0.6) && !(q.modified_move_speed > 0.05)"
+            }
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        },
+        "slide": {
+          "animations": [
+            "baby_slide"
+          ],
+          "transitions": [
+            {
+              "sleep": "(q.property('both:alca_sleep'))"
+            },
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "swim": "(v.alca_wet > 0.0)"
+            },
+            {
+              "run": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_slide')) && ((v.alca_wet > 0.0) || q.modified_move_speed > 0.6)"
+            },
+            {
+              "walk": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0) || q.modified_move_speed > 0.6) && (q.modified_move_speed > 0.05)"
+            },
+            {
+              "idle": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0) || q.modified_move_speed > 0.6) && !(q.modified_move_speed > 0.05)"
+            }
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        },
+        "run": {
+          "animations": [
+            "baby_run"
+          ],
+          "transitions": [
+            {
+              "sleep": "(q.property('both:alca_sleep'))"
+            },
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "swim": "(v.alca_wet > 0.0)"
+            },
+            {
+              "slide": "!(q.property('both:alca_sleep')) && (q.property('both:alca_slide'))"
+            },
+            {
+              "walk": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0) || q.modified_move_speed > 0.6) && (q.modified_move_speed > 0.05)"
+            },
+            {
+              "idle": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0) || q.modified_move_speed > 0.6) && !(q.modified_move_speed > 0.05)"
+            }
+          ],
+          "blend_transition": 0.2,
+          "blend_via_shortest_path": true
+        },
+        "walk": {
+          "animations": [
+            "baby_walk"
+          ],
+          "transitions": [
+            {
+              "sleep": "(q.property('both:alca_sleep'))"
+            },
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "swim": "(v.alca_wet > 0.0)"
+            },
+            {
+              "slide": "!(q.property('both:alca_sleep')) && (q.property('both:alca_slide'))"
+            },
+            {
+              "run": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_slide')) && ((v.alca_wet > 0.0) || q.modified_move_speed > 0.6)"
+            },
+            {
+              "idle": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0) || q.modified_move_speed > 0.6) && (q.modified_move_speed < 0.03)"
+            }
+          ],
+          "blend_transition": 0.2,
+          "blend_via_shortest_path": true
+        },
+        "idle": {
+          "animations": [
+            "baby_idle"
+          ],
+          "transitions": [
+            {
+              "sleep": "(q.property('both:alca_sleep'))"
+            },
+            {
+              "sit": "q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0)"
+            },
+            {
+              "swim": "(v.alca_wet > 0.0)"
+            },
+            {
+              "slide": "!(q.property('both:alca_sleep')) && (q.property('both:alca_slide'))"
+            },
+            {
+              "run": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_slide')) && ((v.alca_wet > 0.0) || q.modified_move_speed > 0.6)"
+            },
+            {
+              "walk": "!(q.property('both:alca_sleep')) && !(q.property('both:alca_slide')) && !((v.alca_wet > 0.0) || q.modified_move_speed > 0.6) && (q.modified_move_speed > 0.1)"
+            }
+          ],
+          "blend_transition": 0.2,
+          "blend_via_shortest_path": true
+        },
+        "sit": {
+          "animations": [
+            "baby_sit"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "sleep": "q.property('both:alca_sleep')"
+            },
+            {
+              "swim": "(v.alca_wet > 0.0)"
+            },
+            {
+              "idle": "!(q.property('both:alca_sit') && !q.property('both:alca_sleep') && !(v.alca_wet > 0.0))"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "swim": {
+          "animations": [
+            "baby_swim"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "sleep": "q.property('both:alca_sleep')"
+            },
+            {
+              "sleep": "q.property('both:alca_sleep')"
+            },
+            {
+              "idle": "!((v.alca_wet > 0.0))"
+            }
+          ],
+          "blend_via_shortest_path": true
+        }
+      }
+    },
+    "controller.animation.gran_alca.eat": {
+      "initial_state": "none",
+      "states": {
+        "none": {
+          "transitions": [
+            {
+              "eat": "q.property('both:alca_eating')"
+            }
+          ]
+        },
+        "eat": {
+          "animations": [
+            "eat"
+          ],
+          "transitions": [
+            {
+              "none": "!q.property('both:alca_eating')"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.gran_alca.baby_eat": {
+      "initial_state": "none",
+      "states": {
+        "none": {
+          "transitions": [
+            {
+              "eat": "q.property('both:alca_eating')"
+            }
+          ]
+        },
+        "eat": {
+          "animations": [
+            "baby_eat"
+          ],
+          "transitions": [
+            {
+              "none": "!q.property('both:alca_eating')"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.gran_alca.attack": {
+      "initial_state": "none",
+      "states": {
+        "none": {
+          "transitions": [
+            {
+              "attack": "v.attack_time > 0.0"
+            }
+          ]
+        },
+        "attack": {
+          "animations": [
+            "attack"
+          ],
+          "transitions": [
+            {
+              "none": "q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

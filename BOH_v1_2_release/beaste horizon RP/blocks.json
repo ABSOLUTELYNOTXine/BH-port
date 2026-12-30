@@ -1,0 +1,57 @@
+{
+  "format_version": "1.21.0",
+  "both:golden_puya_alpestris": {
+    "sound": "grass"
+  },
+  "both:golden_puya_alpestris_trunk": {
+    "sound": "grass"
+  },
+  "both:golden_puya_alpestris_base": {
+    "sound": "grass"
+  },
+  "both:puya_alpestris": {
+    "sound": "grass"
+  },
+  "both:puya_alpestris_trunk": {
+    "sound": "grass"
+  },
+  "both:puya_alpestris_base": {
+    "sound": "grass"
+  },
+  "both:cattail_top": {
+    "sound": "grass"
+  },
+  "both:cattail_bottom": {
+    "sound": "grass"
+  },
+  "boh:baluar_egg": {
+    "sound": "turtle_egg"
+  },
+  "boh:leefructus_lapis": {
+    "sound": "grass"
+  },
+  "boh:leefructus_amber": {
+    "sound": "grass"
+  },
+  "boh:leefructus_opal": {
+    "sound": "grass"
+  },
+  "boh:leefructus_amethyst": {
+    "sound": "grass"
+  },
+  "boh:leefructus_ruby": {
+    "sound": "grass"
+  },
+  "boh:archelon_egg": {
+    "sound": "turtle_egg"
+  },
+  "boh:slime_trail": {
+    "sound": "slime"
+  },
+  "boh:pebasiconcha_eggs": {
+    "sound": "turtle_egg"
+  },
+  "boh:puya_alpestris_giant": {
+    "sound": "grass"
+  }
+}

@@ -1,0 +1,589 @@
+{
+  "format_version": "1.20.20",
+  "sound_definitions": {
+    "mob.huehue.step": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/huehue/step1",
+        "sounds/mob/huehue/step2",
+        "sounds/mob/huehue/step3",
+        "sounds/mob/huehue/step4"
+      ]
+    },
+    "mob.huehue.idle": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/huehue/idle1",
+        "sounds/mob/huehue/idle2",
+        "sounds/mob/huehue/idle3",
+        "sounds/mob/huehue/idle4"
+      ]
+    },
+    "mob.huehue.hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/huehue/hurt1",
+        "sounds/mob/huehue/hurt2",
+        "sounds/mob/huehue/hurt3",
+        "sounds/mob/huehue/hurt4"
+      ]
+    },
+    "mob.huehue.roar": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/huehue/roar"
+      ]
+    },
+    "mob.huehue.death": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/huehue/death"
+      ]
+    },
+    "mob.huehue.stomp": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/huehue/stomp"
+      ]
+    },
+    "mob.huehue.extra": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/huehue/extra"
+      ]
+    },
+    "mob.micro.idle": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/micro/idle1",
+        "sounds/mob/micro/idle2",
+        "sounds/mob/micro/idle3",
+        "sounds/mob/micro/idle4"
+      ]
+    },
+    "mob.micro.hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/micro/hurt1",
+        "sounds/mob/micro/hurt2",
+        "sounds/mob/micro/hurt3",
+        "sounds/mob/micro/hurt4"
+      ]
+    },
+    "mob.micro.roar": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/micro/roar"
+      ]
+    },
+    "mob.micro.death": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/micro/death"
+      ]
+    },
+    "mob.micro.flap": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/micro/flap1",
+        "sounds/mob/micro/flap2",
+        "sounds/mob/micro/flap3",
+        "sounds/mob/micro/flap4"
+      ]
+    },
+    "mob.micro.sing": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/micro/sing"
+      ]
+    },
+    "mob.maip.fall": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/maip/fall"
+      ]
+    },
+    "mob.maip.bonk": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/maip/bonk"
+      ]
+    },
+    "mob.maip.idle": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/maip/idle1",
+        "sounds/mob/maip/idle2",
+        "sounds/mob/maip/idle3",
+        "sounds/mob/maip/idle4"
+      ]
+    },
+    "mob.maip.hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/maip/hurt1",
+        "sounds/mob/maip/hurt2",
+        "sounds/mob/maip/hurt3",
+        "sounds/mob/maip/hurt4"
+      ]
+    },
+    "mob.maip.roar": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/maip/roar"
+      ]
+    },
+    "mob.maip.death": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/maip/death"
+      ]
+    },
+    "mob.maip.attack": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/maip/attack"
+      ]
+    },
+    "mob.thyla.idle": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/thyla/idle1",
+        "sounds/mob/thyla/idle2",
+        "sounds/mob/thyla/idle3",
+        "sounds/mob/thyla/idle4"
+      ]
+    },
+    "mob.thyla.hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/thyla/hurt1",
+        "sounds/mob/thyla/hurt2",
+        "sounds/mob/thyla/hurt3",
+        "sounds/mob/thyla/hurt4"
+      ]
+    },
+    "mob.thyla.roar": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/thyla/roar"
+      ]
+    },
+    "mob.thyla.death": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/thyla/death"
+      ]
+    },
+    "mob.thyla.attack": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/thyla/attack"
+      ]
+    },
+    "mob.saber.attack": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/saber/attack"
+      ]
+    },
+    "mob.steno.step": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/steno/step1",
+        "sounds/mob/steno/step2",
+        "sounds/mob/steno/step3",
+        "sounds/mob/steno/step4"
+      ]
+    },
+    "mob.steno.idle": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/steno/idle1",
+        "sounds/mob/steno/idle2",
+        "sounds/mob/steno/idle3",
+        "sounds/mob/steno/idle4"
+      ]
+    },
+    "mob.steno.hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/steno/hurt1",
+        "sounds/mob/steno/hurt2",
+        "sounds/mob/steno/hurt3",
+        "sounds/mob/steno/hurt4"
+      ]
+    },
+    "mob.steno.roar": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/steno/roar"
+      ]
+    },
+    "mob.steno.death": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/steno/death"
+      ]
+    },
+    "mob.steno.attack": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/steno/attack"
+      ]
+    },
+    "item.pop": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/items/pop"
+        }
+      ]
+    },
+    "mob.dunkleo.idle": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/dunkleo/idle1",
+        "sounds/mob/dunkleo/idle2",
+        "sounds/mob/dunkleo/idle3"
+      ]
+    },
+    "mob.dunkleo.hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/dunkleo/hurt1",
+        "sounds/mob/dunkleo/hurt2"
+      ]
+    },
+    "mob.dunkleo.attack": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/dunkleo/attack"
+      ]
+    },
+    "mob.dunkleo.death": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/dunkleo/death"
+      ]
+    },
+    "mob.raptor.mimic": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/chicken/say1",
+        "sounds/mob/cow/hurt3",
+        "sounds/mob/creeper/say4",
+        "sounds/mob/irongolem/hit4",
+        "sounds/mob/wandering_trader/hurt1",
+        "sounds/mob/warden/roar_4",
+        "sounds/mob/sheep/say1",
+        "sounds/mob/random/explode1",
+        "sounds/mob/liquid/splash2"
+      ]
+    },
+    "mob.raptor.pounce": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/raptor/pounce"
+      ]
+    },
+    "mob.raptor.idle": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/raptor/idle1",
+        "sounds/mob/raptor/idle2",
+        "sounds/mob/raptor/idle3",
+        "sounds/mob/raptor/idle4"
+      ]
+    },
+    "mob.raptor.hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/raptor/hurt1",
+        "sounds/mob/raptor/hurt2",
+        "sounds/mob/raptor/hurt3",
+        "sounds/mob/raptor/hurt4"
+      ]
+    },
+    "mob.raptor.roar": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/raptor/roar"
+      ]
+    },
+    "mob.raptor.death": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/raptor/death"
+      ]
+    },
+    "mob.raptor.attack": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/raptor/attack"
+      ]
+    },
+    "mob.lambeo.headbutt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/lambeo/headbutt"
+      ]
+    },
+    "mob.lambeo.step": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/lambeo/step1",
+        "sounds/mob/lambeo/step2",
+        "sounds/mob/lambeo/step3",
+        "sounds/mob/lambeo/step4"
+      ]
+    },
+    "mob.lambeo.idle": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/lambeo/idle1",
+        "sounds/mob/lambeo/idle2",
+        "sounds/mob/lambeo/idle3",
+        "sounds/mob/lambeo/idle4"
+      ]
+    },
+    "mob.lambeo.hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/lambeo/hurt1",
+        "sounds/mob/lambeo/hurt2",
+        "sounds/mob/lambeo/hurt3",
+        "sounds/mob/lambeo/hurt4"
+      ]
+    },
+    "mob.lambeo.scream": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/lambeo/scream"
+      ]
+    },
+    "mob.lambeo.death": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/lambeo/death"
+      ]
+    },
+    "mob.lambeo.hand_swipe": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/lambeo/hand_swipe"
+      ]
+    },
+    "mob.dunelo.step": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/dunelo/step1",
+        "sounds/mob/dunelo/step2",
+        "sounds/mob/dunelo/step3",
+        "sounds/mob/dunelo/step4"
+      ]
+    },
+    "mob.gallimimus.idle": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/galli/ostrich_idle1",
+        "sounds/mob/galli/ostrich_idle2",
+        "sounds/mob/galli/ostrich_idle3"
+      ]
+    },
+    "mob.gallimimus.hurt": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/galli/ostrich_hurt1"
+      ]
+    },
+    "mob.gallimimus.death": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/galli/ostrich_death1"
+      ]
+    },
+    "mob.gallimimus.attack": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/galli/ostrich_attack1"
+      ]
+    },
+    "mob.gallimimus.roar": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/galli/ostrich_call1"
+      ]
+    },
+    "mob.dodo.idle": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/dodo/idle/sound1",
+        "sounds/mob/dodo/idle/sound2",
+        "sounds/mob/dodo/idle/sound3",
+        "sounds/mob/dodo/idle/sound4",
+        "sounds/mob/dodo/idle/sound5",
+        "sounds/mob/dodo/idle/sound6",
+        "sounds/mob/dodo/idle/sound7",
+        "sounds/mob/dodo/idle/sound8",
+        "sounds/mob/dodo/idle/sound9"
+      ]
+    },
+    "mob.dodo.hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/dodo/hurt/sound1",
+        "sounds/mob/dodo/hurt/sound2",
+        "sounds/mob/dodo/hurt/sound3",
+        "sounds/mob/dodo/hurt/sound4",
+        "sounds/mob/dodo/hurt/sound5"
+      ]
+    },
+    "mob.dodo.death": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/dodo/death/sound1",
+        "sounds/mob/dodo/death/sound2",
+        "sounds/mob/dodo/death/sound3",
+        "sounds/mob/dodo/death/sound4"
+      ]
+    },
+    "mob.dodo.eat": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/dodo/eat/sound1",
+        "sounds/mob/dodo/eat/sound2",
+        "sounds/mob/dodo/eat/sound3"
+      ]
+    },
+    "mob.majunga.idle": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/majunga/idle1",
+        "sounds/mob/majunga/idle2",
+        "sounds/mob/majunga/idle3"
+      ]
+    },
+    "mob.majunga.roar": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/majunga/roar1"
+      ]
+    },
+    "mob.majunga.hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/majunga/hurt1",
+        "sounds/mob/majunga/hurt2",
+        "sounds/mob/majunga/hurt3"
+      ]
+    },
+    "mob.majunga.attack": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/majunga/attack1",
+        "sounds/mob/majunga/attack2"
+      ]
+    },
+    "mob.majunga.death": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/majunga/death"
+      ]
+    },
+    "mob.majunga.step": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/majunga/step1",
+        "sounds/mob/majunga/step2",
+        "sounds/mob/majunga/step3"
+      ]
+    },
+    "mob.gran_alca.idle": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/gran_alca/idle1",
+        "sounds/mob/gran_alca/idle2",
+        "sounds/mob/gran_alca/idle3",
+        "sounds/mob/gran_alca/idle4"
+      ]
+    },
+    "mob.gran_alca.hurt": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/gran_alca/hurt1",
+        "sounds/mob/gran_alca/hurt2",
+        "sounds/mob/gran_alca/hurt3",
+        "sounds/mob/gran_alca/hurt4"
+      ]
+    },
+    "mob.gran_alca.attack": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/gran_alca/attack1",
+        "sounds/mob/gran_alca/attack2"
+      ]
+    },
+    "mob.gran_alca.roar": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/gran_alca/roar1"
+      ]
+    },
+    "mob.gran_alca.death": {
+      "category": "neutral",
+      "sounds": [
+        "sounds/mob/gran_alca/death1"
+      ]
+    },
+    "mob.posto.idle": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/postosuchus/idle"
+      ]
+    },
+    "mob.posto.roar": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/postosuchus/roar"
+      ],
+      "max_distance": 64
+    },
+    "mob.posto.hurt": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/postosuchus/hurt"
+      ]
+    },
+    "mob.posto.attack": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/postosuchus/attack"
+      ]
+    },
+    "mob.posto.death": {
+      "category": "hostile",
+      "sounds": [
+        "sounds/mob/postosuchus/death"
+      ]
+    },
+    "mob.posto.step": {
+      "category": "hostile",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/mob/postosuchus/step1",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/mob/postosuchus/step2",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/mob/postosuchus/step3",
+          "volume": 0.7
+        }
+      ]
+    }
+  }
+}

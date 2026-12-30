@@ -1,0 +1,27 @@
+{
+	"format_version": "1.20.80",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "both:huehue_bone_meal"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"ingredients": [
+			{
+				"item": "both:huehuecanauhtlus_hoof"
+			}
+		],
+		"result": [
+			{
+				"item": "minecraft:bone_meal",
+				"count": 4
+			}
+		],
+		"unlock": [
+			{
+				"item": "both:huehuecanauhtlus_hoof"
+			}
+		]
+	}
+}

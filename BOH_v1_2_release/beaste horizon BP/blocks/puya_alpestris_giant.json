@@ -1,0 +1,377 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:block": {
+    "description": {
+      "identifier": "boh:puya_alpestris_giant",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "boh:part": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.boh.puya_giant_0",
+      "minecraft:material_instances": {
+        "green": {
+          "texture": "puya_giant_green",
+          "render_method": "alpha_test",
+          "face_dimming": true,
+          "ambient_occlusion": false,
+          "tint_method": "grass"
+        },
+        "detail": {
+          "texture": "puya_giant_detail",
+          "render_method": "alpha_test",
+          "face_dimming": true,
+          "ambient_occlusion": false
+        },
+        "*": {
+          "texture": "puya_giant_green",
+          "render_method": "alpha_test",
+          "face_dimming": true,
+          "ambient_occlusion": false,
+          "tint_method": "grass"
+        },
+        "mark": {
+          "texture": "puya_giant_mark",
+          "render_method": "alpha_test",
+          "face_dimming": true,
+          "ambient_occlusion": false,
+          "tint_method": "grass"
+        }
+      },
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "block_filter": [
+              "minecraft:grass_block",
+              "minecraft:dirt",
+              "minecraft:coarse_dirt",
+              "minecraft:podzol",
+              "minecraft:dirt_with_roots",
+              "minecraft:moss_block",
+              "minecraft:mud",
+              "minecraft:sand",
+              "minecraft:red_sand"
+            ],
+            "allowed_faces": [
+              "up"
+            ]
+          }
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.4
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#5c7217",
+      "minecraft:destruction_particles": {
+        "texture": "puya_giant_green",
+        "tint_method": "grass"
+      },
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:loot": "loot_tables/blocks/puya_giant.json"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('boh:part') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.boh.puya_giant_0",
+          "minecraft:selection_box": {
+            "origin": [
+              -3,
+              0,
+              -3
+            ],
+            "size": [
+              6,
+              16,
+              6
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -3,
+              0,
+              -3
+            ],
+            "size": [
+              6,
+              16,
+              6
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('boh:part') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.boh.puya_giant_1",
+          "minecraft:selection_box": {
+            "origin": [
+              -3,
+              0,
+              -3
+            ],
+            "size": [
+              6,
+              16,
+              6
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -3,
+              0,
+              -3
+            ],
+            "size": [
+              6,
+              16,
+              6
+            ]
+          },
+          "minecraft:loot": "loot_tables/empty.json",
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "block_filter": [
+                  "boh:puya_alpestris_giant"
+                ],
+                "allowed_faces": [
+                  "up"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('boh:part') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.boh.puya_giant_2",
+          "minecraft:selection_box": {
+            "origin": [
+              -3,
+              0,
+              -3
+            ],
+            "size": [
+              6,
+              16,
+              6
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -3,
+              0,
+              -3
+            ],
+            "size": [
+              6,
+              16,
+              6
+            ]
+          },
+          "minecraft:loot": "loot_tables/empty.json",
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "block_filter": [
+                  "boh:puya_alpestris_giant"
+                ],
+                "allowed_faces": [
+                  "up"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('boh:part') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.boh.puya_giant_3",
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          },
+          "minecraft:loot": "loot_tables/empty.json",
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "block_filter": [
+                  "boh:puya_alpestris_giant"
+                ],
+                "allowed_faces": [
+                  "up"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('boh:part') == 4",
+        "components": {
+          "minecraft:geometry": "geometry.boh.puya_giant_4",
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          },
+          "minecraft:loot": "loot_tables/empty.json",
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "block_filter": [
+                  "boh:puya_alpestris_giant"
+                ],
+                "allowed_faces": [
+                  "up"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('boh:part') == 5",
+        "components": {
+          "minecraft:geometry": "geometry.boh.puya_giant_5",
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          },
+          "minecraft:loot": "loot_tables/empty.json",
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "block_filter": [
+                  "boh:puya_alpestris_giant"
+                ],
+                "allowed_faces": [
+                  "up"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('boh:part') == 6",
+        "components": {
+          "minecraft:geometry": "geometry.boh.puya_giant_6",
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
+          },
+          "minecraft:loot": "loot_tables/empty.json",
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "block_filter": [
+                  "boh:puya_alpestris_giant"
+                ],
+                "allowed_faces": [
+                  "up"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

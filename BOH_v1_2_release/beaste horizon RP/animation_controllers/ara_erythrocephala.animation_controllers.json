@@ -1,0 +1,125 @@
+{
+	"format_version": "1.19.0",
+	"animation_controllers": {
+		"controller.animation.ara_erythrocephala.move": {
+			"states": {
+				"default": {
+					"animations": [
+						{"move": "!query.is_baby"},
+						{"move_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"shooted": "q.property('both:is_missile')"},
+						{"fly": "!query.is_on_ground && !query.is_in_water && !query.is_riding"},
+						{"sit": "query.is_sitting || query.is_riding"},
+						{"Idle": "query.ground_speed < 0.3 && !query.is_riding"},
+						{"swim": "query.is_in_water && !query.is_riding"}
+					],
+					"blend_transition": 0.2
+				},
+				"Idle": {
+					"animations": [
+						{"idle": "!query.is_baby"},
+						{"idle_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"shooted": "q.property('both:is_missile')"},
+						{"fly": "!query.is_on_ground && !query.is_in_water && !query.is_riding"},
+						{"sit": "query.is_sitting || query.is_riding"},
+						{"sleep": "query.is_sleeping && !query.is_riding"},
+						{"default": "query.ground_speed > 0.3 && !query.is_riding"},
+						{"swim": "query.is_in_water && !query.is_riding"}
+					],
+					"blend_transition": 0.2
+				},
+				"sleep": {
+					"animations": ["zzz", 
+						{"sleep": "!query.is_baby"},
+						{"sleep_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"shooted": "q.property('both:is_missile')"},
+						{"fly": "!query.is_on_ground && !query.is_in_water"},
+						{"Idle": "!query.is_sleeping"}
+					],
+					"blend_transition": 0.2
+				},
+				"sit": {
+					"animations": [
+						{"sit": "!query.is_baby"},
+						{"sit_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"shooted": "q.property('both:is_missile')"},
+						{"Idle": "!query.is_sitting && !query.is_riding"}
+					],
+					"blend_transition": 0.2
+				},
+				"swim": {
+					"animations": [
+						{"swim": "!query.is_baby"},
+						{"swim_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"shooted": "q.property('both:is_missile')"},
+						{"sit": "query.is_sitting || query.is_riding"},
+						{"Idle": "!query.is_in_water"}
+					],
+					"blend_transition": 0.2
+				},
+				"fly": {
+					"animations": [
+						{"fly": "!query.is_baby"},
+						{"fly_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"shooted": "q.property('both:is_missile')"},
+						{"sit": "query.is_riding"},
+						{"Idle": "query.is_on_ground || query.is_in_water"}
+					],
+					"blend_transition": 0.2
+				},
+				"shooted": {
+					"animations": ["shooted"],
+					"sound_effects": [
+						{"effect": "shooted"}
+					],
+					"transitions": [
+						{"default": "!q.property('both:is_missile')"}
+					],
+					"blend_transition": 0.2
+				}
+			}
+		},
+		"controller.animation.ara_erythrocephala.eat": {
+			"states": {
+				"default": {
+					"transitions": [
+						{"eat": "query.is_eating"}
+					],
+					"blend_transition": 0.5
+				},
+				"eat": {
+					"animations": [
+						{"eat": "!query.is_baby"},
+						{"eat_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"default": "!query.is_eating"}
+					],
+					"blend_transition": 0.5
+				}
+			}
+		},
+		"controller.animation.ara_erythrocephala.look": {
+			"states": {
+				"default": {
+					"animations": [
+						{"look_at_target": "!query.is_baby"},
+						{"look_at_target_baby": "query.is_baby"}
+					]
+				}
+			}
+		}
+	}
+}

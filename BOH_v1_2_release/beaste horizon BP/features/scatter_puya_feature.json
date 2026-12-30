@@ -1,0 +1,32 @@
+{
+	"format_version": "1.13.0",
+	"minecraft:scatter_feature": {
+		"description": {
+			"identifier": "both:scatter_puya_feature"
+		},
+		"iterations": "math.random_integer(2, 4)",
+		"x": {
+			"distribution": "gaussian",
+			"extent": [
+				-5,
+				5
+			]
+		},
+		"y": {
+			"distribution": "gaussian",
+			"extent": [
+				-1,
+				1
+			]
+		},
+		"z": {
+			"distribution": "gaussian",
+			"extent": [
+				-5,
+				5
+			]
+		},
+		"coordinate_eval_order": "zyx",
+		"places_feature": "both:puya_snap_surface_feature"
+	}
+}

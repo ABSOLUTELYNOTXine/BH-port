@@ -1,0 +1,1430 @@
+{
+ "format_version": "1.8.0",
+ "render_controllers": {
+  "controller.render.guia_m0": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t0_0",
+      "Texture.t0_1",
+      "Texture.t0_2",
+      "Texture.t0_3"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b0 : Geometry.g0",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m1": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t1_0",
+      "Texture.t1_1",
+      "Texture.t1_2",
+      "Texture.t1_3",
+      "Texture.t1_4",
+      "Texture.t1_5"
+     ]
+    }
+   },
+   "geometry": "Geometry.g1",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m2": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t2_0",
+      "Texture.t2_1",
+      "Texture.t2_2",
+      "Texture.t2_3",
+      "Texture.t2_4",
+      "Texture.t2_5",
+      "Texture.t2_6",
+      "Texture.t2_7",
+      "Texture.t2_8",
+      "Texture.t2_9"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b2 : Geometry.g2",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m3": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t3_0",
+      "Texture.t3_1",
+      "Texture.t3_2",
+      "Texture.t3_3"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b3 : Geometry.g3",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m4": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t4_0",
+      "Texture.t4_1",
+      "Texture.t4_2",
+      "Texture.t4_3",
+      "Texture.t4_4",
+      "Texture.t4_5"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b4 : Geometry.g4",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m5": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t5_0",
+      "Texture.t5_1",
+      "Texture.t5_2",
+      "Texture.t5_3",
+      "Texture.t5_4",
+      "Texture.t5_5"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b5 : Geometry.g5",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m6": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t6_0",
+      "Texture.t6_1",
+      "Texture.t6_2",
+      "Texture.t6_3",
+      "Texture.t6_4",
+      "Texture.t6_5",
+      "Texture.t6_6",
+      "Texture.t6_7",
+      "Texture.t6_8",
+      "Texture.t6_9",
+      "Texture.t6_10",
+      "Texture.t6_11",
+      "Texture.t6_12",
+      "Texture.t6_13",
+      "Texture.t6_14",
+      "Texture.t6_15",
+      "Texture.t6_16",
+      "Texture.t6_17"
+     ]
+    }
+   },
+   "geometry": "Geometry.g6",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m7": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t7_0",
+      "Texture.t7_1",
+      "Texture.t7_2",
+      "Texture.t7_3",
+      "Texture.t7_4",
+      "Texture.t7_5"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b7 : Geometry.g7",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m8": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t8_0",
+      "Texture.t8_1",
+      "Texture.t8_2",
+      "Texture.t8_3"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b8 : Geometry.g8",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m9": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t9_0",
+      "Texture.t9_1",
+      "Texture.t9_2",
+      "Texture.t9_3",
+      "Texture.t9_4",
+      "Texture.t9_5",
+      "Texture.t9_6",
+      "Texture.t9_7"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b9 : Geometry.g9",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m10": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t10_0",
+      "Texture.t10_1",
+      "Texture.t10_2",
+      "Texture.t10_3",
+      "Texture.t10_4",
+      "Texture.t10_5",
+      "Texture.t10_6",
+      "Texture.t10_7"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b10 : Geometry.g10",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m11": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t11_0",
+      "Texture.t11_1",
+      "Texture.t11_2",
+      "Texture.t11_3",
+      "Texture.t11_4",
+      "Texture.t11_5",
+      "Texture.t11_6",
+      "Texture.t11_7",
+      "Texture.t11_8",
+      "Texture.t11_9"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b11 : Geometry.g11",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m12": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t12_0",
+      "Texture.t12_1",
+      "Texture.t12_2",
+      "Texture.t12_3",
+      "Texture.t12_4",
+      "Texture.t12_5"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b12 : Geometry.g12",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m13": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t13_0",
+      "Texture.t13_1",
+      "Texture.t13_2",
+      "Texture.t13_3",
+      "Texture.t13_4",
+      "Texture.t13_5"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b13 : Geometry.g13",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m14": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t14_0",
+      "Texture.t14_1",
+      "Texture.t14_2",
+      "Texture.t14_3",
+      "Texture.t14_4",
+      "Texture.t14_5"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b14 : Geometry.g14",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m15": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t15_0",
+      "Texture.t15_1"
+     ]
+    }
+   },
+   "geometry": "Geometry.g15",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m16": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t16_0",
+      "Texture.t16_1",
+      "Texture.t16_2",
+      "Texture.t16_3",
+      "Texture.t16_4",
+      "Texture.t16_5",
+      "Texture.t16_6",
+      "Texture.t16_7"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b16 : Geometry.g16",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m17": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t17_0",
+      "Texture.t17_1",
+      "Texture.t17_2",
+      "Texture.t17_3",
+      "Texture.t17_4",
+      "Texture.t17_5",
+      "Texture.t17_6",
+      "Texture.t17_7",
+      "Texture.t17_8",
+      "Texture.t17_9"
+     ]
+    }
+   },
+   "geometry": "Geometry.g17",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m18": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t18_0",
+      "Texture.t18_1",
+      "Texture.t18_2",
+      "Texture.t18_3",
+      "Texture.t18_4",
+      "Texture.t18_5"
+     ]
+    }
+   },
+   "geometry": "Geometry.g18",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m19": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t19_0",
+      "Texture.t19_1",
+      "Texture.t19_2",
+      "Texture.t19_3",
+      "Texture.t19_4",
+      "Texture.t19_5"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b19 : Geometry.g19",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m20": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t20_0",
+      "Texture.t20_1",
+      "Texture.t20_2",
+      "Texture.t20_3",
+      "Texture.t20_4",
+      "Texture.t20_5"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b20 : Geometry.g20",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m21": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t21_0",
+      "Texture.t21_1",
+      "Texture.t21_2"
+     ]
+    }
+   },
+   "geometry": "Geometry.g21",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m22": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t22_0",
+      "Texture.t22_1",
+      "Texture.t22_2",
+      "Texture.t22_3",
+      "Texture.t22_4",
+      "Texture.t22_5",
+      "Texture.t22_6",
+      "Texture.t22_7",
+      "Texture.t22_8",
+      "Texture.t22_9",
+      "Texture.t22_10",
+      "Texture.t22_11"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b22 : Geometry.g22",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m23": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t23_0",
+      "Texture.t23_1",
+      "Texture.t23_2",
+      "Texture.t23_3",
+      "Texture.t23_4",
+      "Texture.t23_5",
+      "Texture.t23_6",
+      "Texture.t23_7",
+      "Texture.t23_8",
+      "Texture.t23_9",
+      "Texture.t23_10",
+      "Texture.t23_11",
+      "Texture.t23_12",
+      "Texture.t23_13"
+     ]
+    }
+   },
+   "geometry": "Geometry.g23",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m24": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t24_0",
+      "Texture.t24_1",
+      "Texture.t24_2",
+      "Texture.t24_3",
+      "Texture.t24_4",
+      "Texture.t24_5"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b24 : Geometry.g24",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m25_base": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t25_base0",
+      "Texture.t25_base1",
+      "Texture.t25_base2",
+      "Texture.t25_base3",
+      "Texture.t25_base4",
+      "Texture.t25_base5",
+      "Texture.t25_base6",
+      "Texture.t25_base7",
+      "Texture.t25_base8",
+      "Texture.t25_base9",
+      "Texture.t25_base10"
+     ]
+    }
+   },
+   "geometry": "Geometry.g25",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m25_eyes": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t25_eyes0",
+      "Texture.t25_eyes1",
+      "Texture.t25_eyes2",
+      "Texture.t25_eyes3",
+      "Texture.t25_eyes4",
+      "Texture.t25_eyes5",
+      "Texture.t25_eyes6",
+      "Texture.t25_eyes7",
+      "Texture.t25_eyes8",
+      "Texture.t25_eyes9",
+      "Texture.t25_eyes10"
+     ]
+    }
+   },
+   "geometry": "Geometry.g25",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m25_fins": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t25_fins0",
+      "Texture.t25_fins1",
+      "Texture.t25_fins2",
+      "Texture.t25_fins3",
+      "Texture.t25_fins4",
+      "Texture.t25_fins5",
+      "Texture.t25_fins6",
+      "Texture.t25_fins7",
+      "Texture.t25_fins8",
+      "Texture.t25_fins9",
+      "Texture.t25_fins10"
+     ]
+    }
+   },
+   "geometry": "Geometry.g25",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m25_tail": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t25_tail0",
+      "Texture.t25_tail1",
+      "Texture.t25_tail2",
+      "Texture.t25_tail3",
+      "Texture.t25_tail4",
+      "Texture.t25_tail5",
+      "Texture.t25_tail6",
+      "Texture.t25_tail7",
+      "Texture.t25_tail8",
+      "Texture.t25_tail9",
+      "Texture.t25_tail10"
+     ]
+    }
+   },
+   "geometry": "Geometry.g25",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m26": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t26_0",
+      "Texture.t26_1",
+      "Texture.t26_2",
+      "Texture.t26_3",
+      "Texture.t26_4",
+      "Texture.t26_5"
+     ]
+    }
+   },
+   "geometry": "math.mod(query.property('boh:var'), 2) == 1 ? Geometry.b26 : Geometry.g26",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m27": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t27_0"
+     ]
+    }
+   },
+   "geometry": "Geometry.g27",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m28": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t28_0"
+     ]
+    }
+   },
+   "geometry": "Geometry.g28",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m29": {
+   "arrays": {
+    "textures": {
+     "Array.v": [
+      "Texture.t29_0"
+     ]
+    }
+   },
+   "geometry": "Geometry.g29",
+   "textures": [
+    "Array.v[query.property('boh:var')]"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": "query.property('boh:ver')"
+    },
+    {
+     "Saddel": false
+    },
+    {
+     "saddle": false
+    },
+    {
+     "rains_*": false
+    },
+    {
+     "Arnes": false
+    }
+   ]
+  },
+  "controller.render.guia_m30_green": {
+   "geometry": "Geometry.g30",
+   "textures": [
+    "Texture.t30_0"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "pg_green": "query.property('boh:ver')"
+    }
+   ],
+   "color": {
+    "r": "0.569",
+    "g": "0.741",
+    "b": "0.349",
+    "a": "1.0"
+   }
+  },
+  "controller.render.guia_m30_detail": {
+   "geometry": "Geometry.g30",
+   "textures": [
+    "Texture.t30_1"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "pg_detail": "query.property('boh:ver')"
+    }
+   ]
+  },
+  "controller.render.guia_m30_mark": {
+   "geometry": "Geometry.g30",
+   "textures": [
+    "Texture.t30_2"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "pg_mark": "query.property('boh:ver')"
+    }
+   ],
+   "color": {
+    "r": "0.569",
+    "g": "0.741",
+    "b": "0.349",
+    "a": "1.0"
+   }
+  }
+ }
+}

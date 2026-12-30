@@ -1,0 +1,14 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.maip.bp_roar": {
+      "loop": false,
+      "animation_length": 2.5,
+      "timeline": {
+        "0.675": [
+          "/camerashake add @a[r=12] 0.3 1.6 rotational"
+        ]
+      }
+    }
+  }
+}

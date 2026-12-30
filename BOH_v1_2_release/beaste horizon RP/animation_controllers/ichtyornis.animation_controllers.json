@@ -1,0 +1,633 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.ichtyornis.move": {
+      "initial_state": "idle",
+      "states": {
+        "perched": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "dive": "!q.is_riding && q.property('both:ichty_state') == 2"
+            },
+            {
+              "fly_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && !q.is_on_ground && !q.is_in_water && q.ground_speed < 1.0 && math.abs(q.vertical_speed) < 1.0"
+            },
+            {
+              "glide": "!q.is_riding && q.property('both:ichty_state') == 1 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "fly": "!q.is_riding && q.property('both:ichty_state') == 0 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "swim_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed <= 0.3"
+            },
+            {
+              "walk": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed <= 0.3"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "dive": {
+          "animations": [
+            "dive"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "fly_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && !q.is_on_ground && !q.is_in_water && q.ground_speed < 1.0 && math.abs(q.vertical_speed) < 1.0"
+            },
+            {
+              "glide": "!q.is_riding && q.property('both:ichty_state') == 1 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "fly": "!q.is_riding && q.property('both:ichty_state') == 0 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "swim_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed <= 0.3"
+            },
+            {
+              "walk": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed <= 0.3"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "glide": {
+          "animations": [
+            "glide"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "dive": "!q.is_riding && q.property('both:ichty_state') == 2"
+            },
+            {
+              "fly_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && !q.is_on_ground && !q.is_in_water && q.ground_speed < 1.0 && math.abs(q.vertical_speed) < 1.0"
+            },
+            {
+              "fly": "!q.is_riding && q.property('both:ichty_state') == 0 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "swim_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed <= 0.3"
+            },
+            {
+              "walk": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed <= 0.3"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "fly": {
+          "animations": [
+            "fly"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "dive": "!q.is_riding && q.property('both:ichty_state') == 2"
+            },
+            {
+              "fly_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && !q.is_on_ground && !q.is_in_water && q.ground_speed < 1.0 && math.abs(q.vertical_speed) < 1.0"
+            },
+            {
+              "glide": "!q.is_riding && q.property('both:ichty_state') == 1 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "swim_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed <= 0.3"
+            },
+            {
+              "walk": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed <= 0.3"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "swim": {
+          "animations": [
+            "swim"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "dive": "!q.is_riding && q.property('both:ichty_state') == 2"
+            },
+            {
+              "fly_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && !q.is_on_ground && !q.is_in_water && q.ground_speed < 1.0 && math.abs(q.vertical_speed) < 1.0"
+            },
+            {
+              "glide": "!q.is_riding && q.property('both:ichty_state') == 1 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "fly": "!q.is_riding && q.property('both:ichty_state') == 0 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed <= 0.3"
+            },
+            {
+              "walk": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed <= 0.3"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "swim_idle": {
+          "animations": [
+            "swim_idle"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "dive": "!q.is_riding && q.property('both:ichty_state') == 2"
+            },
+            {
+              "fly_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && !q.is_on_ground && !q.is_in_water && q.ground_speed < 1.0 && math.abs(q.vertical_speed) < 1.0"
+            },
+            {
+              "glide": "!q.is_riding && q.property('both:ichty_state') == 1 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "fly": "!q.is_riding && q.property('both:ichty_state') == 0 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "walk": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed <= 0.3"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "dive": "!q.is_riding && q.property('both:ichty_state') == 2"
+            },
+            {
+              "fly_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && !q.is_on_ground && !q.is_in_water && q.ground_speed < 1.0 && math.abs(q.vertical_speed) < 1.0"
+            },
+            {
+              "glide": "!q.is_riding && q.property('both:ichty_state') == 1 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "fly": "!q.is_riding && q.property('both:ichty_state') == 0 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "swim_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed <= 0.3"
+            },
+            {
+              "idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed <= 0.08"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "dive": "!q.is_riding && q.property('both:ichty_state') == 2"
+            },
+            {
+              "fly_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && !q.is_on_ground && !q.is_in_water && q.ground_speed < 1.0 && math.abs(q.vertical_speed) < 1.0"
+            },
+            {
+              "glide": "!q.is_riding && q.property('both:ichty_state') == 1 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "fly": "!q.is_riding && q.property('both:ichty_state') == 0 && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "swim_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed <= 0.3"
+            },
+            {
+              "walk": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed > 0.3"
+            }
+          ],
+          "blend_via_shortest_path": true
+        },
+        "fly_idle": {
+          "animations": [
+            "fly_idle"
+          ],
+          "blend_transition": 0.3,
+          "blend_via_shortest_path": true,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "dive": "!q.is_riding && q.property('both:ichty_state') == 2"
+            },
+            {
+              "swim": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "swim_idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_in_water && q.ground_speed <= 0.3"
+            },
+            {
+              "walk": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed > 0.3"
+            },
+            {
+              "idle": "!q.is_riding && q.property('both:ichty_state') != 2 && q.is_on_ground && !q.is_in_water && q.ground_speed <= 0.3"
+            },
+            {
+              "glide": "!q.is_riding && q.property('both:ichty_state') != 2 && !q.is_on_ground && !q.is_in_water && q.property('both:ichty_state') == 1 && (q.ground_speed > 2.0 || math.abs(q.vertical_speed) > 1.5)"
+            },
+            {
+              "fly": "!q.is_riding && q.property('both:ichty_state') != 2 && !q.is_on_ground && !q.is_in_water && q.property('both:ichty_state') == 0 && (q.ground_speed > 2.0 || math.abs(q.vertical_speed) > 1.5)"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.ichtyornis.baby_move": {
+      "initial_state": "idle",
+      "states": {
+        "perched": {
+          "animations": [
+            "baby_idle"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "fly": "!q.is_riding && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim": "!q.is_riding && q.is_in_water"
+            },
+            {
+              "sit": "!q.is_riding && q.is_on_ground && !q.is_in_water && q.is_sitting"
+            },
+            {
+              "run": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed > 2.5"
+            },
+            {
+              "walk": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed > 0.3 && q.ground_speed <= 2.5"
+            },
+            {
+              "idle": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed <= 0.3"
+            }
+          ]
+        },
+        "fly": {
+          "animations": [
+            "baby_fly"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "swim": "!q.is_riding && q.is_in_water"
+            },
+            {
+              "sit": "!q.is_riding && q.is_on_ground && !q.is_in_water && q.is_sitting"
+            },
+            {
+              "run": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed > 2.5"
+            },
+            {
+              "walk": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed > 0.3 && q.ground_speed <= 2.5"
+            },
+            {
+              "idle": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed <= 0.3"
+            }
+          ]
+        },
+        "swim": {
+          "animations": [
+            "baby_swim"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "fly": "!q.is_riding && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "sit": "!q.is_riding && q.is_on_ground && !q.is_in_water && q.is_sitting"
+            },
+            {
+              "run": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed > 2.5"
+            },
+            {
+              "walk": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed > 0.3 && q.ground_speed <= 2.5"
+            },
+            {
+              "idle": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed <= 0.3"
+            }
+          ]
+        },
+        "sit": {
+          "animations": [
+            "baby_sit"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "fly": "!q.is_riding && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim": "!q.is_riding && q.is_in_water"
+            },
+            {
+              "run": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed > 2.5"
+            },
+            {
+              "walk": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed > 0.3 && q.ground_speed <= 2.5"
+            },
+            {
+              "idle": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed <= 0.3"
+            }
+          ]
+        },
+        "run": {
+          "animations": [
+            "baby_run"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "fly": "!q.is_riding && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim": "!q.is_riding && q.is_in_water"
+            },
+            {
+              "sit": "!q.is_riding && q.is_on_ground && !q.is_in_water && q.is_sitting"
+            },
+            {
+              "walk": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed > 0.3 && q.ground_speed <= 2.5"
+            },
+            {
+              "idle": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed <= 0.3"
+            }
+          ]
+        },
+        "walk": {
+          "animations": [
+            "baby_walk"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "fly": "!q.is_riding && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim": "!q.is_riding && q.is_in_water"
+            },
+            {
+              "sit": "!q.is_riding && q.is_on_ground && !q.is_in_water && q.is_sitting"
+            },
+            {
+              "run": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed > 2.5"
+            },
+            {
+              "idle": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed <= 0.3"
+            }
+          ]
+        },
+        "idle": {
+          "animations": [
+            "baby_idle"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "perched": "q.is_riding"
+            },
+            {
+              "fly": "!q.is_riding && !q.is_on_ground && !q.is_in_water"
+            },
+            {
+              "swim": "!q.is_riding && q.is_in_water"
+            },
+            {
+              "sit": "!q.is_riding && q.is_on_ground && !q.is_in_water && q.is_sitting"
+            },
+            {
+              "run": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed > 2.5"
+            },
+            {
+              "walk": "!q.is_riding && q.is_on_ground && !q.is_in_water && !q.is_sitting && q.ground_speed > 0.3 && q.ground_speed <= 2.5"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.ichtyornis.tilt": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "transitions": [
+            {
+              "on": "!q.is_on_ground && !q.is_in_water && !q.is_riding && !q.is_baby"
+            }
+          ]
+        },
+        "on": {
+          "animations": [
+            "tilt"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "off": "!(!q.is_on_ground && !q.is_in_water && !q.is_riding && !q.is_baby)"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.ichtyornis.eat": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "transitions": [
+            {
+              "on": "q.property('both:ichty_eating') && !q.is_baby"
+            }
+          ]
+        },
+        "on": {
+          "animations": [
+            "eat"
+          ],
+          "blend_transition": 0.1,
+          "transitions": [
+            {
+              "off": "!(q.property('both:ichty_eating') && !q.is_baby) || q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.ichtyornis.baby_eat": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "transitions": [
+            {
+              "on": "q.property('both:ichty_eating') && q.is_baby"
+            }
+          ]
+        },
+        "on": {
+          "animations": [
+            "baby_eat"
+          ],
+          "blend_transition": 0.1,
+          "transitions": [
+            {
+              "off": "!(q.property('both:ichty_eating') && q.is_baby) || q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.ichtyornis.attack": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "transitions": [
+            {
+              "on": "q.property('both:ichty_attack') && !q.is_baby"
+            }
+          ]
+        },
+        "on": {
+          "animations": [
+            "attack"
+          ],
+          "blend_transition": 0.1,
+          "transitions": [
+            {
+              "off": "!(q.property('both:ichty_attack') && !q.is_baby) || q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.ichtyornis.baby_call": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "transitions": [
+            {
+              "on": "q.property('both:ichty_calling') && q.is_baby"
+            }
+          ]
+        },
+        "on": {
+          "animations": [
+            "baby_extra"
+          ],
+          "blend_transition": 0.1,
+          "transitions": [
+            {
+              "off": "!(q.property('both:ichty_calling') && q.is_baby) || q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.ichtyornis.look": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "on": "math.mod(q.life_time + v.ichty_look_t, 11.0) < 2.75 && (q.is_on_ground || q.is_riding) && q.ground_speed < 0.1 && !q.is_baby && !q.property('both:ichty_eating')"
+            }
+          ]
+        },
+        "on": {
+          "animations": [
+            "look"
+          ],
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "off": "!(math.mod(q.life_time + v.ichty_look_t, 11.0) < 2.75 && (q.is_on_ground || q.is_riding) && q.ground_speed < 0.1 && !q.is_baby && !q.property('both:ichty_eating'))"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

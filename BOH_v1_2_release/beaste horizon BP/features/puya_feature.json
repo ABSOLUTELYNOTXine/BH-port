@@ -1,0 +1,19 @@
+{
+	"format_version": "1.20.20",
+	"minecraft:structure_template_feature": {
+		"description": {
+			"identifier": "both:puya_feature"
+		},
+		"structure_name": "mystructure:puya_alpestris",
+		"adjustment_radius": 8,
+		"facing_direction": "random",
+		"constraints": {
+			"grounded": {},
+			"block_intersection": {
+				"block_allowlist": [
+					"air"
+				]
+			}
+		}
+	}
+}

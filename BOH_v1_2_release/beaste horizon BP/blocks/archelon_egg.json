@@ -1,0 +1,98 @@
+{
+  "format_version": "1.20.80",
+  "minecraft:block": {
+    "description": {
+      "identifier": "boh:archelon_egg",
+      "states": {
+        "boh:crack_stage": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
+        },
+        "boh:age": {
+          "values": {
+            "min": 0,
+            "max": 15
+          }
+        }
+      }
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('boh:crack_stage') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "archelon_egg",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('boh:crack_stage') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "archelon_egg_cracked",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('boh:crack_stage') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "archelon_egg_very_cracked",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      }
+    ],
+    "components": {
+      "minecraft:custom_components": [
+        "boh:archelon_egg_ticking"
+      ],
+      "minecraft:tick": {
+        "interval_range": [
+          1000,
+          1000
+        ],
+        "looping": true
+      },
+      "minecraft:geometry": "geometry.archelon_egg",
+      "minecraft:collision_box": {
+        "origin": [
+          -3,
+          0,
+          -3
+        ],
+        "size": [
+          6,
+          7,
+          6
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -3,
+          0,
+          -3
+        ],
+        "size": [
+          6,
+          7,
+          6
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.5
+      },
+      "minecraft:loot": "loot_tables/blocks/archelon_egg.json"
+    }
+  }
+}

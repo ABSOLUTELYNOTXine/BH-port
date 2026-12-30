@@ -1,0 +1,68 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "particle_effects": {
+        "zzz": "both:zzz"
+      },
+      "identifier": "boh:anurognathus",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "v1": "textures/entity/anurognathus/v1",
+        "v2": "textures/entity/anurognathus/v2",
+        "v3": "textures/entity/anurognathus/v3",
+        "baby1": "textures/entity/anurognathus/v1baby",
+        "baby2": "textures/entity/anurognathus/v2baby",
+        "baby3": "textures/entity/anurognathus/v3baby",
+        "g1": "textures/entity/anurognathus/v1_glow",
+        "g2": "textures/entity/anurognathus/v2_glow",
+        "g3": "textures/entity/anurognathus/v3_glow",
+        "gb1": "textures/entity/anurognathus/v1baby_glow",
+        "gb2": "textures/entity/anurognathus/v2baby_glow",
+        "gb3": "textures/entity/anurognathus/v3baby_glow"
+      },
+      "geometry": {
+        "default": "geometry.anurognathus"
+      },
+      "spawn_egg": {
+        "texture": "anurognathus_spawn_egg",
+        "texture_index": 0
+      },
+      "animations": {
+        "zzz": "animation.boh.zzz",
+        "idle": "animation.anurognathus.idle",
+        "walk": "animation.anurognathus.walk",
+        "run": "animation.anurognathus.run",
+        "fly": "animation.anurognathus.fly",
+        "climb": "animation.anurognathus.climb",
+        "sleep": "animation.anurognathus.sleep",
+        "tilt": "animation.anurognathus.tilt",
+        "locomotion": "controller.animation.anurognathus.locomotion",
+        "c_tilt": "controller.animation.anurognathus.tilt",
+        "eat": "animation.anurognathus.eat",
+        "hold": "animation.anurognathus.hold",
+        "hang": "animation.anurognathus.hang"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.anuro_pt = -math.atan2(q.vertical_speed, math.max(q.ground_speed, 2.0));",
+          "v.anuro_pitch = math.lerp(v.anuro_pitch ?? 0, v.anuro_pt, 0.12);",
+          "v.anuro_roll = math.lerp(v.anuro_roll ?? 0, math.clamp(q.yaw_speed * 0.2, -35, 35), 0.1);"
+        ],
+        "animate": [
+          "locomotion",
+          "c_tilt",
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.anurognathus"
+      ],
+      "sound_effects": {
+        "eat": "random.eat"
+      }
+    }
+  }
+}

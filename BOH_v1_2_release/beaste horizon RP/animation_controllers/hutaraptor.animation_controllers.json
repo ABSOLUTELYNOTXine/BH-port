@@ -1,0 +1,181 @@
+{
+	"format_version": "1.19.0",
+	"animation_controllers": {
+		"controller.animation.hutaraptor.move": {
+			"states": {
+				"crouch": {
+					"animations": ["walk", "stalk"],
+					"transitions": [
+						{"default": "!query.is_stalking && !query.is_interested"},
+						{"wiggle": "query.is_interested"},
+						{"swim": "query.is_in_water"},
+						{"glide": "query.mark_variant == 1"}
+					],
+					"blend_transition": 0.5
+				},
+				"default": {
+					"animations": [
+						{"walk": "!query.is_baby && !query.has_rider"},
+						{"walk_baby": "query.is_baby && !query.has_rider"},
+						{"run": "!query.is_baby && query.has_rider"},
+						{"run_baby": "query.is_baby && query.has_rider"}
+					],
+					"transitions": [
+						{"crouch": "query.is_stalking"},
+						{"Idle": "query.ground_speed<0.3"},
+						{"run": "query.has_target || query.is_charged"},
+						{"swim": "query.is_in_water"},
+						{"glide": "query.mark_variant == 1"}
+					],
+					"blend_transition": 0.5
+				},
+				"pounce": {
+					"animations": ["pounce", "pounce_sound"],
+					"transitions": [
+						{"default": "query.is_on_ground"}
+					],
+					"blend_transition": 0.5
+				},
+				"wiggle": {
+					"animations": ["idle", "stalk"],
+					"transitions": [
+						{"default": "!query.has_target && query.is_on_ground"},
+						{"crouch": "query.is_on_ground && !query.is_interested && query.is_stalking"},
+						{"pounce": "!query.is_on_ground"},
+						{"swim": "query.is_in_water"},
+						{"glide": "query.mark_variant == 1"}
+					],
+					"blend_transition": 0.5
+				},
+				"Idle": {
+					"animations": [
+						{"idle": "!query.is_baby"},
+						{"idle_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"default": "query.ground_speed>0.3"},
+						{"sleep": "query.is_sleeping"},
+						{"sit": "query.is_sitting"},
+						{"swim": "query.is_in_water"},
+						{"glide": "query.mark_variant == 1"},
+						{"dance": "query.property('boh:can_dance')"}
+					],
+					"blend_transition": 0.5
+				},
+				"run": {
+					"animations": [
+						{"run": "!query.is_baby"},
+						{"run_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"Idle": "query.ground_speed<0.3"},
+						{"default": "!query.has_target || query.is_charged"},
+						{"swim": "query.is_in_water"},
+						{"glide": "query.mark_variant == 1"}
+					],
+					"blend_transition": 0.5
+				},
+				"sleep": {
+					"animations": ["zzz", 
+						{"sleep": "!query.is_baby"},
+						{"sleep_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"Idle": "!query.is_sleeping"}
+					],
+					"blend_transition": 0.5
+				},
+				"sit": {
+					"animations": [
+						{"sit": "!query.is_baby"},
+						{"sit_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"Idle": "!query.is_sitting"}
+					],
+					"blend_transition": 0.5
+				},
+				"swim": {
+					"animations": [
+						{"swim": "!query.is_baby"},
+						{"swim_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"crouch": "!query.is_in_water"},
+						{"pounce": "!query.is_in_water"},
+						{"Idle": "!query.is_in_water"},
+						{"default": "!query.is_in_water"},
+						{"wiggle": "!query.is_in_water"},
+						{"run": "!query.is_in_water"}
+					],
+					"blend_transition": 0.5
+				},
+				"glide": {
+					"animations": ["pounce"],
+					"transitions": [
+						{"Idle": "query.mark_variant == 0 && query.ground_speed < 0.3"},
+						{"default": "query.mark_variant == 0 && query.ground_speed >= 0.3"},
+						{"swim": "query.is_in_water"}
+					],
+					"blend_transition": 0.5
+				},
+				"dance": {
+					"animations": [
+						{"dance": "!query.is_baby"},
+						{"dance_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"Idle": "!query.property('boh:can_dance') || query.ground_speed > 0.3"},
+						{"swim": "query.is_in_water"}
+					],
+					"blend_transition": 0.5
+				}
+			}
+		},
+		"controller.animation.hutaraptor.attack": {
+			"states": {
+				"default": {
+					"transitions": [
+						{"attack": "variable.attack_time>0"}
+					]
+				},
+				"attack": {
+					"animations": [
+						{"attack": "!query.is_baby"},
+						{"attack_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"default": "query.all_animations_finished"}
+					]
+				}
+			}
+		},
+		"controller.animation.hutaraptor.eat": {
+			"states": {
+				"default": {
+					"transitions": [
+						{"eat": "query.is_eating"}
+					],
+					"blend_transition": 0.2
+				},
+				"eat": {
+					"animations": [
+						{"eat": "!query.is_baby"},
+						{"eat_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"default": "!query.is_eating"}
+					],
+					"blend_transition": 0.2
+				}
+			}
+		},
+		"controller.animation.hutaraptor.look": {
+			"states": {
+				"default": {
+					"animations": ["look_at_target"]
+				}
+			}
+		}
+	}
+}

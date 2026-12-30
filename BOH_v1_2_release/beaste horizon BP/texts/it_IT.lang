@@ -1,0 +1,17 @@
+pack.name=Beasts Of The Horizon v1.2
+pack.description=Crediti | Creatore: Frosty (Discord: dream_356) | Libro e codice: Alexx587 | Designer: whirldumby_26, arianorg
+
+## Taming messages (scripts)
+boh.majunga.taming=Addomesticamento di Majungasaurus: %1$s%%
+boh.majunga.crouch_hint=Accovacciati per guadagnare la fiducia del Majungasaurus.
+boh.dunkleo.not_trusting=Il Dunkleosteus non si fida ancora di te. Riprova.
+boh.dunkleo.tamed=Dunkleosteus addomesticato!
+entity.both:gran_alca.name=Alca impenne
+item.spawn_egg.entity.both:gran_alca.name=Uovo generatore di Alca impenne
+
+entity.boh:sacabambaspis.name=Sacabambaspis
+item.spawn_egg.entity.boh:sacabambaspis.name=Uovo generatore di Sacabambaspis
+entity.both:postosuchus.name=Postosuchus
+item.spawn_egg.entity.both:postosuchus.name=Uovo generatore di Postosuchus
+item.both:postosuchus_egg=Uovo di Postosuchus
+entity.both:postosuchus_egg.name=Uovo di Postosuchus

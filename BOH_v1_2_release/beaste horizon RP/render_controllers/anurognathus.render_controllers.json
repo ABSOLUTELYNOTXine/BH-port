@@ -1,0 +1,40 @@
+{
+  "format_version": "1.16.100",
+  "render_controllers": {
+    "controller.render.anurognathus": {
+      "arrays": {
+        "textures": {
+          "Array.adult": [
+            "Texture.v1",
+            "Texture.v2",
+            "Texture.v3"
+          ],
+          "Array.baby": [
+            "Texture.baby1",
+            "Texture.baby2",
+            "Texture.baby3"
+          ],
+          "Array.adult_glow": [
+            "Texture.g1",
+            "Texture.g2",
+            "Texture.g3"
+          ],
+          "Array.baby_glow": [
+            "Texture.gb1",
+            "Texture.gb2",
+            "Texture.gb3"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "q.property('boh:anuro_sleeping') ? (q.is_baby ? Array.baby[q.variant] : Array.adult[q.variant]) : (q.is_baby ? Array.baby_glow[q.variant] : Array.adult_glow[q.variant])"
+      ]
+    }
+  }
+}

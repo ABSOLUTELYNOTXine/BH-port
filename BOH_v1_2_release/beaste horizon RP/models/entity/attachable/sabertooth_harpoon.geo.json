@@ -1,0 +1,64 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.sabertooth_harpoon",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 8,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 0.75, 0]
+			},
+			"bones": [
+				{
+					"name": "rightItem",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "spear",
+					"parent": "rightItem",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "harpoon",
+					"parent": "spear",
+					"pivot": [0, 0, -13],
+					"cubes": [
+						{"origin": [-1, -1, -13], "size": [2, 2, 31], "uv": [0, 47]},
+						{"origin": [0, -7, -13], "size": [0, 7, 40], "uv": [0, 0]},
+						{"origin": [0, -7, -13], "size": [0, 7, 40], "pivot": [0, 0, -4], "rotation": [0, 0, 180], "uv": [0, 0], "mirror": true},
+						{"origin": [0, -8, -13], "size": [0, 7, 40], "pivot": [0, 0, -13], "rotation": [0, 0, 90], "uv": [0, 0], "mirror": true},
+						{"origin": [-2, -2, 16], "size": [4, 4, 6], "uv": [80, 30]},
+						{"origin": [-1, -1, -13], "size": [2, 2, 31], "uv": [0, 47]},
+						{"origin": [0, -8, -13], "size": [0, 7, 40], "pivot": [0, 0, -13], "rotation": [0, 0, -90], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "Salmon_head",
+					"parent": "harpoon",
+					"pivot": [0, -1, -13],
+					"cubes": [
+						{"origin": [-1.5, -3, -28], "size": [3, 5, 15], "inflate": 0.05, "uv": [66, 47]},
+						{"origin": [-1.5, 2, -28], "size": [3, 1, 4], "inflate": 0.05, "uv": [80, 40]},
+						{"origin": [-1.5, 0, -28], "size": [3.02, 0, 15.02], "pivot": [0, 0, -21], "rotation": [-12.5, 0, 0], "uv": [0, 80]},
+						{"origin": [-1.52, 0, -28], "size": [3.02, 0, 15.02], "pivot": [0, 0, -21], "rotation": [-12.5, 0, 0], "uv": [0, 80], "mirror": true}
+					]
+				},
+				{
+					"name": "Jaw",
+					"parent": "Salmon_head",
+					"pivot": [0, -1, -13],
+					"cubes": [
+						{"origin": [-1.5, -2, -28], "size": [3, 3, 9], "inflate": 0.04, "uv": [80, 18]},
+						{"origin": [-1.54266, -0.99873, -27.99989], "size": [3, 0, 15], "pivot": [0, -1, -20], "rotation": [5.0091, -0.30554, -0.18896], "uv": [66, 67]},
+						{"origin": [-1.5, -3, -19], "size": [3, 4, 6], "inflate": 0.04, "uv": [36, 80]},
+						{"origin": [0.5, -5, -28], "size": [0, 3, 15], "uv": [80, 0]},
+						{"origin": [-1.45734, -0.99873, -27.99989], "size": [3, 0, 15], "pivot": [0, -1, -20], "rotation": [5.0091, 0.30554, 0.18896], "uv": [66, 67], "mirror": true},
+						{"origin": [-0.5, -5, -28], "size": [0, 3, 15], "uv": [80, 0], "mirror": true}
+					]
+				}
+			]
+		}
+	]
+}

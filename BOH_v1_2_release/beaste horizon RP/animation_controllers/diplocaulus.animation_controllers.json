@@ -1,0 +1,92 @@
+{
+	"format_version": "1.19.0",
+	"animation_controllers": {
+		"controller.animation.diplocaulus.main": {
+			"states": {
+				"default": {
+					"animations": ["idle"],
+					"transitions": [
+						{"Swim": "query.modified_move_speed > 0.01 && !query.has_target && query.is_in_water"},
+						{"idle_land": "!query.is_in_water && query.modified_move_speed <= 0.01"},
+						{"walk": "!query.is_in_water && query.modified_move_speed > 0.01"}
+					],
+					"blend_transition": {
+						"0.0": 1, "0.0556": 0.96571, "0.1111": 0.8738, "0.1666": 0.74074,
+						"0.2222": 0.58299, "0.2778": 0.41701, "0.3333": 0.25926,
+						"0.3889": 0.1262, "0.4445": 0.03429, "0.5": 0
+					},
+					"blend_via_shortest_path": true
+				},
+				"Swim": {
+					"animations": ["swim"],
+					"transitions": [
+						{"default": "query.is_in_water && query.modified_move_speed <= 0.01"},
+						{"idle_land": "!query.is_in_water && query.modified_move_speed <= 0.01"},
+						{"walk": "!query.is_in_water && query.modified_move_speed > 0.01"}
+					],
+					"blend_transition": {
+						"0.0": 1, "0.0556": 0.96571, "0.1111": 0.8738, "0.1666": 0.74074,
+						"0.2222": 0.58299, "0.2778": 0.41701, "0.3333": 0.25926,
+						"0.3889": 0.1262, "0.4445": 0.03429, "0.5": 0
+					},
+					"blend_via_shortest_path": true
+				},
+				"idle_land": {
+					"animations": ["land"],
+					"transitions": [
+						{"rest_start": "query.property('boh:is_laying')"},
+						{"walk": "!query.is_in_water && query.modified_move_speed > 0.01"},
+						{"default": "query.is_in_water && query.modified_move_speed <= 0.01"},
+						{"Swim": "query.is_in_water && query.modified_move_speed > 0.01 && !query.has_target"}
+					],
+					"blend_transition": {
+						"0.0": 1, "0.0556": 0.96571, "0.1111": 0.8738, "0.1667": 0.74074,
+						"0.2222": 0.58299, "0.2778": 0.41701, "0.3333": 0.25926,
+						"0.3889": 0.1262, "0.4444": 0.03429, "0.5": 0
+					},
+					"blend_via_shortest_path": true
+				},
+				"walk": {
+					"animations": ["walk"],
+					"transitions": [
+						{"rest_start": "query.property('boh:is_laying')"},
+						{"idle_land": "!query.is_in_water && query.modified_move_speed <= 0.01"},
+						{"default": "query.is_in_water && query.modified_move_speed <= 0.01"},
+						{"Swim": "query.is_in_water && query.modified_move_speed > 0.01 && !query.has_target"}
+					],
+					"blend_transition": {
+						"0.0": 1, "0.0556": 0.96571, "0.1111": 0.8738, "0.1667": 0.74074,
+						"0.2222": 0.58299, "0.2778": 0.41701, "0.3333": 0.25926,
+						"0.3889": 0.1262, "0.4444": 0.03429, "0.5": 0
+					},
+					"blend_via_shortest_path": true
+				},
+				"rest_start": {
+					"animations": ["rest"],
+					"transitions": [
+						{"wake": "!query.property('boh:is_laying')"},
+						{"resting": "query.all_animations_finished"}
+					],
+					"blend_transition": 0.2,
+					"blend_via_shortest_path": true
+				},
+				"resting": {
+					"animations": ["resting"],
+					"transitions": [
+						{"wake": "!query.property('boh:is_laying')"}
+					],
+					"blend_transition": 0.2,
+					"blend_via_shortest_path": true
+				},
+				"wake": {
+					"animations": ["wake"],
+					"transitions": [
+						{"idle_land": "query.all_animations_finished"}
+					],
+					"blend_transition": 0.2,
+					"blend_via_shortest_path": true
+				}
+			}
+		}
+	}
+}

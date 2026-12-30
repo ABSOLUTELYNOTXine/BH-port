@@ -1,0 +1,74 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "both:fertile_dodo_egg",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "both:stage0": { "minecraft:mark_variant": { "value": 0 } },
+      "both:stage1": { "minecraft:mark_variant": { "value": 1 } },
+      "both:stage2": { "minecraft:mark_variant": { "value": 2 } },
+      "both:stage3": { "minecraft:mark_variant": { "value": 3 } },
+      "both:incubating": {
+        "minecraft:timer": {
+          "time": 30.0,
+          "looping": false,
+          "time_down_event": { "event": "both:hatch" }
+        }
+      }
+    },
+    "components": {
+      "minecraft:health": { "value": 10, "max": 10 },
+      "minecraft:collision_box": { "width": 0.3, "height": 0.31 },
+      "minecraft:movement": { "value": 0.0 },
+      "minecraft:physics": {},
+      "minecraft:pushable": { "is_pushable": true, "is_pushable_by_piston": true },
+      "minecraft:nameable": { "always_show": false, "allow_name_tag_renaming": false },
+      "minecraft:knockback_resistance": { "value": 0.1 },
+      "minecraft:type_family": { "family": ["fertile_dodo_egg", "mob", "egg", "chicken"] },
+      "minecraft:behavior.float": { "priority": 1 },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "filters": { "test": "in_lava", "subject": "self", "operator": "==", "value": true },
+            "cause": "lava",
+            "damage_per_tick": 4
+          }
+        ]
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "sequence": [
+          { "add": { "component_groups": ["both:stage0", "both:incubating"] } }
+        ]
+      },
+      "both:stage_1": {
+        "sequence": [
+          { "remove": { "component_groups": ["both:stage0"] } },
+          { "add": { "component_groups": ["both:stage1"] } }
+        ]
+      },
+      "both:stage_2": {
+        "sequence": [
+          { "remove": { "component_groups": ["both:stage1"] } },
+          { "add": { "component_groups": ["both:stage2"] } }
+        ]
+      },
+      "both:stage_3": {
+        "sequence": [
+          { "remove": { "component_groups": ["both:stage2"] } },
+          { "add": { "component_groups": ["both:stage3"] } }
+        ]
+      },
+      "both:hatch": {
+        "sequence": [
+          { "remove": { "component_groups": ["both:incubating"] } }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "particle_effects": {
+        "zzz": "both:zzz"
+      },
+      "identifier": "both:dodo",
+      "enable_attachables": true,
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/dodo/default",
+        "variant1": "textures/entity/dodo/variant1",
+        "variant2": "textures/entity/dodo/variant2",
+        "baby_default": "textures/entity/dodo/baby_default",
+        "baby_variant1": "textures/entity/dodo/baby_variant1",
+        "baby_variant2": "textures/entity/dodo/baby_variant2"
+      },
+      "geometry": {
+        "default": "geometry.dodo",
+        "baby": "geometry.dodo.baby"
+      },
+      "spawn_egg": {
+        "texture": "dodo_spawn_egg",
+        "texture_index": 0
+      },
+      "animations": {
+        "zzz": "animation.boh.zzz",
+        "walk": "animation.dodo.walk",
+        "idle": "animation.dodo.idle",
+        "run": "animation.dodo.run",
+        "sleep": "animation.dodo.asslep",
+        "eat": "animation.dodo.eat",
+        "sit": "animation.dodo.sit",
+        "swim": "animation.dodo.swim",
+        "tail": "animation.dodo.tail",
+        "queja": "animation.dodo.queja",
+        "mirar": "animation.dodo.mirar",
+        "escarbar": "animation.dodo.escarbar",
+        "dance": "animation.dodo.dance",
+        "walk_baby": "animation.dodo.baby.walk",
+        "idle_baby": "animation.dodo.baby.idle",
+        "run_baby": "animation.dodo.baby.run",
+        "sleep_baby": "animation.dodo.baby.sleep",
+        "eat_baby": "animation.dodo.baby.eat",
+        "sit_baby": "animation.dodo.baby.sit",
+        "swim_baby": "animation.dodo.baby.swim",
+        "extra_baby": "animation.dodo.baby.extra",
+        "fall": "animation.dodo.fall",
+        "fall_baby": "animation.dodo.baby.fall",
+        "fall_controller": "controller.animation.dodo.fall",
+        "move_controller": "controller.animation.dodo.move",
+        "eat_controller": "controller.animation.dodo.eat",
+        "dance_controller": "controller.animation.dodo.dance",
+        "lean": "animation.dodo.turn_lean",
+        "lean_baby": "animation.dodo.baby.turn_lean",
+        "look_at_target": "animation.dodo.look_at_target",
+        "look_at_target_baby": "animation.dodo.baby.look_at_target",
+        "turn_left": "animation.dodo.turn_left",
+        "turn_right": "animation.dodo.turn_right",
+        "look_controller": "controller.animation.dodo.look",
+        "turn_controller": "controller.animation.dodo.turn",
+        "plans": "animation.dodo.plans",
+        "action_controller": "controller.animation.dodo.action"
+      },
+      "sound_effects": {
+        "eat": "mob.dodo.eat"
+      },
+      "render_controllers": [
+        "controller.render.dodo"
+      ],
+      "scripts": {
+        "initialize": [
+          "v.dl_a = 0; v.dl_err = 0; v.dl_g = 0; v.dl_lean = 0;"
+        ],
+        "pre_animation": [
+          "v.dl_dt = math.min(q.delta_time, 0.1);",
+          "v.dl_a = (q.life_time < 0.25) ? q.body_y_rotation : v.dl_a;",
+          "v.dl_err = (q.body_y_rotation - v.dl_a) - 360 * math.floor(((q.body_y_rotation - v.dl_a) + 180) / 360);",
+          "v.dl_a = v.dl_a + v.dl_err * 5 * v.dl_dt;",
+          "v.dl_g = v.dl_g + (((q.is_on_ground && !q.is_in_water && !q.is_sitting && !q.is_sleeping && q.ground_speed > 0.3) ? 1 : 0) - v.dl_g) * 6 * v.dl_dt;",
+          "v.dl_lean = v.dl_lean + (math.clamp(v.dl_err * 0.4, -14, 14) * v.dl_g * math.clamp(q.ground_speed * 0.5, 0.6, 1.5) - v.dl_lean) * 8 * v.dl_dt;"
+        ],
+        "animate": [
+          "move_controller",
+          "fall_controller",
+          "eat_controller",
+          "dance_controller",
+          "look_controller",
+          "turn_controller",
+          {
+            "lean": "!query.is_baby"
+          },
+          {
+            "lean_baby": "query.is_baby"
+          },
+          "action_controller"
+        ]
+      }
+    }
+  }
+}

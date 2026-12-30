@@ -1,0 +1,882 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "both:ara_erythrocephala",
+      "spawn_category": "creature",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "both:ara_armor": {
+          "client_sync": true,
+          "default": 0,
+          "type": "int",
+          "range": [
+            0,
+            5
+          ]
+        },
+        "both:is_missile": {
+          "client_sync": true,
+          "default": false,
+          "type": "bool"
+        }
+      }
+    },
+    "component_groups": {
+      "both:ara_red": {
+        "minecraft:variant": {
+          "value": 0
+        }
+      },
+      "both:ara_cyan": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "both:ara_crimson": {
+        "minecraft:variant": {
+          "value": 2
+        }
+      },
+      "both:ara_purple": {
+        "minecraft:variant": {
+          "value": 3
+        }
+      },
+      "both:ara_blue": {
+        "minecraft:variant": {
+          "value": 4
+        }
+      },
+      "pregnant": {
+        "minecraft:spawn_entity": {
+          "entities": {
+            "min_wait_time": 0,
+            "max_wait_time": 0,
+            "spawn_sound": "plop",
+            "spawn_item": "both:ara_erythrocephala_egg",
+            "spawn_item_event": {
+              "event": "on_egg_spawned",
+              "target": "self"
+            },
+            "single_use": true
+          }
+        },
+        "minecraft:is_pregnant": {}
+      },
+      "baby": {
+        "minecraft:is_baby": {},
+        "minecraft:movement": {
+          "value": 0.2
+        },
+        "minecraft:navigation.walk": {
+          "can_path_over_water": true,
+          "avoid_damage_blocks": true,
+          "avoid_water": true
+        },
+        "minecraft:collision_box": {
+          "height": 0.6,
+          "width": 0.4
+        },
+        "minecraft:ageable": {
+          "duration": 1200,
+          "grow_up": {
+            "event": "minecraft:ageable_grow_up",
+            "target": "self"
+          },
+          "feed_items": [
+            "minecraft:wheat_seeds",
+            "minecraft:pumpkin_seeds",
+            "minecraft:beetroot_seeds",
+            "minecraft:melon_seeds",
+            "minecraft:torchflower_seeds",
+            "minecraft:pitcher_pod"
+          ]
+        },
+        "minecraft:behavior.follow_parent": {
+          "priority": 6,
+          "speed_multiplier": 1.1
+        }
+      },
+      "adult": {
+        "minecraft:movement": {
+          "value": 0.3
+        },
+        "minecraft:collision_box": {
+          "height": 0.9,
+          "width": 0.5
+        },
+        "minecraft:experience_reward": {
+          "on_bred": "Math.Random(1,7)",
+          "on_death": "query.last_hit_by_player ? Math.Random(1,3) : 0"
+        },
+        "minecraft:behavior.breed": {
+          "priority": 4,
+          "speed_multiplier": 1.0
+        },
+        "minecraft:breedable": {
+          "require_tame": false,
+          "causes_pregnancy": true,
+          "breeds_with": [
+            {
+              "mate_type": "both:ara_erythrocephala",
+              "breed_event": {
+                "event": "on_pregnant",
+                "target": "self"
+              }
+            }
+          ],
+          "breed_items": [
+            "minecraft:wheat_seeds",
+            "minecraft:pumpkin_seeds",
+            "minecraft:beetroot_seeds",
+            "minecraft:melon_seeds",
+            "minecraft:torchflower_seeds",
+            "minecraft:pitcher_pod"
+          ]
+        },
+        "minecraft:leashable_to": {}
+      },
+      "wild": {
+        "minecraft:type_family": {
+          "family": [
+            "ara",
+            "animal",
+            "parrot_wild",
+            "mob"
+          ]
+        },
+        "minecraft:tameable": {
+          "probability": 0.33,
+          "tame_items": [
+            "minecraft:wheat_seeds",
+            "minecraft:pumpkin_seeds",
+            "minecraft:beetroot_seeds",
+            "minecraft:melon_seeds",
+            "minecraft:torchflower_seeds",
+            "minecraft:pitcher_pod"
+          ],
+          "tame_event": {
+            "event": "on_tame",
+            "target": "self"
+          }
+        },
+        "minecraft:behavior.follow_mob": {
+          "priority": 4,
+          "speed_multiplier": 1.1,
+          "stop_distance": 3,
+          "search_range": 20
+        }
+      },
+      "tamed": {
+        "minecraft:behavior.find_mount": {
+          "priority": 4,
+          "within_radius": 16,
+          "avoid_water": true,
+          "start_delay": 100,
+          "target_needed": false,
+          "mount_distance": 2.0
+        },
+        "minecraft:behavior.teleport_to_owner": {
+          "priority": 0,
+          "filters": {
+            "all_of": [
+              {
+                "test": "owner_distance",
+                "operator": ">",
+                "value": 12
+              },
+              {
+                "test": "is_panicking"
+              }
+            ]
+          }
+        },
+        "minecraft:healable": {
+          "force_use": true,
+          "filters": {
+            "test": "is_riding",
+            "operator": "!=",
+            "value": true
+          },
+          "items": [
+            {
+              "item": "minecraft:pitcher_pod",
+              "heal_amount": 9
+            },
+            {
+              "item": "minecraft:torchflower_seeds",
+              "heal_amount": 9
+            },
+            {
+              "item": "minecraft:melon_seeds",
+              "heal_amount": 4
+            },
+            {
+              "item": "minecraft:beetroot_seeds",
+              "heal_amount": 6
+            },
+            {
+              "item": "minecraft:pumpkin_seeds",
+              "heal_amount": 4
+            },
+            {
+              "item": "minecraft:wheat_seeds",
+              "heal_amount": 6
+            },
+            {
+              "item": "minecraft:cookie",
+              "heal_amount": 0,
+              "effects": [
+                {
+                  "name": "fatal_poison",
+                  "chance": 1.0,
+                  "duration": 1000,
+                  "amplifier": 0
+                }
+              ]
+            }
+          ]
+        },
+        "minecraft:is_tamed": {},
+        "minecraft:type_family": {
+          "family": [
+            "ara",
+            "animal",
+            "tamed",
+            "parrot_tame",
+            "mob"
+          ]
+        },
+        "minecraft:sittable": {},
+        "minecraft:behavior.stay_while_sitting": {
+          "priority": 2
+        },
+        "minecraft:behavior.follow_owner": {
+          "priority": 3,
+          "speed_multiplier": 1.1,
+          "start_distance": 5,
+          "stop_distance": 1
+        }
+      },
+      "state_ground": {
+        "minecraft:navigation.walk": {
+          "can_path_over_water": true,
+          "avoid_damage_blocks": true,
+          "avoid_water": false
+        },
+        "minecraft:movement.basic": {
+          "max_turn": 20
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 5,
+          "speed_multiplier": 1.0
+        },
+        "minecraft:timer": {
+          "time": [
+            10,
+            20
+          ],
+          "looping": true,
+          "time_down_event": {
+            "event": "both:switch_to_air",
+            "target": "self"
+          }
+        }
+      },
+      "state_air": {
+        "minecraft:navigation.fly": {
+          "can_path_over_water": true,
+          "can_path_from_air": true,
+          "avoid_water": false
+        },
+        "minecraft:movement.fly": {},
+        "minecraft:behavior.random_fly": {
+          "priority": 3,
+          "xz_dist": 15,
+          "y_dist": 3,
+          "y_offset": 0,
+          "speed_multiplier": 1.2,
+          "can_land_on_trees": true,
+          "avoid_damage_blocks": true
+        },
+        "minecraft:timer": {
+          "time": [
+            10,
+            15
+          ],
+          "looping": true,
+          "time_down_event": {
+            "event": "both:switch_to_ground",
+            "target": "self"
+          }
+        }
+      },
+      "has_not_helmet": {
+        "minecraft:attack": {
+          "damage": 2
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/ara.json"
+        }
+      },
+      "has_copper_helmet": {
+        "minecraft:attack": {
+          "damage": 4
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/ara_copper.json"
+        }
+      },
+      "has_golden_helmet": {
+        "minecraft:attack": {
+          "damage": 6
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/ara_gold.json"
+        }
+      },
+      "has_iron_helmet": {
+        "minecraft:attack": {
+          "damage": 8
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/ara_iron.json"
+        }
+      },
+      "has_diamond_helmet": {
+        "minecraft:attack": {
+          "damage": 10
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/ara_diamond.json"
+        }
+      },
+      "has_netherite_helmet": {
+        "minecraft:attack": {
+          "damage": 14
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/ara_netherite.json"
+        }
+      }
+    },
+    "components": {
+      "minecraft:behavior.nap": {
+        "priority": 0,
+        "cooldown_min": 5,
+        "cooldown_max": 5,
+        "mob_detect_dist": 3,
+        "mob_detect_height": 4,
+        "can_nap_filters": {
+          "all_of": [
+            {
+              "test": "is_daytime",
+              "subject": "self",
+              "operator": "==",
+              "value": false
+            },
+            {
+              "test": "in_water",
+              "subject": "self",
+              "operator": "==",
+              "value": false
+            },
+            {
+              "test": "on_ground",
+              "subject": "self",
+              "operator": "==",
+              "value": true
+            },
+            {
+              "test": "has_target",
+              "subject": "self",
+              "operator": "==",
+              "value": false
+            },
+            {
+              "none_of": [
+                {
+                  "all_of": [
+                    {
+                      "test": "weather",
+                      "subject": "self",
+                      "operator": "==",
+                      "value": "rain"
+                    },
+                    {
+                      "test": "hourly_clock_time",
+                      "subject": "self",
+                      "operator": "<",
+                      "value": 12000
+                    }
+                  ]
+                },
+                {
+                  "test": "weather",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": "thunder"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "minecraft:behavior.tempt": {
+        "priority": 2,
+        "speed_multiplier": 1.2,
+        "items": [
+          "minecraft:wheat_seeds",
+          "minecraft:pumpkin_seeds",
+          "minecraft:beetroot_seeds",
+          "minecraft:melon_seeds",
+          "minecraft:torchflower_seeds",
+          "minecraft:pitcher_pod"
+        ]
+      },
+      "minecraft:is_hidden_when_invisible": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:spell_effects": {
+        "add_effects": [
+          {
+            "effect": "slow_falling",
+            "duration": 9999999,
+            "visible": false
+          }
+        ]
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "filters": {
+              "test": "in_lava",
+              "subject": "self",
+              "operator": "==",
+              "value": true
+            },
+            "cause": "lava",
+            "damage_per_tick": 4
+          }
+        ]
+      },
+      "minecraft:damage_sensor": {
+        "triggers": {
+          "cause": "fall",
+          "deals_damage": "no"
+        }
+      },
+      "minecraft:jump.static": {},
+      "minecraft:can_fly": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:leashable": {},
+      "minecraft:balloonable": {},
+      "minecraft:nameable": {},
+      "minecraft:health": {
+        "value": 6,
+        "max": 6
+      },
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_equipment_tag",
+                    "subject": "player",
+                    "domain": "hand",
+                    "value": "both:ara_armor"
+                  },
+                  {
+                    "test": "has_component",
+                    "subject": "self",
+                    "value": "minecraft:is_tamed"
+                  },
+                  {
+                    "test": "is_sneak_held",
+                    "subject": "other",
+                    "value": false
+                  }
+                ]
+              },
+              "target": "self",
+              "event": "both:on_armor_equip"
+            },
+            "use_item": true,
+            "interact_text": "action.interact.equiphelmet",
+            "play_sounds": "armor.equip_generic"
+          },
+          {
+            "on_interact": {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "has_equipment",
+                    "subject": "other",
+                    "domain": "hand",
+                    "value": "shears"
+                  },
+                  {
+                    "test": "has_component",
+                    "subject": "self",
+                    "value": "minecraft:is_tamed"
+                  },
+                  {
+                    "test": "is_sneak_held",
+                    "subject": "other",
+                    "value": false
+                  }
+                ]
+              },
+              "target": "self",
+              "event": "both:on_armor_unequip"
+            },
+            "swing": true,
+            "interact_text": "action.interact.removehelmet",
+            "play_sounds": "armor.unequip_generic",
+            "vibration": "shear"
+          }
+        ]
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:game_event_movement_tracking": {
+        "emit_flap": true
+      },
+      "minecraft:behavior.float": {
+        "priority": 1
+      },
+      "minecraft:behavior.panic": {
+        "priority": 1,
+        "speed_multiplier": 1.25
+      },
+      "minecraft:physics": {},
+      "minecraft:scale": {
+        "value": 1
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 10
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "randomize": [
+              {
+                "weight": 92,
+                "sequence": [
+                  {
+                    "trigger": "minecraft:spawn_adult"
+                  },
+                  {
+                    "trigger": "both:random_variant"
+                  }
+                ]
+              },
+              {
+                "weight": 8,
+                "trigger": "minecraft:entity_born"
+              }
+            ]
+          }
+        ]
+      },
+      "minecraft:entity_born": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "baby",
+                "wild",
+                "state_ground"
+              ]
+            }
+          },
+          {
+            "trigger": "both:random_variant"
+          }
+        ]
+      },
+      "minecraft:spawn_adult": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "adult",
+                "wild",
+                "has_not_helmet",
+                "state_ground"
+              ]
+            }
+          }
+        ]
+      },
+      "minecraft:ageable_grow_up": {
+        "remove": {
+          "component_groups": [
+            "baby"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "adult",
+            "has_not_helmet"
+          ]
+        }
+      },
+      "both:random_variant": {
+        "randomize": [
+          {
+            "weight": 20,
+            "add": {
+              "component_groups": [
+                "both:ara_red"
+              ]
+            }
+          },
+          {
+            "weight": 20,
+            "add": {
+              "component_groups": [
+                "both:ara_cyan"
+              ]
+            }
+          },
+          {
+            "weight": 20,
+            "add": {
+              "component_groups": [
+                "both:ara_crimson"
+              ]
+            }
+          },
+          {
+            "weight": 20,
+            "add": {
+              "component_groups": [
+                "both:ara_purple"
+              ]
+            }
+          },
+          {
+            "weight": 20,
+            "add": {
+              "component_groups": [
+                "both:ara_blue"
+              ]
+            }
+          }
+        ]
+      },
+      "on_pregnant": {
+        "add": {
+          "component_groups": [
+            "pregnant"
+          ]
+        }
+      },
+      "on_egg_spawned": {
+        "remove": {
+          "component_groups": [
+            "pregnant"
+          ]
+        }
+      },
+      "on_tame": {
+        "remove": {
+          "component_groups": [
+            "wild"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "tamed"
+          ]
+        }
+      },
+      "both:switch_to_ground": {
+        "remove": {
+          "component_groups": [
+            "state_air"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "state_ground"
+          ]
+        }
+      },
+      "both:switch_to_air": {
+        "remove": {
+          "component_groups": [
+            "state_ground"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "state_air"
+          ]
+        }
+      },
+      "both:on_armor_equip": {
+        "first_valid": [
+          {
+            "filters": {
+              "test": "has_equipment",
+              "subject": "other",
+              "domain": "hand",
+              "value": "both:copper_ara_erythrocephala_helmet"
+            },
+            "add": {
+              "component_groups": [
+                "has_copper_helmet"
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "has_not_helmet",
+                "has_golden_helmet",
+                "has_iron_helmet",
+                "has_diamond_helmet",
+                "has_netherite_helmet"
+              ]
+            },
+            "set_property": {
+              "both:ara_armor": 1
+            }
+          },
+          {
+            "filters": {
+              "test": "has_equipment",
+              "subject": "other",
+              "domain": "hand",
+              "value": "both:gold_ara_erythrocephala_helmet"
+            },
+            "add": {
+              "component_groups": [
+                "has_golden_helmet"
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "has_not_helmet",
+                "has_copper_helmet",
+                "has_iron_helmet",
+                "has_diamond_helmet",
+                "has_netherite_helmet"
+              ]
+            },
+            "set_property": {
+              "both:ara_armor": 2
+            }
+          },
+          {
+            "filters": {
+              "test": "has_equipment",
+              "subject": "other",
+              "domain": "hand",
+              "value": "both:iron_ara_erythrocephala_helmet"
+            },
+            "add": {
+              "component_groups": [
+                "has_iron_helmet"
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "has_not_helmet",
+                "has_copper_helmet",
+                "has_golden_helmet",
+                "has_diamond_helmet",
+                "has_netherite_helmet"
+              ]
+            },
+            "set_property": {
+              "both:ara_armor": 3
+            }
+          },
+          {
+            "filters": {
+              "test": "has_equipment",
+              "subject": "other",
+              "domain": "hand",
+              "value": "both:diamond_ara_erythrocephala_helmet"
+            },
+            "add": {
+              "component_groups": [
+                "has_diamond_helmet"
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "has_not_helmet",
+                "has_copper_helmet",
+                "has_golden_helmet",
+                "has_iron_helmet",
+                "has_netherite_helmet"
+              ]
+            },
+            "set_property": {
+              "both:ara_armor": 4
+            }
+          },
+          {
+            "filters": {
+              "test": "has_equipment",
+              "subject": "other",
+              "domain": "hand",
+              "value": "both:netherite_ara_erythrocephala_helmet"
+            },
+            "add": {
+              "component_groups": [
+                "has_netherite_helmet"
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "has_not_helmet",
+                "has_copper_helmet",
+                "has_golden_helmet",
+                "has_iron_helmet",
+                "has_diamond_helmet"
+              ]
+            },
+            "set_property": {
+              "both:ara_armor": 5
+            }
+          }
+        ]
+      },
+      "both:on_armor_unequip": {
+        "remove": {
+          "component_groups": [
+            "has_copper_helmet",
+            "has_golden_helmet",
+            "has_iron_helmet",
+            "has_diamond_helmet",
+            "has_netherite_helmet"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "has_not_helmet"
+          ]
+        },
+        "set_property": {
+          "both:ara_armor": 0
+        }
+      }
+    }
+  }
+}

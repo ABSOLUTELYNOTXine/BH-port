@@ -1,0 +1,80 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "boh:archelon",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "blue": "textures/entity/archelon/archelon_blue",
+        "red": "textures/entity/archelon/archelon_red",
+        "baby_blue": "textures/entity/archelon/baby_archelon_blue",
+        "baby_red": "textures/entity/archelon/baby_archelon_red"
+      },
+      "geometry": {
+        "default": "geometry.archelon",
+        "baby": "geometry.baby_archelon"
+      },
+      "animations": {
+        "idle": "animation.archelon.idle",
+        "idle_swim": "animation.archelon.idle_swim",
+        "swim": "animation.archelon.swim",
+        "walk": "animation.archelon.walk",
+        "attack": "animation.archelon.attack",
+        "quejar": "animation.archelon.quejar",
+        "mirar": "animation.archelon.mirar",
+        "physics": "animation.archelon.physics",
+        "idle_baby": "animation.baby_archelon.idle",
+        "idle_swim_baby": "animation.baby_archelon.idle_swim",
+        "swim_baby": "animation.baby_archelon.swim",
+        "walk_baby": "animation.baby_archelon.walk",
+        "quejar_baby": "animation.baby_archelon.quejar",
+        "mirar_baby": "animation.baby_archelon.mirar",
+        "physics_baby": "animation.baby_archelon.physics",
+        "main_controller": "controller.animation.archelon.main",
+        "extra_controller": "controller.animation.archelon.extra",
+        "attack_controller": "controller.animation.archelon.attack",
+        "fin_osc": "animation.archelon.fin_osc"
+      },
+      "scripts": {
+        "initialize": [
+          "v.ar_a = 0; v.ar_c1 = 0; v.ar_c2 = 0; v.ar_root = 0; v.ar_ec = 0; v.ar_ed = 0; v.ar_e = 0; v.ar_pv = 0; v.ar_g = 0; v.ar_tn = 0; v.ar_fr = 0; v.ar_fl = 0; v.ar_s = 1; v.ar_next = 0; v.ar_spd = 0; v.ar_w = 0;"
+        ],
+        "pre_animation": [
+          "v.ar_dt = math.min(q.delta_time, 0.1);",
+          "v.ar_a = (v.ar_i ?? 0) ? v.ar_a : q.body_y_rotation; v.ar_c1 = (v.ar_i ?? 0) ? v.ar_c1 : q.body_y_rotation; v.ar_c2 = (v.ar_i ?? 0) ? v.ar_c2 : q.body_y_rotation; v.ar_i = 1;",
+          "v.ar_spd = v.ar_spd + (q.modified_move_speed - v.ar_spd) * 6 * v.ar_dt; v.ar_w = v.ar_w + ((q.is_in_water ? 1 : 0) - v.ar_w) * 4 * v.ar_dt;",
+          "v.ar_a = v.ar_a + ((q.body_y_rotation - v.ar_a) - 360*math.floor(((q.body_y_rotation - v.ar_a) + 180)/360)) * 2.5 * v.ar_dt; v.ar_e = ((q.body_y_rotation - v.ar_a) - 360*math.floor(((q.body_y_rotation - v.ar_a) + 180)/360));",
+          "v.ar_root = -v.ar_e;",
+          "v.ar_c1 = v.ar_c1 + ((v.ar_a - v.ar_c1) - 360*math.floor(((v.ar_a - v.ar_c1) + 180)/360)) * 6 * v.ar_dt; v.ar_ec = ((v.ar_a - v.ar_c1) - 360*math.floor(((v.ar_a - v.ar_c1) + 180)/360));",
+          "v.ar_c2 = v.ar_c2 + ((v.ar_c1 - v.ar_c2) - 360*math.floor(((v.ar_c1 - v.ar_c2) + 180)/360)) * 6 * v.ar_dt; v.ar_ed = ((v.ar_c1 - v.ar_c2) - 360*math.floor(((v.ar_c1 - v.ar_c2) + 180)/360));",
+          "v.ar_g = v.ar_g + (((q.is_on_ground && !q.is_in_water) ? 1 : 0) - v.ar_g) * 8 * v.ar_dt; v.ar_tn = math.clamp(v.ar_e / 25, -1, 1) * v.ar_g; v.ar_fr = v.ar_fr + (math.max(v.ar_s * v.ar_tn, 0) * 20 - v.ar_fr) * 8 * v.ar_dt; v.ar_fl = v.ar_fl + (math.max(-v.ar_s * v.ar_tn, 0) * 20 - v.ar_fl) * 8 * v.ar_dt;",
+          "v.ar_pt = ((q.is_in_water || !q.is_on_ground) ? math.clamp(q.vertical_speed * -25, -45, 45) : 0); v.ar_pv = v.ar_pv + (v.ar_pt - v.ar_pv) * 4 * v.ar_dt;"
+        ],
+        "animate": [
+          "main_controller",
+          "extra_controller",
+          "attack_controller",
+          {
+            "physics": "!q.is_baby"
+          },
+          {
+            "physics_baby": "q.is_baby"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.archelon"
+      ],
+      "spawn_egg": {
+        "texture": "archelon_spawn_egg",
+        "texture_index": 0
+      },
+      "sound_effects": {
+        "attack": "mob.dunkleo.attack",
+        "step": "mob.turtle.step"
+      }
+    }
+  }
+}

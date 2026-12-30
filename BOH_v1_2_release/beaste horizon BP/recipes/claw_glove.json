@@ -1,0 +1,30 @@
+{
+	"format_version": "1.16.0",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "both:clawed_glove"
+		},
+		"tags": [
+ 			"crafting_table"
+		],
+		"pattern": [
+			" L ",
+			"CIC",
+  		" C "
+		],
+		"key": {
+			"C": {
+				"item": "both:maip_claw"
+			},
+			"I": {
+				"item": "minecraft:iron_ingot"
+			},
+			"L": {
+				"item": "minecraft:leather"
+			}
+		},
+		"result": {
+			"item": "both:clawed_glove"
+		}
+	}
+}

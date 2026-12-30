@@ -1,0 +1,38 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.slovenicus": {
+      "arrays": {
+        "textures": {
+          "Array.skins_adult": [
+            "Texture.red",
+            "Texture.orange",
+            "Texture.pink",
+            "Texture.purple",
+            "Texture.lemon",
+            "Texture.blue",
+            "Texture.green"
+          ],
+          "Array.skins_baby": [
+            "Texture.baby_red",
+            "Texture.baby_orange",
+            "Texture.baby_pink",
+            "Texture.baby_purple",
+            "Texture.baby_lemon",
+            "Texture.baby_blue",
+            "Texture.baby_green"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "query.is_baby ? Array.skins_baby[query.variant] : Array.skins_adult[query.variant]"
+      ]
+    }
+  }
+}

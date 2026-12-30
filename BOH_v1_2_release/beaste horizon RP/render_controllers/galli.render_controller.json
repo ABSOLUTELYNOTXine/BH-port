@@ -1,0 +1,56 @@
+{
+  "format_version": "1.16.100",
+  "render_controllers": {
+    "controller.render.gallimimus": {
+      "arrays": {
+        "textures": {
+          "Array.skins_adult": [
+            "Texture.galli_male",
+            "Texture.galli_female",
+            "Texture.galli_liga",
+            "Texture.galli_violeta"
+          ],
+          "Array.skins_baby": [
+            "Texture.baby_male",
+            "Texture.baby_female",
+            "Texture.baby_liga",
+            "Texture.baby_violeta"
+          ]
+        }
+      },
+      "geometry": "query.is_baby ? Geometry.baby : Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "query.is_baby ? Array.skins_baby[query.variant] : Array.skins_adult[query.variant]"
+      ],
+      "part_visibility": [
+        {
+          "Saddel": false
+        }
+      ]
+    },
+    "controller.render.gallimimus_saddle": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.galli_saddle"
+      ],
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "Saddel": "query.is_saddled && !query.is_baby"
+        }
+      ]
+    }
+  }
+}

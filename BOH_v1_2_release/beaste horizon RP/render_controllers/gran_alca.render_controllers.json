@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.gran_alca": {
+      "arrays": {
+        "textures": {
+          "Array.adult": [
+            "Texture.v1",
+            "Texture.v2"
+          ],
+          "Array.baby": [
+            "Texture.v1baby",
+            "Texture.v2baby"
+          ]
+        }
+      },
+      "geometry": "q.is_baby ? Geometry.baby : Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "q.is_baby ? Array.baby[q.variant] : Array.adult[q.variant]"
+      ]
+    },
+    "controller.render.gran_alca_saddle": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.saddle"
+      ],
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "Arnes": true
+        }
+      ]
+    }
+  }
+}

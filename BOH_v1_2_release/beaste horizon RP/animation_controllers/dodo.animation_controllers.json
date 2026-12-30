@@ -1,0 +1,304 @@
+{
+  "format_version": "1.19.0",
+  "animation_controllers": {
+    "controller.animation.dodo.move": {
+      "states": {
+        "default": {
+          "animations": [
+            {
+              "walk": "!query.is_baby"
+            },
+            {
+              "walk_baby": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "swim": "(query.is_in_water || query.is_swimming || q.property('boh:wet')) && !query.is_riding && !query.is_sitting"
+            },
+            {
+              "sit": "query.is_sitting || query.is_riding"
+            },
+            {
+              "Idle": "query.ground_speed < 0.3 && !query.is_riding"
+            },
+            {
+              "run": "(query.is_avoiding_mobs || query.ground_speed > (query.is_baby ? 3.0 : 4.5)) && !query.is_riding"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "Idle": {
+          "animations": [
+            {
+              "idle": "!query.is_baby"
+            },
+            {
+              "idle_baby": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "swim": "(query.is_in_water || query.is_swimming || q.property('boh:wet')) && !query.is_riding && !query.is_sitting"
+            },
+            {
+              "sit": "query.is_sitting || query.is_riding"
+            },
+            {
+              "sleep": "query.is_sleeping && !query.is_riding"
+            },
+            {
+              "run": "(query.is_avoiding_mobs || query.ground_speed > (query.is_baby ? 3.0 : 4.5)) && !query.is_riding"
+            },
+            {
+              "default": "query.ground_speed > 0.3 && !query.is_riding"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "run": {
+          "animations": [
+            {
+              "run": "!query.is_baby"
+            },
+            {
+              "run_baby": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "swim": "(query.is_in_water || query.is_swimming || q.property('boh:wet')) && !query.is_riding && !query.is_sitting"
+            },
+            {
+              "sit": "query.is_sitting || query.is_riding"
+            },
+            {
+              "Idle": "query.ground_speed < 0.3 && !query.is_riding"
+            },
+            {
+              "default": "!query.is_avoiding_mobs && query.ground_speed < (query.is_baby ? 2.4 : 3.8) && query.ground_speed >= 0.3 && !query.is_riding"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "sleep": {
+          "animations": [
+            "zzz",
+            {
+              "sleep": "!query.is_baby"
+            },
+            {
+              "sleep_baby": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "Idle": "!query.is_sleeping"
+            }
+          ],
+          "blend_transition": 0.5
+        },
+        "sit": {
+          "animations": [
+            {
+              "sit": "!query.is_baby"
+            },
+            {
+              "sit_baby": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "Idle": "!query.is_sitting && !query.is_riding"
+            }
+          ],
+          "blend_transition": 0.5
+        },
+        "swim": {
+          "animations": [
+            {
+              "swim": "!query.is_baby"
+            },
+            {
+              "swim_baby": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "sit": "query.is_sitting || query.is_riding"
+            },
+            {
+              "Idle": "!query.is_in_water && !query.is_swimming && !q.property('boh:wet')"
+            }
+          ],
+          "blend_transition": 0.3
+        }
+      },
+      "initial_state": "default"
+    },
+    "controller.animation.dodo.eat": {
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "eat": "query.is_eating"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "eat": {
+          "animations": [
+            {
+              "eat": "!query.is_baby"
+            },
+            {
+              "eat_baby": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "!query.is_eating"
+            }
+          ],
+          "blend_transition": 0.3
+        }
+      }
+    },
+    "controller.animation.dodo.dance": {
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "dance_wait": "q.has_property('boh:can_dance') && q.property('boh:can_dance') && !q.has_rider && !q.has_target && q.is_on_ground && !q.is_sitting && !query.is_moving && !query.is_baby && !query.is_sleeping"
+            }
+          ]
+        },
+        "dance_wait": {
+          "transitions": [
+            {
+              "dance": "q.state_time > 0.5"
+            },
+            {
+              "default": "!q.has_property('boh:can_dance') || !q.property('boh:can_dance') || q.has_rider || q.has_target || !q.is_on_ground || q.is_sitting || query.is_moving || query.is_baby || query.is_sleeping"
+            }
+          ]
+        },
+        "dance": {
+          "animations": [
+            "dance"
+          ],
+          "transitions": [
+            {
+              "default": "!q.has_property('boh:can_dance') || !q.property('boh:can_dance') || q.has_rider || q.has_target || !q.is_on_ground || q.is_sitting || query.is_moving || query.is_baby || query.is_sleeping"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.dodo.look": {
+      "initial_state": "look",
+      "states": {
+        "look": {
+          "animations": [
+            {
+              "look_at_target": "!query.is_baby"
+            },
+            {
+              "look_at_target_baby": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "off": "q.property('both:sit_state') == 'dormido' || q.is_sleeping || !(q.property('boh:action') == 'none')"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "off": {
+          "transitions": [
+            {
+              "look": "!(q.property('both:sit_state') == 'dormido' || q.is_sleeping) && q.property('boh:action') == 'none'"
+            }
+          ],
+          "blend_transition": 0.3
+        }
+      }
+    },
+    "controller.animation.dodo.turn": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "turn_right": "v.dl_err > 4 && q.is_on_ground && !q.is_in_water && !q.is_sitting && !q.is_riding && q.ground_speed < 0.3 && !(q.property('both:sit_state') == 'dormido' || q.is_sleeping)"
+            },
+            {
+              "turn_left": "v.dl_err < -4 && q.is_on_ground && !q.is_in_water && !q.is_sitting && !q.is_riding && q.ground_speed < 0.3 && !(q.property('both:sit_state') == 'dormido' || q.is_sleeping)"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "turn_right": {
+          "animations": [
+            "turn_right"
+          ],
+          "transitions": [
+            {
+              "default": "v.dl_err < 1.5 || !(q.is_on_ground && !q.is_in_water && !q.is_sitting && !q.is_riding && q.ground_speed < 0.3 && !(q.property('both:sit_state') == 'dormido' || q.is_sleeping))"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "turn_left": {
+          "animations": [
+            "turn_left"
+          ],
+          "transitions": [
+            {
+              "default": "v.dl_err > -1.5 || !(q.is_on_ground && !q.is_in_water && !q.is_sitting && !q.is_riding && q.ground_speed < 0.3 && !(q.property('both:sit_state') == 'dormido' || q.is_sleeping))"
+            }
+          ],
+          "blend_transition": 0.2
+        }
+      }
+    },
+    "controller.animation.dodo.action": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "mirar": "q.property('boh:action') == 'mirar' && !(q.is_in_water || q.property('boh:wet') || q.is_sleeping || q.is_riding || q.is_baby)"
+            },
+            {
+              "escarbar": "q.property('boh:action') == 'escarbar' && !(q.is_in_water || q.property('boh:wet') || q.is_sleeping || q.is_riding || q.is_baby)"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "mirar": {
+          "animations": [
+            "mirar"
+          ],
+          "transitions": [
+            {
+              "default": "q.property('boh:action') != 'mirar' || q.is_in_water || q.property('boh:wet') || q.is_sleeping || q.is_riding || q.is_baby"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "escarbar": {
+          "animations": [
+            "escarbar"
+          ],
+          "transitions": [
+            {
+              "default": "q.property('boh:action') != 'escarbar' || q.is_in_water || q.property('boh:wet') || q.is_sleeping || q.is_riding || q.is_baby"
+            }
+          ],
+          "blend_transition": 0.2
+        }
+      }
+    }
+  }
+}

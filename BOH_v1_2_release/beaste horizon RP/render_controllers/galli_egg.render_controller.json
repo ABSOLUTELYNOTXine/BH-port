@@ -1,0 +1,21 @@
+{
+  "format_version": "1.16.100",
+  "render_controllers": {
+    "controller.render.gallimimus_egg": {
+      "arrays": {
+        "textures": {
+          "Array.stages": [
+            "Texture.normal",
+            "Texture.cracked",
+            "Texture.broken"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [ { "*": "Material.default" } ],
+      "textures": [
+        "Array.stages[query.variant]"
+      ]
+    }
+  }
+}

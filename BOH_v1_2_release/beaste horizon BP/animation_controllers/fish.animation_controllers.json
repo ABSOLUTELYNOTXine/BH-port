@@ -1,0 +1,30 @@
+{
+    "format_version": "1.10.0",
+    "animation_controllers": {
+        "controller.animation.fish_state": {
+            "initial_state": "water",
+            "states": {
+                "water": {
+                    "on_entry": [
+                        "@s boh:is_in_water"
+                    ],
+                    "transitions": [
+                        {
+                            "land": "!query.is_in_water && q.is_on_ground"
+                        }
+                    ]
+                },
+                "land": {
+                    "on_entry": [
+                        "@s boh:is_on_land"
+                    ],
+                    "transitions": [
+                        {
+                            "water": "query.is_in_water"
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,32 @@
+{
+  "format_version": "1.16.100",
+  "render_controllers": {
+    "controller.render.micro": {
+      "arrays": {
+        "textures": {
+          "Array.skins_adult": [
+            "Texture.default",
+            "Texture.black",
+            "Texture.red",
+            "Texture.pale"
+          ],
+          "Array.skins_baby": [
+            "Texture.baby_default",
+            "Texture.baby_black",
+            "Texture.baby_red",
+            "Texture.baby_pale"
+          ]
+        }
+      },
+      "geometry": "query.is_baby ? Geometry.baby : Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "query.is_baby ? Array.skins_baby[query.variant] : Array.skins_adult[query.variant]"
+      ]
+    }
+  }
+}

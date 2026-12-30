@@ -1,0 +1,27 @@
+{
+	"format_version": "1.16.0",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "boh:golden_pufferfish"
+		},
+		"tags": [
+ 			"crafting_table"
+		],
+		"pattern": [
+			"GGG",
+			"GPG",
+  		"GGG"
+		],
+		"key": {
+			"P": {
+				"item": "minecraft:pufferfish"
+			},
+			"G": {
+				"item": "minecraft:gold_ingot"
+			}
+		},
+		"result": {
+			"item": "boh:golden_pufferfish"
+		}
+	}
+}

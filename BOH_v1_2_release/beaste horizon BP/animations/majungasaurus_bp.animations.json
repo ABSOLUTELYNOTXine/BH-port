@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.majungasaurus.bp_roar": {
+      "loop": false,
+      "animation_length": 3.4,
+      "timeline": {
+        "0.6": [
+          "/camerashake add @a[r=16] 0.35 1.6 rotational"
+        ],
+        "1.2": [
+          "/camerashake add @a[r=16] 0.2 1.0 rotational"
+        ]
+      }
+    },
+    "animation.majungasaurus.bp_sleep_timer": {
+      "loop": true,
+      "animation_length": 15.1,
+      "timeline": {
+        "15.0": [
+          "@s both:majunga_day_sleep_again"
+        ]
+      }
+    },
+    "animation.majungasaurus.bp_stealth_timer": {
+      "loop": true,
+      "animation_length": 12.1,
+      "timeline": {
+        "12.0": [
+          "@s both:majunga_try_stealth"
+        ]
+      }
+    },
+    "animation.majungasaurus.bp_roar_cooldown": {
+      "loop": false,
+      "animation_length": 20.0
+    },
+    "animation.majungasaurus.bp_eat_cooldown": {
+      "loop": false,
+      "animation_length": 20.0
+    }
+  }
+}

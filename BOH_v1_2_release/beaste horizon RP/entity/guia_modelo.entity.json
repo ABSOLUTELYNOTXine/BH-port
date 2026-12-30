@@ -1,0 +1,854 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "boh:guia_modelo",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "t0_0": "textures/entity/gran_alca/v1",
+    "t0_1": "textures/entity/gran_alca/v1baby",
+    "t0_2": "textures/entity/gran_alca/v2",
+    "t0_3": "textures/entity/gran_alca/v2baby",
+    "t1_0": "textures/entity/anurognathus/v1",
+    "t1_1": "textures/entity/anurognathus/v1baby",
+    "t1_2": "textures/entity/anurognathus/v2",
+    "t1_3": "textures/entity/anurognathus/v2baby",
+    "t1_4": "textures/entity/anurognathus/v3",
+    "t1_5": "textures/entity/anurognathus/v3baby",
+    "t2_0": "textures/entity/ara/red",
+    "t2_1": "textures/entity/ara/baby",
+    "t2_2": "textures/entity/ara/cyan",
+    "t2_3": "textures/entity/ara/baby",
+    "t2_4": "textures/entity/ara/crimson",
+    "t2_5": "textures/entity/ara/baby",
+    "t2_6": "textures/entity/ara/purple",
+    "t2_7": "textures/entity/ara/baby",
+    "t2_8": "textures/entity/ara/blue",
+    "t2_9": "textures/entity/ara/baby",
+    "t3_0": "textures/entity/archelon/archelon_blue",
+    "t3_1": "textures/entity/archelon/baby_archelon_blue",
+    "t3_2": "textures/entity/archelon/archelon_red",
+    "t3_3": "textures/entity/archelon/baby_archelon_red",
+    "t4_0": "textures/entity/baluar/crimson",
+    "t4_1": "textures/entity/baluar/baby_crimson",
+    "t4_2": "textures/entity/baluar/purple",
+    "t4_3": "textures/entity/baluar/baby_purple",
+    "t4_4": "textures/entity/baluar/golden",
+    "t4_5": "textures/entity/baluar/baby_golden",
+    "t5_0": "textures/entity/crab/black",
+    "t5_1": "textures/entity/crab/baby_black",
+    "t5_2": "textures/entity/crab/yellow",
+    "t5_3": "textures/entity/crab/baby_yellow",
+    "t5_4": "textures/entity/crab/red",
+    "t5_5": "textures/entity/crab/baby_red",
+    "t6_0": "textures/entity/diplo/olive",
+    "t6_1": "textures/entity/diplo/olive",
+    "t6_2": "textures/entity/diplo/blue",
+    "t6_3": "textures/entity/diplo/blue",
+    "t6_4": "textures/entity/diplo/violet",
+    "t6_5": "textures/entity/diplo/violet",
+    "t6_6": "textures/entity/diplo/pale",
+    "t6_7": "textures/entity/diplo/pale",
+    "t6_8": "textures/entity/diplo/golden",
+    "t6_9": "textures/entity/diplo/golden",
+    "t6_10": "textures/entity/diplo/rose",
+    "t6_11": "textures/entity/diplo/rose",
+    "t6_12": "textures/entity/diplo/ember",
+    "t6_13": "textures/entity/diplo/ember",
+    "t6_14": "textures/entity/diplo/amethyst",
+    "t6_15": "textures/entity/diplo/amethyst",
+    "t6_16": "textures/entity/diplo/ochre",
+    "t6_17": "textures/entity/diplo/ochre",
+    "t7_0": "textures/entity/dodo/default",
+    "t7_1": "textures/entity/dodo/baby_default",
+    "t7_2": "textures/entity/dodo/variant1",
+    "t7_3": "textures/entity/dodo/baby_variant1",
+    "t7_4": "textures/entity/dodo/variant2",
+    "t7_5": "textures/entity/dodo/baby_variant2",
+    "t8_0": "textures/entity/dunkleo/crimson",
+    "t8_1": "textures/entity/dunkleo/baby_crimson",
+    "t8_2": "textures/entity/dunkleo/purple",
+    "t8_3": "textures/entity/dunkleo/baby_purple",
+    "t9_0": "textures/entity/galli/Canela",
+    "t9_1": "textures/entity/galli/baby_Canela",
+    "t9_2": "textures/entity/galli/Rosa",
+    "t9_3": "textures/entity/galli/baby_Rosa",
+    "t9_4": "textures/entity/galli/Liga",
+    "t9_5": "textures/entity/galli/baby_Liga",
+    "t9_6": "textures/entity/galli/Violeta",
+    "t9_7": "textures/entity/galli/baby_Violeta",
+    "t10_0": "textures/entity/huehue/red",
+    "t10_1": "textures/entity/huehue/baby_red",
+    "t10_2": "textures/entity/huehue/mesa",
+    "t10_3": "textures/entity/huehue/baby_mesa",
+    "t10_4": "textures/entity/huehue/ruby",
+    "t10_5": "textures/entity/huehue/baby_ruby",
+    "t10_6": "textures/entity/huehue/green",
+    "t10_7": "textures/entity/huehue/baby_green",
+    "t11_0": "textures/entity/raptor/ice",
+    "t11_1": "textures/entity/raptor/baby_ice",
+    "t11_2": "textures/entity/raptor/nocturnal",
+    "t11_3": "textures/entity/raptor/baby_nocturnal",
+    "t11_4": "textures/entity/raptor/savanna",
+    "t11_5": "textures/entity/raptor/baby_savanna",
+    "t11_6": "textures/entity/raptor/forest",
+    "t11_7": "textures/entity/raptor/baby_forest",
+    "t11_8": "textures/entity/raptor/pines",
+    "t11_9": "textures/entity/raptor/baby_pines",
+    "t12_0": "textures/entity/ichtyornis/variant1",
+    "t12_1": "textures/entity/ichtyornis/baby",
+    "t12_2": "textures/entity/ichtyornis/variant2",
+    "t12_3": "textures/entity/ichtyornis/baby",
+    "t12_4": "textures/entity/ichtyornis/variant3",
+    "t12_5": "textures/entity/ichtyornis/baby",
+    "t13_0": "textures/entity/lambeo/temperate",
+    "t13_1": "textures/entity/lambeo/baby",
+    "t13_2": "textures/entity/lambeo/warm",
+    "t13_3": "textures/entity/lambeo/baby",
+    "t13_4": "textures/entity/lambeo/cold",
+    "t13_5": "textures/entity/lambeo/baby",
+    "t14_0": "textures/entity/maip/blue",
+    "t14_1": "textures/entity/maip/baby_black",
+    "t14_2": "textures/entity/maip/black",
+    "t14_3": "textures/entity/maip/baby_blood",
+    "t14_4": "textures/entity/maip/black",
+    "t14_5": "textures/entity/maip/baby_flesh",
+    "t15_0": "textures/entity/majungasaurus/variant1",
+    "t15_1": "textures/entity/majungasaurus/variant2",
+    "t16_0": "textures/entity/micro/default",
+    "t16_1": "textures/entity/micro/baby_default",
+    "t16_2": "textures/entity/micro/black",
+    "t16_3": "textures/entity/micro/baby_black",
+    "t16_4": "textures/entity/micro/red",
+    "t16_5": "textures/entity/micro/baby_red",
+    "t16_6": "textures/entity/micro/pale",
+    "t16_7": "textures/entity/micro/baby_pale",
+    "t17_0": "textures/entity/palaeo/dark",
+    "t17_1": "textures/entity/palaeo/dark",
+    "t17_2": "textures/entity/palaeo/pale",
+    "t17_3": "textures/entity/palaeo/pale",
+    "t17_4": "textures/entity/palaeo/brown",
+    "t17_5": "textures/entity/palaeo/brown",
+    "t17_6": "textures/entity/palaeo/red",
+    "t17_7": "textures/entity/palaeo/red",
+    "t17_8": "textures/entity/palaeo/green",
+    "t17_9": "textures/entity/palaeo/green",
+    "t18_0": "textures/entity/pebasiconcha/teal",
+    "t18_1": "textures/entity/pebasiconcha/baby_light",
+    "t18_2": "textures/entity/pebasiconcha/orange",
+    "t18_3": "textures/entity/pebasiconcha/baby_dark",
+    "t18_4": "textures/entity/pebasiconcha/red",
+    "t18_5": "textures/entity/pebasiconcha/baby_light",
+    "t19_0": "textures/entity/pleci/pleciosaurus",
+    "t19_1": "textures/entity/pleci/pleciosaurus_baby",
+    "t19_2": "textures/entity/pleci/pleciosaurus_2",
+    "t19_3": "textures/entity/pleci/pleciosaurus_baby_2",
+    "t19_4": "textures/entity/pleci/pleciosaurus_3",
+    "t19_5": "textures/entity/pleci/pleciosaurus_baby_3",
+    "t20_0": "textures/entity/postosuchus/v1",
+    "t20_1": "textures/entity/postosuchus/baby",
+    "t20_2": "textures/entity/postosuchus/v2",
+    "t20_3": "textures/entity/postosuchus/baby",
+    "t20_4": "textures/entity/postosuchus/v3",
+    "t20_5": "textures/entity/postosuchus/baby",
+    "t21_0": "textures/entity/sacabambaspis/azul",
+    "t21_1": "textures/entity/sacabambaspis/amarillo",
+    "t21_2": "textures/entity/sacabambaspis/rojo",
+    "t22_0": "textures/entity/saber/orange",
+    "t22_1": "textures/entity/saber/baby",
+    "t22_2": "textures/entity/saber/olive",
+    "t22_3": "textures/entity/saber/baby",
+    "t22_4": "textures/entity/saber/bastion",
+    "t22_5": "textures/entity/saber/baby",
+    "t22_6": "textures/entity/saber/sunflower",
+    "t22_7": "textures/entity/saber/baby",
+    "t22_8": "textures/entity/saber/sulfur",
+    "t22_9": "textures/entity/saber/baby",
+    "t22_10": "textures/entity/saber/golden",
+    "t22_11": "textures/entity/saber/baby",
+    "t23_0": "textures/entity/slovenicus/red",
+    "t23_1": "textures/entity/slovenicus/baby",
+    "t23_2": "textures/entity/slovenicus/orange",
+    "t23_3": "textures/entity/slovenicus/baby",
+    "t23_4": "textures/entity/slovenicus/pink",
+    "t23_5": "textures/entity/slovenicus/baby",
+    "t23_6": "textures/entity/slovenicus/purple",
+    "t23_7": "textures/entity/slovenicus/baby",
+    "t23_8": "textures/entity/slovenicus/lemon",
+    "t23_9": "textures/entity/slovenicus/baby",
+    "t23_10": "textures/entity/slovenicus/blue",
+    "t23_11": "textures/entity/slovenicus/baby",
+    "t23_12": "textures/entity/slovenicus/green",
+    "t23_13": "textures/entity/slovenicus/baby",
+    "t24_0": "textures/entity/steno/white",
+    "t24_1": "textures/entity/steno/baby_white",
+    "t24_2": "textures/entity/steno/gray",
+    "t24_3": "textures/entity/steno/baby_gray",
+    "t24_4": "textures/entity/steno/dark",
+    "t24_5": "textures/entity/steno/baby_dark",
+    "t25_base0": "textures/entity/thoracopterus/base/azul",
+    "t25_base1": "textures/entity/thoracopterus/base/vino",
+    "t25_base2": "textures/entity/thoracopterus/base/terracota",
+    "t25_base3": "textures/entity/thoracopterus/base/cafe",
+    "t25_base4": "textures/entity/thoracopterus/base/gris",
+    "t25_base5": "textures/entity/thoracopterus/base/rojo",
+    "t25_base6": "textures/entity/thoracopterus/base/coral",
+    "t25_base7": "textures/entity/thoracopterus/base/rosa",
+    "t25_base8": "textures/entity/thoracopterus/base/negro",
+    "t25_base9": "textures/entity/thoracopterus/base/naranja",
+    "t25_base10": "textures/entity/thoracopterus/base/oliva",
+    "t25_eyes0": "textures/entity/thoracopterus/eyes/morado",
+    "t25_eyes1": "textures/entity/thoracopterus/eyes/celeste",
+    "t25_eyes2": "textures/entity/thoracopterus/eyes/durazno",
+    "t25_eyes3": "textures/entity/thoracopterus/eyes/cafe",
+    "t25_eyes4": "textures/entity/thoracopterus/eyes/rojo",
+    "t25_eyes5": "textures/entity/thoracopterus/eyes/amarillo",
+    "t25_eyes6": "textures/entity/thoracopterus/eyes/morado",
+    "t25_eyes7": "textures/entity/thoracopterus/eyes/celeste",
+    "t25_eyes8": "textures/entity/thoracopterus/eyes/durazno",
+    "t25_eyes9": "textures/entity/thoracopterus/eyes/cafe",
+    "t25_eyes10": "textures/entity/thoracopterus/eyes/rojo",
+    "t25_fins0": "textures/entity/thoracopterus/fins/verde",
+    "t25_fins1": "textures/entity/thoracopterus/fins/dorado",
+    "t25_fins2": "textures/entity/thoracopterus/fins/coral",
+    "t25_fins3": "textures/entity/thoracopterus/fins/morado",
+    "t25_fins4": "textures/entity/thoracopterus/fins/arena",
+    "t25_fins5": "textures/entity/thoracopterus/fins/vino",
+    "t25_fins6": "textures/entity/thoracopterus/fins/rosa",
+    "t25_fins7": "textures/entity/thoracopterus/fins/ciruela",
+    "t25_fins8": "textures/entity/thoracopterus/fins/turquesa",
+    "t25_fins9": "textures/entity/thoracopterus/fins/rojo",
+    "t25_fins10": "textures/entity/thoracopterus/fins/verde",
+    "t25_tail0": "textures/entity/thoracopterus/tail/negro",
+    "t25_tail1": "textures/entity/thoracopterus/tail/lavanda",
+    "t25_tail2": "textures/entity/thoracopterus/tail/azul",
+    "t25_tail3": "textures/entity/thoracopterus/tail/gris",
+    "t25_tail4": "textures/entity/thoracopterus/tail/marino",
+    "t25_tail5": "textures/entity/thoracopterus/tail/rojo",
+    "t25_tail6": "textures/entity/thoracopterus/tail/durazno",
+    "t25_tail7": "textures/entity/thoracopterus/tail/vino",
+    "t25_tail8": "textures/entity/thoracopterus/tail/carbon",
+    "t25_tail9": "textures/entity/thoracopterus/tail/naranja",
+    "t25_tail10": "textures/entity/thoracopterus/tail/negro",
+    "t26_0": "textures/entity/thyla/default",
+    "t26_1": "textures/entity/thyla/baby_default",
+    "t26_2": "textures/entity/thyla/hyena",
+    "t26_3": "textures/entity/thyla/baby_hyena",
+    "t26_4": "textures/entity/thyla/wolf",
+    "t26_5": "textures/entity/thyla/baby_wolf",
+    "t27_0": "textures/models/clawed_glove",
+    "t28_0": "textures/models/sabertooth_harpoon",
+    "t29_0": "textures/models/huehuecanauhtlus_helmet",
+    "t30_0": "textures/blocks/puya_giant_green",
+    "t30_1": "textures/blocks/puya_giant_detail",
+    "t30_2": "textures/blocks/puya_giant_mark"
+   },
+   "geometry": {
+    "g0": "geometry.guia.m0",
+    "g1": "geometry.guia.m1",
+    "g2": "geometry.guia.m2",
+    "g3": "geometry.guia.m3",
+    "g4": "geometry.guia.m4",
+    "g5": "geometry.guia.m5",
+    "g6": "geometry.guia.m6",
+    "g7": "geometry.guia.m7",
+    "g8": "geometry.guia.m8",
+    "g9": "geometry.guia.m9",
+    "g10": "geometry.guia.m10",
+    "g11": "geometry.guia.m11",
+    "g12": "geometry.guia.m12",
+    "g13": "geometry.guia.m13",
+    "g14": "geometry.guia.m14",
+    "g15": "geometry.guia.m15",
+    "g16": "geometry.guia.m16",
+    "g17": "geometry.guia.m17",
+    "g18": "geometry.guia.m18",
+    "g19": "geometry.guia.m19",
+    "g20": "geometry.guia.m20",
+    "g21": "geometry.guia.m21",
+    "g22": "geometry.guia.m22",
+    "g23": "geometry.guia.m23",
+    "g24": "geometry.guia.m24",
+    "g25": "geometry.guia.m25",
+    "g26": "geometry.guia.m26",
+    "b0": "geometry.guia.b0",
+    "b2": "geometry.guia.b2",
+    "b3": "geometry.guia.b3",
+    "b4": "geometry.guia.b4",
+    "b5": "geometry.guia.b5",
+    "b7": "geometry.guia.b7",
+    "b8": "geometry.guia.b8",
+    "b9": "geometry.guia.b9",
+    "b10": "geometry.guia.b10",
+    "b11": "geometry.guia.b11",
+    "b12": "geometry.guia.b12",
+    "b13": "geometry.guia.b13",
+    "b14": "geometry.guia.b14",
+    "b16": "geometry.guia.b16",
+    "b19": "geometry.guia.b19",
+    "b20": "geometry.guia.b20",
+    "b22": "geometry.guia.b22",
+    "b24": "geometry.guia.b24",
+    "b26": "geometry.guia.b26",
+    "g27": "geometry.guia.m27",
+    "g28": "geometry.guia.m28",
+    "g29": "geometry.guia.m29",
+    "g30": "geometry.guia.m30"
+   },
+   "animations": {
+    "mirar": "animation.guia.mirar",
+    "inclinar": "animation.guia.inclinar",
+    "girar": "animation.guia.girar",
+    "a5a": "animation.guia.m5_aerea",
+    "a0": "animation.gran_alca.idle",
+    "p0": "animation.guia.m0",
+    "q0": "animation.guia.b0",
+    "c0": "animation.gran_alca.baby_idle",
+    "a1": "animation.anurognathus.idle",
+    "p1": "animation.guia.m1",
+    "q1": "animation.guia.b1",
+    "c1": "animation.anurognathus.idle",
+    "a2": "animation.ara_erythrocephala.idle",
+    "p2": "animation.guia.m2",
+    "q2": "animation.guia.b2",
+    "c2": "animation.ara_erythrocephala.baby.idle",
+    "a3": "animation.archelon.idle",
+    "p3": "animation.guia.m3",
+    "q3": "animation.guia.b3",
+    "c3": "animation.baby_archelon.idle",
+    "a4": "animation.baluar.idle",
+    "p4": "animation.guia.m4",
+    "q4": "animation.guia.b4",
+    "c4": "animation.baluar.baby.idle",
+    "a5": "animation.horseshoe_crab.idle",
+    "p5": "animation.guia.m5",
+    "q5": "animation.guia.b5",
+    "c5": "animation.horseshoe_crab.baby.idle",
+    "a6": "animation.diplocaulus.idle",
+    "p6": "animation.guia.m6",
+    "q6": "animation.guia.b6",
+    "c6": "animation.diplocaulus.idle",
+    "a7": "animation.dodo.idle",
+    "p7": "animation.guia.m7",
+    "q7": "animation.guia.b7",
+    "c7": "animation.dodo.baby.idle",
+    "a8": "animation.dunkleosteus.idle",
+    "p8": "animation.guia.m8",
+    "q8": "animation.guia.b8",
+    "c8": "animation.dunkleosteus.baby.idle",
+    "a9": "animation.gallimimus.idle",
+    "p9": "animation.guia.m9",
+    "q9": "animation.guia.b9",
+    "c9": "animation.gallimimus.baby.idle",
+    "a10": "animation.huehuecanauhtlus.idle",
+    "p10": "animation.guia.m10",
+    "q10": "animation.guia.b10",
+    "c10": "animation.huehuecanauhtlus.baby.idle",
+    "a11": "animation.hutaraptor.idle",
+    "p11": "animation.guia.m11",
+    "q11": "animation.guia.b11",
+    "c11": "animation.hutaraptor.baby.idle",
+    "a12": "animation.ichtyornis.idle",
+    "p12": "animation.guia.m12",
+    "q12": "animation.guia.b12",
+    "c12": "animation.ichtyornis.baby.idle",
+    "a13": "animation.lambeosaurus.idle",
+    "p13": "animation.guia.m13",
+    "q13": "animation.guia.b13",
+    "c13": "animation.lambeosaurus.baby.idle",
+    "a14": "animation.maip.idle",
+    "p14": "animation.guia.m14",
+    "q14": "animation.guia.b14",
+    "c14": "animation.maip.baby.idle",
+    "a15": "animation.majungasaurus.idle",
+    "p15": "animation.guia.m15",
+    "a16": "animation.microraptor.idle",
+    "p16": "animation.guia.m16",
+    "q16": "animation.guia.b16",
+    "c16": "animation.microraptor.baby.idle",
+    "a17": "animation.palaeoniscum.idle",
+    "p17": "animation.guia.m17",
+    "q17": "animation.guia.b17",
+    "c17": "animation.palaeoniscum.idle",
+    "a18": "animation.pebasiconcha.idle",
+    "p18": "animation.guia.m18",
+    "q18": "animation.guia.b18",
+    "c18": "animation.pebasiconcha.idle",
+    "a19": "animation.plesiosaurus.idle",
+    "p19": "animation.guia.m19",
+    "q19": "animation.guia.b19",
+    "c19": "animation.baby_plesiosaurus.idle",
+    "a20": "animation.postosuchus.idle",
+    "p20": "animation.guia.m20",
+    "q20": "animation.guia.b20",
+    "c20": "animation.postosuchus.baby.idle",
+    "a21": "animation.sacabambaspis.idle",
+    "p21": "animation.guia.m21",
+    "a22": "animation.sabertooth_salmon.idle",
+    "p22": "animation.guia.m22",
+    "q22": "animation.guia.b22",
+    "c22": "animation.sabertooth_salmon.baby.idle",
+    "a23": "animation.slovenicus.idle",
+    "p23": "animation.guia.m23",
+    "q23": "animation.guia.b23",
+    "c23": "animation.slovenicus.idle",
+    "a24": "animation.stenonichus.idle",
+    "p24": "animation.guia.m24",
+    "q24": "animation.guia.b24",
+    "c24": "animation.stenonichus.baby.idle",
+    "a25": "animation.thoracopterus.idle",
+    "p25": "animation.guia.m25",
+    "a26": "animation.thylacine.idle",
+    "p26": "animation.guia.m26",
+    "q26": "animation.guia.b26",
+    "c26": "animation.thylacine.baby.idle",
+    "p27": "animation.guia.m27",
+    "p28": "animation.guia.m28",
+    "p29": "animation.guia.m29",
+    "p30": "animation.guia.m30"
+   },
+   "scripts": {
+    "animate": [
+     "mirar",
+     {
+      "inclinar": "1.0"
+     },
+     {
+      "a0": "query.property('boh:mob') == 0 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p0": "query.property('boh:mob') == 0 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c0": "query.property('boh:mob') == 0 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q0": "query.property('boh:mob') == 0 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a1": "query.property('boh:mob') == 1 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p1": "query.property('boh:mob') == 1 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c1": "query.property('boh:mob') == 1 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q1": "query.property('boh:mob') == 1 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a2": "query.property('boh:mob') == 2 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p2": "query.property('boh:mob') == 2 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c2": "query.property('boh:mob') == 2 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q2": "query.property('boh:mob') == 2 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a3": "query.property('boh:mob') == 3 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p3": "query.property('boh:mob') == 3 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c3": "query.property('boh:mob') == 3 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q3": "query.property('boh:mob') == 3 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a4": "query.property('boh:mob') == 4 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p4": "query.property('boh:mob') == 4 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c4": "query.property('boh:mob') == 4 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q4": "query.property('boh:mob') == 4 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a5": "query.property('boh:mob') == 5 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p5": "query.property('boh:mob') == 5 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "a5a": "query.property('boh:mob') == 5"
+     },
+     {
+      "c5": "query.property('boh:mob') == 5 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q5": "query.property('boh:mob') == 5 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a6": "query.property('boh:mob') == 6 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p6": "query.property('boh:mob') == 6 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c6": "query.property('boh:mob') == 6 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q6": "query.property('boh:mob') == 6 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a7": "query.property('boh:mob') == 7 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p7": "query.property('boh:mob') == 7 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c7": "query.property('boh:mob') == 7 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q7": "query.property('boh:mob') == 7 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a8": "query.property('boh:mob') == 8 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p8": "query.property('boh:mob') == 8 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c8": "query.property('boh:mob') == 8 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q8": "query.property('boh:mob') == 8 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a9": "query.property('boh:mob') == 9 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p9": "query.property('boh:mob') == 9 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c9": "query.property('boh:mob') == 9 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q9": "query.property('boh:mob') == 9 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a10": "query.property('boh:mob') == 10 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p10": "query.property('boh:mob') == 10 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c10": "query.property('boh:mob') == 10 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q10": "query.property('boh:mob') == 10 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a11": "query.property('boh:mob') == 11 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p11": "query.property('boh:mob') == 11 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c11": "query.property('boh:mob') == 11 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q11": "query.property('boh:mob') == 11 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a12": "query.property('boh:mob') == 12 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p12": "query.property('boh:mob') == 12 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c12": "query.property('boh:mob') == 12 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q12": "query.property('boh:mob') == 12 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a13": "query.property('boh:mob') == 13 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p13": "query.property('boh:mob') == 13 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c13": "query.property('boh:mob') == 13 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q13": "query.property('boh:mob') == 13 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a14": "query.property('boh:mob') == 14 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p14": "query.property('boh:mob') == 14 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c14": "query.property('boh:mob') == 14 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q14": "query.property('boh:mob') == 14 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a15": "query.property('boh:mob') == 15"
+     },
+     {
+      "p15": "query.property('boh:mob') == 15"
+     },
+     {
+      "a16": "query.property('boh:mob') == 16 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p16": "query.property('boh:mob') == 16 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c16": "query.property('boh:mob') == 16 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q16": "query.property('boh:mob') == 16 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a17": "query.property('boh:mob') == 17 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p17": "query.property('boh:mob') == 17 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c17": "query.property('boh:mob') == 17 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q17": "query.property('boh:mob') == 17 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a18": "query.property('boh:mob') == 18 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p18": "query.property('boh:mob') == 18 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c18": "query.property('boh:mob') == 18 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q18": "query.property('boh:mob') == 18 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a19": "query.property('boh:mob') == 19 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p19": "query.property('boh:mob') == 19 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c19": "query.property('boh:mob') == 19 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q19": "query.property('boh:mob') == 19 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a20": "query.property('boh:mob') == 20 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p20": "query.property('boh:mob') == 20 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c20": "query.property('boh:mob') == 20 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q20": "query.property('boh:mob') == 20 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a21": "query.property('boh:mob') == 21"
+     },
+     {
+      "p21": "query.property('boh:mob') == 21"
+     },
+     {
+      "a22": "query.property('boh:mob') == 22 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p22": "query.property('boh:mob') == 22 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c22": "query.property('boh:mob') == 22 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q22": "query.property('boh:mob') == 22 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a23": "query.property('boh:mob') == 23 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p23": "query.property('boh:mob') == 23 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c23": "query.property('boh:mob') == 23 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q23": "query.property('boh:mob') == 23 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a24": "query.property('boh:mob') == 24 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p24": "query.property('boh:mob') == 24 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c24": "query.property('boh:mob') == 24 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q24": "query.property('boh:mob') == 24 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "a25": "query.property('boh:mob') == 25"
+     },
+     {
+      "p25": "query.property('boh:mob') == 25"
+     },
+     {
+      "a26": "query.property('boh:mob') == 26 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "p26": "query.property('boh:mob') == 26 && !(math.mod(query.property('boh:var'), 2) == 1)"
+     },
+     {
+      "c26": "query.property('boh:mob') == 26 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "q26": "query.property('boh:mob') == 26 && math.mod(query.property('boh:var'), 2) == 1"
+     },
+     {
+      "p27": "query.property('boh:mob') == 27"
+     },
+     {
+      "p28": "query.property('boh:mob') == 28"
+     },
+     {
+      "p29": "query.property('boh:mob') == 29"
+     },
+     {
+      "p30": "query.property('boh:mob') == 30"
+     },
+     "girar"
+    ]
+   },
+   "render_controllers": [
+    {
+     "controller.render.guia_m0": "query.property('boh:mob') == 0"
+    },
+    {
+     "controller.render.guia_m1": "query.property('boh:mob') == 1"
+    },
+    {
+     "controller.render.guia_m2": "query.property('boh:mob') == 2"
+    },
+    {
+     "controller.render.guia_m3": "query.property('boh:mob') == 3"
+    },
+    {
+     "controller.render.guia_m4": "query.property('boh:mob') == 4"
+    },
+    {
+     "controller.render.guia_m5": "query.property('boh:mob') == 5"
+    },
+    {
+     "controller.render.guia_m6": "query.property('boh:mob') == 6"
+    },
+    {
+     "controller.render.guia_m7": "query.property('boh:mob') == 7"
+    },
+    {
+     "controller.render.guia_m8": "query.property('boh:mob') == 8"
+    },
+    {
+     "controller.render.guia_m9": "query.property('boh:mob') == 9"
+    },
+    {
+     "controller.render.guia_m10": "query.property('boh:mob') == 10"
+    },
+    {
+     "controller.render.guia_m11": "query.property('boh:mob') == 11"
+    },
+    {
+     "controller.render.guia_m12": "query.property('boh:mob') == 12"
+    },
+    {
+     "controller.render.guia_m13": "query.property('boh:mob') == 13"
+    },
+    {
+     "controller.render.guia_m14": "query.property('boh:mob') == 14"
+    },
+    {
+     "controller.render.guia_m15": "query.property('boh:mob') == 15"
+    },
+    {
+     "controller.render.guia_m16": "query.property('boh:mob') == 16"
+    },
+    {
+     "controller.render.guia_m17": "query.property('boh:mob') == 17"
+    },
+    {
+     "controller.render.guia_m18": "query.property('boh:mob') == 18"
+    },
+    {
+     "controller.render.guia_m19": "query.property('boh:mob') == 19"
+    },
+    {
+     "controller.render.guia_m20": "query.property('boh:mob') == 20"
+    },
+    {
+     "controller.render.guia_m21": "query.property('boh:mob') == 21"
+    },
+    {
+     "controller.render.guia_m22": "query.property('boh:mob') == 22"
+    },
+    {
+     "controller.render.guia_m23": "query.property('boh:mob') == 23"
+    },
+    {
+     "controller.render.guia_m24": "query.property('boh:mob') == 24"
+    },
+    {
+     "controller.render.guia_m25_base": "query.property('boh:mob') == 25"
+    },
+    {
+     "controller.render.guia_m25_eyes": "query.property('boh:mob') == 25"
+    },
+    {
+     "controller.render.guia_m25_fins": "query.property('boh:mob') == 25"
+    },
+    {
+     "controller.render.guia_m25_tail": "query.property('boh:mob') == 25"
+    },
+    {
+     "controller.render.guia_m26": "query.property('boh:mob') == 26"
+    },
+    {
+     "controller.render.guia_m27": "query.property('boh:mob') == 27"
+    },
+    {
+     "controller.render.guia_m28": "query.property('boh:mob') == 28"
+    },
+    {
+     "controller.render.guia_m29": "query.property('boh:mob') == 29"
+    },
+    {
+     "controller.render.guia_m30_green": "query.property('boh:mob') == 30"
+    },
+    {
+     "controller.render.guia_m30_detail": "query.property('boh:mob') == 30"
+    },
+    {
+     "controller.render.guia_m30_mark": "query.property('boh:mob') == 30"
+    }
+   ]
+  }
+ }
+}

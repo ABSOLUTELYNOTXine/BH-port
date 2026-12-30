@@ -1,0 +1,21 @@
+{
+  "format_version": "1.26.20",
+  "minecraft:item": {
+    "description": {
+      "identifier": "both:netherite_ara_erythrocephala_helmet",
+      "menu_category": {
+        "category": "equipment",
+        "group": "both:itemGroup.name.araHelmets"
+      }
+    },
+    "components": {
+      "minecraft:tags": {
+        "tags": [
+          "both:ara_armor"
+        ]
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:icon": "netherite_ara_helmet"
+    }
+  }
+}

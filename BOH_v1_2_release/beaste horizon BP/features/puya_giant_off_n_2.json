@@ -1,0 +1,32 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "boh:puya_giant_off_n_2"
+    },
+    "iterations": 1,
+    "coordinate_eval_order": "xzy",
+    "x": {
+      "distribution": "uniform",
+      "extent": [
+        -2,
+        2
+      ]
+    },
+    "y": {
+      "distribution": "uniform",
+      "extent": [
+        0,
+        1
+      ]
+    },
+    "z": {
+      "distribution": "uniform",
+      "extent": [
+        -4,
+        -2
+      ]
+    },
+    "places_feature": "boh:puya_giant_group_2"
+  }
+}

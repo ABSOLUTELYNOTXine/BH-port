@@ -1,0 +1,97 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "particle_effects": {
+        "zzz": "both:zzz",
+        "run_dust": "both:big_run_dust"
+      },
+      "identifier": "both:majungasaurus",
+      "materials": {
+        "default": "entity_alphatest",
+        "stalk": "entity_alphablend",
+        "eyes": "spider"
+      },
+      "textures": {
+        "variant1": "textures/entity/majungasaurus/variant1",
+        "variant2": "textures/entity/majungasaurus/variant2",
+        "variant1_stalk": "textures/entity/majungasaurus/variant1_stalk",
+        "variant2_stalk": "textures/entity/majungasaurus/variant2_stalk"
+      },
+      "geometry": {
+        "default": "geometry.majungasaurus"
+      },
+      "spawn_egg": {
+        "texture": "majungasaurus_spawn_egg",
+        "texture_index": 0
+      },
+      "animations": {
+        "zzz": "animation.boh.zzz",
+        "idle": "animation.majungasaurus.idle",
+        "walk": "animation.majungasaurus.walk",
+        "asecha": "animation.majungasaurus.asecha",
+        "run": "animation.majungasaurus.run",
+        "run_dust": "animation.majungasaurus.run_dust",
+        "swim": "animation.majungasaurus.swim",
+        "sleep": "animation.majungasaurus.sleep",
+        "attack": "animation.majungasaurus.attack",
+        "look_at_target": "animation.majungasaurus.look_at_target",
+        "eat": "animation.majungasaurus.eat",
+        "sit": "animation.majungasaurus.sit",
+        "roar": "animation.majungasaurus.roar",
+        "ctrl_move": "controller.animation.majungasaurus.move",
+        "ctrl_attack": "controller.animation.majungasaurus.attack",
+        "ctrl_look": "controller.animation.majungasaurus.look",
+        "ctrl_eat": "controller.animation.majungasaurus.eat",
+        "ctrl_roar": "controller.animation.majungasaurus.roar",
+        "turn_right": "animation.majungasaurus.turn_right",
+        "turn_left": "animation.majungasaurus.turn_left",
+        "turn_physics": "animation.majungasaurus.turn_physics",
+        "ctrl_turn": "controller.animation.majungasaurus.turn"
+      },
+      "sound_effects": {
+        "step": "mob.majunga.step",
+        "attack": "mob.majunga.attack",
+        "roar": "mob.majunga.roar",
+        "eat": "random.eat",
+        "rex_swim": "random.swim"
+      },
+      "render_controllers": [
+        "controller.render.majungasaurus"
+      ],
+      "enable_attachables": true,
+      "scripts": {
+        "initialize": [
+          "v.mj_a = 0; v.mj_b = 0; v.mj_c = 0; v.mj_g = 0; v.mj_e1 = 0; v.mj_e2 = 0; v.mj_e3 = 0; v.mj_lean = 0;",
+          "v.mj_spd = 0; v.mj_move = 0;"
+        ],
+        "pre_animation": [
+          "v.mj_dt = math.min(q.delta_time, 0.1);",
+          "v.mj_a = (q.life_time < 0.25) ? q.body_y_rotation : v.mj_a;",
+          "v.mj_b = (q.life_time < 0.25) ? q.body_y_rotation : v.mj_b;",
+          "v.mj_c = (q.life_time < 0.25) ? q.body_y_rotation : v.mj_c;",
+          "v.mj_a = v.mj_a + ((q.body_y_rotation - v.mj_a) - 360 * math.floor(((q.body_y_rotation - v.mj_a) + 180) / 360)) * 5 * v.mj_dt;",
+          "v.mj_b = v.mj_b + ((v.mj_a - v.mj_b) - 360 * math.floor(((v.mj_a - v.mj_b) + 180) / 360)) * 6 * v.mj_dt;",
+          "v.mj_c = v.mj_c + ((v.mj_b - v.mj_c) - 360 * math.floor(((v.mj_b - v.mj_c) + 180) / 360)) * 6 * v.mj_dt;",
+          "v.mj_g = v.mj_g + (((q.mark_variant == 0 || q.mark_variant == 2) && !q.is_sitting ? 1 : 0) - v.mj_g) * 6 * v.mj_dt;",
+          "v.mj_e1 = math.clamp(((q.body_y_rotation - v.mj_a) - 360 * math.floor(((q.body_y_rotation - v.mj_a) + 180) / 360)), -35, 35) * v.mj_g;",
+          "v.mj_e2 = math.clamp(((q.body_y_rotation - v.mj_b) - 360 * math.floor(((q.body_y_rotation - v.mj_b) + 180) / 360)), -40, 40) * v.mj_g;",
+          "v.mj_e3 = math.clamp(((q.body_y_rotation - v.mj_c) - 360 * math.floor(((q.body_y_rotation - v.mj_c) + 180) / 360)), -45, 45) * v.mj_g;",
+          "v.mj_lean = v.mj_lean + (math.clamp(v.mj_e1 * 0.3, -8, 8) * math.clamp(q.ground_speed / 3, 0, 1) - v.mj_lean) * 8 * v.mj_dt;",
+          "v.mj_raw = math.max(q.ground_speed, math.max(q.modified_move_speed * 4, math.sqrt(q.position_delta(0) * q.position_delta(0) + q.position_delta(2) * q.position_delta(2)) * 20));",
+          "v.mj_spd = v.mj_spd + (v.mj_raw - v.mj_spd) * math.min(v.mj_dt * 10, 1);",
+          "v.mj_move = v.mj_spd < (v.mj_move == 0 ? 0.3 : 0.12) ? 0 : ((q.has_target || v.mj_spd > (v.mj_move == 2 ? 3.5 : 4.2)) ? 2 : 1);"
+        ],
+        "animate": [
+          "ctrl_move",
+          "ctrl_attack",
+          "ctrl_look",
+          "ctrl_eat",
+          "ctrl_roar",
+          "ctrl_turn",
+          "turn_physics"
+        ]
+      }
+    }
+  }
+}

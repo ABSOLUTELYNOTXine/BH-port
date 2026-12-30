@@ -1,0 +1,26 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:weighted_random_feature": {
+    "description": {
+      "identifier": "boh:puya_giant_step_3"
+    },
+    "features": [
+      [
+        "boh:puya_giant_off_e_3",
+        1
+      ],
+      [
+        "boh:puya_giant_off_w_3",
+        1
+      ],
+      [
+        "boh:puya_giant_off_s_3",
+        1
+      ],
+      [
+        "boh:puya_giant_off_n_3",
+        1
+      ]
+    ]
+  }
+}

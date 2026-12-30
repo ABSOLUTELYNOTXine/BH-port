@@ -1,0 +1,139 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.majungasaurus.bp_roar": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "roar": "query.mark_variant == 1"
+            }
+          ]
+        },
+        "roar": {
+          "animations": [
+            "bp_roar"
+          ],
+          "transitions": [
+            {
+              "default": "query.mark_variant != 1"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.majungasaurus.bp_calm": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "day": "!query.has_target && (query.mark_variant == 0 || query.mark_variant == 5) && query.skin_id == 1"
+            },
+            {
+              "night": "!query.has_target && !query.is_tamed && query.mark_variant == 0 && query.skin_id != 1"
+            }
+          ]
+        },
+        "day": {
+          "animations": [
+            "sleep_timer"
+          ],
+          "transitions": [
+            {
+              "default": "!(!query.has_target && (query.mark_variant == 0 || query.mark_variant == 5) && query.skin_id == 1)"
+            }
+          ]
+        },
+        "night": {
+          "animations": [
+            "stealth_timer"
+          ],
+          "transitions": [
+            {
+              "default": "!(!query.has_target && !query.is_tamed && query.mark_variant == 0 && query.skin_id != 1)"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.majungasaurus.bp_engage": {
+      "initial_state": "calm",
+      "states": {
+        "calm": {
+          "transitions": [
+            {
+              "quiet": "query.has_target && (query.mark_variant == 1 || query.mark_variant == 2)"
+            },
+            {
+              "engaged": "query.has_target && query.mark_variant == 0 && !query.is_tamed"
+            }
+          ]
+        },
+        "engaged": {
+          "on_entry": [
+            "@s both:majunga_engage"
+          ],
+          "transitions": [
+            {
+              "lost": "!query.has_target"
+            }
+          ]
+        },
+        "lost": {
+          "animations": [
+            "roar_cooldown"
+          ],
+          "transitions": [
+            {
+              "quiet": "query.has_target"
+            },
+            {
+              "calm": "query.all_animations_finished"
+            }
+          ]
+        },
+        "quiet": {
+          "transitions": [
+            {
+              "lost": "!query.has_target"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.majungasaurus.bp_food": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "transitions": [
+            {
+              "eating": "query.is_item_name_any('slot.weapon.mainhand', 'both:raw_big_beast_meat', 'both:cooked_big_beast_meat', 'both:raw_medium_beast_meat', 'both:cooked_medium_beast_meat', 'both:raw_small_beast_meat', 'both:cooked_small_beast_meat', 'boh:raw_lambeosaurus_meat', 'boh:cooked_lambeosaurus_meat', 'boh:raw_baluar_thigh', 'boh:cooked_baluar_thigh', 'minecraft:beef', 'minecraft:cooked_beef', 'minecraft:porkchop', 'minecraft:cooked_porkchop', 'minecraft:mutton', 'minecraft:cooked_mutton', 'minecraft:chicken', 'minecraft:cooked_chicken', 'minecraft:rabbit', 'minecraft:cooked_rabbit', 'minecraft:rotten_flesh') && !query.is_tamed && (query.mark_variant == 0 || query.mark_variant == 2)"
+            }
+          ]
+        },
+        "eating": {
+          "on_entry": [
+            "@s both:majunga_eat_start"
+          ],
+          "transitions": [
+            {
+              "cooldown": "!query.is_item_name_any('slot.weapon.mainhand', 'both:raw_big_beast_meat', 'both:cooked_big_beast_meat', 'both:raw_medium_beast_meat', 'both:cooked_medium_beast_meat', 'both:raw_small_beast_meat', 'both:cooked_small_beast_meat', 'boh:raw_lambeosaurus_meat', 'boh:cooked_lambeosaurus_meat', 'boh:raw_baluar_thigh', 'boh:cooked_baluar_thigh', 'minecraft:beef', 'minecraft:cooked_beef', 'minecraft:porkchop', 'minecraft:cooked_porkchop', 'minecraft:mutton', 'minecraft:cooked_mutton', 'minecraft:chicken', 'minecraft:cooked_chicken', 'minecraft:rabbit', 'minecraft:cooked_rabbit', 'minecraft:rotten_flesh')"
+            }
+          ]
+        },
+        "cooldown": {
+          "animations": [
+            "eat_cooldown"
+          ],
+          "transitions": [
+            {
+              "idle": "query.all_animations_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+    "format_version": "1.20.80",
+    "minecraft:client_entity": {
+        "description": {
+"particle_effects": {"zzz": "both:zzz"},
+            "identifier": "both:thylacine",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "default": "textures/entity/thyla/default",
+                "hyena": "textures/entity/thyla/hyena",
+                "wolf": "textures/entity/thyla/wolf",
+                "baby_default": "textures/entity/thyla/baby_default",
+                "baby_hyena": "textures/entity/thyla/baby_hyena",
+                "baby_wolf": "textures/entity/thyla/baby_wolf"
+            },
+            "geometry": {
+                "default": "geometry.thylacine",
+                "baby": "geometry.thylacine.baby"
+            },
+            "spawn_egg": {
+                "texture": "thyla_spawn_egg",
+                "texture_index": 0
+            },
+            "animations": {"zzz": "animation.boh.zzz", 
+                "walk": "animation.thylacine.walk",
+                "idle": "animation.thylacine.idle",
+                "run": "animation.thylacine.run",
+                "roar": "animation.thylacine.roar",
+                "sleep": "animation.thylacine.sleep",
+                "eat": "animation.thylacine.eat",
+                "sit": "animation.thylacine.sit",
+                "attack": "animation.thylacine.attack",
+                "shake": "animation.thylacine.shake",
+                "give_a_paw": "animation.thylacine.give_a_paw",
+                "spin": "animation.thylacine.spin",
+                "backflip": "animation.thylacine.backflip",
+                "look_at_target": "animation.thylacine.look_at_target",
+                "walk_baby": "animation.thylacine.baby.walk",
+                "idle_baby": "animation.thylacine.baby.idle",
+                "run_baby": "animation.thylacine.baby.run",
+                "roar_baby": "animation.thylacine.baby.roar",
+                "sleep_baby": "animation.thylacine.baby.sleep",
+                "eat_baby": "animation.thylacine.baby.eat",
+                "sit_baby": "animation.thylacine.baby.sit",
+                "attack_baby": "animation.thylacine.baby.attack",
+                "shake_baby": "animation.thylacine.baby.shake",
+                "give_a_paw_baby": "animation.thylacine.baby.give_a_paw",
+                "spin_baby": "animation.thylacine.baby.spin",
+                "backflip_baby": "animation.thylacine.baby.backflip",
+                "move_controller": "controller.animation.thylacine.move",
+                "attack_controller": "controller.animation.thylacine.attack",
+                "eat_controller": "controller.animation.thylacine.eat",
+                "shake_controller": "controller.animation.thylacine.shake",
+                "tricks_controller": "controller.animation.thylacine.tricks",
+                "roar_controller": "controller.animation.thylacine.roar",
+                "look_controller": "controller.animation.thylacine.look",
+                "physics": "animation.thylacine.physics"
+            },
+            "sound_effects": {
+                "attack": "mob.thyla.attack",
+                "roar": "mob.thyla.roar"
+            },
+            "render_controllers": [
+                "controller.render.thyla"
+            ],
+            "scripts": {
+                "animate": [
+                    "move_controller",
+                    "attack_controller",
+                    "eat_controller",
+                    "shake_controller",
+                    "tricks_controller",
+                    "roar_controller",
+                    "look_controller",
+                    "physics"
+                ],
+                "initialize": [
+                    "v.gp_i = 0.0; v.gp_a0 = 0.0; v.gp_a1 = 0.0; v.gp_root = 0.0; v.gp_t1 = 0.0;"
+                ],
+                "pre_animation": [
+                    "v.gp_dt = math.min(q.delta_time, 0.1); v.gp_yaw = q.body_y_rotation;",
+                    "v.gp_a0 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a0; v.gp_a1 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a1; v.gp_i = 1.0;",
+                    "v.gp_a0 = v.gp_a0 + ((v.gp_yaw - v.gp_a0) - 360 * math.floor(((v.gp_yaw - v.gp_a0) + 180) / 360)) * (1.0 - math.exp(-9.0 * v.gp_dt));",
+                    "v.gp_a1 = v.gp_a1 + ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+                    "v.gp_root = ((v.gp_a0 - v.gp_yaw) - 360 * math.floor(((v.gp_a0 - v.gp_yaw) + 180) / 360));",
+                    "v.gp_t1 = -1.0 * ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360));"
+                ]
+            }
+        }
+    }
+}

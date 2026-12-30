@@ -1,0 +1,33 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:spawn_rules": {
+    "description": {
+      "identifier": "boh:thoracopterus",
+      "population_control": "water_animal"
+    },
+    "conditions": [
+      {
+        "minecraft:spawns_underwater": {},
+        "minecraft:spawns_on_surface": {},
+        "minecraft:weight": {
+          "default": 12
+        },
+        "minecraft:herd": {
+          "min_size": 3,
+          "max_size": 6
+        },
+        "minecraft:density_limit": {
+          "surface": 8
+        },
+        "minecraft:height_filter": {
+          "min": 50,
+          "max": 64
+        },
+        "minecraft:biome_filter": {
+          "test": "has_biome_tag",
+          "value": "ocean"
+        }
+      }
+    ]
+  }
+}

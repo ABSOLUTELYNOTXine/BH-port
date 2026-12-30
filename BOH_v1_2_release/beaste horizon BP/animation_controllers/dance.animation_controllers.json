@@ -1,0 +1,30 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.dance": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"dancing": "q.property('boh:can_dance') && !q.has_player_rider && !q.is_baby"
+						}
+					]
+				},
+				"dancing": {
+					"on_entry": [
+						"@s boh:on_dance"
+					],
+					"on_exit": [
+						"@s boh:on_undance"
+					],
+					"transitions": [
+						{
+							"default": "!q.property('boh:can_dance') || q.has_player_rider"
+						}
+					]
+				}
+			}
+		}
+	}
+}

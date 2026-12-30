@@ -1,0 +1,95 @@
+{
+  "resource_pack_name": "vanilla",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "golden_puya_alpestris": {
+      "textures": "textures/blocks/golden_puya_alpestris"
+    },
+    "golden_puya_trunk": {
+      "textures": "textures/blocks/golden_puya_alpestris_trunk"
+    },
+    "golden_puya_base": {
+      "textures": "textures/blocks/golden_puya_alpestris_base"
+    },
+    "puya_alpestris": {
+      "textures": "textures/blocks/puya_alpestris"
+    },
+    "puya_trunk": {
+      "textures": "textures/blocks/puya_alpestris_trunk"
+    },
+    "puya_base": {
+      "textures": "textures/blocks/puya_alpestris_base"
+    },
+    "cattail_top": {
+      "textures": "textures/blocks/cattail_top"
+    },
+    "cattail_bottom": {
+      "textures": "textures/blocks/cattail_bottom"
+    },
+    "empty": {
+      "textures": "textures/empty"
+    },
+    "baluar_egg_very_cracked": {
+      "textures": "textures/blocks/baluar_egg_very_cracked"
+    },
+    "baluar_egg_cracked": {
+      "textures": "textures/blocks/baluar_egg_cracked"
+    },
+    "baluar_egg": {
+      "textures": "textures/blocks/baluar_egg"
+    },
+    "leefructus_lapis": {
+      "textures": "textures/blocks/leefructus_lapis"
+    },
+    "leefructus_amber": {
+      "textures": "textures/blocks/leefructus_amber"
+    },
+    "leefructus_opal": {
+      "textures": "textures/blocks/leefructus_opal"
+    },
+    "leefructus_amethyst": {
+      "textures": "textures/blocks/leefructus_amethyst"
+    },
+    "leefructus_ruby": {
+      "textures": "textures/blocks/leefructus_ruby"
+    },
+    "archelon_egg": {
+      "textures": "textures/blocks/archelon_egg"
+    },
+    "archelon_egg_cracked": {
+      "textures": "textures/blocks/archelon_egg_cracked"
+    },
+    "archelon_egg_very_cracked": {
+      "textures": "textures/blocks/archelon_egg_very_cracked"
+    },
+    "slime_trail": {
+      "textures": "textures/blocks/slime_trail"
+    },
+    "cattail_bottom_stem": {
+      "textures": "textures/blocks/cattail_bottom_stem"
+    },
+    "cattail_bottom_head": {
+      "textures": "textures/blocks/cattail_bottom_head"
+    },
+    "cattail_top_stem": {
+      "textures": "textures/blocks/cattail_top_stem"
+    },
+    "cattail_top_head": {
+      "textures": "textures/blocks/cattail_top_head"
+    },
+    "pebasiconcha_eggs": {
+      "textures": "textures/blocks/pebasiconcha_eggs"
+    },
+    "puya_giant_green": {
+      "textures": "textures/blocks/puya_giant_green"
+    },
+    "puya_giant_detail": {
+      "textures": "textures/blocks/puya_giant_detail"
+    },
+    "puya_giant_mark": {
+      "textures": "textures/blocks/puya_giant_mark"
+    }
+  }
+}

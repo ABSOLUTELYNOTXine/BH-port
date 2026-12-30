@@ -1,0 +1,18 @@
+{
+	"format_version": "1.13.0",
+	"minecraft:weighted_random_feature": {
+		"description": {
+			"identifier": "both:puya_random"
+		},
+		"features": [
+			[
+				"both:puya_feature",
+				99
+			],
+			[
+				"both:golden_puya_feature",
+				1
+			]
+		]
+	}
+}

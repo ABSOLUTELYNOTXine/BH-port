@@ -1,0 +1,30 @@
+{
+  "format_version": "1.16.100",
+  "render_controllers": {
+    "controller.render.thyla": {
+      "arrays": {
+        "textures": {
+          "Array.skins_adult": [
+            "Texture.default",
+            "Texture.hyena",
+            "Texture.wolf"
+          ],
+          "Array.skins_baby": [
+            "Texture.baby_default",
+            "Texture.baby_hyena",
+            "Texture.baby_wolf"
+          ]
+        }
+      },
+      "geometry": "query.is_baby ? Geometry.baby : Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "query.is_baby ? Array.skins_baby[query.variant] : Array.skins_adult[query.variant]"
+      ]
+    }
+  }
+}

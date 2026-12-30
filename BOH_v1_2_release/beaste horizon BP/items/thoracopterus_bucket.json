@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "boh:thoracopterus_bucket",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:max_stack_size": 1,
+      "minecraft:icon": "bucket_thoracopterus",
+      "minecraft:custom_components": [
+        "boh:thora_bucket_comp"
+      ]
+    }
+  }
+}

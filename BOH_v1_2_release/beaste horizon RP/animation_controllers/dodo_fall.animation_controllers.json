@@ -1,0 +1,43 @@
+{
+  "format_version": "1.19.0",
+  "animation_controllers": {
+    "controller.animation.dodo.fall": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "transitions": [
+            {
+              "pre": "!query.is_on_ground && !query.is_in_water && !q.property('boh:wet') && !query.is_riding && query.vertical_speed < -0.3"
+            }
+          ]
+        },
+        "pre": {
+          "transitions": [
+            {
+              "off": "!(!query.is_on_ground && !query.is_in_water && !q.property('boh:wet') && !query.is_riding) || query.vertical_speed > -0.1"
+            },
+            {
+              "on": "query.state_time > 0.35"
+            }
+          ]
+        },
+        "on": {
+          "animations": [
+            {
+              "plans": "!query.is_baby"
+            },
+            {
+              "fall_baby": "query.is_baby"
+            }
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "off": "!(!query.is_on_ground && !query.is_in_water && !q.property('boh:wet') && !query.is_riding)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

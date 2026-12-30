@@ -1,0 +1,17 @@
+pack.name=Beasts Of The Horizon v1.2
+pack.description=Авторы | Создатель: Frosty (Discord: dream_356) | Книга и код: Alexx587 | Дизайнеры: whirldumby_26, arianorg
+
+## Taming messages (scripts)
+boh.majunga.taming=Приручение Majungasaurus: %1$s%%
+boh.majunga.crouch_hint=Присядьте, чтобы завоевать доверие Majungasaurus.
+boh.dunkleo.not_trusting=Dunkleosteus пока вам не доверяет. Попробуйте ещё раз.
+boh.dunkleo.tamed=Dunkleosteus приручён!
+entity.both:gran_alca.name=Бескрылая гагарка
+item.spawn_egg.entity.both:gran_alca.name=Яйцо призыва: Бескрылая гагарка
+
+entity.boh:sacabambaspis.name=Sacabambaspis
+item.spawn_egg.entity.boh:sacabambaspis.name=Яйцо призыва: Sacabambaspis
+entity.both:postosuchus.name=Postosuchus
+item.spawn_egg.entity.both:postosuchus.name=Яйцо призыва: Postosuchus
+item.both:postosuchus_egg=Яйцо: Postosuchus
+entity.both:postosuchus_egg.name=Яйцо: Postosuchus

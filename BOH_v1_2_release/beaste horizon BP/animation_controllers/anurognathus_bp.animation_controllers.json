@@ -1,0 +1,27 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.anurognathus.bp_food": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "transitions": [
+            {
+              "eating": "query.is_item_name_any('slot.weapon.mainhand', 'minecraft:apple', 'minecraft:sweet_berries', 'minecraft:glow_berries', 'minecraft:melon_slice') && !q.property('boh:anuro_sleeping')"
+            }
+          ]
+        },
+        "eating": {
+          "on_entry": [
+            "@s boh:anuro_eat_start"
+          ],
+          "transitions": [
+            {
+              "idle": "!(query.is_item_name_any('slot.weapon.mainhand', 'minecraft:apple', 'minecraft:sweet_berries', 'minecraft:glow_berries', 'minecraft:melon_slice'))"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

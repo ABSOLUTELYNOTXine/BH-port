@@ -1,0 +1,90 @@
+{
+    "format_version": "1.20.80",
+    "minecraft:client_entity": {
+        "description": {
+"particle_effects": {"zzz": "both:zzz", "run_dust": "both:big_run_dust"},
+            "identifier": "boh:lambeosaurus",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "temperate": "textures/entity/lambeo/temperate",
+                "warm": "textures/entity/lambeo/warm",
+                "cold": "textures/entity/lambeo/cold",
+                "baby_temperate": "textures/entity/lambeo/baby",
+                "baby_warm": "textures/entity/lambeo/baby",
+                "baby_cold": "textures/entity/lambeo/baby"
+            },
+            "geometry": {
+                "default": "geometry.lambeosaurus",
+                "baby": "geometry.lambeosaurus.baby"
+            },
+            "spawn_egg": {
+                "texture": "lambeo_spawn_egg",
+                "texture_index": 0
+            },
+            "animations": {"zzz": "animation.boh.zzz", 
+                "walk": "animation.lambeosaurus.walk",
+                "idle": "animation.lambeosaurus.idle",
+                "run": "animation.lambeosaurus.run",
+        "run_dust": "animation.lambeosaurus.run_dust",
+                "sleep": "animation.lambeosaurus.sleep",
+                "scream": "animation.lambeosaurus.scream",
+                "grazing": "animation.lambeosaurus.grazing",
+                "rest": "animation.lambeosaurus.rest",
+                "look_at_target": "animation.lambeosaurus.look_at_target",
+                "attack1": "animation.lambeosaurus.attack1",
+                "attack2": "animation.lambeosaurus.attack2",
+                "swim": "animation.lambeosaurus.swim",
+                "walk_baby": "animation.lambeosaurus.baby.walk",
+                "idle_baby": "animation.lambeosaurus.baby.idle",
+                "run_baby": "animation.lambeosaurus.baby.run",
+                "sleep_baby": "animation.lambeosaurus.baby.sleep",
+                "scream_baby": "animation.lambeosaurus.baby.scream",
+                "grazing_baby": "animation.lambeosaurus.baby.grazing",
+                "rest_baby": "animation.lambeosaurus.baby.rest",
+                "attack1_baby": "animation.lambeosaurus.baby.attack1",
+                "attack2_baby": "animation.lambeosaurus.baby.attack2",
+                "swim_baby": "animation.lambeosaurus.baby.swim",
+                "move_controller": "controller.animation.lambeosaurus.move",
+                "eat_controller": "controller.animation.lambeosaurus.eat",
+                "attack_controller": "controller.animation.lambeosaurus.attack",
+                "look_controller": "controller.animation.lambeosaurus.look",
+                "roar_controller": "controller.animation.lambeosaurus.roar",
+                "physics": "animation.lambeosaurus.physics"
+            },
+            "render_controllers": [
+                "controller.render.lambeo"
+            ],
+            "sound_effects": {
+                "scream": "mob.lambeo.scream",
+                "hand_swipe": "mob.lambeo.hand_swipe",
+                "headbutt": "mob.lambeo.headbutt",
+                "step": "mob.lambeo.step"
+            },
+            "scripts": {
+                "animate": [
+                    "move_controller",
+                    "eat_controller",
+                    "attack_controller",
+                    "look_controller",
+                    "roar_controller",
+                    "physics"
+                ],
+                "initialize": [
+                    "v.gp_i = 0.0; v.gp_a0 = 0.0; v.gp_a1 = 0.0; v.gp_a2 = 0.0; v.gp_root = 0.0; v.gp_t1 = 0.0; v.gp_t2 = 0.0;"
+                ],
+                "pre_animation": [
+                    "v.gp_dt = math.min(q.delta_time, 0.1); v.gp_yaw = q.body_y_rotation;",
+                    "v.gp_a0 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a0; v.gp_a1 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a1; v.gp_a2 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a2; v.gp_i = 1.0;",
+                    "v.gp_a0 = v.gp_a0 + ((v.gp_yaw - v.gp_a0) - 360 * math.floor(((v.gp_yaw - v.gp_a0) + 180) / 360)) * (1.0 - math.exp(-9.0 * v.gp_dt));",
+                    "v.gp_a1 = v.gp_a1 + ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+                    "v.gp_a2 = v.gp_a2 + ((v.gp_a1 - v.gp_a2) - 360 * math.floor(((v.gp_a1 - v.gp_a2) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+                    "v.gp_root = ((v.gp_a0 - v.gp_yaw) - 360 * math.floor(((v.gp_a0 - v.gp_yaw) + 180) / 360));",
+                    "v.gp_t1 = -1.0 * ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360));",
+                    "v.gp_t2 = -1.2 * ((v.gp_a1 - v.gp_a2) - 360 * math.floor(((v.gp_a1 - v.gp_a2) + 180) / 360));"
+                ]
+            }
+        }
+    }
+}

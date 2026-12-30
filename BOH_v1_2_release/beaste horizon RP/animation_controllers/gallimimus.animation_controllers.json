@@ -1,0 +1,311 @@
+{
+  "format_version": "1.19.0",
+  "animation_controllers": {
+    "controller.animation.gallimimus.move": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "animations": [
+            {
+              "idle": "!q.property('galli:wet') && !query.is_baby"
+            },
+            {
+              "baby_idle": "!q.property('galli:wet') && query.is_baby"
+            },
+            {
+              "swim": "q.property('galli:wet') && !query.is_baby"
+            },
+            {
+              "baby_run": "q.property('galli:wet') && query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "flap": "!query.is_on_ground && !query.is_in_water && !q.property('galli:wet') && !query.is_riding"
+            },
+            {
+              "bury_down": "query.mark_variant == 4 && query.is_on_ground"
+            },
+            {
+              "sleep": "query.is_sleeping"
+            },
+            {
+              "sit": "query.is_sitting"
+            },
+            {
+              "run": "query.mark_variant == 3 && query.ground_speed > 0.1"
+            },
+            {
+              "walk": "query.ground_speed > 0.1"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "walk": {
+          "animations": [
+            {
+              "walk": "!q.property('galli:wet') && !query.is_baby"
+            },
+            {
+              "baby_walk": "!q.property('galli:wet') && query.is_baby"
+            },
+            {
+              "swim": "q.property('galli:wet') && !query.is_baby"
+            },
+            {
+              "baby_run": "q.property('galli:wet') && query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "flap": "!query.is_on_ground && !query.is_in_water && !q.property('galli:wet') && !query.is_riding"
+            },
+            {
+              "bury_down": "query.mark_variant == 4 && query.is_on_ground"
+            },
+            {
+              "default": "query.ground_speed <= 0.1"
+            },
+            {
+              "run": "query.mark_variant == 3"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "run": {
+          "animations": [
+            {
+              "run": "!q.property('galli:wet') && !query.is_baby"
+            },
+            {
+              "baby_run": "!q.property('galli:wet') && query.is_baby"
+            },
+            {
+              "swim": "q.property('galli:wet') && !query.is_baby"
+            },
+            {
+              "baby_run": "q.property('galli:wet') && query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "flap": "!query.is_on_ground && !query.is_in_water && !q.property('galli:wet') && !query.is_riding"
+            },
+            {
+              "bury_down": "query.mark_variant == 4 && query.is_on_ground"
+            },
+            {
+              "default": "query.ground_speed <= 0.1"
+            },
+            {
+              "walk": "query.mark_variant != 3"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "flap": {
+          "animations": [
+            {
+              "flap": "!query.is_baby"
+            },
+            {
+              "baby_caer": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "query.is_on_ground || query.is_in_water || q.property('galli:wet')"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "sleep": {
+          "animations": [
+            "zzz",
+            {
+              "sleep": "!query.is_baby"
+            },
+            {
+              "baby_sleep": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "flap": "!query.is_on_ground && !query.is_in_water && !q.property('galli:wet') && !query.is_riding"
+            },
+            {
+              "default": "!query.is_sleeping && query.state_time > 0.25"
+            }
+          ],
+          "blend_transition": 0.6
+        },
+        "sit": {
+          "animations": [
+            {
+              "sit": "!query.is_baby"
+            },
+            {
+              "baby_sit": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "flap": "!query.is_on_ground && !query.is_in_water && !q.property('galli:wet') && !query.is_riding"
+            },
+            {
+              "default": "!query.is_sitting && query.state_time > 0.25"
+            }
+          ],
+          "blend_transition": 0.5
+        },
+        "bury_down": {
+          "animations": [
+            {
+              "bury_down": "!query.is_baby"
+            },
+            {
+              "baby_idle": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "flap": "!query.is_on_ground && !query.is_in_water && !q.property('galli:wet') && !query.is_riding"
+            },
+            {
+              "bury_idle": "query.mark_variant == 5"
+            },
+            {
+              "default": "query.mark_variant != 4 && query.mark_variant != 5"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "bury_idle": {
+          "animations": [
+            {
+              "bury_idle": "!query.is_baby"
+            },
+            {
+              "baby_idle": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "flap": "!query.is_on_ground && !query.is_in_water && !q.property('galli:wet') && !query.is_riding"
+            },
+            {
+              "bury_up": "query.mark_variant == 6"
+            },
+            {
+              "default": "query.mark_variant != 5 && query.mark_variant != 6"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "bury_up": {
+          "animations": [
+            {
+              "bury_up": "!query.is_baby"
+            },
+            {
+              "baby_idle": "query.is_baby"
+            }
+          ],
+          "transitions": [
+            {
+              "flap": "!query.is_on_ground && !query.is_in_water && !q.property('galli:wet') && !query.is_riding"
+            },
+            {
+              "default": "query.mark_variant != 6"
+            }
+          ],
+          "blend_transition": 0.2
+        }
+      }
+    },
+    "controller.animation.gallimimus.look": {
+      "states": {
+        "default": {
+          "animations": [
+            "look_at_target"
+          ]
+        }
+      }
+    },
+    "controller.animation.gallimimus.attack": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "attack": "variable.attack_time > 0"
+            }
+          ]
+        },
+        "attack": {
+          "animations": [
+            "attack"
+          ],
+          "transitions": [
+            {
+              "default": "query.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.2
+        }
+      }
+    },
+    "controller.animation.gallimimus.action": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "alert": "q.property('galli:action') == 'alert' && !q.is_baby"
+            },
+            {
+              "shake": "q.property('galli:action') == 'shake'"
+            },
+            {
+              "roar": "q.property('galli:action') == 'roar'"
+            }
+          ],
+          "blend_transition": 0.15
+        },
+        "alert": {
+          "animations": [
+            "alert"
+          ],
+          "transitions": [
+            {
+              "default": "q.property('galli:action') != 'alert'"
+            }
+          ],
+          "blend_transition": 0.15
+        },
+        "shake": {
+          "animations": [
+            "shake_once"
+          ],
+          "transitions": [
+            {
+              "default": "q.property('galli:action') != 'shake'"
+            }
+          ],
+          "blend_transition": 0.15
+        },
+        "roar": {
+          "animations": [
+            "scream"
+          ],
+          "transitions": [
+            {
+              "default": "q.property('galli:action') != 'roar'"
+            }
+          ],
+          "blend_transition": 0.15
+        }
+      }
+    }
+  }
+}

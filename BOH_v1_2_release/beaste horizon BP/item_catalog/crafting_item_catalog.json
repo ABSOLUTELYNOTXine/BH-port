@@ -1,0 +1,25 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "equipment",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "both:copper_ara_erythrocephala_helmet",
+              "name": "both:itemGroup.name.araHelmets"
+            },
+            "items": [
+              "both:copper_ara_erythrocephala_helmet",
+              "both:iron_ara_erythrocephala_helmet",
+              "both:gold_ara_erythrocephala_helmet",
+              "both:diamond_ara_erythrocephala_helmet",
+              "both:netherite_ara_erythrocephala_helmet"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,662 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "boh:anurognathus",
+      "spawn_category": "creature",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "boh:anuro_sleeping": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "boh:anuro_climbing": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "boh:anuro_air": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "boh:anuro_eating": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "boh:anuro_busy": {
+          "type": "bool",
+          "default": false,
+          "client_sync": false
+        },
+        "boh:anuro_hanging": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      },
+      "animations": {
+        "food": "controller.animation.anurognathus.bp_food"
+      },
+      "scripts": {
+        "animate": [
+          "food"
+        ]
+      }
+    },
+    "component_groups": {
+      "boh:anuro_variant_1": {
+        "minecraft:variant": {
+          "value": 0
+        }
+      },
+      "boh:anuro_variant_2": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "boh:anuro_variant_3": {
+        "minecraft:variant": {
+          "value": 2
+        }
+      },
+      "boh:anuro_baby": {
+        "minecraft:is_baby": {},
+        "minecraft:scale": {
+          "value": 0.55
+        },
+        "minecraft:movement": {
+          "value": 0.22
+        },
+        "minecraft:collision_box": {
+          "width": 0.3,
+          "height": 0.3
+        },
+        "minecraft:ageable": {
+          "duration": 1200,
+          "feed_items": [],
+          "grow_up": {
+            "event": "minecraft:ageable_grow_up",
+            "target": "self"
+          }
+        }
+      },
+      "boh:anuro_adult": {
+        "minecraft:movement": {
+          "value": 0.3
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.5
+        },
+        "minecraft:experience_reward": {
+          "on_death": "query.last_hit_by_player ? Math.Random(1,3) : 0"
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/anurognathus.json"
+        }
+      },
+      "boh:anuro_awake": {
+        "minecraft:physics": {},
+        "minecraft:pushable": {
+          "is_pushable": true,
+          "is_pushable_by_piston": true
+        },
+        "minecraft:ambient_sound_interval": {
+          "value": 6,
+          "range": 10,
+          "event_name": "ambient"
+        },
+        "minecraft:behavior.float": {
+          "priority": 0
+        }
+      },
+      "boh:anuro_hang": {
+        "minecraft:physics": {
+          "has_gravity": false
+        },
+        "minecraft:pushable": {
+          "is_pushable": false,
+          "is_pushable_by_piston": false
+        },
+        "minecraft:ambient_sound_interval": {
+          "value": 60,
+          "range": 40,
+          "event_name": "ambient"
+        }
+      },
+      "boh:anuro_state_ground": {
+        "minecraft:can_climb": {},
+        "minecraft:navigation.climb": {
+          "can_path_over_water": true,
+          "avoid_damage_blocks": true,
+          "avoid_water": false
+        },
+        "minecraft:movement.basic": {
+          "max_turn": 20
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 5,
+          "speed_multiplier": 0.65
+        }
+      },
+      "boh:anuro_state_air": {
+        "minecraft:navigation.fly": {
+          "can_path_over_water": true,
+          "can_path_from_air": true,
+          "avoid_water": false
+        },
+        "minecraft:movement.fly": {},
+        "minecraft:behavior.random_fly": {
+          "priority": 3,
+          "xz_dist": 24,
+          "y_dist": 7,
+          "y_offset": 3,
+          "speed_multiplier": 1.8,
+          "can_land_on_trees": false,
+          "avoid_damage_blocks": true
+        },
+        "minecraft:flying_speed": {
+          "value": 0.6
+        }
+      },
+      "boh:anuro_scripted": {
+        "minecraft:navigation.fly": {
+          "can_path_over_water": true,
+          "can_path_from_air": true,
+          "avoid_water": false
+        },
+        "minecraft:movement.fly": {},
+        "minecraft:flying_speed": {
+          "value": 0.6
+        }
+      },
+      "boh:anuro_pickup": {
+        "minecraft:equip_item": {},
+        "minecraft:behavior.equip_item": {
+          "priority": 1
+        },
+        "minecraft:behavior.pickup_items": {
+          "priority": 2,
+          "max_dist": 8,
+          "goal_radius": 1.5,
+          "speed_multiplier": 1.2,
+          "pickup_based_on_chance": false,
+          "can_pickup_any_item": false
+        },
+        "minecraft:shareables": {
+          "singular_pickup": false,
+          "all_items_max_amount": 1,
+          "items": [
+            {
+              "item": "minecraft:apple",
+              "want_amount": 1,
+              "surplus_amount": 1,
+              "max_amount": 1,
+              "priority": 0
+            },
+            {
+              "item": "minecraft:sweet_berries",
+              "want_amount": 1,
+              "surplus_amount": 1,
+              "max_amount": 1,
+              "priority": 0
+            },
+            {
+              "item": "minecraft:glow_berries",
+              "want_amount": 1,
+              "surplus_amount": 1,
+              "max_amount": 1,
+              "priority": 0
+            },
+            {
+              "item": "minecraft:melon_slice",
+              "want_amount": 1,
+              "surplus_amount": 1,
+              "max_amount": 1,
+              "priority": 0
+            }
+          ]
+        }
+      },
+      "boh:anuro_eating": {
+        "minecraft:timer": {
+          "time": 2.5,
+          "looping": false,
+          "time_down_event": {
+            "event": "boh:anuro_eat_done",
+            "target": "self"
+          }
+        }
+      },
+      "boh:anuro_walk_task": {
+        "minecraft:navigation.walk": {
+          "avoid_water": true
+        },
+        "minecraft:movement.basic": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "anurognathus",
+          "animal",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 6,
+        "max": 6
+      },
+      "minecraft:jump.static": {},
+      "minecraft:can_fly": {},
+      "minecraft:leashable": {},
+      "minecraft:nameable": {},
+      "minecraft:balloonable": {},
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:game_event_movement_tracking": {
+        "emit_flap": true
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:spell_effects": {
+        "add_effects": [
+          {
+            "effect": "slow_falling",
+            "duration": 9999999,
+            "visible": false
+          }
+        ]
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "filters": {
+              "test": "in_lava",
+              "subject": "self",
+              "operator": "==",
+              "value": true
+            },
+            "cause": "lava",
+            "damage_per_tick": 4
+          }
+        ]
+      },
+      "minecraft:behavior.panic": {
+        "priority": 1,
+        "speed_multiplier": 1.6
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 10
+      },
+      "minecraft:fall_damage": {
+        "value": 0
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "randomize": [
+              {
+                "weight": 92,
+                "sequence": [
+                  {
+                    "trigger": "boh:anuro_spawn_adult"
+                  },
+                  {
+                    "trigger": "boh:anuro_random_variant"
+                  }
+                ]
+              },
+              {
+                "weight": 8,
+                "trigger": "minecraft:entity_born"
+              }
+            ]
+          }
+        ]
+      },
+      "minecraft:entity_born": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "boh:anuro_baby",
+                "boh:anuro_awake",
+                "boh:anuro_state_ground",
+                "boh:anuro_pickup"
+              ]
+            }
+          },
+          {
+            "trigger": "boh:anuro_random_variant"
+          }
+        ]
+      },
+      "boh:anuro_spawn_adult": {
+        "add": {
+          "component_groups": [
+            "boh:anuro_adult",
+            "boh:anuro_awake",
+            "boh:anuro_state_air",
+            "boh:anuro_pickup"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_air": true
+        }
+      },
+      "minecraft:ageable_grow_up": {
+        "remove": {
+          "component_groups": [
+            "boh:anuro_baby"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_adult"
+          ]
+        }
+      },
+      "boh:anuro_random_variant": {
+        "randomize": [
+          {
+            "weight": 34,
+            "add": {
+              "component_groups": [
+                "boh:anuro_variant_1"
+              ]
+            }
+          },
+          {
+            "weight": 33,
+            "add": {
+              "component_groups": [
+                "boh:anuro_variant_2"
+              ]
+            }
+          },
+          {
+            "weight": 33,
+            "add": {
+              "component_groups": [
+                "boh:anuro_variant_3"
+              ]
+            }
+          }
+        ]
+      },
+      "boh:anuro_switch_to_ground": {
+        "remove": {
+          "component_groups": [
+            "boh:anuro_state_air",
+            "boh:anuro_walk_task",
+            "boh:anuro_scripted"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_state_ground",
+            "boh:anuro_pickup"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_air": false,
+          "boh:anuro_busy": false
+        }
+      },
+      "boh:anuro_switch_to_air": {
+        "remove": {
+          "component_groups": [
+            "boh:anuro_state_ground",
+            "boh:anuro_walk_task"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_state_air"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_air": true
+        }
+      },
+      "boh:anuro_script_on": {
+        "remove": {
+          "component_groups": [
+            "boh:anuro_state_ground",
+            "boh:anuro_state_air",
+            "boh:anuro_pickup",
+            "boh:anuro_walk_task"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_scripted"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_air": true,
+          "boh:anuro_busy": true
+        }
+      },
+      "boh:anuro_resume": {
+        "remove": {
+          "component_groups": [
+            "boh:anuro_scripted",
+            "boh:anuro_walk_task"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_state_air",
+            "boh:anuro_pickup"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_air": true,
+          "boh:anuro_busy": false
+        }
+      },
+      "boh:anuro_sleep_on": {
+        "remove": {
+          "component_groups": [
+            "boh:anuro_scripted",
+            "boh:anuro_state_ground",
+            "boh:anuro_state_air",
+            "boh:anuro_awake",
+            "boh:anuro_pickup",
+            "boh:anuro_eating",
+            "boh:anuro_walk_task"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_hang"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_sleeping": true,
+          "boh:anuro_air": false,
+          "boh:anuro_climbing": false,
+          "boh:anuro_eating": false,
+          "boh:anuro_busy": false,
+          "boh:anuro_hanging": false
+        }
+      },
+      "boh:anuro_wake": {
+        "remove": {
+          "component_groups": [
+            "boh:anuro_hang",
+            "boh:anuro_walk_task"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_awake",
+            "boh:anuro_state_air",
+            "boh:anuro_pickup"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_sleeping": false,
+          "boh:anuro_air": true,
+          "boh:anuro_busy": false,
+          "boh:anuro_hanging": false
+        }
+      },
+      "boh:anuro_eat_start": {
+        "remove": {
+          "component_groups": [
+            "boh:anuro_state_air",
+            "boh:anuro_state_ground",
+            "boh:anuro_scripted",
+            "boh:anuro_pickup",
+            "boh:anuro_walk_task"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_eating"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_eating": true,
+          "boh:anuro_busy": false,
+          "boh:anuro_hanging": false
+        }
+      },
+      "boh:anuro_eat_done": {
+        "queue_command": {
+          "command": [
+            "replaceitem entity @s slot.weapon.mainhand 0 air",
+            "scriptevent boh:anuro_ate"
+          ],
+          "target": "self"
+        },
+        "remove": {
+          "component_groups": [
+            "boh:anuro_eating",
+            "boh:anuro_walk_task"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_state_air",
+            "boh:anuro_pickup"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_eating": false,
+          "boh:anuro_air": true,
+          "boh:anuro_busy": false
+        }
+      },
+      "boh:anuro_reset": {
+        "remove": {
+          "component_groups": [
+            "boh:anuro_scripted",
+            "boh:anuro_state_ground",
+            "boh:anuro_state_air",
+            "boh:anuro_hang",
+            "boh:anuro_eating",
+            "boh:anuro_walk_task"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_awake",
+            "boh:anuro_state_air",
+            "boh:anuro_pickup"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_sleeping": false,
+          "boh:anuro_eating": false,
+          "boh:anuro_busy": false,
+          "boh:anuro_climbing": false,
+          "boh:anuro_air": true,
+          "boh:anuro_hanging": false
+        }
+      },
+      "boh:anuro_walk_on": {
+        "remove": {
+          "component_groups": [
+            "boh:anuro_state_ground",
+            "boh:anuro_state_air",
+            "boh:anuro_scripted",
+            "boh:anuro_pickup"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_walk_task"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_air": false,
+          "boh:anuro_busy": true
+        }
+      },
+      "boh:anuro_perch_on": {
+        "remove": {
+          "component_groups": [
+            "boh:anuro_scripted",
+            "boh:anuro_state_ground",
+            "boh:anuro_state_air",
+            "boh:anuro_awake",
+            "boh:anuro_pickup",
+            "boh:anuro_walk_task"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_hang"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_hanging": true,
+          "boh:anuro_air": false,
+          "boh:anuro_climbing": false,
+          "boh:anuro_busy": false
+        }
+      },
+      "boh:anuro_climb_on": {
+        "remove": {
+          "component_groups": [
+            "boh:anuro_walk_task",
+            "boh:anuro_state_ground",
+            "boh:anuro_state_air",
+            "boh:anuro_pickup"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "boh:anuro_scripted"
+          ]
+        },
+        "set_property": {
+          "boh:anuro_air": false,
+          "boh:anuro_busy": true
+        }
+      }
+    }
+  }
+}

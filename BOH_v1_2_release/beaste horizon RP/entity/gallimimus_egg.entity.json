@@ -1,0 +1,22 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "both:gallimimus_egg",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "normal": "textures/entity/galli/egg_normal",
+        "cracked": "textures/entity/galli/egg_cracked",
+        "broken": "textures/entity/galli/egg_broken"
+      },
+      "geometry": {
+        "default": "geometry.gallimimus_egg"
+      },
+      "render_controllers": [
+        "controller.render.gallimimus_egg"
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.16.100",
+  "render_controllers": {
+    "controller.render.dodo": {
+      "arrays": {
+        "textures": {
+          "Array.skins_adult": ["Texture.default", "Texture.variant1", "Texture.variant2"],
+          "Array.skins_baby": ["Texture.baby_default", "Texture.baby_variant1", "Texture.baby_variant2"]
+        }
+      },
+      "geometry": "query.is_baby ? Geometry.baby : Geometry.default",
+      "materials": [{ "*": "Material.default" }],
+      "textures": ["query.is_baby ? Array.skins_baby[query.variant] : Array.skins_adult[query.variant]"]
+    },
+    "controller.render.fertile_dodo_egg": {
+      "arrays": {
+        "textures": {
+          "Array.stages": ["Texture.stage0", "Texture.stage1", "Texture.stage2", "Texture.stage3"]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [{ "*": "Material.default" }],
+      "textures": ["Array.stages[query.mark_variant]"]
+    }
+  }
+}

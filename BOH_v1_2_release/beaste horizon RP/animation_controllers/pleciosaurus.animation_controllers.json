@@ -1,0 +1,130 @@
+{
+	"format_version": "1.19.0",
+	"animation_controllers": {
+		"controller.animation.elamosaurus.main": {
+			"states": {
+				"default": {
+					"animations": [
+						{
+							"idle": "!query.is_baby"
+						},
+						{
+							"idle_baby": "query.is_baby" 
+						}
+					],
+					"transitions": [
+						{
+							"Swim": "query.modified_move_speed > 0.01 && !query.has_target && query.is_in_water"
+						},
+						{
+							"walk": "!query.is_in_water && query.modified_move_speed > 0.01"
+						}
+					],
+					"blend_transition": 0.2,
+					"blend_via_shortest_path": true
+				},
+				"Swim": {
+					"animations": [
+						{
+							"swim_idle": "!query.is_baby && query.modified_move_speed <= 0.01"
+						},
+						{
+							"swim_idle_baby": "query.is_baby && query.modified_move_speed <= 0.01"
+						},
+						{
+							"swim": "!query.is_baby && query.modified_move_speed > 0.01"
+						},
+						{
+							"swim_baby": "query.is_baby && query.modified_move_speed > 0.01"
+						}
+					],
+					"transitions": [
+						{
+							"default": "!query.is_in_water && query.modified_move_speed <= 0.01"
+						},
+						{
+							"walk": "!query.is_in_water && query.modified_move_speed > 0.01"
+						}
+					],
+					"blend_transition": 0.2,
+					"blend_via_shortest_path": true
+				},
+				"walk": {
+					"animations": [
+						{
+							"walk": "!query.is_baby"
+						},
+						{
+							"walk_baby": "query.is_baby"
+						}
+					],
+					"transitions": [
+						{
+							"default": "query.modified_move_speed <= 0.01"
+						},
+						{
+							"Swim": "query.is_in_water && query.modified_move_speed > 0.01 && !query.has_target"
+						}
+					],
+					"blend_transition": 0.2,
+					"blend_via_shortest_path": true
+				}
+			}
+		},
+		"controller.animation.elamosaurus.attack": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"attack": "variable.attack_time > 0"
+						}
+					]
+				},
+				"attack": {
+					"animations": [
+						{
+							"attack": "!query.is_baby"
+						},
+						{
+							"baby_attack": "query.is_baby"
+						}
+					],
+					"transitions": [
+						{
+							"default": "variable.attack_time <= 0"
+						}
+					],
+					"blend_transition": 0.2
+				}
+			}
+		},
+		"controller.animation.elamosaurus.land": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"land": "!query.is_in_water && query.modified_move_speed <= 0.01"
+						}
+					],
+					"blend_transition": 0.3
+				},
+				"land": {
+					"animations": [
+						{
+							"land": "!query.is_baby"
+						},
+						{
+							"land_baby": "query.is_baby"
+						}
+					],
+					"transitions": [
+						{
+							"default": "query.is_in_water || query.modified_move_speed > 0.01"
+						}
+					],
+					"blend_transition": 0.3
+				}
+			}
+		}
+	}
+}

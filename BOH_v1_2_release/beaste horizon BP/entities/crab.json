@@ -1,0 +1,687 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "both:horseshoe_crab",
+      "spawn_category": "creature",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "animations": {
+        "check_floor": "animation.crab.check_floor"
+      },
+      "scripts": {
+        "animate": [
+          "check_floor"
+        ]
+      },
+      "properties": {
+        "both:crab_state": {
+          "type": "enum",
+          "values": [
+            "unburied",
+            "buried",
+            "buried_peeking",
+            "buried_relaxing",
+            "buried_emerging"
+          ],
+          "default": "unburied",
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "both:crab_black": {
+        "minecraft:variant": {
+          "value": 0
+        }
+      },
+      "both:crab_yellow": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "both:crab_red": {
+        "minecraft:variant": {
+          "value": 2
+        }
+      },
+      "both:baby": {
+        "minecraft:collision_box": {
+          "height": 0.2,
+          "width": 0.3
+        },
+        "minecraft:is_baby": {},
+        "minecraft:ageable": {
+          "duration": 1200,
+          "feed_items": [
+            "minecraft:seagrass",
+            "minecraft:kelp"
+          ],
+          "grow_up": {
+            "event": "minecraft:ageable_grow_up",
+            "target": "self"
+          }
+        },
+        "minecraft:behavior.follow_parent": {
+          "priority": 4,
+          "speed_multiplier": 1.1
+        }
+      },
+      "both:adult": {
+        "minecraft:collision_box": {
+          "height": 0.3,
+          "width": 0.8
+        },
+        "minecraft:experience_reward": {
+          "on_bred": "Math.Random(1,7)",
+          "on_death": "query.last_hit_by_player ? Math.Random(1,3) : 0"
+        },
+        "minecraft:breedable": {
+          "require_tame": false,
+          "breeds_with": [
+            {
+              "mate_type": "both:horseshoe_crab",
+              "baby_type": "both:horseshoe_crab",
+              "breed_event": {
+                "event": "minecraft:entity_born",
+                "target": "baby"
+              }
+            }
+          ],
+          "breed_items": [
+            "minecraft:seagrass",
+            "minecraft:kelp"
+          ]
+        },
+        "minecraft:behavior.breed": {
+          "priority": 3,
+          "speed_multiplier": 1.0
+        }
+      },
+      "both:unburied": {
+        "minecraft:pushable": {
+          "is_pushable": true,
+          "is_pushable_by_piston": true
+        },
+        "minecraft:movement": {
+          "value": 0.12
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 5,
+          "speed_multiplier": 1.0
+        },
+        "minecraft:behavior.look_at_player": {
+          "priority": 6,
+          "look_distance": 6.0,
+          "probability": 0.02
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "on_damage": {
+                "filters": {
+                  "all_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "is_family",
+                          "subject": "other",
+                          "value": "mob"
+                        },
+                        {
+                          "test": "is_family",
+                          "subject": "other",
+                          "value": "player"
+                        }
+                      ]
+                    },
+                    {
+                      "test": "has_tag",
+                      "value": "valid_floor"
+                    }
+                  ]
+                },
+                "event": "both:bury"
+              }
+            },
+            {
+              "on_damage": {
+                "filters": {
+                  "all_of": [
+                    {
+                      "any_of": [
+                        {
+                          "test": "is_family",
+                          "subject": "other",
+                          "value": "mob"
+                        },
+                        {
+                          "test": "is_family",
+                          "subject": "other",
+                          "value": "player"
+                        }
+                      ]
+                    },
+                    {
+                      "test": "has_tag",
+                      "value": "valid_floor",
+                      "operator": "not"
+                    }
+                  ]
+                },
+                "event": "both:start_seeking_hide"
+              }
+            }
+          ]
+        }
+      },
+      "both:seeking_hide": {
+        "minecraft:environment_sensor": {
+          "triggers": [
+            {
+              "filters": {
+                "test": "has_tag",
+                "value": "valid_floor"
+              },
+              "event": "both:bury"
+            }
+          ]
+        },
+        "minecraft:timer": {
+          "time": 8.0,
+          "looping": false,
+          "time_down_event": {
+            "event": "both:stop_seeking_hide"
+          }
+        }
+      },
+      "both:buried_base": {
+        "minecraft:collision_box": {
+          "height": 0.0,
+          "width": 0.0
+        },
+        "minecraft:pushable": {
+          "is_pushable": false,
+          "is_pushable_by_piston": true
+        },
+        "minecraft:movement": {
+          "value": 0.0
+        },
+        "minecraft:damage_sensor": {
+          "triggers": {
+            "cause": "all",
+            "deals_damage": false
+          }
+        },
+        "minecraft:environment_sensor": {
+          "triggers": [
+            {
+              "filters": {
+                "test": "has_tag",
+                "value": "valid_floor",
+                "operator": "not"
+              },
+              "event": "both:emerge"
+            }
+          ]
+        },
+        "minecraft:entity_sensor": {
+          "subsensors": [
+            {
+              "event": "both:no_threat_detected",
+              "cooldown": 1.0,
+              "range": [
+                7.0,
+                2.0
+              ],
+              "minimum_count": 0,
+              "maximum_count": 0,
+              "event_filters": {
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "monster"
+                  }
+                ]
+              }
+            },
+            {
+              "event": "both:threat_detected",
+              "cooldown": 1.0,
+              "range": [
+                7.0,
+                2.0
+              ],
+              "minimum_count": 1,
+              "event_filters": {
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "monster"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "both:buried_with_threats": {
+        "minecraft:timer": {
+          "time": [
+            20.0,
+            35.0
+          ],
+          "looping": false,
+          "time_down_event": {
+            "event": "both:start_peeking"
+          }
+        }
+      },
+      "both:buried_peeking_timer": {
+        "minecraft:timer": {
+          "time": 2.0,
+          "looping": false,
+          "time_down_event": {
+            "event": "both:stop_peeking"
+          }
+        }
+      },
+      "both:buried_without_threats": {
+        "minecraft:timer": {
+          "time": 4.0,
+          "looping": false,
+          "time_down_event": {
+            "event": "both:start_emerging"
+          }
+        }
+      },
+      "both:emerging_timer": {
+        "minecraft:timer": {
+          "time": 1.0,
+          "looping": false,
+          "time_down_event": {
+            "event": "both:emerge"
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:renders_when_invisible": {},
+      "minecraft:spell_effects": {
+        "add_effects": [
+          {
+            "visible": false,
+            "effect": "invisibility",
+            "duration": "infinite"
+          }
+        ]
+      },
+      "minecraft:can_climb": {},
+      "minecraft:jump.static": {},
+      "minecraft:behavior.panic": {
+        "priority": 1,
+        "speed_multiplier": 1.6
+      },
+      "minecraft:behavior.tempt": {
+        "priority": 2,
+        "speed_multiplier": 1.2,
+        "items": [
+          "minecraft:kelp",
+          "minecraft:seagrass"
+        ]
+      },
+      "minecraft:type_family": {
+        "family": [
+          "crab",
+          "mob",
+          "arthropod"
+        ]
+      },
+      "minecraft:physics": {
+        "has_gravity": true
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_damage_blocks": true,
+        "avoid_water": false
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_air": true,
+        "breathes_water": true
+      },
+      "minecraft:health": {
+        "value": 40
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "randomize": [
+              {
+                "weight": 90,
+                "sequence": [
+                  {
+                    "trigger": "minecraft:spawn_adult"
+                  },
+                  {
+                    "trigger": "both:random_variant"
+                  }
+                ]
+              },
+              {
+                "weight": 10,
+                "trigger": "minecraft:entity_born"
+              }
+            ]
+          }
+        ]
+      },
+      "minecraft:spawn_adult": {
+        "add": {
+          "component_groups": [
+            "both:unburied",
+            "both:adult"
+          ]
+        }
+      },
+      "minecraft:entity_born": {
+        "add": {
+          "component_groups": [
+            "both:unburied",
+            "both:baby"
+          ]
+        },
+        "trigger": "both:random_variant"
+      },
+      "minecraft:ageable_grow_up": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "both:baby"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "both:adult"
+              ]
+            }
+          }
+        ]
+      },
+      "both:random_variant": {
+        "randomize": [
+          {
+            "weight": 34,
+            "add": {
+              "component_groups": [
+                "both:crab_black"
+              ]
+            }
+          },
+          {
+            "weight": 33,
+            "add": {
+              "component_groups": [
+                "both:crab_yellow"
+              ]
+            }
+          },
+          {
+            "weight": 33,
+            "add": {
+              "component_groups": [
+                "both:crab_red"
+              ]
+            }
+          }
+        ]
+      },
+      "both:start_seeking_hide": {
+        "add": {
+          "component_groups": [
+            "both:seeking_hide"
+          ]
+        }
+      },
+      "both:stop_seeking_hide": {
+        "remove": {
+          "component_groups": [
+            "both:seeking_hide"
+          ]
+        }
+      },
+      "both:bury": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "both:unburied",
+                "both:seeking_hide",
+                "both:buried_without_threats",
+                "both:emerging_timer",
+                "both:buried_peeking_timer"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "both:buried_base",
+                "both:buried_with_threats"
+              ]
+            },
+            "set_property": {
+              "both:crab_state": "buried"
+            }
+          }
+        ]
+      },
+      "both:start_peeking": {
+        "sequence": [
+          {
+            "filters": {
+              "test": "enum_property",
+              "domain": "both:crab_state",
+              "value": "buried"
+            },
+            "remove": {
+              "component_groups": [
+                "both:buried_with_threats"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "both:buried_peeking_timer"
+              ]
+            },
+            "set_property": {
+              "both:crab_state": "buried_peeking"
+            }
+          }
+        ]
+      },
+      "both:stop_peeking": {
+        "sequence": [
+          {
+            "filters": {
+              "test": "enum_property",
+              "domain": "both:crab_state",
+              "value": "buried_peeking"
+            },
+            "remove": {
+              "component_groups": [
+                "both:buried_peeking_timer"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "both:buried_with_threats"
+              ]
+            },
+            "set_property": {
+              "both:crab_state": "buried"
+            }
+          }
+        ]
+      },
+      "both:threat_detected": {
+        "sequence": [
+          {
+            "filters": {
+              "any_of": [
+                {
+                  "test": "enum_property",
+                  "domain": "both:crab_state",
+                  "value": "buried_relaxing"
+                },
+                {
+                  "test": "enum_property",
+                  "domain": "both:crab_state",
+                  "value": "buried_emerging"
+                }
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "both:buried_without_threats",
+                "both:emerging_timer"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "both:buried_with_threats"
+              ]
+            },
+            "set_property": {
+              "both:crab_state": "buried"
+            }
+          }
+        ]
+      },
+      "both:no_threat_detected": {
+        "sequence": [
+          {
+            "filters": {
+              "any_of": [
+                {
+                  "test": "enum_property",
+                  "domain": "both:crab_state",
+                  "value": "buried"
+                },
+                {
+                  "test": "enum_property",
+                  "domain": "both:crab_state",
+                  "value": "buried_peeking"
+                }
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "both:buried_with_threats",
+                "both:buried_peeking_timer"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "both:buried_without_threats"
+              ]
+            },
+            "set_property": {
+              "both:crab_state": "buried_relaxing"
+            }
+          }
+        ]
+      },
+      "both:start_emerging": {
+        "sequence": [
+          {
+            "filters": {
+              "test": "enum_property",
+              "domain": "both:crab_state",
+              "value": "buried_relaxing"
+            },
+            "remove": {
+              "component_groups": [
+                "both:buried_without_threats"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "both:emerging_timer"
+              ]
+            },
+            "set_property": {
+              "both:crab_state": "buried_emerging"
+            }
+          }
+        ]
+      },
+      "both:emerge": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "both:buried_base",
+                "both:buried_with_threats",
+                "both:buried_without_threats",
+                "both:emerging_timer",
+                "both:buried_peeking_timer"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "both:unburied"
+              ]
+            },
+            "set_property": {
+              "both:crab_state": "unburied"
+            }
+          },
+          {
+            "filters": {
+              "test": "is_baby",
+              "value": true
+            },
+            "add": {
+              "component_groups": [
+                "both:baby"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "is_baby",
+              "value": false
+            },
+            "add": {
+              "component_groups": [
+                "both:adult"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

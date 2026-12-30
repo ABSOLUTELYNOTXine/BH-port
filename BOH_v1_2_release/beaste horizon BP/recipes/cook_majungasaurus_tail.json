@@ -1,0 +1,12 @@
+{
+  "format_version": "1.12.50",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "both:cook_majungasaurus_tail"
+    },
+    "group": "foods",
+    "tags": ["furnace", "smoker", "campfire", "soul_campfire"],
+    "input": "both:majungasaurus_tail",
+    "output": "both:cooked_majungasaurus_tail"
+  }
+}

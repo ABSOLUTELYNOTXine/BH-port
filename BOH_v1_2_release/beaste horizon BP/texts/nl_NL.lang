@@ -1,0 +1,17 @@
+pack.name=Beasts Of The Horizon v1.2
+pack.description=Credits | Maker: Frosty (Discord: dream_356) | Boek en code: Alexx587 | Ontwerpers: whirldumby_26, arianorg
+
+## Taming messages (scripts)
+boh.majunga.taming=Temmen van Majungasaurus: %1$s%%
+boh.majunga.crouch_hint=Hurk om het vertrouwen van de Majungasaurus te winnen.
+boh.dunkleo.not_trusting=De Dunkleosteus vertrouwt je nog niet. Probeer het opnieuw.
+boh.dunkleo.tamed=Dunkleosteus getemd!
+entity.both:gran_alca.name=Reuzenalk
+item.spawn_egg.entity.both:gran_alca.name=Reuzenalk-spawnei
+
+entity.boh:sacabambaspis.name=Sacabambaspis
+item.spawn_egg.entity.boh:sacabambaspis.name=Sacabambaspis-spawnei
+entity.both:postosuchus.name=Postosuchus
+item.spawn_egg.entity.both:postosuchus.name=Postosuchus-spawnei
+item.both:postosuchus_egg=Postosuchus-ei
+entity.both:postosuchus_egg.name=Postosuchus-ei

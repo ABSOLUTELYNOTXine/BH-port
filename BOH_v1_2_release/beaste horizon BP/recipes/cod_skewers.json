@@ -1,0 +1,33 @@
+{
+	"format_version": "1.16.0",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "boh:cod_skewers"
+		},
+		"tags": [
+ 			"crafting_table"
+		],
+		"pattern": [
+			"  F",
+			"PC ",
+  		"S  "
+		],
+		"key": {
+			"F": {
+				"item": "minecraft:salmon"
+			},
+			"C": {
+				"item": "minecraft:cod"
+			},
+			"P": {
+				"item": "minecraft:pufferfish"
+			},
+			"S": {
+				"item": "minecraft:stick"
+			}
+		},
+		"result": {
+			"item": "boh:raw_fish_skewers_with_cod"
+		}
+	}
+}

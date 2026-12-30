@@ -1,0 +1,22 @@
+{
+  "format_version": "1.20.30",
+  "minecraft:item": {
+    "description": {
+      "identifier": "boh:puya_giant_item",
+      "menu_category": {
+        "category": "nature",
+        "group": "itemGroup.name.flower"
+      }
+    },
+    "components": {
+      "minecraft:max_stack_size": 64,
+      "minecraft:hand_equipped": false,
+      "minecraft:block_placer": {
+        "block": "boh:puya_alpestris_giant"
+      },
+      "minecraft:icon": {
+        "texture": "puya_giant_item"
+      }
+    }
+  }
+}

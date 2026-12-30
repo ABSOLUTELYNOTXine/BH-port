@@ -1,0 +1,44 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:spawn_rules": {
+    "description": {
+      "identifier": "boh:sacabambaspis",
+      "population_control": "water_animal"
+    },
+    "conditions": [
+      {
+        "minecraft:spawns_underwater": {},
+        "minecraft:spawns_on_surface": {},
+        "minecraft:weight": {
+          "default": 10
+        },
+        "minecraft:herd": {
+          "min_size": 2,
+          "max_size": 4,
+          "event": "boh:natural_spawn",
+          "event_skip_count": 0
+        },
+        "minecraft:density_limit": {
+          "surface": 6,
+          "underwater": 6
+        },
+        "minecraft:height_filter": {
+          "min": 40,
+          "max": 64
+        },
+        "minecraft:biome_filter": {
+          "all_of": [
+            {
+              "test": "has_biome_tag",
+              "value": "ocean"
+            },
+            {
+              "test": "has_biome_tag",
+              "value": "warm"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+    "format_version": "1.20.80",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "both:horseshoe_crab",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "black": "textures/entity/crab/black",
+                "yellow": "textures/entity/crab/yellow",
+                "red": "textures/entity/crab/red",
+                "baby_black": "textures/entity/crab/baby_black",
+                "baby_yellow": "textures/entity/crab/baby_yellow",
+                "baby_red": "textures/entity/crab/baby_red"
+            },
+            "geometry": {
+                "default": "geometry.horseshoe_crab",
+                "baby": "geometry.horseshoe_crab.baby"
+            },
+            "spawn_egg": {
+                "texture": "crab_spawn_egg",
+                "texture_index": 0
+            },
+            "animations": {
+                "walk": "animation.horseshoe_crab.walk",
+                "idle": "animation.horseshoe_crab.idle",
+                "dig": "animation.horseshoe_crab.dig",
+                "buried_idle": "animation.horseshoe_crab.buried_idle",
+                "peek": "animation.horseshoe_crab.peek",
+                "emerge": "animation.horseshoe_crab.emerge",
+                "walk_baby": "animation.horseshoe_crab.baby.walk",
+                "idle_baby": "animation.horseshoe_crab.baby.idle",
+                "dig_baby": "animation.horseshoe_crab.baby.dig",
+                "buried_idle_baby": "animation.horseshoe_crab.baby.buried_idle",
+                "peek_baby": "animation.horseshoe_crab.baby.peek",
+                "emerge_baby": "animation.horseshoe_crab.baby.emerge",
+                "move_controller": "controller.animation.horseshoe_crab.move",
+                "dig_controller": "controller.animation.horseshoe_crab.dig",
+                "physics": "animation.horseshoe_crab.physics"
+            },
+            "render_controllers": [
+                "controller.render.crab"
+            ],
+            "scripts": {
+                "animate": [
+                    "move_controller",
+                    "dig_controller",
+                    "physics"
+                ],
+                "initialize": [
+                    "v.gp_i = 0.0; v.gp_a0 = 0.0; v.gp_a1 = 0.0; v.gp_a2 = 0.0; v.gp_root = 0.0; v.gp_t1 = 0.0; v.gp_t2 = 0.0;"
+                ],
+                "pre_animation": [
+                    "v.gp_dt = math.min(q.delta_time, 0.1); v.gp_yaw = q.body_y_rotation;",
+                    "v.gp_a0 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a0; v.gp_a1 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a1; v.gp_a2 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a2; v.gp_i = 1.0;",
+                    "v.gp_a0 = v.gp_a0 + ((v.gp_yaw - v.gp_a0) - 360 * math.floor(((v.gp_yaw - v.gp_a0) + 180) / 360)) * (1.0 - math.exp(-9.0 * v.gp_dt));",
+                    "v.gp_a1 = v.gp_a1 + ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+                    "v.gp_a2 = v.gp_a2 + ((v.gp_a1 - v.gp_a2) - 360 * math.floor(((v.gp_a1 - v.gp_a2) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+                    "v.gp_root = ((v.gp_a0 - v.gp_yaw) - 360 * math.floor(((v.gp_a0 - v.gp_yaw) + 180) / 360));",
+                    "v.gp_t1 = -1.0 * ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360));",
+                    "v.gp_t2 = -1.2 * ((v.gp_a1 - v.gp_a2) - 360 * math.floor(((v.gp_a1 - v.gp_a2) + 180) / 360));"
+                ]
+            }
+        }
+    }
+}

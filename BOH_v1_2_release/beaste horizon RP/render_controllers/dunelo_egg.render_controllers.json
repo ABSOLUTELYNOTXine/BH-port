@@ -1,0 +1,22 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.dunelo_egg": {
+			"geometry": "geometry.default",
+			"materials": [
+   		{
+  				"*": "Material.default"
+				}
+			],
+			"textures": [
+				"Texture.default"
+			],
+			"is_hurt_color": {
+				"a": 0,
+				"b": 0,
+				"g": 0,
+				"r": 0
+			}
+		}
+	}
+}

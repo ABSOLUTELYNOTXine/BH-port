@@ -1,0 +1,45 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.clawed_glove",
+				"texture_width": 32,
+				"texture_height": 32,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.25, 0]
+			},
+			"bones": [
+				{
+					"name": "rightArm",
+					"pivot": [-5, 22, 0],
+					"rotation": [-0.00001, 0, 0],
+					"cubes": [
+						{"origin": [-8, 12, -2], "size": [4, 12, 4], "inflate": 0.6, "uv": [0, 0], "mirror": true}
+					]
+				},
+				{
+					"name": "Finger2",
+					"parent": "rightArm",
+					"pivot": [-7.99141, 11.66935, 0.40569],
+					"cubes": [
+						{"origin": [-8, 6.6, -0.5], "size": [2, 5, 2], "uv": [17, 11], "mirror": true},
+						{"origin": [-6, 6.6, -0.5], "size": [1, 1, 2], "uv": [16, 19], "mirror": true},
+						{"origin": [-8, 7.77888, 1.20302], "size": [2, 4, 1], "pivot": [-8.36964, 15.67623, 5.1169], "rotation": [5, 0, 0], "uv": [0, 18], "mirror": true},
+						{"origin": [-6, 7.77888, 1.20302], "size": [1, 1, 1], "pivot": [-6.36964, 15.67623, 5.1169], "rotation": [5, 0, 0], "uv": [7, 22], "mirror": true}
+					]
+				},
+				{
+					"name": "Finger_afilad2",
+					"parent": "Finger2",
+					"pivot": [-8.99141, 11.66935, -1.59431],
+					"cubes": [
+						{"origin": [-8, 3.43025, -2.4878], "size": [4, 8, 2], "uv": [17, 0], "mirror": true},
+						{"origin": [-4, 3.43025, -2.4878], "size": [2, 1, 2], "uv": [7, 18], "mirror": true}
+					]
+				}
+			]
+		}
+	]
+}

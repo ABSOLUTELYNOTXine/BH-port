@@ -1,0 +1,17 @@
+pack.name=Beasts Of The Horizon v1.2
+pack.description=Crédits | Créateur: Frosty (Discord: dream_356) | Livre et code: Alexx587 | Designers: whirldumby_26, arianorg
+
+## Taming messages (scripts)
+boh.majunga.taming=Apprivoisement du Majungasaurus : %1$s%%
+boh.majunga.crouch_hint=Accroupissez-vous pour gagner la confiance du Majungasaurus.
+boh.dunkleo.not_trusting=Le Dunkleosteus ne vous fait pas encore confiance. Réessayez.
+boh.dunkleo.tamed=Dunkleosteus apprivoisé !
+entity.both:gran_alca.name=Grand pingouin
+item.spawn_egg.entity.both:gran_alca.name=Œuf d'apparition de Grand pingouin
+
+entity.boh:sacabambaspis.name=Sacabambaspis
+item.spawn_egg.entity.boh:sacabambaspis.name=Œuf d'apparition de Sacabambaspis
+entity.both:postosuchus.name=Postosuchus
+item.spawn_egg.entity.both:postosuchus.name=Œuf d'apparition de Postosuchus
+item.both:postosuchus_egg=Œuf de Postosuchus
+entity.both:postosuchus_egg.name=Œuf de Postosuchus

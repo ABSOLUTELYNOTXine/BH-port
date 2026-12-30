@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.20",
+  "minecraft:structure_template_feature": {
+    "description": {
+      "identifier": "boh:puya_giant_feature"
+    },
+    "structure_name": "mystructure:puya_giant",
+    "adjustment_radius": 4,
+    "facing_direction": "random",
+    "constraints": {
+      "grounded": {},
+      "block_intersection": {
+        "block_allowlist": [
+          "minecraft:air",
+          "minecraft:short_grass",
+          "minecraft:tall_grass",
+          "minecraft:fern",
+          "minecraft:large_fern",
+          "minecraft:deadbush",
+          "minecraft:snow_layer"
+        ]
+      }
+    }
+  }
+}

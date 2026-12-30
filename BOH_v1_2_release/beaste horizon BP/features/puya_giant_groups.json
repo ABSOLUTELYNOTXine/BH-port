@@ -1,0 +1,22 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:weighted_random_feature": {
+    "description": {
+      "identifier": "boh:puya_giant_groups"
+    },
+    "features": [
+      [
+        "boh:puya_giant_group_3",
+        1
+      ],
+      [
+        "boh:puya_giant_group_4",
+        1
+      ],
+      [
+        "boh:puya_giant_group_5",
+        1
+      ]
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:block": {
+    "description": {
+      "identifier": "both:cattail_top"
+    },
+    "components": {
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "up"
+            ],
+            "block_filter": [
+              "both:cattail_bottom"
+            ]
+          }
+        ]
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "can_contain_liquid": true,
+            "liquid_type": "water",
+            "on_liquid_touches": "no_reaction"
+          }
+        ]
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -5,
+          0,
+          -5
+        ],
+        "size": [
+          10,
+          16,
+          10
+        ]
+      },
+      "minecraft:loot": "loot_tables/empty.json",
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0
+      },
+      "minecraft:geometry": "geometry.cattail_cross",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "cattail_top_head",
+          "render_method": "alpha_test_single_sided",
+          "face_dimming": true,
+          "ambient_occlusion": true
+        },
+        "plain": {
+          "texture": "cattail_top_head",
+          "render_method": "alpha_test_single_sided",
+          "face_dimming": true,
+          "ambient_occlusion": true
+        },
+        "tinted": {
+          "texture": "cattail_top_stem",
+          "render_method": "alpha_test_single_sided",
+          "face_dimming": true,
+          "ambient_occlusion": true,
+          "tint_method": "grass"
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#32a852",
+      "minecraft:destruction_particles": {
+        "texture": "cattail_top_stem",
+        "tint_method": "grass"
+      }
+    }
+  }
+}

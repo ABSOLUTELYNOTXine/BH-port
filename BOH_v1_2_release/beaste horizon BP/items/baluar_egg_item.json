@@ -1,0 +1,17 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:item": {
+    "description": {
+      "identifier": "boh:baluar_egg_item",
+      "menu_category": {
+        "category": "nature"
+      }
+    },
+    "components": {
+      "minecraft:icon": "baluar_egg_item",
+      "minecraft:block_placer": {
+        "block": "boh:baluar_egg"
+      }
+    }
+  } 
+}

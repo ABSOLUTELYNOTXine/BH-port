@@ -1,0 +1,184 @@
+{
+ "format_version": "1.21.0",
+ "minecraft:entity": {
+  "description": {
+   "identifier": "boh:libro_guia",
+   "is_spawnable": false,
+   "is_summonable": true,
+   "properties": {
+    "boh:pagina": {
+     "type": "int",
+     "range": [
+      0,
+      41
+     ],
+     "default": 0,
+     "client_sync": true
+    },
+    "boh:caido": {
+     "type": "bool",
+     "default": false,
+     "client_sync": true
+    },
+    "boh:idioma": {
+     "type": "int",
+     "range": [
+      0,
+      16
+     ],
+     "default": 0,
+     "client_sync": true
+    },
+    "boh:tex": {
+     "type": "int",
+     "range": [
+      0,
+      713
+     ],
+     "default": 0,
+     "client_sync": true
+    },
+    "boh:sel": {
+     "type": "int",
+     "range": [
+      0,
+      23
+     ],
+     "default": 0,
+     "client_sync": true
+    }
+   }
+  },
+  "components": {
+   "minecraft:type_family": {
+    "family": [
+     "libro_guia",
+     "inanimate"
+    ]
+   },
+   "minecraft:health": {
+    "value": 20,
+    "max": 20
+   },
+   "minecraft:damage_sensor": {
+    "triggers": [
+     {
+      "on_damage": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "is_sneaking",
+          "subject": "other",
+          "value": true
+         }
+        ]
+       },
+       "event": "boh:pagina_anterior",
+       "target": "self"
+      },
+      "deals_damage": false
+     },
+     {
+      "on_damage": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "is_sneaking",
+          "subject": "other",
+          "value": false
+         }
+        ]
+       },
+       "event": "boh:pagina_siguiente",
+       "target": "self"
+      },
+      "deals_damage": false
+     },
+     {
+      "cause": "all",
+      "deals_damage": false
+     }
+    ]
+   },
+   "minecraft:collision_box": {
+    "width": 0.01,
+    "height": 0.01
+   },
+   "minecraft:physics": {},
+   "minecraft:pushable": {
+    "is_pushable": false,
+    "is_pushable_by_piston": false
+   },
+   "minecraft:knockback_resistance": {
+    "value": 1
+   },
+   "minecraft:persistent": {},
+   "minecraft:custom_hit_test": {
+    "hitboxes": [
+     {
+      "width": 3.6,
+      "height": 2.8,
+      "pivot": [
+       0,
+       1.4,
+       0
+      ]
+     }
+    ]
+   },
+   "minecraft:interact": {
+    "interactions": [
+     {
+      "on_interact": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "is_sneaking",
+          "subject": "other",
+          "value": true
+         }
+        ]
+       },
+       "event": "boh:recoger",
+       "target": "self"
+      },
+      "interact_text": "action.interact.boh_recoger",
+      "swing": true
+     }
+    ]
+   }
+  },
+  "events": {
+   "boh:pagina_siguiente": {
+    "queue_command": {
+     "command": "tag @s add boh_libro_sig"
+    }
+   },
+   "boh:pagina_anterior": {
+    "queue_command": {
+     "command": "tag @s add boh_libro_ant"
+    }
+   },
+   "boh:recoger": {
+    "queue_command": {
+     "command": "tag @s add boh_libro_rec"
+    }
+   }
+  }
+ }
+}

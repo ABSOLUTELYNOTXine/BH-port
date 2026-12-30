@@ -1,0 +1,366 @@
+{
+ "resource_pack_name": "vanilla",
+ "texture_name": "atlas.items",
+ "texture_data": {
+  "saber_harpoon": {
+   "textures": "textures/items/sabertooth_harpoon"
+  },
+  "huehue_helmet": {
+   "textures": "textures/items/huehuecanauhtlus_helmet"
+  },
+  "huehue_hoof": {
+   "textures": "textures/items/huehuecanauhtlus_hoof"
+  },
+  "huehue_scale": {
+   "textures": "textures/items/huehuecanauhtlus_scale"
+  },
+  "huehue_egg": {
+   "textures": "textures/items/huehuecanauhtlus_egg"
+  },
+  "netherite_ara_helmet": {
+   "textures": "textures/items/netherite_ara_erythrocephala_helmet"
+  },
+  "diamond_ara_helmet": {
+   "textures": "textures/items/diamond_ara_erythrocephala_helmet"
+  },
+  "gold_ara_helmet": {
+   "textures": "textures/items/gold_ara_erythrocephala_helmet"
+  },
+  "iron_ara_helmet": {
+   "textures": "textures/items/iron_ara_erythrocephala_helmet"
+  },
+  "copper_ara_helmet": {
+   "textures": "textures/items/copper_ara_erythrocephala_helmet"
+  },
+  "ara_feather": {
+   "textures": "textures/items/ara_erythrocephala_feather"
+  },
+  "gallimimus_feather": {
+   "textures": "textures/items/feather_gallimimus"
+  },
+  "gallimimus_egg": {
+   "textures": "textures/items/gallimimus_egg"
+  },
+  "ara_egg": {
+   "textures": "textures/items/ara_erythrocephala_egg"
+  },
+  "golden_puya_item": {
+   "textures": "textures/blocks/golden_puya_alpestris"
+  },
+  "puya_item": {
+   "textures": "textures/blocks/puya_alpestris"
+  },
+  "cattail_item": {
+   "textures": "textures/blocks/cattail_top"
+  },
+  "micro_feather": {
+   "textures": "textures/items/microraptor_feather"
+  },
+  "micro_egg": {
+   "textures": "textures/items/microraptor_egg"
+  },
+  "clawed_glove": {
+   "textures": "textures/items/clawed_glove"
+  },
+  "maip_claw": {
+   "textures": "textures/items/maip_claw"
+  },
+  "maip_feather": {
+   "textures": "textures/items/maip_feather"
+  },
+  "maip_egg": {
+   "textures": "textures/items/maip_egg"
+  },
+  "thyla_fur": {
+   "textures": "textures/items/thylacine_fur"
+  },
+  "thyla_treat": {
+   "textures": "textures/items/thylacine_treat"
+  },
+  "bucket_saber": {
+   "textures": "textures/items/bucket_saber"
+  },
+  "cooked_big_fish_meat": {
+   "textures": "textures/items/cooked_big_fish_meat"
+  },
+  "raw_big_fish_meat": {
+   "textures": "textures/items/raw_big_fish_meat"
+  },
+  "cooked_medium_fish_meat": {
+   "textures": "textures/items/cooked_medium_fish_meat"
+  },
+  "raw_medium_fish_meat": {
+   "textures": "textures/items/raw_medium_fish_meat"
+  },
+  "cooked_small_fish_meat": {
+   "textures": "textures/items/cooked_small_fish_meat"
+  },
+  "raw_small_fish_meat": {
+   "textures": "textures/items/raw_small_fish_meat"
+  },
+  "saber_head": {
+   "textures": "textures/items/sabertooth_salmon_head"
+  },
+  "cooked_big_beast_meat": {
+   "textures": "textures/items/cooked_big_beast_meat"
+  },
+  "raw_big_beast_meat": {
+   "textures": "textures/items/raw_big_beast_meat"
+  },
+  "cooked_medium_beast_meat": {
+   "textures": "textures/items/cooked_medium_beast_meat"
+  },
+  "raw_medium_beast_meat": {
+   "textures": "textures/items/raw_medium_beast_meat"
+  },
+  "cooked_small_beast_meat": {
+   "textures": "textures/items/cooked_small_beast_meat"
+  },
+  "raw_small_beast_meat": {
+   "textures": "textures/items/raw_small_beast_meat"
+  },
+  "steno_claw": {
+   "textures": "textures/items/stenonichus_claw"
+  },
+  "steno_feather": {
+   "textures": "textures/items/stenonichus_feather"
+  },
+  "steno_egg": {
+   "textures": "textures/items/stenonichus_egg"
+  },
+  "huehue_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_huehue"
+  },
+  "plecio_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/Spawn-pleciosaurio"
+  },
+  "gallimimus_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_gallimimus"
+  },
+  "ara_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_ara"
+  },
+  "crab_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_crab"
+  },
+  "micro_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_micro"
+  },
+  "maip_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_maip"
+  },
+  "thyla_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_thyla"
+  },
+  "saber_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_saber"
+  },
+  "steno_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_steno"
+  },
+  "bucket_palaeo": {
+   "textures": "textures/items/bucket_palaeo"
+  },
+  "cooked_palaeoniscum": {
+   "textures": "textures/items/cooked_palaeoniscum"
+  },
+  "raw_palaeoniscum": {
+   "textures": "textures/items/raw_palaeoniscum"
+  },
+  "bucket_diplo": {
+   "textures": "textures/items/bucket_diplo"
+  },
+  "bucket_dunkleo": {
+   "textures": "textures/items/bucket_dunkleo"
+  },
+  "bucket_sacabambaspis": {
+   "textures": "textures/items/bucket_sacabambaspis"
+  },
+  "cooked_dunkleosteus_gills": {
+   "textures": "textures/items/cooked_dunkleosteus_gills"
+  },
+  "raw_dunkleosteus_gills": {
+   "textures": "textures/items/raw_dunkleosteus_gills"
+  },
+  "hutaraptor_dagger": {
+   "textures": "textures/items/hutaraptor_dagger"
+  },
+  "hutaraptor_egg": {
+   "textures": "textures/items/hutaraptor_egg"
+  },
+  "hutaraptor_claw": {
+   "textures": "textures/items/hutaraptor_claw"
+  },
+  "hutaraptor_feather": {
+   "textures": "textures/items/hutaraptor_feather"
+  },
+  "baluar_feather": {
+   "textures": "textures/items/baluar_feather"
+  },
+  "cooked_baluar_thigh": {
+   "textures": "textures/items/cooked_baluar_thigh"
+  },
+  "raw_baluar_thigh": {
+   "textures": "textures/items/raw_baluar_thigh"
+  },
+  "baluar_egg_item": {
+   "textures": "textures/items/baluar_egg_item"
+  },
+  "cooked_fish_skewers_with_tropical_fish": {
+   "textures": "textures/items/cooked_fish_skewers_with_tropical_fish"
+  },
+  "raw_fish_skewers_with_tropical_fish": {
+   "textures": "textures/items/raw_fish_skewers_with_tropical_fish"
+  },
+  "cooked_fish_skewers_with_cod": {
+   "textures": "textures/items/cooked_fish_skewers_with_cod"
+  },
+  "raw_fish_skewers_with_cod": {
+   "textures": "textures/items/raw_fish_skewers_with_cod"
+  },
+  "golden_pufferfish": {
+   "textures": "textures/items/golden_pufferfish"
+  },
+  "pufferfish_on_a_stick": {
+   "textures": "textures/items/pufferfish_on_a_stick"
+  },
+  "cooked_lambeosaurus_meat": {
+   "textures": "textures/items/cooked_lambeosaurus_meat"
+  },
+  "raw_lambeosaurus_meat": {
+   "textures": "textures/items/raw_lambeosaurus_meat"
+  },
+  "apple_on_a_stick": {
+   "textures": "textures/items/apple_on_a_stick"
+  },
+  "lambeosaurus_axe": {
+   "textures": "textures/items/lambeosaurus_axe"
+  },
+  "lambeosaurus_egg": {
+   "textures": "textures/items/lambeosaurus_egg"
+  },
+  "lambeosaurus_scale": {
+   "textures": "textures/items/lambeosaurus_scale"
+  },
+  "lambeosaurus_crest": {
+   "textures": "textures/items/lambeosaurus_crest"
+  },
+  "leefructus_lapis_item": {
+   "textures": "textures/items/leefructus_lapis_item"
+  },
+  "leefructus_amber_item": {
+   "textures": "textures/items/leefructus_amber_item"
+  },
+  "leefructus_opal_item": {
+   "textures": "textures/items/leefructus_opal_item"
+  },
+  "leefructus_amethyst_item": {
+   "textures": "textures/items/leefructus_amethyst_item"
+  },
+  "leefructus_ruby_item": {
+   "textures": "textures/items/leefructus_ruby_item"
+  },
+  "slovenicus_frask": {
+   "textures": "textures/items/slovenicus_frask"
+  },
+  "slovenicus_tail": {
+   "textures": "textures/items/slovenicus_tail"
+  },
+  "palaeo_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_palaeo"
+  },
+  "diplo_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_diplo"
+  },
+  "dunkleo_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_dunkleo"
+  },
+  "raptor_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_raptor"
+  },
+  "baluar_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_baluar"
+  },
+  "lambeo_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_lambeo"
+  },
+  "slovenicus_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_slovenicus"
+  },
+  "dodo_egg": {
+   "textures": "textures/items/dodo_egg"
+  },
+  "dodo_feather": {
+   "textures": "textures/items/dodo_feather"
+  },
+  "dodo_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_dodo"
+  },
+  "majungasaurus_tail": {
+   "textures": "textures/items/majungasaurus_tail"
+  },
+  "cooked_majungasaurus_tail": {
+   "textures": "textures/items/cooked_majungasaurus_tail"
+  },
+  "majungasaurus_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_majungasaurus"
+  },
+  "archelon_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_archelon"
+  },
+  "archelon_egg_item": {
+   "textures": "textures/items/archelon_egg_item"
+  },
+  "archelon_scale_blue": {
+   "textures": "textures/items/archelon_scale_blue"
+  },
+  "archelon_scale_red": {
+   "textures": "textures/items/archelon_scale_red"
+  },
+  "bucket_thoracopterus": {
+   "textures": "textures/items/bucket_thoracopterus"
+  },
+  "thoracopterus_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_thoracopterus"
+  },
+  "ichtyornis_feather": {
+   "textures": "textures/items/ichtyornis_feather"
+  },
+  "ichtyornis_egg": {
+   "textures": "textures/items/ichtyornis_egg"
+  },
+  "ichtyornis_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_ichtyornis"
+  },
+  "anurognathus_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_anurognathus"
+  },
+  "gran_alca_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_gran_alca"
+  },
+  "sacabambaspis_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_sacabambaspis"
+  },
+  "gran_alca_egg": {
+   "textures": "textures/items/gran_alca_egg"
+  },
+  "postosuchus_egg": {
+   "textures": "textures/items/postosuchus_egg"
+  },
+  "postosuchus_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_postosuchus"
+  },
+  "pebasiconcha_spawn_egg": {
+   "textures": "textures/items/pebasiconcha_spawn_egg"
+  },
+  "puya_giant_item": {
+   "textures": "textures/items/puya_giant_item"
+  },
+  "libro_guia_spawn_egg": {
+   "textures": "textures/items/spawn_eggs/spawn_egg_libro_guia"
+  },
+  "boh_libro_guia": {
+   "textures": "textures/items/boh_libro_guia"
+  }
+ }
+}

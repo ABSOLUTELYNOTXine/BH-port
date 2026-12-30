@@ -1,0 +1,92 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "boh:thoracopterus",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "base_azul": "textures/entity/thoracopterus/base/azul",
+        "base_vino": "textures/entity/thoracopterus/base/vino",
+        "base_terracota": "textures/entity/thoracopterus/base/terracota",
+        "base_cafe": "textures/entity/thoracopterus/base/cafe",
+        "base_gris": "textures/entity/thoracopterus/base/gris",
+        "base_rojo": "textures/entity/thoracopterus/base/rojo",
+        "base_coral": "textures/entity/thoracopterus/base/coral",
+        "base_rosa": "textures/entity/thoracopterus/base/rosa",
+        "base_negro": "textures/entity/thoracopterus/base/negro",
+        "base_naranja": "textures/entity/thoracopterus/base/naranja",
+        "base_oliva": "textures/entity/thoracopterus/base/oliva",
+        "eyes_morado": "textures/entity/thoracopterus/eyes/morado",
+        "eyes_celeste": "textures/entity/thoracopterus/eyes/celeste",
+        "eyes_durazno": "textures/entity/thoracopterus/eyes/durazno",
+        "eyes_cafe": "textures/entity/thoracopterus/eyes/cafe",
+        "eyes_rojo": "textures/entity/thoracopterus/eyes/rojo",
+        "eyes_amarillo": "textures/entity/thoracopterus/eyes/amarillo",
+        "fins_verde": "textures/entity/thoracopterus/fins/verde",
+        "fins_dorado": "textures/entity/thoracopterus/fins/dorado",
+        "fins_coral": "textures/entity/thoracopterus/fins/coral",
+        "fins_morado": "textures/entity/thoracopterus/fins/morado",
+        "fins_arena": "textures/entity/thoracopterus/fins/arena",
+        "fins_vino": "textures/entity/thoracopterus/fins/vino",
+        "fins_rosa": "textures/entity/thoracopterus/fins/rosa",
+        "fins_ciruela": "textures/entity/thoracopterus/fins/ciruela",
+        "fins_turquesa": "textures/entity/thoracopterus/fins/turquesa",
+        "fins_rojo": "textures/entity/thoracopterus/fins/rojo",
+        "tail_negro": "textures/entity/thoracopterus/tail/negro",
+        "tail_lavanda": "textures/entity/thoracopterus/tail/lavanda",
+        "tail_azul": "textures/entity/thoracopterus/tail/azul",
+        "tail_gris": "textures/entity/thoracopterus/tail/gris",
+        "tail_marino": "textures/entity/thoracopterus/tail/marino",
+        "tail_rojo": "textures/entity/thoracopterus/tail/rojo",
+        "tail_durazno": "textures/entity/thoracopterus/tail/durazno",
+        "tail_vino": "textures/entity/thoracopterus/tail/vino",
+        "tail_carbon": "textures/entity/thoracopterus/tail/carbon",
+        "tail_naranja": "textures/entity/thoracopterus/tail/naranja"
+      },
+      "geometry": {
+        "default": "geometry.thoracopterus"
+      },
+      "spawn_egg": {
+        "texture": "thoracopterus_spawn_egg",
+        "texture_index": 0
+      },
+      "animations": {
+        "glide": "animation.thoracopterus.glide",
+        "idle": "animation.thoracopterus.idle",
+        "swim": "animation.thoracopterus.swim",
+        "flop": "animation.thoracopterus.flop",
+        "physics": "animation.thoracopterus.physics",
+        "move": "controller.animation.thoracopterus.move"
+      },
+      "scripts": {
+        "initialize": [
+          "v.th_a = 0; v.th_b = 0; v.th_c = 0; v.th_ec = 0; v.th_ed = 0; v.th_pitch = 0;"
+        ],
+        "pre_animation": [
+          "v.th_base = (q.property('boh:base') == 'vino') * 1 + (q.property('boh:base') == 'terracota') * 2 + (q.property('boh:base') == 'cafe') * 3 + (q.property('boh:base') == 'gris') * 4 + (q.property('boh:base') == 'rojo') * 5 + (q.property('boh:base') == 'coral') * 6 + (q.property('boh:base') == 'rosa') * 7 + (q.property('boh:base') == 'negro') * 8 + (q.property('boh:base') == 'naranja') * 9 + (q.property('boh:base') == 'oliva') * 10;",
+          "v.th_eyes = (q.property('boh:eyes') == 'celeste') * 1 + (q.property('boh:eyes') == 'durazno') * 2 + (q.property('boh:eyes') == 'cafe') * 3 + (q.property('boh:eyes') == 'rojo') * 4 + (q.property('boh:eyes') == 'amarillo') * 5;",
+          "v.th_fins = (q.property('boh:fins') == 'dorado') * 1 + (q.property('boh:fins') == 'coral') * 2 + (q.property('boh:fins') == 'morado') * 3 + (q.property('boh:fins') == 'arena') * 4 + (q.property('boh:fins') == 'vino') * 5 + (q.property('boh:fins') == 'rosa') * 6 + (q.property('boh:fins') == 'ciruela') * 7 + (q.property('boh:fins') == 'turquesa') * 8 + (q.property('boh:fins') == 'rojo') * 9;",
+          "v.th_tail = (q.property('boh:tail') == 'lavanda') * 1 + (q.property('boh:tail') == 'azul') * 2 + (q.property('boh:tail') == 'gris') * 3 + (q.property('boh:tail') == 'marino') * 4 + (q.property('boh:tail') == 'rojo') * 5 + (q.property('boh:tail') == 'durazno') * 6 + (q.property('boh:tail') == 'vino') * 7 + (q.property('boh:tail') == 'carbon') * 8 + (q.property('boh:tail') == 'naranja') * 9;",
+          "v.th_dt = math.min(q.delta_time, 0.1);",
+          "v.th_a = q.life_time < 0.25 ? q.body_y_rotation : v.th_a; v.th_b = q.life_time < 0.25 ? q.body_y_rotation : v.th_b; v.th_c = q.life_time < 0.25 ? q.body_y_rotation : v.th_c;",
+          "v.th_a = v.th_a + ((q.body_y_rotation - v.th_a) - 360 * math.floor(((q.body_y_rotation - v.th_a) + 180) / 360)) * 4 * v.th_dt;",
+          "v.th_b = v.th_b + ((v.th_a - v.th_b) - 360 * math.floor(((v.th_a - v.th_b) + 180) / 360)) * 8 * v.th_dt; v.th_ec = math.clamp(((v.th_a - v.th_b) - 360 * math.floor(((v.th_a - v.th_b) + 180) / 360)), -35, 35);",
+          "v.th_c = v.th_c + ((v.th_b - v.th_c) - 360 * math.floor(((v.th_b - v.th_c) + 180) / 360)) * 8 * v.th_dt; v.th_ed = math.clamp(((v.th_b - v.th_c) - 360 * math.floor(((v.th_b - v.th_c) + 180) / 360)), -35, 35);",
+          "v.th_pitch = math.lerp(v.th_pitch, (!q.is_in_water && q.is_on_ground) ? 0 : math.clamp(q.vertical_speed * -25, -45, 45), v.th_dt * 5);"
+        ],
+        "animate": [
+          "move",
+          "physics"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.thoracopterus_base",
+        "controller.render.thoracopterus_eyes",
+        "controller.render.thoracopterus_fins",
+        "controller.render.thoracopterus_tail"
+      ]
+    }
+  }
+}

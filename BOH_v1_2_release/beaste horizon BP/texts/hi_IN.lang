@@ -1,0 +1,17 @@
+pack.name=Beasts Of The Horizon v1.2
+pack.description=श्रेय | निर्माता: Frosty (Discord: dream_356) | पुस्तक और कोड: Alexx587 | डिज़ाइनर: whirldumby_26, arianorg
+
+## Taming messages (scripts)
+boh.majunga.taming=Majungasaurus को पालतू बनाना: %1$s%%
+boh.majunga.crouch_hint=Majungasaurus का भरोसा जीतने के लिए झुकें।
+boh.dunkleo.not_trusting=Dunkleosteus को अभी आप पर भरोसा नहीं है। फिर से कोशिश करें।
+boh.dunkleo.tamed=Dunkleosteus को पालतू बना लिया गया!
+entity.both:gran_alca.name=विशाल ऑक
+item.spawn_egg.entity.both:gran_alca.name=विशाल ऑक स्पॉन अंडा
+
+entity.boh:sacabambaspis.name=Sacabambaspis
+item.spawn_egg.entity.boh:sacabambaspis.name=Sacabambaspis स्पॉन अंडा
+entity.both:postosuchus.name=Postosuchus
+item.spawn_egg.entity.both:postosuchus.name=Postosuchus स्पॉन अंडा
+item.both:postosuchus_egg=Postosuchus का अंडा
+entity.both:postosuchus_egg.name=Postosuchus का अंडा

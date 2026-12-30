@@ -1,0 +1,17 @@
+pack.name=Beasts Of The Horizon v1.2
+pack.description=クレジット | 制作者: Frosty (Discord: dream_356) | 本とコード: Alexx587 | デザイナー: whirldumby_26, arianorg
+
+## Taming messages (scripts)
+boh.majunga.taming=Majungasaurusの調教：%1$s%%
+boh.majunga.crouch_hint=しゃがんでMajungasaurusの信頼を得よう。
+boh.dunkleo.not_trusting=Dunkleosteusはまだあなたを信頼していません。もう一度試してください。
+boh.dunkleo.tamed=Dunkleosteusを手懐けた！
+entity.both:gran_alca.name=オオウミガラス
+item.spawn_egg.entity.both:gran_alca.name=オオウミガラスのスポーンエッグ
+
+entity.boh:sacabambaspis.name=Sacabambaspis
+item.spawn_egg.entity.boh:sacabambaspis.name=Sacabambaspisのスポーンエッグ
+entity.both:postosuchus.name=Postosuchus
+item.spawn_egg.entity.both:postosuchus.name=Postosuchusのスポーンエッグ
+item.both:postosuchus_egg=Postosuchusの卵
+entity.both:postosuchus_egg.name=Postosuchusの卵

@@ -1,0 +1,34 @@
+{
+  "format_version": "1.16.100",
+  "render_controllers": {
+    "controller.render.majungasaurus": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.variant1",
+            "Texture.variant2"
+          ],
+          "Array.stalk_skins": [
+            "Texture.variant1_stalk",
+            "Texture.variant2_stalk"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "query.mark_variant == 2 ? Material.stalk : Material.default"
+        },
+        {
+          "Eye1": "query.mark_variant == 3 ? Material.default : Material.eyes"
+        },
+        {
+          "Eye2": "query.mark_variant == 3 ? Material.default : Material.eyes"
+        }
+      ],
+      "textures": [
+        "query.mark_variant == 2 ? Array.stalk_skins[query.variant] : Array.skins[query.variant]"
+      ]
+    }
+  }
+}

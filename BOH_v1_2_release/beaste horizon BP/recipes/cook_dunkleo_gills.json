@@ -1,0 +1,18 @@
+{
+    "format_version": "1.12.50",
+    "minecraft:recipe_furnace": {
+        "description": {
+            "identifier": "boh:cook_dunkleo_gills"
+        },
+        "group": "foods",
+        "tags": [
+            "furnace",
+            "smoker",
+            "campfire",
+            "soul_campfire"
+        ],
+
+        "input": "boh:raw_dunkleosteus_gills",
+        "output": "boh:cooked_dunkleosteus_gills"
+    }
+}

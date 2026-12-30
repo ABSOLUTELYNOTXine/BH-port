@@ -1,0 +1,30 @@
+{
+	"format_version": "1.13.0",
+	"minecraft:weighted_random_feature": {
+		"description": {
+			"identifier": "boh:leefructus_random"
+		},
+		"features": [
+			[
+				"boh:leefructus_ruby_feature",
+				1
+			],
+			[
+				"boh:leefructus_amethyst_feature",
+				1
+			],
+			[
+				"boh:leefructus_opal_feature",
+				1
+			],
+			[
+				"boh:leefructus_amber_feature",
+				1
+			],
+			[
+				"boh:leefructus_lapis_feature",
+				1
+			]
+		]
+	}
+}

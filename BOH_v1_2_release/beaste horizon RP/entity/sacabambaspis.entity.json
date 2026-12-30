@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "boh:sacabambaspis",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "azul": "textures/entity/sacabambaspis/azul",
+        "amarillo": "textures/entity/sacabambaspis/amarillo",
+        "rojo": "textures/entity/sacabambaspis/rojo"
+      },
+      "geometry": {
+        "default": "geometry.sacabambaspis"
+      },
+      "animations": {
+        "swim": "animation.sacabambaspis.swim",
+        "idle": "animation.sacabambaspis.idle",
+        "flop": "animation.sacabambaspis.flop",
+        "move": "controller.animation.sacabambaspis.move",
+        "turn": "animation.sacabambaspis.turn"
+      },
+      "scripts": {
+        "animate": [
+          "move",
+          "turn"
+        ],
+        "initialize": [
+          "v.sa_i = 0.0; v.sa_a = 0.0; v.sa_c1 = 0.0; v.sa_c2 = 0.0; v.sa_e = 0.0; v.sa_ec = 0.0; v.sa_ed = 0.0; v.sa_w = 0.0; v.sa_p = 0.0;"
+        ],
+        "pre_animation": [
+          "v.sa_dt = math.min(q.delta_time, 0.1); v.sa_a = v.sa_i < 0.5 ? q.body_y_rotation : v.sa_a; v.sa_c1 = v.sa_i < 0.5 ? q.body_y_rotation : v.sa_c1; v.sa_c2 = v.sa_i < 0.5 ? q.body_y_rotation : v.sa_c2; v.sa_i = 1.0;",
+          "v.sa_a = v.sa_a + ((q.body_y_rotation - v.sa_a) - 360*math.floor(((q.body_y_rotation - v.sa_a) + 180)/360)) * 3 * v.sa_dt; v.sa_e = math.clamp(((q.body_y_rotation - v.sa_a) - 360*math.floor(((q.body_y_rotation - v.sa_a) + 180)/360)), -45, 45);",
+          "v.sa_c1 = v.sa_c1 + ((v.sa_a - v.sa_c1) - 360*math.floor(((v.sa_a - v.sa_c1) + 180)/360)) * 8 * v.sa_dt; v.sa_ec = math.clamp(((v.sa_a - v.sa_c1) - 360*math.floor(((v.sa_a - v.sa_c1) + 180)/360)), -45, 45);",
+          "v.sa_c2 = v.sa_c2 + ((v.sa_c1 - v.sa_c2) - 360*math.floor(((v.sa_c1 - v.sa_c2) + 180)/360)) * 8 * v.sa_dt; v.sa_ed = math.clamp(((v.sa_c1 - v.sa_c2) - 360*math.floor(((v.sa_c1 - v.sa_c2) + 180)/360)), -45, 45);",
+          "v.sa_w = v.sa_w + ((q.is_in_water ? 1.0 : 0.0) - v.sa_w) * math.min(v.sa_dt * 6.0, 1.0);",
+          "v.sa_p = math.lerp(v.sa_p, q.is_in_water ? math.clamp(q.vertical_speed * -25.0, -35.0, 35.0) : 0.0, math.min(v.sa_dt * 5.0, 1.0));"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.sacabambaspis"
+      ],
+      "spawn_egg": {
+        "texture": "sacabambaspis_spawn_egg",
+        "texture_index": 0
+      }
+    }
+  }
+}

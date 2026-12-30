@@ -1,0 +1,26 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "both:ara_gold"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "FCC",
+      "C C"
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:gold_ingot"
+      },
+      "F": {
+        "item": "both:ara_erythrocephala_feather"
+      }
+    },
+    "result": {
+      "item": "both:gold_ara_erythrocephala_helmet"
+    }
+  }
+}

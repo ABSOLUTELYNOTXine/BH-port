@@ -1,0 +1,22 @@
+{
+	"format_version": "1.21.0",
+	"minecraft:item": {
+		"description": {
+			"identifier": "both:sabertooth_salmon_bucket",
+			"menu_category": {
+				"category": "items"
+			}
+		},
+		"components": {
+			"minecraft:max_stack_size": 1,
+			"minecraft:icon": "bucket_saber",
+			"minecraft:enchantable": {
+				"slot": "sword",
+				"value": 1
+			},
+			"minecraft:custom_components": [
+				"both:bucket_comp"
+			]
+		}
+	}
+}

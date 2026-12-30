@@ -1,0 +1,17 @@
+pack.name=Beasts Of The Horizon v1.2
+pack.description=製作人員 | 創作者: Frosty (Discord: dream_356) | 書籍與程式: Alexx587 | 設計師: whirldumby_26, arianorg
+
+## Taming messages (scripts)
+boh.majunga.taming=馴服 Majungasaurus：%1$s%%
+boh.majunga.crouch_hint=潛行以獲得 Majungasaurus 的信任。
+boh.dunkleo.not_trusting=Dunkleosteus 還不信任你，請再試一次。
+boh.dunkleo.tamed=已馴服 Dunkleosteus！
+entity.both:gran_alca.name=大海雀
+item.spawn_egg.entity.both:gran_alca.name=大海雀刷怪蛋
+
+entity.boh:sacabambaspis.name=Sacabambaspis
+item.spawn_egg.entity.boh:sacabambaspis.name=Sacabambaspis刷怪蛋
+entity.both:postosuchus.name=Postosuchus
+item.spawn_egg.entity.both:postosuchus.name=Postosuchus刷怪蛋
+item.both:postosuchus_egg=Postosuchus蛋
+entity.both:postosuchus_egg.name=Postosuchus蛋

@@ -1,0 +1,1499 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "both:dodo",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "animations": {
+        "dodo_state": "controller.animation.dodo_state",
+        "dance": "controller.animation.dance"
+      },
+      "scripts": {
+        "animate": [
+          "dance"
+        ]
+      },
+      "properties": {
+        "both:sit_state": {
+          "type": "enum",
+          "values": [
+            "normal",
+            "sentado",
+            "dormido"
+          ],
+          "default": "normal",
+          "client_sync": true
+        },
+        "boh:can_dance": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "boh:action": {
+          "type": "enum",
+          "values": [
+            "none",
+            "mirar",
+            "escarbar"
+          ],
+          "default": "none",
+          "client_sync": true
+        },
+        "boh:wet": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "both:dodo_default": {
+        "minecraft:variant": {
+          "value": 0
+        }
+      },
+      "both:dodo_variant1": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "both:dodo_variant2": {
+        "minecraft:variant": {
+          "value": 2
+        }
+      },
+      "baby": {
+        "minecraft:is_baby": {},
+        "minecraft:movement": {
+          "value": 0.12
+        },
+        "minecraft:collision_box": {
+          "height": 0.35,
+          "width": 0.3
+        },
+        "minecraft:ageable": {
+          "duration": 1200,
+          "grow_up": {
+            "event": "minecraft:ageable_grow_up",
+            "target": "self"
+          },
+          "feed_items": [
+            "minecraft:melon_slice"
+          ]
+        },
+        "minecraft:behavior.follow_parent": {
+          "priority": 6,
+          "speed_multiplier": 1.1
+        }
+      },
+      "adult": {
+        "minecraft:movement": {
+          "value": 0.2
+        },
+        "minecraft:collision_box": {
+          "height": 0.6,
+          "width": 0.65
+        },
+        "minecraft:experience_reward": {
+          "on_bred": "Math.Random(1,7)",
+          "on_death": "query.last_hit_by_player ? Math.Random(1,3) : 0"
+        },
+        "minecraft:behavior.breed": {
+          "priority": 4,
+          "speed_multiplier": 1.0
+        },
+        "minecraft:breedable": {
+          "require_tame": false,
+          "causes_pregnancy": false,
+          "breeds_with": [
+            {
+              "mate_type": "both:dodo",
+              "breed_event": {
+                "event": "on_lay_egg",
+                "target": "self"
+              }
+            }
+          ],
+          "breed_items": [
+            "minecraft:melon_slice"
+          ]
+        }
+      },
+      "boh:dance_still": {
+        "minecraft:movement": {
+          "value": 0
+        }
+      },
+      "both:move_adult": {
+        "minecraft:movement": {
+          "value": 0.2
+        }
+      },
+      "both:move_baby": {
+        "minecraft:movement": {
+          "value": 0.12
+        }
+      },
+      "both:on_land": {
+        "minecraft:movement.basic": {},
+        "minecraft:navigation.walk": {
+          "can_path_over_water": true,
+          "avoid_damage_blocks": true,
+          "avoid_water": true
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 8,
+          "speed_multiplier": 1.0
+        },
+        "minecraft:behavior.nap": {
+          "priority": 0,
+          "cooldown_min": 5,
+          "cooldown_max": 5,
+          "mob_detect_dist": 3,
+          "mob_detect_height": 4,
+          "can_nap_filters": {
+            "all_of": [
+              {
+                "test": "is_daytime",
+                "subject": "self",
+                "operator": "==",
+                "value": false
+              },
+              {
+                "test": "in_water",
+                "subject": "self",
+                "operator": "==",
+                "value": false
+              },
+              {
+                "test": "on_ground",
+                "subject": "self",
+                "operator": "==",
+                "value": true
+              },
+              {
+                "test": "has_target",
+                "subject": "self",
+                "operator": "==",
+                "value": false
+              },
+              {
+                "test": "is_tamed",
+                "subject": "self",
+                "operator": "==",
+                "value": false
+              }
+            ]
+          }
+        },
+        "minecraft:behavior.float": {
+          "priority": 0
+        }
+      },
+      "both:in_water": {
+        "minecraft:movement.basic": {},
+        "minecraft:navigation.generic": {
+          "can_swim": true,
+          "can_walk": true,
+          "can_jump": true,
+          "can_sink": false,
+          "avoid_water": false
+        },
+        "minecraft:behavior.random_swim": {
+          "priority": 7,
+          "interval": 100,
+          "speed_multiplier": 1.0
+        }
+      },
+      "laying": {
+        "minecraft:spawn_entity": {
+          "entities": {
+            "min_wait_time": 0,
+            "max_wait_time": 0,
+            "spawn_sound": "plop",
+            "spawn_entity": "both:fertile_dodo_egg",
+            "single_use": true
+          }
+        },
+        "minecraft:timer": {
+          "time": 2.0,
+          "looping": false,
+          "time_down_event": {
+            "event": "on_egg_laid"
+          }
+        }
+      },
+      "tamed": {
+        "minecraft:is_tamed": {},
+        "minecraft:type_family": {
+          "family": [
+            "dodo",
+            "animal",
+            "tamed",
+            "chicken"
+          ]
+        },
+        "minecraft:sittable": {},
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "all_of": [
+                    {
+                      "test": "is_family",
+                      "subject": "other",
+                      "value": "player"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "value": "minecraft:glistering_melon_slice"
+                    },
+                    {
+                      "test": "is_baby",
+                      "subject": "self",
+                      "operator": "==",
+                      "value": false
+                    }
+                  ]
+                },
+                "event": "both:golden_dig",
+                "target": "self"
+              },
+              "swing": true,
+              "interact_text": "action.interact.both.dodo_dig"
+            }
+          ]
+        },
+        "minecraft:behavior.stay_while_sitting": {
+          "priority": 0
+        },
+        "minecraft:behavior.avoid_mob_type": {
+          "priority": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "wolf"
+              },
+              "max_dist": 6,
+              "walk_speed_multiplier": 1.6,
+              "sprint_speed_multiplier": 1.6
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "carnivore"
+              },
+              "max_dist": 12,
+              "walk_speed_multiplier": 1.6,
+              "sprint_speed_multiplier": 1.6
+            }
+          ]
+        },
+        "minecraft:behavior.follow_owner": {
+          "priority": 6,
+          "speed_multiplier": 1.25,
+          "start_distance": 4,
+          "stop_distance": 2
+        },
+        "minecraft:healable": {
+          "items": [
+            {
+              "item": "minecraft:melon_slice",
+              "heal_amount": 4
+            }
+          ]
+        }
+      },
+      "both:sleeping": {
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:body_rotation_blocked": {},
+        "minecraft:pushable": {
+          "is_pushable": false,
+          "is_pushable_by_piston": false
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "fall",
+              "deals_damage": "no"
+            },
+            {
+              "on_damage": {
+                "event": "both:wake_up"
+              },
+              "deals_damage": "yes"
+            }
+          ]
+        },
+        "minecraft:environment_sensor": {
+          "triggers": [
+            {
+              "filters": {
+                "test": "in_water",
+                "subject": "self",
+                "operator": "==",
+                "value": true
+              },
+              "event": "both:wake_up"
+            },
+            {
+              "filters": {
+                "test": "on_ground",
+                "subject": "self",
+                "operator": "==",
+                "value": false
+              },
+              "event": "both:wake_up"
+            }
+          ]
+        }
+      },
+      "both:sleep_timer": {
+        "minecraft:timer": {
+          "time": [
+            60.0,
+            120.0
+          ],
+          "looping": false,
+          "time_down_event": {
+            "event": "both:sleep"
+          }
+        }
+      },
+      "both:wake_timer": {
+        "minecraft:timer": {
+          "time": [
+            60.0,
+            120.0
+          ],
+          "looping": false,
+          "time_down_event": {
+            "event": "both:wake_up"
+          }
+        }
+      },
+      "both:idle_timer": {
+        "minecraft:timer": {
+          "time": [
+            8.0,
+            20.0
+          ],
+          "looping": true,
+          "time_down_event": {
+            "event": "both:do_idle"
+          }
+        }
+      },
+      "both:baby_snack_timer": {
+        "minecraft:timer": {
+          "time": [
+            20.0,
+            40.0
+          ],
+          "looping": true,
+          "time_down_event": {
+            "event": "both:baby_snack"
+          }
+        }
+      },
+      "both:crop_hunter": {
+        "minecraft:behavior.move_to_block": {
+          "priority": 3,
+          "target_blocks": [
+            "minecraft:melon_block",
+            "minecraft:wheat",
+            "minecraft:carrots",
+            "minecraft:potatoes",
+            "minecraft:beetroot"
+          ],
+          "target_selection_method": "nearest",
+          "search_range": 16,
+          "search_height": 3,
+          "goal_radius": 1.6,
+          "speed_multiplier": 1.5,
+          "start_chance": 1.0,
+          "tick_interval": 40,
+          "stay_duration": 40,
+          "on_reach": {
+            "event": "both:crop_reached"
+          },
+          "on_stay_completed": {
+            "event": "both:crop_peck_done"
+          }
+        }
+      },
+      "both:look_timer": {
+        "minecraft:timer": {
+          "time": [
+            15.0,
+            30.0
+          ],
+          "looping": true,
+          "time_down_event": {
+            "event": "both:do_look"
+          }
+        }
+      },
+      "both:look_followup": {
+        "minecraft:timer": {
+          "time": 2.9,
+          "looping": false,
+          "time_down_event": {
+            "event": "both:look_followup_done"
+          }
+        }
+      },
+      "both:dig_timer": {
+        "minecraft:timer": {
+          "time": 60.0,
+          "looping": true,
+          "time_down_event": {
+            "event": "both:start_dig"
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "dodo",
+          "animal",
+          "mob",
+          "chicken"
+        ]
+      },
+      "minecraft:health": {
+        "value": 10,
+        "max": 10
+      },
+      "minecraft:physics": {},
+      "minecraft:jump.static": {
+        "jump_power": 0.42
+      },
+      "minecraft:can_climb": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
+      },
+      "minecraft:leashable": {},
+      "minecraft:nameable": {},
+      "minecraft:scale": {
+        "value": 1
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_air": true,
+        "breathes_water": true
+      },
+      "minecraft:behavior.swim_idle": {
+        "priority": 5,
+        "idle_time": 5.0,
+        "success_rate": 0.3
+      },
+      "minecraft:behavior.avoid_mob_type": {
+        "priority": 1,
+        "entity_types": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "has_equipment",
+                  "domain": "hand",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "minecraft:melon_slice"
+                },
+                {
+                  "test": "has_equipment",
+                  "domain": "hand",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "minecraft:glistering_melon_slice"
+                }
+              ]
+            },
+            "max_dist": 2,
+            "walk_speed_multiplier": 1.4,
+            "sprint_speed_multiplier": 1.4
+          },
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "wolf"
+            },
+            "max_dist": 6,
+            "walk_speed_multiplier": 1.6,
+            "sprint_speed_multiplier": 1.6
+          },
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "carnivore"
+            },
+            "max_dist": 12,
+            "walk_speed_multiplier": 1.6,
+            "sprint_speed_multiplier": 1.6
+          }
+        ]
+      },
+      "minecraft:behavior.panic": {
+        "priority": 1,
+        "speed_multiplier": 2.0
+      },
+      "minecraft:behavior.tempt": {
+        "priority": 2,
+        "speed_multiplier": 1.0,
+        "items": [
+          "minecraft:glistering_melon_slice",
+          "minecraft:melon_slice"
+        ]
+      },
+      "minecraft:tameable": {
+        "probability": 0.15,
+        "tame_items": [
+          "minecraft:glistering_melon_slice"
+        ],
+        "tame_event": {
+          "event": "on_tame"
+        }
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 9,
+        "look_distance": 6,
+        "probability": 0.02
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 10
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/dodo.json"
+      },
+      "minecraft:damage_sensor": {
+        "triggers": {
+          "cause": "fall",
+          "deals_damage": "no"
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "randomize": [
+              {
+                "weight": 70,
+                "trigger": "minecraft:spawn_adult"
+              },
+              {
+                "weight": 30,
+                "trigger": "minecraft:entity_born"
+              }
+            ]
+          },
+          {
+            "add": {
+              "component_groups": [
+                "both:sleep_timer"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "any_of": [
+                {
+                  "test": "has_biome_tag",
+                  "subject": "self",
+                  "value": "savanna"
+                },
+                {
+                  "test": "has_biome_tag",
+                  "subject": "self",
+                  "value": "desert"
+                }
+              ]
+            },
+            "randomize": [
+              {
+                "weight": 80,
+                "add": {
+                  "component_groups": [
+                    "both:dodo_variant1"
+                  ]
+                }
+              },
+              {
+                "weight": 10,
+                "add": {
+                  "component_groups": [
+                    "both:dodo_default"
+                  ]
+                }
+              },
+              {
+                "weight": 10,
+                "add": {
+                  "component_groups": [
+                    "both:dodo_variant2"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "any_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "subject": "self",
+                      "value": "birch_forest"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "subject": "self",
+                      "value": "forest"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "subject": "self",
+                      "value": "roofed_forest"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "subject": "self",
+                      "value": "taiga"
+                    }
+                  ]
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "subject": "self",
+                      "value": "savanna"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "subject": "self",
+                      "value": "desert"
+                    }
+                  ]
+                }
+              ]
+            },
+            "randomize": [
+              {
+                "weight": 80,
+                "add": {
+                  "component_groups": [
+                    "both:dodo_variant2"
+                  ]
+                }
+              },
+              {
+                "weight": 10,
+                "add": {
+                  "component_groups": [
+                    "both:dodo_default"
+                  ]
+                }
+              },
+              {
+                "weight": 10,
+                "add": {
+                  "component_groups": [
+                    "both:dodo_variant1"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "has_biome_tag",
+                  "subject": "self",
+                  "value": "plains"
+                },
+                {
+                  "none_of": [
+                    {
+                      "test": "has_biome_tag",
+                      "subject": "self",
+                      "value": "savanna"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "subject": "self",
+                      "value": "desert"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "subject": "self",
+                      "value": "birch_forest"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "subject": "self",
+                      "value": "forest"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "subject": "self",
+                      "value": "roofed_forest"
+                    },
+                    {
+                      "test": "has_biome_tag",
+                      "subject": "self",
+                      "value": "taiga"
+                    }
+                  ]
+                }
+              ]
+            },
+            "randomize": [
+              {
+                "weight": 80,
+                "add": {
+                  "component_groups": [
+                    "both:dodo_default"
+                  ]
+                }
+              },
+              {
+                "weight": 10,
+                "add": {
+                  "component_groups": [
+                    "both:dodo_variant1"
+                  ]
+                }
+              },
+              {
+                "weight": 10,
+                "add": {
+                  "component_groups": [
+                    "both:dodo_variant2"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "filters": {
+              "none_of": [
+                {
+                  "test": "has_biome_tag",
+                  "subject": "self",
+                  "value": "savanna"
+                },
+                {
+                  "test": "has_biome_tag",
+                  "subject": "self",
+                  "value": "desert"
+                },
+                {
+                  "test": "has_biome_tag",
+                  "subject": "self",
+                  "value": "birch_forest"
+                },
+                {
+                  "test": "has_biome_tag",
+                  "subject": "self",
+                  "value": "forest"
+                },
+                {
+                  "test": "has_biome_tag",
+                  "subject": "self",
+                  "value": "roofed_forest"
+                },
+                {
+                  "test": "has_biome_tag",
+                  "subject": "self",
+                  "value": "taiga"
+                },
+                {
+                  "test": "has_biome_tag",
+                  "subject": "self",
+                  "value": "plains"
+                }
+              ]
+            },
+            "randomize": [
+              {
+                "weight": 34,
+                "add": {
+                  "component_groups": [
+                    "both:dodo_default"
+                  ]
+                }
+              },
+              {
+                "weight": 33,
+                "add": {
+                  "component_groups": [
+                    "both:dodo_variant1"
+                  ]
+                }
+              },
+              {
+                "weight": 33,
+                "add": {
+                  "component_groups": [
+                    "both:dodo_variant2"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "add": {
+              "component_groups": [
+                "both:on_land"
+              ]
+            }
+          }
+        ]
+      },
+      "minecraft:entity_born": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "adult",
+                "both:move_adult"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "baby",
+                "both:baby_snack_timer"
+              ]
+            }
+          }
+        ]
+      },
+      "both:egg_hatched": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "adult",
+                "both:move_adult"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "baby",
+                "both:baby_snack_timer"
+              ]
+            }
+          }
+        ]
+      },
+      "minecraft:ageable_grow_up": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "baby",
+                "both:baby_snack_timer",
+                "both:move_baby"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "adult",
+                "both:idle_timer",
+                "both:dig_timer",
+                "both:look_timer"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "is_tamed",
+              "subject": "self",
+              "operator": "==",
+              "value": false
+            },
+            "add": {
+              "component_groups": [
+                "both:crop_hunter"
+              ]
+            }
+          }
+        ]
+      },
+      "minecraft:spawn_adult": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "baby",
+                "both:move_baby"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "adult",
+                "both:idle_timer",
+                "both:dig_timer",
+                "both:look_timer"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "is_tamed",
+              "subject": "self",
+              "operator": "==",
+              "value": false
+            },
+            "add": {
+              "component_groups": [
+                "both:crop_hunter"
+              ]
+            }
+          }
+        ]
+      },
+      "both:dodo_in_water": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "both:on_land"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "both:in_water"
+              ]
+            }
+          },
+          {
+            "set_property": {
+              "boh:action": "none"
+            }
+          }
+        ]
+      },
+      "both:dodo_on_land": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "both:in_water"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "both:on_land"
+              ]
+            }
+          }
+        ]
+      },
+      "on_lay_egg": {
+        "add": {
+          "component_groups": [
+            "laying"
+          ]
+        }
+      },
+      "on_egg_laid": {
+        "remove": {
+          "component_groups": [
+            "laying"
+          ]
+        }
+      },
+      "on_tame": {
+        "sequence": [
+          {
+            "trigger": "both:wake_up"
+          },
+          {
+            "remove": {
+              "component_groups": [
+                "both:crop_hunter"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "tamed"
+              ]
+            }
+          }
+        ]
+      },
+      "both:sleep": {
+        "sequence": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "on_ground",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": true
+                },
+                {
+                  "test": "in_water",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                },
+                {
+                  "test": "is_tamed",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "both:sleeping",
+                "both:wake_timer"
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "both:sleep_timer"
+              ]
+            },
+            "set_property": {
+              "both:sit_state": "dormido"
+            }
+          }
+        ]
+      },
+      "both:wake_up": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "both:sleeping",
+                "both:wake_timer"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "both:sleep_timer"
+              ]
+            }
+          },
+          {
+            "set_property": {
+              "both:sit_state": "normal"
+            }
+          },
+          {
+            "trigger": "both:fix_move"
+          },
+          {
+            "set_property": {
+              "boh:action": "none"
+            }
+          }
+        ]
+      },
+      "both:fix_move": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "both:move_adult",
+                "both:move_baby"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "is_baby",
+              "subject": "self",
+              "operator": "==",
+              "value": true
+            },
+            "add": {
+              "component_groups": [
+                "both:move_baby"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "is_baby",
+              "subject": "self",
+              "operator": "==",
+              "value": false
+            },
+            "add": {
+              "component_groups": [
+                "both:move_adult"
+              ]
+            }
+          }
+        ]
+      },
+      "both:golden_dig": {
+        "add": {
+          "component_groups": []
+        }
+      },
+      "both:do_idle": {
+        "sequence": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_baby",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                },
+                {
+                  "test": "on_ground",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": true
+                },
+                {
+                  "test": "in_water",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                }
+              ]
+            },
+            "randomize": [
+              {
+                "weight": 25,
+                "queue_command": {
+                  "command": [
+                    "playanimation @s tail default 0.1"
+                  ],
+                  "target": "self"
+                }
+              },
+              {
+                "weight": 25,
+                "queue_command": {
+                  "command": [
+                    "playanimation @s queja default 0.1"
+                  ],
+                  "target": "self"
+                }
+              },
+              {
+                "weight": 25,
+                "remove": {},
+                "add": {}
+              }
+            ]
+          }
+        ]
+      },
+      "boh:on_dance": {
+        "add": {
+          "component_groups": [
+            "boh:dance_still"
+          ]
+        }
+      },
+      "boh:on_undance": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "boh:dance_still"
+              ]
+            }
+          },
+          {
+            "trigger": "both:fix_move"
+          }
+        ]
+      },
+      "both:start_dig": {
+        "sequence": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_baby",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                },
+                {
+                  "test": "on_ground",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": true
+                },
+                {
+                  "test": "in_water",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                },
+                {
+                  "test": "is_sleeping",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                },
+                {
+                  "test": "enum_property",
+                  "domain": "both:sit_state",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": "normal"
+                }
+              ]
+            },
+            "queue_command": {
+              "command": [
+                "tag @s add both_digging"
+              ],
+              "target": "self"
+            }
+          }
+        ]
+      },
+      "both:do_look": {
+        "sequence": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_baby",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                },
+                {
+                  "test": "on_ground",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": true
+                },
+                {
+                  "test": "in_water",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                },
+                {
+                  "test": "has_target",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                },
+                {
+                  "test": "enum_property",
+                  "domain": "both:sit_state",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": "normal"
+                }
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "both:look_followup"
+              ]
+            },
+            "set_property": {
+              "boh:action": "mirar"
+            }
+          }
+        ]
+      },
+      "both:look_followup_done": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "both:look_followup"
+              ]
+            }
+          },
+          {
+            "set_property": {
+              "boh:action": "none"
+            }
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_baby",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                },
+                {
+                  "test": "on_ground",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": true
+                },
+                {
+                  "test": "in_water",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                },
+                {
+                  "test": "has_target",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                },
+                {
+                  "test": "enum_property",
+                  "domain": "both:sit_state",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": "normal"
+                }
+              ]
+            },
+            "randomize": [
+              {
+                "weight": 40,
+                "queue_command": {
+                  "command": [
+                    "playanimation @s tail default 0.1"
+                  ],
+                  "target": "self"
+                }
+              },
+              {
+                "weight": 30,
+                "queue_command": {
+                  "command": [
+                    "playanimation @s queja default 0.1"
+                  ],
+                  "target": "self"
+                }
+              },
+              {
+                "weight": 30,
+                "remove": {},
+                "add": {}
+              }
+            ]
+          }
+        ]
+      },
+      "both:crop_reached": {
+        "queue_command": {
+          "command": [
+            "playanimation @s eat default 0.2"
+          ],
+          "target": "self"
+        }
+      },
+      "both:crop_peck_done": {
+        "add": {
+          "component_groups": []
+        }
+      },
+      "both:baby_snack": {
+        "sequence": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_baby",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": true
+                },
+                {
+                  "test": "on_ground",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": true
+                },
+                {
+                  "test": "in_water",
+                  "subject": "self",
+                  "operator": "==",
+                  "value": false
+                }
+              ]
+            },
+            "randomize": [
+              {
+                "weight": 35,
+                "queue_command": {
+                  "command": [
+                    "playanimation @s eat_baby default 0.1"
+                  ],
+                  "target": "self"
+                }
+              },
+              {
+                "weight": 35,
+                "queue_command": {
+                  "command": [
+                    "playanimation @s extra_baby default 0.1"
+                  ],
+                  "target": "self"
+                }
+              },
+              {
+                "weight": 30,
+                "remove": {},
+                "add": {}
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

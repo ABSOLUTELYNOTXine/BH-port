@@ -1,0 +1,18 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.crab.check_floor": {
+      "loop": true,
+      "animation_length": 0.5,
+      "timeline": {
+        "0.0": [
+          "/tag @s remove valid_floor",
+          "/execute as @s at @s if block ~ ~-0.1 ~ sand run tag @s add valid_floor",
+          "/execute as @s at @s if block ~ ~-0.1 ~ gravel run tag @s add valid_floor",
+          "/execute as @s at @s if block ~ ~-0.1 ~ dirt run tag @s add valid_floor",
+          "/execute as @s at @s if block ~ ~-0.1 ~ moss_block run tag @s add valid_floor"
+        ]
+      }
+    }
+  }
+}

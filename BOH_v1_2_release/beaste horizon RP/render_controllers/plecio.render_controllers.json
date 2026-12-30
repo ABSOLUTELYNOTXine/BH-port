@@ -1,0 +1,30 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.elamosaurus": {
+      "arrays": {
+        "textures": {
+          "Array.skins_adult": [
+            "Texture.default",
+            "Texture.variant_2",
+            "Texture.variant_3"
+          ],
+          "Array.skins_baby": [
+            "Texture.baby_default",
+            "Texture.baby_variant_2",
+            "Texture.baby_variant_3"
+          ]
+        }
+      },
+      "geometry": "query.is_baby ? Geometry.baby : Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "query.is_baby ? Array.skins_baby[query.variant] : Array.skins_adult[query.variant]"
+      ]
+    }
+  }
+}

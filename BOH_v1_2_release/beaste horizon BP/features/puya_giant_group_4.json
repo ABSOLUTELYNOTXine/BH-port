@@ -1,0 +1,12 @@
+{
+  "format_version": "1.13.0",
+  "minecraft:sequence_feature": {
+    "description": {
+      "identifier": "boh:puya_giant_group_4"
+    },
+    "features": [
+      "boh:puya_giant_snap_feature",
+      "boh:puya_giant_step_3"
+    ]
+  }
+}

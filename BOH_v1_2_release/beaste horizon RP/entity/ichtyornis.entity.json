@@ -1,0 +1,88 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "both:ichtyornis",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "variant1": "textures/entity/ichtyornis/variant1",
+        "variant2": "textures/entity/ichtyornis/variant2",
+        "variant3": "textures/entity/ichtyornis/variant3",
+        "baby1": "textures/entity/ichtyornis/baby",
+        "baby2": "textures/entity/ichtyornis/baby",
+        "baby3": "textures/entity/ichtyornis/baby"
+      },
+      "geometry": {
+        "default": "geometry.ichtyornis",
+        "baby": "geometry.ichtyornis_baby"
+      },
+      "spawn_egg": {
+        "texture": "ichtyornis_spawn_egg",
+        "texture_index": 0
+      },
+      "animations": {
+        "idle": "animation.ichtyornis.idle",
+        "walk": "animation.ichtyornis.walk",
+        "fly": "animation.ichtyornis.fly",
+        "glide": "animation.ichtyornis.glide",
+        "dive": "animation.ichtyornis.dive",
+        "swim": "animation.ichtyornis.swim",
+        "swim_idle": "animation.ichtyornis.swim_idle",
+        "look": "animation.ichtyornis.look",
+        "eat": "animation.ichtyornis.eat",
+        "attack": "animation.ichtyornis.attack",
+        "tilt": "animation.ichtyornis.tilt",
+        "baby_idle": "animation.ichtyornis.baby.idle",
+        "baby_walk": "animation.ichtyornis.baby.walk",
+        "baby_run": "animation.ichtyornis.baby.run",
+        "baby_swim": "animation.ichtyornis.baby.swim",
+        "baby_eat": "animation.ichtyornis.baby.eat",
+        "baby_sit": "animation.ichtyornis.baby.sit",
+        "baby_sleep": "animation.ichtyornis.baby.sleep",
+        "baby_fly": "animation.ichtyornis.baby.fly",
+        "baby_extra": "animation.ichtyornis.baby.extra",
+        "move": "controller.animation.ichtyornis.move",
+        "baby_move": "controller.animation.ichtyornis.baby_move",
+        "c_tilt": "controller.animation.ichtyornis.tilt",
+        "c_eat": "controller.animation.ichtyornis.eat",
+        "c_baby_eat": "controller.animation.ichtyornis.baby_eat",
+        "c_attack": "controller.animation.ichtyornis.attack",
+        "c_baby_call": "controller.animation.ichtyornis.baby_call",
+        "c_look": "controller.animation.ichtyornis.look",
+        "fly_idle": "animation.ichtyornis.fly_idle"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.ichty_pt = -math.atan2(q.vertical_speed, math.max(q.ground_speed, 2.0));",
+          "v.ichty_pitch = math.lerp(v.ichty_pitch ?? 0, v.ichty_pt, 0.12);",
+          "v.ichty_roll = math.lerp(v.ichty_roll ?? 0, math.clamp(q.yaw_speed * 0.2, -35, 35), 0.1);"
+        ],
+        "animate": [
+          {
+            "move": "!q.is_baby"
+          },
+          {
+            "baby_move": "q.is_baby"
+          },
+          "c_tilt",
+          "c_eat",
+          "c_baby_eat",
+          "c_attack",
+          "c_baby_call",
+          "c_look"
+        ],
+        "initialize": [
+          "v.ichty_look_t = math.random(0, 11);"
+        ]
+      },
+      "sound_effects": {
+        "flap": "mob.micro.flap"
+      },
+      "render_controllers": [
+        "controller.render.ichtyornis"
+      ]
+    }
+  }
+}

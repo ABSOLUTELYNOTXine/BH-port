@@ -1,0 +1,41 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:attachable": {
+        "description": {
+            "identifier": "both:sabertooth_harpoon",
+            "materials": {
+                "default": "entity_alphatest",
+                "enchanted": "entity_alphatest_glint"
+            },
+            "textures": {
+                "default": "textures/models/sabertooth_harpoon",
+                "enchanted": "textures/misc/enchanted_item_glint"
+            },
+            "geometry": {
+                "default": "geometry.sabertooth_harpoon"
+            },
+            "scripts": {
+                "animate": [
+                    "bite_controller",
+                    "use_controller",
+                    "hit_controller"
+                ]
+            },
+            "animations": {
+                "hit": "animation.harpoon.hit",
+                "hit_controller": "controller.animation.harpoon.hit",
+                "bite": "animation.harpoon.bite",
+                "bite_controller": "controller.animation.harpoon.bite",
+                "use": "animation.harpoon.use",
+                "use_controller": "controller.animation.harpoon.use"
+            },
+            "sound_effects": {
+                "hit": "item.spear.hit",
+                "bite": "mob.saber.attack"
+            },
+            "render_controllers": [
+                "controller.render.item_default"
+            ]
+        }
+    }
+}

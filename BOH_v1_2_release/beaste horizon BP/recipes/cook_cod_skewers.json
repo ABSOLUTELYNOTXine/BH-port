@@ -1,0 +1,18 @@
+{
+    "format_version": "1.12.50",
+    "minecraft:recipe_furnace": {
+        "description": {
+            "identifier": "boh:cook_cod_skewers"
+        },
+        "group": "foods",
+        "tags": [
+            "furnace",
+            "smoker",
+            "campfire",
+            "soul_campfire"
+        ],
+
+        "input": "boh:raw_fish_skewers_with_cod",
+        "output": "boh:cooked_fish_skewers_with_cod"
+    }
+}

@@ -1,0 +1,17 @@
+pack.name=Beasts Of The Horizon v1.2
+pack.description=الاعتمادات | المنشئ: Frosty (Discord: dream_356) | الكتاب والبرمجة: Alexx587 | المصممون: whirldumby_26, arianorg
+
+## Taming messages (scripts)
+boh.majunga.taming=ترويض Majungasaurus: %1$s%%
+boh.majunga.crouch_hint=اجلس القرفصاء لكسب ثقة Majungasaurus.
+boh.dunkleo.not_trusting=لا يثق بك Dunkleosteus بعد. حاول مرة أخرى.
+boh.dunkleo.tamed=تم ترويض Dunkleosteus!
+entity.both:gran_alca.name=الأوك العملاق
+item.spawn_egg.entity.both:gran_alca.name=بيضة استدعاء الأوك العملاق
+
+entity.boh:sacabambaspis.name=Sacabambaspis
+item.spawn_egg.entity.boh:sacabambaspis.name=بيضة استدعاء Sacabambaspis
+entity.both:postosuchus.name=Postosuchus
+item.spawn_egg.entity.both:postosuchus.name=بيضة استدعاء Postosuchus
+item.both:postosuchus_egg=بيضة Postosuchus
+entity.both:postosuchus_egg.name=بيضة Postosuchus

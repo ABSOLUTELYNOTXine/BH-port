@@ -1,0 +1,145 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.pebasiconcha.locomotion": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "transitions": [
+            {
+              "none": "q.property('boh:shell') != 'out'"
+            },
+            {
+              "climb": "q.property('boh:climbing')"
+            },
+            {
+              "fall": "!q.is_on_ground && q.vertical_speed < -0.15"
+            },
+            {
+              "walk": "q.modified_move_speed > 0.02"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "transitions": [
+            {
+              "none": "q.property('boh:shell') != 'out'"
+            },
+            {
+              "climb": "q.property('boh:climbing')"
+            },
+            {
+              "idle": "!(q.modified_move_speed > 0.02)"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "climb": {
+          "animations": [
+            "climb",
+            {
+              "walk": "q.modified_move_speed > 0.02 || math.abs(q.vertical_speed) > 0.02"
+            }
+          ],
+          "transitions": [
+            {
+              "none": "q.property('boh:shell') != 'out'"
+            },
+            {
+              "idle": "!q.property('boh:climbing')"
+            }
+          ],
+          "blend_transition": 0.35
+        },
+        "fall": {
+          "animations": [
+            "fall"
+          ],
+          "transitions": [
+            {
+              "idle": "q.is_on_ground || q.property('boh:climbing') || q.vertical_speed > -0.05"
+            },
+            {
+              "none": "q.property('boh:shell') != 'out'"
+            }
+          ],
+          "blend_transition": 0.15
+        },
+        "none": {
+          "transitions": [
+            {
+              "idle": "q.property('boh:shell') == 'out'"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.pebasiconcha.shell": {
+      "initial_state": "out",
+      "states": {
+        "out": {
+          "transitions": [
+            {
+              "entering": "q.property('boh:shell') == 'entering'"
+            },
+            {
+              "inside": "q.property('boh:shell') == 'in'"
+            },
+            {
+              "exiting": "q.property('boh:shell') == 'exiting'"
+            }
+          ]
+        },
+        "entering": {
+          "animations": [
+            "shell_enter"
+          ],
+          "transitions": [
+            {
+              "inside": "q.property('boh:shell') == 'in'"
+            },
+            {
+              "exiting": "q.property('boh:shell') == 'exiting'"
+            },
+            {
+              "out": "q.property('boh:shell') == 'out'"
+            }
+          ]
+        },
+        "inside": {
+          "animations": [
+            "shell_inside"
+          ],
+          "transitions": [
+            {
+              "exiting": "q.property('boh:shell') == 'exiting'"
+            },
+            {
+              "out": "q.property('boh:shell') == 'out'"
+            }
+          ]
+        },
+        "exiting": {
+          "animations": [
+            "shell_exit"
+          ],
+          "transitions": [
+            {
+              "out": "q.property('boh:shell') == 'out'"
+            },
+            {
+              "entering": "q.property('boh:shell') == 'entering'"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

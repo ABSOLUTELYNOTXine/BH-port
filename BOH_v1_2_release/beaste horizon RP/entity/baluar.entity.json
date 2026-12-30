@@ -1,0 +1,83 @@
+{
+    "format_version": "1.20.80",
+    "minecraft:client_entity": {
+        "description": {
+"particle_effects": {"zzz": "both:zzz"},
+            "identifier": "boh:baluar",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "crimson": "textures/entity/baluar/crimson",
+                "purple": "textures/entity/baluar/purple",
+                "golden": "textures/entity/baluar/golden",
+                "baby_crimson": "textures/entity/baluar/baby_crimson",
+                "baby_purple": "textures/entity/baluar/baby_purple",
+                "baby_golden": "textures/entity/baluar/baby_golden"
+            },
+            "geometry": {
+                "default": "geometry.baluar",
+                "baby": "geometry.baluar.baby"
+            },
+            "spawn_egg": {
+                "texture": "baluar_spawn_egg",
+                "texture_index": 0
+            },
+            "animations": {"zzz": "animation.boh.zzz", 
+                "walk": "animation.baluar.walk",
+                "idle": "animation.baluar.idle",
+                "run": "animation.baluar.run",
+                "sleep": "animation.baluar.sleep",
+                "sit": "animation.baluar.sit",
+                "fly": "animation.baluar.fly",
+                "climb": "animation.baluar.climb",
+                "look_at_target": "animation.baluar.look_at_target",
+                "swim": "animation.baluar.swim",
+                "eat": "animation.baluar.eat",
+                "special_idle": "animation.baluar.special_idle",
+                "walk_baby": "animation.baluar.baby.walk",
+                "idle_baby": "animation.baluar.baby.idle",
+                "run_baby": "animation.baluar.baby.run",
+                "sleep_baby": "animation.baluar.baby.sleep",
+                "sit_baby": "animation.baluar.baby.sit",
+                "fly_baby": "animation.baluar.baby.fly",
+                "climb_baby": "animation.baluar.baby.climb",
+                "swim_baby": "animation.baluar.baby.swim",
+                "eat_baby": "animation.baluar.baby.eat",
+                "special_idle_baby": "animation.baluar.baby.special_idle",
+                "move_controller": "controller.animation.baluar.move",
+                "fly_controller": "controller.animation.baluar.fly",
+                "eat_controller": "controller.animation.baluar.eat",
+                "look_controller": "controller.animation.baluar.look",
+                "physics": "animation.baluar.physics"
+            },
+            "render_controllers": [
+                "controller.render.baluar"
+            ],
+            "scripts": {
+                "animate": [
+                    "move_controller",
+                    "fly_controller",
+                    "eat_controller",
+                    "look_controller",
+                    "physics"
+                ],
+                "initialize": [
+                    "v.gp_i = 0.0; v.gp_a0 = 0.0; v.gp_a1 = 0.0; v.gp_a2 = 0.0; v.gp_a3 = 0.0; v.gp_root = 0.0; v.gp_t1 = 0.0; v.gp_t2 = 0.0; v.gp_t3 = 0.0;"
+                ],
+                "pre_animation": [
+                    "v.gp_dt = math.min(q.delta_time, 0.1); v.gp_yaw = q.body_y_rotation;",
+                    "v.gp_a0 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a0; v.gp_a1 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a1; v.gp_a2 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a2; v.gp_a3 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a3; v.gp_i = 1.0;",
+                    "v.gp_a0 = v.gp_a0 + ((v.gp_yaw - v.gp_a0) - 360 * math.floor(((v.gp_yaw - v.gp_a0) + 180) / 360)) * (1.0 - math.exp(-9.0 * v.gp_dt));",
+                    "v.gp_a1 = v.gp_a1 + ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+                    "v.gp_a2 = v.gp_a2 + ((v.gp_a1 - v.gp_a2) - 360 * math.floor(((v.gp_a1 - v.gp_a2) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+                    "v.gp_a3 = v.gp_a3 + ((v.gp_a2 - v.gp_a3) - 360 * math.floor(((v.gp_a2 - v.gp_a3) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+                    "v.gp_root = ((v.gp_a0 - v.gp_yaw) - 360 * math.floor(((v.gp_a0 - v.gp_yaw) + 180) / 360));",
+                    "v.gp_t1 = -1.0 * ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360));",
+                    "v.gp_t2 = -1.2 * ((v.gp_a1 - v.gp_a2) - 360 * math.floor(((v.gp_a1 - v.gp_a2) + 180) / 360));",
+                    "v.gp_t3 = -1.4 * ((v.gp_a2 - v.gp_a3) - 360 * math.floor(((v.gp_a2 - v.gp_a3) + 180) / 360));"
+                ]
+            }
+        }
+    }
+}

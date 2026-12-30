@@ -1,0 +1,82 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.thoracopterus.move": {
+      "initial_state": "swim",
+      "states": {
+        "glide": {
+          "animations": [
+            "glide"
+          ],
+          "transitions": [
+            {
+              "flop": "(q.is_riding || q.property('boh:carried')) || (!q.is_in_water && q.is_on_ground)"
+            },
+            {
+              "swim": "!(q.is_riding || q.property('boh:carried')) && q.is_in_water && q.modified_move_speed > 0.02"
+            },
+            {
+              "idle": "!(q.is_riding || q.property('boh:carried')) && q.is_in_water && q.modified_move_speed <= 0.02"
+            }
+          ],
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true
+        },
+        "flop": {
+          "animations": [
+            "flop"
+          ],
+          "transitions": [
+            {
+              "glide": "!(q.is_riding || q.property('boh:carried')) && !q.is_in_water && !q.is_on_ground"
+            },
+            {
+              "swim": "!(q.is_riding || q.property('boh:carried')) && q.is_in_water && q.modified_move_speed > 0.02"
+            },
+            {
+              "idle": "!(q.is_riding || q.property('boh:carried')) && q.is_in_water && q.modified_move_speed <= 0.02"
+            }
+          ],
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true
+        },
+        "swim": {
+          "animations": [
+            "swim"
+          ],
+          "transitions": [
+            {
+              "flop": "(q.is_riding || q.property('boh:carried')) || (!q.is_in_water && q.is_on_ground)"
+            },
+            {
+              "glide": "!(q.is_riding || q.property('boh:carried')) && !q.is_in_water && !q.is_on_ground"
+            },
+            {
+              "idle": "!(q.is_riding || q.property('boh:carried')) && q.is_in_water && q.modified_move_speed <= 0.02"
+            }
+          ],
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true
+        },
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "transitions": [
+            {
+              "flop": "(q.is_riding || q.property('boh:carried')) || (!q.is_in_water && q.is_on_ground)"
+            },
+            {
+              "glide": "!(q.is_riding || q.property('boh:carried')) && !q.is_in_water && !q.is_on_ground"
+            },
+            {
+              "swim": "!(q.is_riding || q.property('boh:carried')) && q.is_in_water && q.modified_move_speed > 0.02"
+            }
+          ],
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true
+        }
+      }
+    }
+  }
+}

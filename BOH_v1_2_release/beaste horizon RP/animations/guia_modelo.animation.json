@@ -1,0 +1,793 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.guia.m0": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.5455,
+      0.5455,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m1": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.242,
+      1.242,
+      0.0178
+     ]
+    }
+   }
+  },
+  "animation.guia.m2": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.1736,
+      1.1736,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m3": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.2358,
+      0.2358,
+      0.0088
+     ]
+    }
+   }
+  },
+  "animation.guia.m4": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.5053,
+      0.5053,
+      0.0098
+     ]
+    }
+   }
+  },
+  "animation.guia.m5": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.6757,
+      0.6757,
+      0.0343
+     ]
+    },
+    "g_marco_a": {
+     "scale": [
+      0.6857,
+      0.6857,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m6": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.8476,
+      0.8476,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m7": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.6808,
+      0.6808,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m8": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.2931,
+      0.2931,
+      0.011
+     ]
+    }
+   }
+  },
+  "animation.guia.m9": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.2488,
+      0.2488,
+      0.0095
+     ]
+    }
+   }
+  },
+  "animation.guia.m10": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.2164,
+      0.2164,
+      0.0081
+     ]
+    }
+   }
+  },
+  "animation.guia.m11": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.1894,
+      0.1894,
+      0.0072
+     ]
+    }
+   }
+  },
+  "animation.guia.m12": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.2901,
+      0.2901,
+      0.014
+     ]
+    }
+   }
+  },
+  "animation.guia.m13": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.1407,
+      0.1407,
+      0.0051
+     ]
+    }
+   }
+  },
+  "animation.guia.m14": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.1269,
+      0.1269,
+      0.0046
+     ]
+    }
+   }
+  },
+  "animation.guia.m15": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.2582,
+      0.2582,
+      0.0096
+     ]
+    }
+   }
+  },
+  "animation.guia.m16": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.473,
+      0.473,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m17": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.8835,
+      0.8835,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m18": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.0,
+      1.0,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m19": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.1777,
+      0.1777,
+      0.0067
+     ]
+    }
+   }
+  },
+  "animation.guia.m20": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.2757,
+      0.2757,
+      0.0103
+     ]
+    }
+   }
+  },
+  "animation.guia.m21": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.3054,
+      1.3054,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m22": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.4201,
+      0.4201,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m23": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.269,
+      1.269,
+      0.04
+     ]
+    }
+   }
+  },
+  "animation.guia.m24": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.4046,
+      0.4046,
+      0.0149
+     ]
+    }
+   }
+  },
+  "animation.guia.m25": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.9814,
+      0.9814,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m26": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.5995,
+      0.5995,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.mirar": {
+   "loop": true,
+   "bones": {
+    "g_giro": {
+     "rotation": [
+      0,
+      "query.rotation_to_camera(1) - query.body_y_rotation",
+      0
+     ]
+    }
+   }
+  },
+  "animation.guia.inclinar": {
+   "loop": true,
+   "bones": {
+    "g_inclina": {
+     "rotation": [
+      -22,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.guia.girar": {
+   "loop": true,
+   "bones": {
+    "g_perfil": {
+     "rotation": [
+      0,
+      "query.life_time * 40.0",
+      0
+     ]
+    }
+   }
+  },
+  "animation.guia.m5_aerea": {
+   "loop": true,
+   "animation_length": 1.4167,
+   "bones": {
+    "Tail1_a": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        0,
+        5,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.7083": {
+       "post": [
+        0,
+        -5,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.4167": {
+       "post": [
+        0,
+        5,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      }
+     }
+    },
+    "Tail2_a": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        0,
+        -5,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.375": {
+       "post": [
+        0,
+        8.75,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.7083": {
+       "post": [
+        0,
+        2.5,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.0833": {
+       "post": [
+        0,
+        -12.5,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "1.4167": {
+       "post": [
+        0,
+        -5,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      }
+     }
+    }
+   }
+  },
+  "animation.guia.b0": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      2.2785,
+      2.2785,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b1": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.7452,
+      0.7452,
+      0.0178
+     ]
+    }
+   }
+  },
+  "animation.guia.b2": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.8182,
+      1.8182,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b3": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.5858,
+      1.5858,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b4": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.1148,
+      1.1148,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b5": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.6486,
+      1.6486,
+      0.0343
+     ]
+    },
+    "g_marco_a": {
+     "scale": [
+      1.8462,
+      1.8462,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b6": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.5086,
+      0.5086,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b7": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.7099,
+      1.7099,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b8": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.7866,
+      0.7866,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b9": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.9481,
+      0.9481,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b10": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.5372,
+      0.5372,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b11": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.6033,
+      0.6033,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b12": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      2.5124,
+      2.5124,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b13": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.9162,
+      0.9162,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b14": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.9339,
+      0.9339,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b16": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.7889,
+      1.7889,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b17": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.5301,
+      0.5301,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b18": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.6,
+      0.6,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b19": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.7047,
+      0.7047,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b20": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.0882,
+      1.0882,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b22": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.0864,
+      1.0864,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b23": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.7614,
+      0.7614,
+      0.04
+     ]
+    }
+   }
+  },
+  "animation.guia.b24": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.2539,
+      1.2539,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.b26": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.9331,
+      0.9331,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m27": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.4242,
+      1.4242,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m28": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.4186,
+      0.4186,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m29": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      1.3447,
+      1.3447,
+      0.0343
+     ]
+    }
+   }
+  },
+  "animation.guia.m30": {
+   "loop": true,
+   "bones": {
+    "g_marco": {
+     "scale": [
+      0.0871,
+      0.0871,
+      0.0104
+     ]
+    }
+   }
+  }
+ }
+}

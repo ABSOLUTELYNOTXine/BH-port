@@ -1,0 +1,41 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:snap_to_surface_feature": {
+    "description": {
+      "identifier": "boh:puya_giant_snap_feature"
+    },
+    "feature_to_snap": "boh:puya_giant_feature",
+    "surface": "floor",
+    "vertical_search_range": 3,
+    "allow_air_placement": true,
+    "allowed_surface_blocks": [
+      {
+        "name": "minecraft:grass_block"
+      },
+      {
+        "name": "minecraft:dirt"
+      },
+      {
+        "name": "minecraft:coarse_dirt"
+      },
+      {
+        "name": "minecraft:podzol"
+      },
+      {
+        "name": "minecraft:dirt_with_roots"
+      },
+      {
+        "name": "minecraft:moss_block"
+      },
+      {
+        "name": "minecraft:mud"
+      },
+      {
+        "name": "minecraft:sand"
+      },
+      {
+        "name": "minecraft:red_sand"
+      }
+    ]
+  }
+}

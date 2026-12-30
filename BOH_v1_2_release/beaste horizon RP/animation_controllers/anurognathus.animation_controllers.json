@@ -1,0 +1,274 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.anurognathus.locomotion": {
+      "initial_state": "idle",
+      "states": {
+        "sleep": {
+          "animations": [
+            "zzz",
+            "sleep"
+          ],
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true,
+          "transitions": [
+            {
+              "hang": "!q.property('boh:anuro_sleeping') && q.property('boh:anuro_hanging')"
+            },
+            {
+              "eat": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && q.property('boh:anuro_eating')"
+            },
+            {
+              "climb": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && q.property('boh:anuro_climbing')"
+            },
+            {
+              "fly": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && !q.is_on_ground"
+            },
+            {
+              "run": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 2.2"
+            },
+            {
+              "walk": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 0.2 && q.ground_speed <= 2.2"
+            },
+            {
+              "idle": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed <= 0.2"
+            }
+          ]
+        },
+        "eat": {
+          "animations": [
+            "eat"
+          ],
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true,
+          "transitions": [
+            {
+              "sleep": "q.property('boh:anuro_sleeping')"
+            },
+            {
+              "hang": "!q.property('boh:anuro_sleeping') && q.property('boh:anuro_hanging')"
+            },
+            {
+              "climb": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && q.property('boh:anuro_climbing')"
+            },
+            {
+              "fly": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && !q.is_on_ground"
+            },
+            {
+              "run": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 2.2"
+            },
+            {
+              "walk": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 0.2 && q.ground_speed <= 2.2"
+            },
+            {
+              "idle": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed <= 0.2"
+            }
+          ]
+        },
+        "climb": {
+          "animations": [
+            "climb"
+          ],
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true,
+          "transitions": [
+            {
+              "sleep": "q.property('boh:anuro_sleeping')"
+            },
+            {
+              "hang": "!q.property('boh:anuro_sleeping') && q.property('boh:anuro_hanging')"
+            },
+            {
+              "eat": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && q.property('boh:anuro_eating')"
+            },
+            {
+              "fly": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && !q.is_on_ground"
+            },
+            {
+              "run": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 2.2"
+            },
+            {
+              "walk": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 0.2 && q.ground_speed <= 2.2"
+            },
+            {
+              "idle": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed <= 0.2"
+            }
+          ]
+        },
+        "fly": {
+          "animations": [
+            "fly"
+          ],
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true,
+          "transitions": [
+            {
+              "sleep": "q.property('boh:anuro_sleeping')"
+            },
+            {
+              "hang": "!q.property('boh:anuro_sleeping') && q.property('boh:anuro_hanging')"
+            },
+            {
+              "eat": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && q.property('boh:anuro_eating')"
+            },
+            {
+              "climb": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && q.property('boh:anuro_climbing')"
+            },
+            {
+              "run": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 2.2"
+            },
+            {
+              "walk": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 0.2 && q.ground_speed <= 2.2"
+            },
+            {
+              "idle": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed <= 0.2"
+            }
+          ]
+        },
+        "run": {
+          "animations": [
+            "run"
+          ],
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true,
+          "transitions": [
+            {
+              "sleep": "q.property('boh:anuro_sleeping')"
+            },
+            {
+              "hang": "!q.property('boh:anuro_sleeping') && q.property('boh:anuro_hanging')"
+            },
+            {
+              "eat": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && q.property('boh:anuro_eating')"
+            },
+            {
+              "climb": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && q.property('boh:anuro_climbing')"
+            },
+            {
+              "fly": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && !q.is_on_ground"
+            },
+            {
+              "walk": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 0.2 && q.ground_speed <= 2.2"
+            },
+            {
+              "idle": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed <= 0.2"
+            }
+          ]
+        },
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true,
+          "transitions": [
+            {
+              "sleep": "q.property('boh:anuro_sleeping')"
+            },
+            {
+              "hang": "!q.property('boh:anuro_sleeping') && q.property('boh:anuro_hanging')"
+            },
+            {
+              "eat": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && q.property('boh:anuro_eating')"
+            },
+            {
+              "climb": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && q.property('boh:anuro_climbing')"
+            },
+            {
+              "fly": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && !q.is_on_ground"
+            },
+            {
+              "run": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 2.2"
+            },
+            {
+              "idle": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed <= 0.2"
+            }
+          ]
+        },
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true,
+          "transitions": [
+            {
+              "sleep": "q.property('boh:anuro_sleeping')"
+            },
+            {
+              "hang": "!q.property('boh:anuro_sleeping') && q.property('boh:anuro_hanging')"
+            },
+            {
+              "eat": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && q.property('boh:anuro_eating')"
+            },
+            {
+              "climb": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && q.property('boh:anuro_climbing')"
+            },
+            {
+              "fly": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && !q.is_on_ground"
+            },
+            {
+              "run": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 2.2"
+            },
+            {
+              "walk": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 0.2 && q.ground_speed <= 2.2"
+            }
+          ]
+        },
+        "hang": {
+          "animations": [
+            "hang"
+          ],
+          "blend_transition": 0.25,
+          "blend_via_shortest_path": true,
+          "transitions": [
+            {
+              "sleep": "q.property('boh:anuro_sleeping')"
+            },
+            {
+              "eat": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && q.property('boh:anuro_eating')"
+            },
+            {
+              "climb": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && q.property('boh:anuro_climbing')"
+            },
+            {
+              "fly": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && !q.is_on_ground"
+            },
+            {
+              "run": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 2.2"
+            },
+            {
+              "walk": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed > 0.2 && q.ground_speed <= 2.2"
+            },
+            {
+              "idle": "!q.property('boh:anuro_sleeping') && !q.property('boh:anuro_hanging') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_climbing') && q.is_on_ground && q.ground_speed <= 0.2"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.anurognathus.tilt": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "transitions": [
+            {
+              "on": "!q.is_on_ground && !q.is_in_water && !q.property('boh:anuro_sleeping') && !q.property('boh:anuro_climbing') && !q.property('boh:anuro_eating') && !q.property('boh:anuro_hanging')"
+            }
+          ]
+        },
+        "on": {
+          "animations": [
+            "tilt"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "off": "q.is_on_ground || q.is_in_water || q.property('boh:anuro_sleeping') || q.property('boh:anuro_climbing') || q.property('boh:anuro_eating') || q.property('boh:anuro_hanging')"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,829 @@
+{
+  "format_version": "1.21.10",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "both:gran_alca",
+      "spawn_category": "creature",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "both:alca_jump": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "both:alca_slide": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "both:alca_sleep": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "both:alca_eating": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "both:alca_roar": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "both:alca_sit": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "both:alca_dive": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "v0": {
+        "minecraft:variant": {
+          "value": 0
+        }
+      },
+      "v1": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "baby": {
+        "minecraft:is_baby": {},
+        "minecraft:health": {
+          "value": 8,
+          "max": 8
+        },
+        "minecraft:movement": {
+          "value": 0.18
+        },
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 0.6
+        },
+        "minecraft:ageable": {
+          "duration": 1200,
+          "feed_items": [
+            "minecraft:cod",
+            "minecraft:salmon",
+            "minecraft:tropical_fish",
+            "minecraft:pufferfish",
+            "minecraft:cooked_cod",
+            "minecraft:cooked_salmon",
+            "both:raw_small_fish_meat",
+            "both:cooked_small_fish_meat",
+            "both:raw_medium_fish_meat",
+            "both:cooked_medium_fish_meat"
+          ],
+          "grow_up": {
+            "event": "minecraft:ageable_grow_up",
+            "target": "self"
+          }
+        },
+        "minecraft:behavior.follow_parent": {
+          "priority": 5,
+          "speed_multiplier": 1.1
+        }
+      },
+      "adult": {
+        "minecraft:health": {
+          "value": 24,
+          "max": 24
+        },
+        "minecraft:movement": {
+          "value": 0.17
+        },
+        "minecraft:collision_box": {
+          "width": 0.9,
+          "height": 1.8
+        },
+        "minecraft:attack": {
+          "damage": 3
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/gran_alca.json"
+        },
+        "minecraft:experience_reward": {
+          "on_death": "query.last_hit_by_player ? Math.Random(1,3) : 0"
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "actor_health",
+                    "subject": "other",
+                    "operator": "<=",
+                    "value": 20
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "gran_alca"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "minecraft:behavior.melee_attack": {
+          "priority": 3,
+          "speed_multiplier": 1.3,
+          "track_target": true
+        },
+        "minecraft:breedable": {
+          "require_tame": false,
+          "causes_pregnancy": true,
+          "breed_cooldown": 300,
+          "breeds_with": [
+            {
+              "mate_type": "both:gran_alca",
+              "breed_event": {
+                "event": "both:alca_pregnant",
+                "target": "self"
+              }
+            }
+          ],
+          "breed_items": [
+            "minecraft:cod",
+            "minecraft:salmon",
+            "minecraft:tropical_fish",
+            "minecraft:pufferfish",
+            "minecraft:cooked_cod",
+            "minecraft:cooked_salmon",
+            "both:raw_small_fish_meat",
+            "both:cooked_small_fish_meat",
+            "both:raw_medium_fish_meat",
+            "both:cooked_medium_fish_meat"
+          ]
+        },
+        "minecraft:behavior.breed": {
+          "priority": 5,
+          "speed_multiplier": 1.0
+        }
+      },
+      "wild": {
+        "minecraft:despawn": {
+          "despawn_from_distance": {}
+        },
+        "minecraft:tameable": {
+          "probability": 0.1667,
+          "tame_items": [
+            "minecraft:barrier"
+          ],
+          "tame_event": {
+            "event": "both:alca_on_tame",
+            "target": "self"
+          }
+        }
+      },
+      "tamed": {
+        "minecraft:is_tamed": {},
+        "minecraft:persistent": {},
+        "minecraft:healable": {
+          "items": [
+            {
+              "item": "minecraft:cod",
+              "heal_amount": 4
+            },
+            {
+              "item": "minecraft:salmon",
+              "heal_amount": 4
+            },
+            {
+              "item": "minecraft:tropical_fish",
+              "heal_amount": 4
+            },
+            {
+              "item": "minecraft:pufferfish",
+              "heal_amount": 4
+            },
+            {
+              "item": "minecraft:cooked_cod",
+              "heal_amount": 4
+            },
+            {
+              "item": "minecraft:cooked_salmon",
+              "heal_amount": 4
+            },
+            {
+              "item": "both:raw_small_fish_meat",
+              "heal_amount": 4
+            },
+            {
+              "item": "both:cooked_small_fish_meat",
+              "heal_amount": 4
+            },
+            {
+              "item": "both:raw_medium_fish_meat",
+              "heal_amount": 4
+            },
+            {
+              "item": "both:cooked_medium_fish_meat",
+              "heal_amount": 4
+            }
+          ]
+        }
+      },
+      "chestable": {},
+      "chested": {
+        "minecraft:is_chested": {},
+        "minecraft:inventory": {
+          "container_type": "hopper",
+          "inventory_size": 5,
+          "restrict_to_owner": true,
+          "can_be_siphoned_from": false
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/gran_alca_chested.json"
+        }
+      },
+      "flee": {
+        "minecraft:behavior.panic": {
+          "priority": 0,
+          "force": true,
+          "prefer_water": true,
+          "speed_multiplier": 1.9
+        }
+      },
+      "follow": {
+        "minecraft:behavior.follow_owner": {
+          "priority": 4,
+          "speed_multiplier": 1.3,
+          "start_distance": 6,
+          "stop_distance": 2
+        }
+      },
+      "sit": {
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "all_of": [
+                    {
+                      "test": "is_family",
+                      "subject": "other",
+                      "value": "player"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "value": "chest"
+                    },
+                    {
+                      "test": "has_component",
+                      "subject": "self",
+                      "operator": "!=",
+                      "value": "minecraft:is_chested"
+                    },
+                    {
+                      "test": "has_component",
+                      "subject": "self",
+                      "operator": "!=",
+                      "value": "minecraft:is_baby"
+                    }
+                  ]
+                },
+                "event": "both:alca_add_chest",
+                "target": "self"
+              },
+              "use_item": true,
+              "play_sounds": "armor.equip_generic",
+              "interact_text": "action.interact.attachchest"
+            },
+            {
+              "on_interact": {
+                "filters": {
+                  "all_of": [
+                    {
+                      "test": "is_family",
+                      "subject": "other",
+                      "value": "player"
+                    },
+                    {
+                      "test": "is_sneaking",
+                      "subject": "other",
+                      "value": true
+                    },
+                    {
+                      "test": "bool_property",
+                      "subject": "self",
+                      "domain": "both:alca_sit",
+                      "value": false
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "chest"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "minecraft:cod"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "minecraft:salmon"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "minecraft:tropical_fish"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "minecraft:pufferfish"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "minecraft:cooked_cod"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "minecraft:cooked_salmon"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "both:raw_small_fish_meat"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "both:cooked_small_fish_meat"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "both:raw_medium_fish_meat"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "both:cooked_medium_fish_meat"
+                    }
+                  ]
+                },
+                "event": "both:alca_sit_on",
+                "target": "self"
+              },
+              "interact_text": "action.interact.alca_sit"
+            },
+            {
+              "on_interact": {
+                "filters": {
+                  "all_of": [
+                    {
+                      "test": "is_family",
+                      "subject": "other",
+                      "value": "player"
+                    },
+                    {
+                      "test": "is_sneaking",
+                      "subject": "other",
+                      "value": true
+                    },
+                    {
+                      "test": "bool_property",
+                      "subject": "self",
+                      "domain": "both:alca_sit",
+                      "value": true
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "chest"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "minecraft:cod"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "minecraft:salmon"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "minecraft:tropical_fish"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "minecraft:pufferfish"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "minecraft:cooked_cod"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "minecraft:cooked_salmon"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "both:raw_small_fish_meat"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "both:cooked_small_fish_meat"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "both:raw_medium_fish_meat"
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "both:cooked_medium_fish_meat"
+                    }
+                  ]
+                },
+                "event": "both:alca_sit_off",
+                "target": "self"
+              },
+              "interact_text": "action.interact.alca_stand"
+            }
+          ]
+        }
+      },
+      "chest_button": {},
+      "land_ai": {
+        "minecraft:behavior.random_stroll": {
+          "priority": 7,
+          "speed_multiplier": 0.8
+        },
+        "minecraft:behavior.look_at_player": {
+          "priority": 8,
+          "look_distance": 8
+        },
+        "minecraft:behavior.random_look_around": {
+          "priority": 9
+        }
+      },
+      "water_ai": {
+        "minecraft:navigation.generic": {
+          "is_amphibious": true,
+          "can_path_over_water": true,
+          "can_swim": true,
+          "can_walk": true,
+          "can_sink": false,
+          "avoid_damage_blocks": true
+        },
+        "minecraft:movement.amphibious": {
+          "max_turn": 12
+        },
+        "minecraft:behavior.random_swim": {
+          "priority": 8,
+          "interval": 30,
+          "xz_dist": 16,
+          "y_dist": 4,
+          "speed_multiplier": 1.0,
+          "avoid_surface": false
+        },
+        "minecraft:behavior.look_at_player": {
+          "priority": 9,
+          "look_distance": 8
+        }
+      },
+      "exit_ai": {
+        "minecraft:behavior.move_to_land": {
+          "priority": 6,
+          "search_range": 16,
+          "search_height": 5,
+          "search_count": 80,
+          "goal_radius": 0.5,
+          "speed_multiplier": 1.2
+        }
+      },
+      "pregnant": {
+        "minecraft:spawn_entity": {
+          "entities": {
+            "min_wait_time": 0,
+            "max_wait_time": 0,
+            "spawn_sound": "plop",
+            "spawn_item": "both:gran_alca_egg",
+            "spawn_item_event": {
+              "event": "both:alca_egg_spawned",
+              "target": "self"
+            },
+            "single_use": true
+          }
+        },
+        "minecraft:is_pregnant": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "gran_alca",
+          "animal",
+          "mob"
+        ]
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:nameable": {},
+      "minecraft:leashable": {},
+      "minecraft:navigation.generic": {
+        "can_path_over_water": false,
+        "can_swim": true,
+        "can_walk": true,
+        "can_sink": false,
+        "is_amphibious": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:movement.amphibious": {
+        "max_turn": 20
+      },
+      "minecraft:jump.static": {},
+      "minecraft:underwater_movement": {
+        "value": 0.17
+      },
+      "minecraft:breathable": {
+        "total_supply": 60,
+        "suffocate_time": 0,
+        "breathes_water": true,
+        "breathes_air": true
+      },
+      "minecraft:damage_sensor": {
+        "triggers": {
+          "cause": "fall",
+          "deals_damage": "no"
+        }
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:variable_max_auto_step": {
+        "base_value": 1.0625,
+        "controlled_value": 1.0625,
+        "jump_prevented_value": 1.0625
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "randomize": [
+              {
+                "weight": 90,
+                "trigger": "minecraft:spawn_adult"
+              },
+              {
+                "weight": 10,
+                "trigger": "minecraft:entity_born"
+              }
+            ]
+          }
+        ]
+      },
+      "minecraft:spawn_adult": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "adult",
+                "wild",
+                "land_ai"
+              ]
+            }
+          },
+          {
+            "trigger": "both:alca_variant"
+          }
+        ]
+      },
+      "minecraft:entity_born": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "baby",
+                "wild",
+                "land_ai"
+              ]
+            }
+          },
+          {
+            "trigger": "both:alca_variant"
+          }
+        ]
+      },
+      "both:alca_variant": {
+        "randomize": [
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "v0"
+              ]
+            }
+          },
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "v1"
+              ]
+            }
+          }
+        ]
+      },
+      "minecraft:ageable_grow_up": {
+        "remove": {
+          "component_groups": [
+            "baby"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "adult"
+          ]
+        }
+      },
+      "both:alca_on_tame": {
+        "remove": {
+          "component_groups": [
+            "wild"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "tamed",
+            "follow",
+            "sit"
+          ]
+        }
+      },
+      "both:alca_add_chest": {
+        "add": {
+          "component_groups": [
+            "chested"
+          ]
+        }
+      },
+      "both:alca_flee_on": {
+        "add": {
+          "component_groups": [
+            "flee"
+          ]
+        }
+      },
+      "both:alca_flee_off": {
+        "remove": {
+          "component_groups": [
+            "flee"
+          ]
+        }
+      },
+      "both:alca_sit_on": {
+        "sequence": [
+          {
+            "set_property": {
+              "both:alca_sit": true
+            }
+          },
+          {
+            "remove": {
+              "component_groups": [
+                "follow",
+                "flee"
+              ]
+            }
+          }
+        ]
+      },
+      "both:alca_sit_off": {
+        "sequence": [
+          {
+            "set_property": {
+              "both:alca_sit": false
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "follow"
+              ]
+            }
+          }
+        ]
+      },
+      "both:alca_water": {
+        "remove": {
+          "component_groups": [
+            "land_ai"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "water_ai"
+          ]
+        }
+      },
+      "both:alca_land": {
+        "remove": {
+          "component_groups": [
+            "water_ai",
+            "exit_ai"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "land_ai"
+          ]
+        }
+      },
+      "both:alca_exit": {
+        "add": {
+          "component_groups": [
+            "exit_ai"
+          ]
+        }
+      },
+      "both:alca_pregnant": {
+        "add": {
+          "component_groups": [
+            "pregnant"
+          ]
+        }
+      },
+      "both:alca_egg_spawned": {
+        "remove": {
+          "component_groups": [
+            "pregnant"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:attachable": {
+		"description": {
+			"identifier": "boh:pufferfish_on_a_stick",
+			"materials": {
+				"default": "entity_alphatest",
+				"enchanted": "entity_alphatest_glint"
+			},
+			"textures": {
+				"default": "textures/items/pufferfish_on_a_stick"
+			},
+			"geometry": {
+				"default": "geometry.bow_standby"
+			},
+			"animations": {
+				"wield": "animation.apple_on_a_stick.wield"
+			},
+			"scripts": {
+				"pre_animation": [
+   			"variable.charge_amount = 0.0;"
+				],
+				"animate": [
+					"wield"
+				]
+			},
+			"render_controllers": [
+				"controller.render.default"
+			]
+		}
+	}
+}

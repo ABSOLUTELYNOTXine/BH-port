@@ -1,0 +1,110 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.thoracopterus_base": {
+      "arrays": {
+        "textures": {
+          "Array.base": [
+            "Texture.base_azul",
+            "Texture.base_vino",
+            "Texture.base_terracota",
+            "Texture.base_cafe",
+            "Texture.base_gris",
+            "Texture.base_rojo",
+            "Texture.base_coral",
+            "Texture.base_rosa",
+            "Texture.base_negro",
+            "Texture.base_naranja",
+            "Texture.base_oliva"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.base[v.th_base]"
+      ]
+    },
+    "controller.render.thoracopterus_eyes": {
+      "arrays": {
+        "textures": {
+          "Array.eyes": [
+            "Texture.eyes_morado",
+            "Texture.eyes_celeste",
+            "Texture.eyes_durazno",
+            "Texture.eyes_cafe",
+            "Texture.eyes_rojo",
+            "Texture.eyes_amarillo"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.eyes[v.th_eyes]"
+      ]
+    },
+    "controller.render.thoracopterus_fins": {
+      "arrays": {
+        "textures": {
+          "Array.fins": [
+            "Texture.fins_verde",
+            "Texture.fins_dorado",
+            "Texture.fins_coral",
+            "Texture.fins_morado",
+            "Texture.fins_arena",
+            "Texture.fins_vino",
+            "Texture.fins_rosa",
+            "Texture.fins_ciruela",
+            "Texture.fins_turquesa",
+            "Texture.fins_rojo"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.fins[v.th_fins]"
+      ]
+    },
+    "controller.render.thoracopterus_tail": {
+      "arrays": {
+        "textures": {
+          "Array.tail": [
+            "Texture.tail_negro",
+            "Texture.tail_lavanda",
+            "Texture.tail_azul",
+            "Texture.tail_gris",
+            "Texture.tail_marino",
+            "Texture.tail_rojo",
+            "Texture.tail_durazno",
+            "Texture.tail_vino",
+            "Texture.tail_carbon",
+            "Texture.tail_naranja"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tail[v.th_tail]"
+      ]
+    }
+  }
+}

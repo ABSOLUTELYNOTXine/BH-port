@@ -1,0 +1,91 @@
+{
+  "format_version": "1.20.80",
+  "minecraft:client_entity": {
+    "description": {
+"particle_effects": {"zzz": "both:zzz"},
+      "identifier": "both:microraptor",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/micro/default",
+        "black": "textures/entity/micro/black",
+        "red": "textures/entity/micro/red",
+        "pale": "textures/entity/micro/pale",
+        "baby_default": "textures/entity/micro/baby_default",
+        "baby_black": "textures/entity/micro/baby_black",
+        "baby_red": "textures/entity/micro/baby_red",
+        "baby_pale": "textures/entity/micro/baby_pale"
+      },
+      "geometry": {
+        "default": "geometry.microraptor",
+        "baby": "geometry.microraptor.baby"
+      },
+      "spawn_egg": {
+        "texture": "micro_spawn_egg",
+        "texture_index": 0
+      },
+      "animations": {"zzz": "animation.boh.zzz", 
+        "walk": "animation.microraptor.walk",
+        "idle": "animation.microraptor.idle",
+        "run": "animation.microraptor.run",
+        "sleep": "animation.microraptor.sleep",
+        "eat": "animation.microraptor.eat",
+        "sit": "animation.microraptor.sit",
+        "climb": "animation.microraptor.climb",
+        "swim": "animation.microraptor.swim",
+        "fall": "animation.microraptor.fall",
+        "roar": "animation.microraptor.roar",
+        "look_at_target": "animation.microraptor.look_at_target",
+        "walk_baby": "animation.microraptor.baby.walk",
+        "idle_baby": "animation.microraptor.baby.idle",
+        "run_baby": "animation.microraptor.baby.run",
+        "sleep_baby": "animation.microraptor.baby.sleep",
+        "eat_baby": "animation.microraptor.baby.eat",
+        "sit_baby": "animation.microraptor.baby.sit",
+        "swim_baby": "animation.microraptor.baby.swim",
+        "roar_baby": "animation.microraptor.baby.roar",
+        "look_at_target_baby": "animation.microraptor.baby.look_at_target",
+        "move_controller": "controller.animation.microraptor.move",
+        "eat_controller": "controller.animation.microraptor.eat",
+        "roar_controller": "controller.animation.microraptor.roar",
+        "look_controller": "controller.animation.microraptor.look",
+        "physics": "animation.microraptor.physics",
+        "tilt": "animation.microraptor.tilt"
+      },
+      "sound_effects": {
+        "sing": "mob.micro.sing",
+        "roar": "mob.micro.roar",
+        "flap": "mob.micro.flap"
+      },
+      "render_controllers": [
+        "controller.render.micro"
+      ],
+      "scripts": {
+        "animate": [
+          "move_controller",
+          "eat_controller",
+          "roar_controller",
+          "look_controller",
+          "physics",
+          {
+            "tilt": "!q.is_on_ground && !q.is_in_water && !q.is_riding && !q.is_wall_climbing && !q.is_baby"
+          }
+        ],
+        "initialize": [
+          "v.gp_i = 0.0; v.gp_prev = 0.0; v.gp_root = 0.0; v.gp_step = 0.0; v.gp_old = 0.0; v.gp_l0 = 0.0; v.gp_l1 = 0.0; v.gp_l2 = 0.0; v.gp_l3 = 0.0; v.gp_t1 = 0.0; v.gp_t2 = 0.0; v.gp_t3 = 0.0;"
+        ],
+        "pre_animation": [
+          "v.gp_dt = math.min(q.delta_time, 0.1); v.gp_yaw = q.body_y_rotation;",
+          "v.gp_prev = v.gp_i < 0.5 ? v.gp_yaw : v.gp_prev; v.gp_i = 1.0;",
+          "v.gp_d = (v.gp_yaw - v.gp_prev) - 360 * math.floor(((v.gp_yaw - v.gp_prev) + 180) / 360); v.gp_prev = v.gp_yaw; v.gp_d = math.abs(v.gp_d) > 90 ? 0 : v.gp_d;",
+          "v.gp_old = v.gp_l0; v.gp_l0 = math.clamp((v.gp_l0 - v.gp_d) * math.exp(-9.0 * v.gp_dt), -60, 60); v.gp_step = v.gp_d + v.gp_l0 - v.gp_old; v.gp_root = v.gp_l0;",
+          "v.gp_old = v.gp_l1; v.gp_l1 = math.clamp((v.gp_l1 - v.gp_step) * math.exp(-6.0 * v.gp_dt), -45, 45); v.gp_step = v.gp_step + v.gp_l1 - v.gp_old; v.gp_t1 = v.gp_l1 * 1.0;",
+          "v.gp_old = v.gp_l2; v.gp_l2 = math.clamp((v.gp_l2 - v.gp_step) * math.exp(-6.0 * v.gp_dt), -45, 45); v.gp_step = v.gp_step + v.gp_l2 - v.gp_old; v.gp_t2 = v.gp_l2 * 1.2;",
+          "v.gp_old = v.gp_l3; v.gp_l3 = math.clamp((v.gp_l3 - v.gp_step) * math.exp(-6.0 * v.gp_dt), -45, 45); v.gp_step = v.gp_step + v.gp_l3 - v.gp_old; v.gp_t3 = v.gp_l3 * 1.4;",
+          "v.micro_roll = math.lerp(v.micro_roll ?? 0, math.clamp(v.gp_d / math.max(v.gp_dt, 0.001) * 0.2, -35, 35), 0.1);"
+        ]
+      }
+    }
+  }
+}

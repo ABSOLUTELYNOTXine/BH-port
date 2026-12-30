@@ -1,0 +1,21 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "both:fertile_dodo_egg",
+      "materials": { "default": "entity_alphablend" },
+      "textures": {
+        "stage0": "textures/entity/dodo/egg_stage0",
+        "stage1": "textures/entity/dodo/egg_stage1",
+        "stage2": "textures/entity/dodo/egg_stage2",
+        "stage3": "textures/entity/dodo/egg_stage3"
+      },
+      "geometry": { "default": "geometry.dodo_egg" },
+      "animations": {
+        "idle": "animation.dodo_egg.idle"
+      },
+      "scripts": { "animate": ["idle"] },
+      "render_controllers": ["controller.render.fertile_dodo_egg"]
+    }
+  }
+}

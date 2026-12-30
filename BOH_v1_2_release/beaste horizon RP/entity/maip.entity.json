@@ -1,0 +1,94 @@
+{
+  "format_version": "1.20.80",
+  "minecraft:client_entity": {
+    "description": {
+"particle_effects": {"zzz": "both:zzz", "run_dust": "both:big_run_dust"},
+      "identifier": "both:maip",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "black": "textures/entity/maip/black",
+        "baby_black": "textures/entity/maip/baby_black",
+        "baby_blood": "textures/entity/maip/baby_blood",
+        "baby_flesh": "textures/entity/maip/baby_flesh",
+        "blue": "textures/entity/maip/blue"
+      },
+      "geometry": {
+        "default": "geometry.maip",
+        "baby": "geometry.maip.baby"
+      },
+      "spawn_egg": {
+        "texture": "maip_spawn_egg",
+        "texture_index": 0
+      },
+      "animations": {"zzz": "animation.boh.zzz", 
+        "walk": "animation.maip.walk",
+        "idle": "animation.maip.idle",
+        "run": "animation.maip.run",
+        "run_dust": "animation.maip.run_dust",
+        "roar": "animation.maip.roar",
+        "sleep": "animation.maip.sleep",
+        "eat": "animation.maip.eat",
+        "sit": "animation.maip.sit",
+        "attack": "animation.maip.attack",
+        "clear": "animation.maip.clear",
+        "swim": "animation.maip.swim",
+        "stun": "animation.maip.stun",
+        "stunned": "animation.maip.stunned",
+        "wake": "animation.maip.wake",
+        "look_at_target": "animation.maip.look_at_target",
+        "walk_baby": "animation.maip.baby.walk",
+        "idle_baby": "animation.maip.baby.idle",
+        "run_baby": "animation.maip.baby.run",
+        "sleep_baby": "animation.maip.baby.sleep",
+        "eat_baby": "animation.maip.baby.eat",
+        "sit_baby": "animation.maip.baby.sit",
+        "clear_baby": "animation.maip.baby.clear",
+        "swim_baby": "animation.maip.baby.swim",
+        "look_at_target_baby": "animation.maip.baby.look_at_target",
+        "move_controller": "controller.animation.maip.move",
+        "attack_controller": "controller.animation.maip.attack",
+        "eat_controller": "controller.animation.maip.eat",
+        "roar_controller": "controller.animation.maip.roar",
+        "look_controller": "controller.animation.maip.look",
+        "physics": "animation.maip.physics"
+      },
+      "sound_effects": {
+        "attack": "mob.maip.attack",
+        "roar": "mob.maip.roar",
+        "step": "mob.llama.step",
+        "bonk": "mob.maip.bonk",
+        "fall": "mob.maip.fall"
+      },
+      "render_controllers": [
+        "controller.render.maip"
+      ],
+      "scripts": {
+        "animate": [
+          "move_controller",
+          "attack_controller",
+          "eat_controller",
+          "roar_controller",
+          "look_controller",
+          "physics"
+        ],
+        "initialize": [
+          "v.gp_i = 0.0; v.gp_a0 = 0.0; v.gp_a1 = 0.0; v.gp_a2 = 0.0; v.gp_a3 = 0.0; v.gp_root = 0.0; v.gp_t1 = 0.0; v.gp_t2 = 0.0; v.gp_t3 = 0.0;"
+        ],
+        "pre_animation": [
+          "v.gp_dt = math.min(q.delta_time, 0.1); v.gp_yaw = q.body_y_rotation;",
+          "v.gp_a0 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a0; v.gp_a1 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a1; v.gp_a2 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a2; v.gp_a3 = v.gp_i < 0.5 ? v.gp_yaw : v.gp_a3; v.gp_i = 1.0;",
+          "v.gp_a0 = v.gp_a0 + ((v.gp_yaw - v.gp_a0) - 360 * math.floor(((v.gp_yaw - v.gp_a0) + 180) / 360)) * (1.0 - math.exp(-9.0 * v.gp_dt));",
+          "v.gp_a1 = v.gp_a1 + ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+          "v.gp_a2 = v.gp_a2 + ((v.gp_a1 - v.gp_a2) - 360 * math.floor(((v.gp_a1 - v.gp_a2) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+          "v.gp_a3 = v.gp_a3 + ((v.gp_a2 - v.gp_a3) - 360 * math.floor(((v.gp_a2 - v.gp_a3) + 180) / 360)) * (1.0 - math.exp(-6.0 * v.gp_dt));",
+          "v.gp_root = ((v.gp_a0 - v.gp_yaw) - 360 * math.floor(((v.gp_a0 - v.gp_yaw) + 180) / 360));",
+          "v.gp_t1 = -1.0 * ((v.gp_a0 - v.gp_a1) - 360 * math.floor(((v.gp_a0 - v.gp_a1) + 180) / 360));",
+          "v.gp_t2 = -1.2 * ((v.gp_a1 - v.gp_a2) - 360 * math.floor(((v.gp_a1 - v.gp_a2) + 180) / 360));",
+          "v.gp_t3 = -1.4 * ((v.gp_a2 - v.gp_a3) - 360 * math.floor(((v.gp_a2 - v.gp_a3) + 180) / 360));"
+        ]
+      }
+    }
+  }
+}

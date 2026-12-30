@@ -1,0 +1,87 @@
+{
+	"format_version": "1.19.0",
+	"animation_controllers": {
+		"controller.animation.horseshoe_crab.move": {
+			"states": {
+				"default": {
+					"animations": [
+						{"idle": "!query.is_baby"},
+						{"idle_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"walking": "query.ground_speed > 0.3"}
+					],
+					"blend_transition": 0.2
+				},
+				"walking": {
+					"animations": [
+						{"walk": "!query.is_baby"},
+						{"walk_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"default": "query.ground_speed < 0.3"}
+					],
+					"blend_transition": 0.2
+				}
+			}
+		},
+		"controller.animation.horseshoe_crab.dig": {
+			"states": {
+				"default": {
+					"blend_transition": 0.2,
+					"transitions": [
+						{"dig": "query.property('both:crab_state') == 'buried' || query.property('both:crab_state') == 'buried_relaxing'"},
+						{"peek": "query.property('both:crab_state') == 'buried_peeking'"},
+						{"emerge": "query.property('both:crab_state') == 'buried_emerging'"}
+					]
+				},
+				"dig": {
+					"animations": [
+						{"dig": "!query.is_baby"},
+						{"dig_baby": "query.is_baby"}
+					],
+					"blend_transition": 0.2,
+					"transitions": [
+						{"buried_idle": "query.any_animation_finished"},
+						{"emerge": "query.property('both:crab_state') == 'buried_emerging'"},
+						{"default": "query.property('both:crab_state') == 'unburied'"}
+					]
+				},
+				"buried_idle": {
+					"animations": [
+						{"buried_idle": "!query.is_baby"},
+						{"buried_idle_baby": "query.is_baby"}
+					],
+					"transitions": [
+						{"peek": "query.property('both:crab_state') == 'buried_peeking'"},
+						{"emerge": "query.property('both:crab_state') == 'buried_emerging'"},
+						{"default": "query.property('both:crab_state') == 'unburied'"}
+					]
+				},
+				"peek": {
+					"animations": [
+						{"peek": "!query.is_baby"},
+						{"peek_baby": "query.is_baby"}
+					],
+					"blend_transition": 0.2,
+					"transitions": [
+						{"buried_idle": "query.property('both:crab_state') == 'buried'"},
+						{"emerge": "query.property('both:crab_state') == 'buried_emerging'"},
+						{"default": "query.property('both:crab_state') == 'unburied'"}
+					]
+				},
+				"emerge": {
+					"animations": [
+						{"emerge": "!query.is_baby"},
+						{"emerge_baby": "query.is_baby"}
+					],
+					"blend_transition": 0.2,
+					"transitions": [
+						{"default": "query.property('both:crab_state') == 'unburied'"},
+						{"dig": "query.property('both:crab_state') == 'buried'"}
+					]
+				}
+			}
+		}
+	}
+}

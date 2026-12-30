@@ -1,0 +1,398 @@
+{
+  "format_version": "1.19.0",
+  "animation_controllers": {
+    "controller.animation.majungasaurus.move": {
+      "initial_state": "idle",
+      "states": {
+        "sleep": {
+          "transitions": [
+            {
+              "sit": "(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 3)"
+            },
+            {
+              "still": "(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5)"
+            },
+            {
+              "swim": "(query.is_in_water) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6)"
+            },
+            {
+              "stalk": "(query.mark_variant == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water)"
+            },
+            {
+              "run": "(v.mj_move == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2)"
+            },
+            {
+              "walk": "(v.mj_move == 1) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2)"
+            },
+            {
+              "idle": "(v.mj_move == 0) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2) && !(v.mj_move == 1)"
+            }
+          ],
+          "blend_transition": 0.75,
+          "blend_via_shortest_path": true,
+          "animations": [
+            "zzz",
+            "sleep"
+          ]
+        },
+        "sit": {
+          "transitions": [
+            {
+              "sleep": "(query.mark_variant == 3)"
+            },
+            {
+              "still": "(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5)"
+            },
+            {
+              "swim": "(query.is_in_water) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6)"
+            },
+            {
+              "stalk": "(query.mark_variant == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water)"
+            },
+            {
+              "run": "(v.mj_move == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2)"
+            },
+            {
+              "walk": "(v.mj_move == 1) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2)"
+            },
+            {
+              "idle": "(v.mj_move == 0) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2) && !(v.mj_move == 1)"
+            }
+          ],
+          "blend_transition": 0.5,
+          "blend_via_shortest_path": true,
+          "animations": [
+            "sit"
+          ]
+        },
+        "still": {
+          "transitions": [
+            {
+              "sleep": "(query.mark_variant == 3)"
+            },
+            {
+              "sit": "(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 3)"
+            },
+            {
+              "swim": "(query.is_in_water) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6)"
+            },
+            {
+              "stalk": "(query.mark_variant == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water)"
+            },
+            {
+              "run": "(v.mj_move == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2)"
+            },
+            {
+              "walk": "(v.mj_move == 1) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2)"
+            },
+            {
+              "idle": "(v.mj_move == 0) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2) && !(v.mj_move == 1)"
+            }
+          ],
+          "blend_transition": 0.4,
+          "blend_via_shortest_path": true,
+          "animations": [
+            {
+              "walk": "v.mj_move > 0"
+            }
+          ]
+        },
+        "swim": {
+          "transitions": [
+            {
+              "sleep": "(query.mark_variant == 3)"
+            },
+            {
+              "sit": "(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 3)"
+            },
+            {
+              "still": "(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5)"
+            },
+            {
+              "stalk": "(query.mark_variant == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water)"
+            },
+            {
+              "run": "(v.mj_move == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2)"
+            },
+            {
+              "walk": "(v.mj_move == 1) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2)"
+            },
+            {
+              "idle": "(v.mj_move == 0) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2) && !(v.mj_move == 1)"
+            }
+          ],
+          "blend_transition": 0.65,
+          "blend_via_shortest_path": true,
+          "animations": [
+            "swim"
+          ]
+        },
+        "stalk": {
+          "transitions": [
+            {
+              "sleep": "(query.mark_variant == 3)"
+            },
+            {
+              "sit": "(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 3)"
+            },
+            {
+              "still": "(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5)"
+            },
+            {
+              "swim": "(query.is_in_water) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6)"
+            },
+            {
+              "run": "(v.mj_move == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2)"
+            },
+            {
+              "walk": "(v.mj_move == 1) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2)"
+            },
+            {
+              "idle": "(v.mj_move == 0) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2) && !(v.mj_move == 1)"
+            }
+          ],
+          "blend_transition": 0.5,
+          "blend_via_shortest_path": true,
+          "animations": [
+            "asecha"
+          ]
+        },
+        "run": {
+          "transitions": [
+            {
+              "sleep": "(query.mark_variant == 3)"
+            },
+            {
+              "sit": "(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 3)"
+            },
+            {
+              "still": "(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5)"
+            },
+            {
+              "swim": "(query.is_in_water) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6)"
+            },
+            {
+              "stalk": "(query.mark_variant == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water)"
+            },
+            {
+              "walk": "(v.mj_move == 1) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2)"
+            },
+            {
+              "idle": "(v.mj_move == 0) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2) && !(v.mj_move == 1)"
+            }
+          ],
+          "blend_transition": 0.65,
+          "blend_via_shortest_path": true,
+          "animations": [
+            "run",
+            {
+              "run_dust": "q.is_on_ground && !q.is_in_water && !q.is_baby"
+            }
+          ]
+        },
+        "walk": {
+          "transitions": [
+            {
+              "sleep": "(query.mark_variant == 3)"
+            },
+            {
+              "sit": "(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 3)"
+            },
+            {
+              "still": "(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5)"
+            },
+            {
+              "swim": "(query.is_in_water) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6)"
+            },
+            {
+              "stalk": "(query.mark_variant == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water)"
+            },
+            {
+              "run": "(v.mj_move == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2)"
+            },
+            {
+              "idle": "(v.mj_move == 0) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2) && !(v.mj_move == 1)"
+            }
+          ],
+          "blend_transition": 0.5,
+          "blend_via_shortest_path": true,
+          "animations": [
+            "walk"
+          ]
+        },
+        "idle": {
+          "transitions": [
+            {
+              "sleep": "(query.mark_variant == 3)"
+            },
+            {
+              "sit": "(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 3)"
+            },
+            {
+              "still": "(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5)"
+            },
+            {
+              "swim": "(query.is_in_water) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6)"
+            },
+            {
+              "stalk": "(query.mark_variant == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water)"
+            },
+            {
+              "run": "(v.mj_move == 2) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2)"
+            },
+            {
+              "walk": "(v.mj_move == 1) && !(query.mark_variant == 3) && !(query.is_sitting || query.mark_variant == 5) && !(query.mark_variant == 1 || query.mark_variant == 4 || query.mark_variant == 6) && !(query.is_in_water) && !(query.mark_variant == 2) && !(v.mj_move == 2)"
+            }
+          ],
+          "blend_transition": 0.5,
+          "blend_via_shortest_path": true,
+          "animations": [
+            "idle"
+          ]
+        }
+      }
+    },
+    "controller.animation.majungasaurus.attack": {
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "attack": "variable.attack_time > 0"
+            }
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        },
+        "attack": {
+          "animations": [
+            "attack"
+          ],
+          "transitions": [
+            {
+              "default": "query.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.15,
+          "blend_via_shortest_path": true
+        }
+      }
+    },
+    "controller.animation.majungasaurus.eat": {
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "eat": "query.mark_variant == 4"
+            }
+          ],
+          "blend_transition": 0.4,
+          "blend_via_shortest_path": true
+        },
+        "eat": {
+          "animations": [
+            "eat"
+          ],
+          "transitions": [
+            {
+              "default": "query.mark_variant != 4"
+            }
+          ],
+          "blend_transition": 0.4,
+          "blend_via_shortest_path": true
+        }
+      }
+    },
+    "controller.animation.majungasaurus.roar": {
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "roar": "query.mark_variant == 1"
+            }
+          ],
+          "blend_transition": 0.4,
+          "blend_via_shortest_path": true
+        },
+        "roar": {
+          "animations": [
+            "roar"
+          ],
+          "transitions": [
+            {
+              "default": "query.mark_variant != 1"
+            }
+          ],
+          "blend_transition": 0.4,
+          "blend_via_shortest_path": true
+        }
+      }
+    },
+    "controller.animation.majungasaurus.look": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "transitions": [
+            {
+              "look": "(query.mark_variant == 0 || query.mark_variant == 2) && !query.is_sitting"
+            }
+          ],
+          "blend_transition": 0.4,
+          "blend_via_shortest_path": true
+        },
+        "look": {
+          "animations": [
+            "look_at_target"
+          ],
+          "transitions": [
+            {
+              "off": "!((query.mark_variant == 0 || query.mark_variant == 2) && !query.is_sitting)"
+            }
+          ],
+          "blend_transition": 0.4,
+          "blend_via_shortest_path": true
+        }
+      }
+    },
+    "controller.animation.majungasaurus.turn": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "right": "v.mj_e1 > 4 && (query.mark_variant == 0 || query.mark_variant == 2) && query.is_on_ground && !query.is_in_water && !query.is_sitting && query.ground_speed < 0.3"
+            },
+            {
+              "left": "v.mj_e1 < -4 && (query.mark_variant == 0 || query.mark_variant == 2) && query.is_on_ground && !query.is_in_water && !query.is_sitting && query.ground_speed < 0.3"
+            }
+          ],
+          "blend_transition": 0.35,
+          "blend_via_shortest_path": true
+        },
+        "right": {
+          "animations": [
+            "turn_right"
+          ],
+          "transitions": [
+            {
+              "default": "v.mj_e1 < 1.5 || !((query.mark_variant == 0 || query.mark_variant == 2) && query.is_on_ground && !query.is_in_water && !query.is_sitting && query.ground_speed < 0.3)"
+            }
+          ],
+          "blend_transition": 0.35,
+          "blend_via_shortest_path": true
+        },
+        "left": {
+          "animations": [
+            "turn_left"
+          ],
+          "transitions": [
+            {
+              "default": "v.mj_e1 > -1.5 || !((query.mark_variant == 0 || query.mark_variant == 2) && query.is_on_ground && !query.is_in_water && !query.is_sitting && query.ground_speed < 0.3)"
+            }
+          ],
+          "blend_transition": 0.35,
+          "blend_via_shortest_path": true
+        }
+      }
+    }
+  }
+}

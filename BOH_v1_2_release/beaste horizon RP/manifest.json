@@ -1,0 +1,32 @@
+{
+ "format_version": 2,
+ "metadata": {},
+ "header": {
+  "name": "Beasts Of The Horizon v1.2",
+  "description": "pack.description",
+  "min_engine_version": [
+   1,
+   21,
+   80
+  ],
+  "uuid": "1d14d14f-5af1-40cf-a738-09b076ffe252",
+  "version": [
+   1,
+   2,
+   0
+  ]
+ },
+ "modules": [
+  {
+   "description": "resource",
+   "type": "resources",
+   "uuid": "5036183a-02a8-495d-e695-7a27312cf705",
+   "version": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "subpacks": []
+}

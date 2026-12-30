@@ -1,0 +1,504 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "boh:thoracopterus",
+      "spawn_category": "water_ambient",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "boh:base": {
+          "type": "enum",
+          "values": [
+            "azul",
+            "vino",
+            "terracota",
+            "cafe",
+            "gris",
+            "rojo",
+            "coral",
+            "rosa",
+            "negro",
+            "naranja",
+            "oliva"
+          ],
+          "default": "azul",
+          "client_sync": true
+        },
+        "boh:eyes": {
+          "type": "enum",
+          "values": [
+            "morado",
+            "celeste",
+            "durazno",
+            "cafe",
+            "rojo",
+            "amarillo"
+          ],
+          "default": "morado",
+          "client_sync": true
+        },
+        "boh:fins": {
+          "type": "enum",
+          "values": [
+            "verde",
+            "dorado",
+            "coral",
+            "morado",
+            "arena",
+            "vino",
+            "rosa",
+            "ciruela",
+            "turquesa",
+            "rojo"
+          ],
+          "default": "verde",
+          "client_sync": true
+        },
+        "boh:tail": {
+          "type": "enum",
+          "values": [
+            "negro",
+            "lavanda",
+            "azul",
+            "gris",
+            "marino",
+            "rojo",
+            "durazno",
+            "vino",
+            "carbon",
+            "naranja"
+          ],
+          "default": "negro",
+          "client_sync": true
+        },
+        "boh:carried": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "boh:size_small": {
+        "minecraft:scale": {
+          "value": 0.7
+        }
+      },
+      "boh:size_medium": {
+        "minecraft:scale": {
+          "value": 1.0
+        }
+      },
+      "boh:size_large": {
+        "minecraft:scale": {
+          "value": 1.35
+        }
+      },
+      "boh:kept": {
+        "minecraft:persistent": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "thoracopterus",
+          "fish",
+          "aquatic",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 6,
+        "max": 6
+      },
+      "minecraft:collision_box": {
+        "width": 0.5,
+        "height": 0.4
+      },
+      "minecraft:breathable": {
+        "total_supply": 30,
+        "suffocate_time": 0,
+        "breathes_air": false,
+        "breathes_water": true
+      },
+      "minecraft:physics": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": false
+          }
+        ]
+      },
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:movement": {
+        "value": 0.14
+      },
+      "minecraft:underwater_movement": {
+        "value": 0.18
+      },
+      "minecraft:movement.sway": {
+        "sway_amplitude": 0.0,
+        "sway_frequency": 0.5
+      },
+      "minecraft:navigation.generic": {
+        "can_swim": true,
+        "can_walk": false,
+        "can_sink": false,
+        "can_breach": false
+      },
+      "minecraft:behavior.panic": {
+        "priority": 1,
+        "speed_multiplier": 1.6
+      },
+      "minecraft:behavior.random_swim": {
+        "priority": 3,
+        "interval": 0,
+        "xz_dist": 16,
+        "y_dist": 3,
+        "speed_multiplier": 1.0
+      },
+      "minecraft:behavior.swim_wander": {
+        "priority": 4,
+        "interval": 0.1,
+        "look_ahead": 2.5,
+        "wander_time": 5,
+        "speed_multiplier": 1.0
+      },
+      "minecraft:flocking": {
+        "in_water": true,
+        "match_variants": false,
+        "low_flock_limit": 3,
+        "high_flock_limit": 8,
+        "influence_radius": 4,
+        "cohesion_weight": 2,
+        "cohesion_threshold": 1.5,
+        "separation_weight": 0.65,
+        "separation_threshold": 0.3,
+        "goal_weight": 2,
+        "loner_chance": 0.05,
+        "min_height": 2,
+        "max_height": 4,
+        "block_distance": 1,
+        "block_weight": 0.75
+      },
+      "minecraft:nameable": {},
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? Math.Random(1,3) : 0"
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/thoracopterus.json"
+      },
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "interact_text": "action.interact.fish",
+            "on_interact": {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_equipment",
+                    "subject": "other",
+                    "domain": "hand",
+                    "value": "minecraft:water_bucket"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "randomize": [
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:base": "azul"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:base": "vino"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:base": "terracota"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:base": "cafe"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:base": "gris"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:base": "rojo"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:base": "coral"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:base": "rosa"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:base": "negro"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:base": "naranja"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:base": "oliva"
+                }
+              }
+            ]
+          },
+          {
+            "randomize": [
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:eyes": "morado"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:eyes": "celeste"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:eyes": "durazno"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:eyes": "cafe"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:eyes": "rojo"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:eyes": "amarillo"
+                }
+              }
+            ]
+          },
+          {
+            "randomize": [
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:fins": "verde"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:fins": "dorado"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:fins": "coral"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:fins": "morado"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:fins": "arena"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:fins": "vino"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:fins": "rosa"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:fins": "ciruela"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:fins": "turquesa"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:fins": "rojo"
+                }
+              }
+            ]
+          },
+          {
+            "randomize": [
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:tail": "negro"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:tail": "lavanda"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:tail": "azul"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:tail": "gris"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:tail": "marino"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:tail": "rojo"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:tail": "durazno"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:tail": "vino"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:tail": "carbon"
+                }
+              },
+              {
+                "weight": 1,
+                "set_property": {
+                  "boh:tail": "naranja"
+                }
+              }
+            ]
+          },
+          {
+            "randomize": [
+              {
+                "weight": 30,
+                "add": {
+                  "component_groups": [
+                    "boh:size_small"
+                  ]
+                }
+              },
+              {
+                "weight": 50,
+                "add": {
+                  "component_groups": [
+                    "boh:size_medium"
+                  ]
+                }
+              },
+              {
+                "weight": 20,
+                "add": {
+                  "component_groups": [
+                    "boh:size_large"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "boh:keep": {
+        "add": {
+          "component_groups": [
+            "boh:kept"
+          ]
+        }
+      }
+    }
+  }
+}

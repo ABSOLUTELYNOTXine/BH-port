@@ -1,0 +1,27 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.dunkleo.bp_food": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "transitions": [
+            {
+              "eating": "query.is_item_name_any('slot.weapon.mainhand', 'boh:raw_fish_skewers_with_cod', 'boh:cooked_fish_skewers_with_cod', 'boh:raw_fish_skewers_with_tropical_fish', 'boh:cooked_fish_skewers_with_tropical_fish', 'minecraft:cod', 'minecraft:salmon', 'minecraft:tropical_fish', 'minecraft:pufferfish', 'minecraft:bone') && !query.is_tamed"
+            }
+          ]
+        },
+        "eating": {
+          "on_entry": [
+            "@s boh:dunkleo_eat_done"
+          ],
+          "transitions": [
+            {
+              "idle": "!query.is_item_name_any('slot.weapon.mainhand', 'boh:raw_fish_skewers_with_cod', 'boh:cooked_fish_skewers_with_cod', 'boh:raw_fish_skewers_with_tropical_fish', 'boh:cooked_fish_skewers_with_tropical_fish', 'minecraft:cod', 'minecraft:salmon', 'minecraft:tropical_fish', 'minecraft:pufferfish', 'minecraft:bone')"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "both:huehue_helmet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "LSL",
+      "S S"
+    ],
+    "key": {
+      "S": {
+        "item": "both:huehuecanauhtlus_scale"
+      },
+      "L": {
+        "item": "minecraft:leather"
+      }
+    },
+    "result": {
+      "item": "both:huehuecanauhtlus_helmet"
+    }
+  }
+}

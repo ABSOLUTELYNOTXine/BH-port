@@ -8,7 +8,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +21,7 @@ import java.util.List;
 
 public final class BaluarEntity extends GroundCreatureEntity {
     private int nextShoulderSearch;
+    private int nextFleePath;
     private int nextChestSearch;
     private int nextPlayerSearch;
     private int chestCooldownUntil;
@@ -35,19 +35,6 @@ public final class BaluarEntity extends GroundCreatureEntity {
 
     public BaluarEntity(EntityType<? extends BaluarEntity> type, Level level) {
         super(type, level);
-    }
-
-    @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(
-                this,
-                Player.class,
-                player -> this.fleeingFromTheft,
-                16.0F,
-                1.8D,
-                2.2D
-        ));
     }
 
     @Override
@@ -125,6 +112,9 @@ public final class BaluarEntity extends GroundCreatureEntity {
         ItemStack held = this.getItemBySlot(EquipmentSlot.MAINHAND);
         if (!held.isEmpty()) {
             this.stolenItemTicks++;
+            if (this.fleeingFromTheft) {
+                this.fleeFromPlayers();
+            }
             if (this.stolenItemTicks >= 300) {
                 this.fleeingFromTheft = false;
                 this.stolenItemTicks = 0;
@@ -256,6 +246,32 @@ public final class BaluarEntity extends GroundCreatureEntity {
                 0.6F,
                 1.1F
         );
+    }
+
+    private void fleeFromPlayers() {
+        if (this.tickCount < this.nextFleePath) {
+            return;
+        }
+        this.nextFleePath = this.tickCount + 10;
+
+        Player nearest = this.level().getEntitiesOfClass(
+                Player.class,
+                this.getBoundingBox().inflate(16.0D),
+                player -> player.isAlive() && !player.isSpectator()
+        ).stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+
+        if (nearest == null) {
+            this.getNavigation().stop();
+            return;
+        }
+
+        Vec3 away = this.position().subtract(nearest.position());
+        if (away.lengthSqr() < 1.0E-6D) {
+            away = new Vec3(this.random.nextDouble() - 0.5D, 0.0D, this.random.nextDouble() - 0.5D);
+        }
+        away = away.normalize();
+        Vec3 destination = this.position().add(away.scale(8.0D));
+        this.getNavigation().moveTo(destination.x, destination.y, destination.z, 1.8D);
     }
 
     private ItemStack stealFromPlayer(Player player) {

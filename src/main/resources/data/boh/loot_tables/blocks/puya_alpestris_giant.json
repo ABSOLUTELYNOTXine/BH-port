@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "boh:puya_alpestris_giant"
+          "name": "boh:puya_giant_item"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "boh:puya_alpestris_giant",
+          "properties": {
+            "part": "0"
+          }
         }
       ]
     }

@@ -5,6 +5,7 @@ import com.absolutelynotxine.boh.entity.AquaticCreatureEntity;
 import com.absolutelynotxine.boh.entity.GroundCreatureEntity;
 import net.minecraft.world.level.block.Block;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
+import com.absolutelynotxine.boh.registry.GiantPuyaBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -96,6 +97,10 @@ public final class ModBlocks {
 
         if (id.equals("cattail_top")) {
             return new CattailTopBlock(BLOCKS_BY_ID.get("cattail_bottom"), plant);
+        }
+
+        if (id.equals("puya_alpestris_giant")) {
+            return new GiantPuyaBlock(plant);
         }
 
         if (id.equals("puya_base")) {

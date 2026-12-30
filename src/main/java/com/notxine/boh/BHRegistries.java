@@ -1,15 +1,15 @@
 package com.notxine.boh;
 
 import com.notxine.boh.generated.BHGeneratedCatalog;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.EntityType;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -67,12 +67,34 @@ public final class BHRegistries {
             }
         }
 
-        for (String id : BHGeneratedCatalog.BLOCKS) {
-            REGISTERED_BLOCKS.put(id, BLOCKS.register(id, () ->
-                    new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1.0F))));
-            if (!REGISTERED_ITEMS.containsKey(id)) {
-                REGISTERED_ITEMS.put(id, ITEMS.register(id, () ->
-                        new BlockItem(REGISTERED_BLOCKS.get(id).get(), new Item.Properties())));
+        for (BHGeneratedCatalog.BlockSpec spec : BHGeneratedCatalog.BLOCKS) {
+            BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT)
+                    .friction(Math.max(0.01F, Math.min(1.0F, spec.friction())));
+            if (spec.hardness() <= 0.0F) {
+                properties = properties.instabreak();
+            } else {
+                properties = properties.strength(spec.hardness(), Math.max(0.0F, spec.resistance()));
+            }
+            if (spec.noCollision()) {
+                properties = properties.noCollission().noOcclusion();
+            }
+            BlockBehaviour.Properties finalProperties = properties;
+            REGISTERED_BLOCKS.put(spec.id(), BLOCKS.register(spec.id(), () -> {
+                if (spec.pebasiconchaEggs()) {
+                    return new BHPebasiconchaEggBlock(finalProperties);
+                }
+                if (spec.slimeTrail()) {
+                    return new BHSlimyTrailBlock(finalProperties);
+                }
+                if (spec.giantPuya()) {
+                    return new BHGiantPuyaBlock(finalProperties);
+                }
+                return new Block(finalProperties);
+            }));
+            if (spec.placeable() && !REGISTERED_ITEMS.containsKey(spec.id())) {
+                REGISTERED_ITEMS.put(spec.id(), ITEMS.register(spec.id(), () ->
+                        new BlockItem(REGISTERED_BLOCKS.get(spec.id()).get(), new Item.Properties())));
             }
         }
     }

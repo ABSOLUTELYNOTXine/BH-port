@@ -1,15 +1,11 @@
 package com.absolutelynotxine.boh.client;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
-import com.absolutelynotxine.boh.client.renderer.AquaticCreatureRenderer;
-import com.absolutelynotxine.boh.client.renderer.ArchelonRenderer;
-import com.absolutelynotxine.boh.client.renderer.DodoRenderer;
-import com.absolutelynotxine.boh.client.renderer.DunkleosteusRenderer;
-import net.minecraft.client.renderer.entity.ItemEntityRenderer;
-import com.absolutelynotxine.boh.client.renderer.FlyingCreatureRenderer;
-import com.absolutelynotxine.boh.client.renderer.GroundCreatureRenderer;
-import com.absolutelynotxine.boh.client.renderer.ThoracopterusRenderer;
+import com.absolutelynotxine.boh.client.model.PrehistoricCreatureModel;
+import com.absolutelynotxine.boh.client.renderer.PrehistoricCreatureRenderer;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -21,39 +17,66 @@ import net.minecraftforge.fml.common.Mod;
         value = Dist.CLIENT
 )
 public final class ClientEvents {
+    private static final String[] SPECIES = {
+            "dodo", "dunkleosteus", "baluar", "crab", "gallimimus", "gran_alca",
+            "lambeosaurus", "maip", "majungasaurus", "microraptor", "pebasiconcha",
+            "postosuchus", "hutaraptor", "stenonichus", "thylacine", "anurognathus",
+            "ara", "huehuecanauhtlus", "ichtyornis", "archelon", "diplocaulus",
+            "palaeoniscum", "pleciosaurus", "sabertooth_salmon", "sacabambaspis",
+            "slovenicus", "thoracopterus"
+    };
+
     private ClientEvents() {
     }
 
     @SubscribeEvent
+    public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        for (String species : SPECIES) {
+            event.registerLayerDefinition(
+                    PrehistoricCreatureModel.layerLocation(species),
+                    () -> PrehistoricCreatureModel.createLayer(species)
+            );
+        }
+    }
+
+    @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntityTypes.DODO.get(), DodoRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.DUNKLEOSTEUS.get(), DunkleosteusRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.FERTILE_DODO_EGG.get(), ItemEntityRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.GALLIMIMUS_EGG_ENTITY.get(), ItemEntityRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.BALUAR.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.CRAB.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.GALLIMIMUS.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.GRAN_ALCA.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.LAMBEOSAURUS.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.MAIP.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.MAJUNGASAURUS.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.MICRORAPTOR.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.PEBASICONCHA.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.POSTOSUCHUS.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.HUTARAPTOR.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.STENONICHUS.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.THYLACINE.get(), GroundCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.ANUROGNATHUS.get(), FlyingCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.ARA.get(), FlyingCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.HUEHUECANUH_TLUS.get(), FlyingCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.ICHTYORNIS.get(), FlyingCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.ARCHELON.get(), ArchelonRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.DIPLOCAULUS.get(), AquaticCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.PALA_EONISCUM.get(), AquaticCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.PLECIOSAURUS.get(), AquaticCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.SABERTOOTH_SALMON.get(), AquaticCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.SACABAMBASPIS.get(), AquaticCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.SLOVENICUS.get(), AquaticCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.THORACOPTERUS.get(), ThoracopterusRenderer::new);
+        register(event, ModEntityTypes.DODO.get(), "dodo", 0.35F);
+        register(event, ModEntityTypes.DUNKLEOSTEUS.get(), "dunkleosteus", 0.6F);
+        register(event, ModEntityTypes.BALUAR.get(), "baluar", 0.4F);
+        register(event, ModEntityTypes.CRAB.get(), "crab", 0.3F);
+        register(event, ModEntityTypes.GALLIMIMUS.get(), "gallimimus", 0.5F);
+        register(event, ModEntityTypes.GRAN_ALCA.get(), "gran_alca", 0.4F);
+        register(event, ModEntityTypes.LAMBEOSAURUS.get(), "lambeosaurus", 0.8F);
+        register(event, ModEntityTypes.MAIP.get(), "maip", 0.7F);
+        register(event, ModEntityTypes.MAJUNGASAURUS.get(), "majungasaurus", 0.7F);
+        register(event, ModEntityTypes.MICRORAPTOR.get(), "microraptor", 0.3F);
+        register(event, ModEntityTypes.PEBASICONCHA.get(), "pebasiconcha", 0.25F);
+        register(event, ModEntityTypes.POSTOSUCHUS.get(), "postosuchus", 0.65F);
+        register(event, ModEntityTypes.HUTARAPTOR.get(), "hutaraptor", 0.5F);
+        register(event, ModEntityTypes.STENONICHUS.get(), "stenonichus", 0.45F);
+        register(event, ModEntityTypes.THYLACINE.get(), "thylacine", 0.35F);
+        register(event, ModEntityTypes.ANUROGNATHUS.get(), "anurognathus", 0.25F);
+        register(event, ModEntityTypes.ARA.get(), "ara", 0.3F);
+        register(event, ModEntityTypes.HUEHUECANUH_TLUS.get(), "huehuecanauhtlus", 0.6F);
+        register(event, ModEntityTypes.ICHTYORNIS.get(), "ichtyornis", 0.3F);
+        register(event, ModEntityTypes.ARCHELON.get(), "archelon", 0.8F);
+        register(event, ModEntityTypes.DIPLOCAULUS.get(), "diplocaulus", 0.3F);
+        register(event, ModEntityTypes.PALA_EONISCUM.get(), "palaeoniscum", 0.2F);
+        register(event, ModEntityTypes.PLECIOSAURUS.get(), "pleciosaurus", 0.75F);
+        register(event, ModEntityTypes.SABERTOOTH_SALMON.get(), "sabertooth_salmon", 0.4F);
+        register(event, ModEntityTypes.SACABAMBASPIS.get(), "sacabambaspis", 0.2F);
+        register(event, ModEntityTypes.SLOVENICUS.get(), "slovenicus", 0.25F);
+        register(event, ModEntityTypes.THORACOPTERUS.get(), "thoracopterus", 0.25F);
+    }
+
+    private static <T extends Mob> void register(
+            EntityRenderersEvent.RegisterRenderers event,
+            EntityType<T> type,
+            String species,
+            float shadowRadius
+    ) {
+        event.registerEntityRenderer(type, context ->
+                new PrehistoricCreatureRenderer<>(context, species, shadowRadius));
     }
 }

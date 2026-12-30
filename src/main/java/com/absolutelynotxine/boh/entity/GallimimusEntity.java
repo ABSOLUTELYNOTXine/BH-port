@@ -1,22 +1,284 @@
 package com.absolutelynotxine.boh.entity;
 
+import com.absolutelynotxine.boh.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Comparator;
+import java.util.Set;
 
 public final class GallimimusEntity extends GroundCreatureEntity {
+    private static final Set<String> SOFT_GROUND = Set.of(
+            "grass_block",
+            "dirt",
+            "coarse_dirt",
+            "rooted_dirt",
+            "podzol",
+            "mycelium",
+            "dirt_path",
+            "farmland",
+            "sand",
+            "red_sand",
+            "gravel",
+            "clay",
+            "mud",
+            "moss_block",
+            "pale_moss_block",
+            "soul_sand",
+            "soul_soil",
+            "snow",
+            "snow_block"
+    );
+
+    private static final Set<String> MOD_PREDATORS = Set.of(
+            "maip",
+            "majungasaurus",
+            "postosuchus",
+            "hutaraptor",
+            "stenonichus",
+            "thylacine"
+    );
+
+    private int buriedUntil;
+    private int nextBurrowTick;
+    private int fleeingUntil;
+    private int nextFleeTick;
+    private int wetTicks;
+    private int shakeTicks;
+    private double fallPeakY = Double.NEGATIVE_INFINITY;
+    private boolean wasInWater;
+    private boolean flapping;
+
     public GallimimusEntity(EntityType<? extends GallimimusEntity> type, Level level) {
         super(type, level);
     }
 
     @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Monster.class, 9.0F, 1.55D, 1.85D));
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide) {
+            return;
+        }
+
+        this.tickWaterState();
+        this.tickFallGlide();
+
+        if (this.buriedUntil > this.tickCount) {
+            this.getNavigation().stop();
+            this.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+
+        if (this.isNoAi() && this.buriedUntil != 0) {
+            this.setNoAi(false);
+            this.buriedUntil = 0;
+            this.nextBurrowTick = this.tickCount + 200;
+        }
+
+        if (this.isTame() || this.isBaby() || this.isInWater() || this.isPassenger()) {
+            return;
+        }
+
+        if (this.tickCount >= this.nextFleeTick) {
+            this.nextFleeTick = this.tickCount + 10;
+            LivingEntity predator = this.findNearbyPredator();
+            if (predator != null) {
+                this.reactToPredator(predator);
+            }
+        }
+
+        if (this.tickCount >= this.nextBurrowTick
+                && this.onGround()
+                && this.isSoftGround(this.blockPosition().below())
+                && this.getTarget() == null
+                && this.random.nextInt(100) < 8) {
+            this.beginBurrowing();
+        }
+    }
+
+    private void tickWaterState() {
+        if (this.isInWater()) {
+            this.wetTicks++;
+            this.wasInWater = true;
+            return;
+        }
+
+        if (this.wasInWater) {
+            this.wasInWater = false;
+            if (this.wetTicks >= 20) {
+                this.shakeTicks = 44;
+                this.level().playSound(
+                        null,
+                        this.blockPosition(),
+                        SoundEvents.GENERIC_SPLASH,
+                        SoundSource.NEUTRAL,
+                        0.6F,
+                        1.0F
+                );
+            }
+            this.wetTicks = 0;
+        }
+
+        if (this.shakeTicks > 0) {
+            this.shakeTicks--;
+            if (this.tickCount % 2 == 0) {
+                for (int i = 0; i < 3; i++) {
+                    this.level().addParticle(
+                            ParticleTypes.SPLASH,
+                            this.getX() + (this.random.nextDouble() - 0.5D) * 1.8D,
+                            this.getY() + 0.4D + this.random.nextDouble() * 1.2D,
+                            this.getZ() + (this.random.nextDouble() - 0.5D) * 1.8D,
+                            0.0D,
+                            0.05D,
+                            0.0D
+                    );
+                }
+            }
+        }
+    }
+
+    private void tickFallGlide() {
+        if (this.onGround() || this.isInWater()) {
+            this.fallPeakY = Double.NEGATIVE_INFINITY;
+            this.flapping = false;
+            return;
+        }
+
+        double y = this.getY();
+        this.fallPeakY = Math.max(this.fallPeakY, y);
+        double fallDistance = this.fallPeakY - y;
+        if (this.getDeltaMovement().y < 0.0D && fallDistance >= 3.0D) {
+            this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 10, 0, false, false));
+            if (!this.flapping) {
+                this.flapping = true;
+                this.level().playSound(
+                        null,
+                        this.blockPosition(),
+                        SoundEvents.ELYTRA_FLYING,
+                        SoundSource.NEUTRAL,
+                        0.25F,
+                        1.5F
+                );
+            }
+        }
+    }
+
+    private LivingEntity findNearbyPredator() {
+        return this.level().getEntitiesOfClass(
+                LivingEntity.class,
+                this.getBoundingBox().inflate(9.0D),
+                entity -> entity != this
+                        && entity.isAlive()
+                        && !(entity instanceof Player)
+                        && this.isPredator(entity)
+        ).stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+    }
+
+    private boolean isPredator(LivingEntity entity) {
+        if (entity instanceof Monster) {
+            return true;
+        }
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
+        return MOD_PREDATORS.contains(id);
+    }
+
+    private void reactToPredator(LivingEntity predator) {
+        if (this.isTame() || this.isBaby() || this.isPassenger() || this.isInWater()) {
+            return;
+        }
+
+        if (this.onGround()
+                && this.isSoftGround(this.blockPosition().below())
+                && this.tickCount >= this.nextBurrowTick) {
+            this.beginBurrowing();
+            return;
+        }
+
+        if (this.tickCount >= this.fleeingUntil) {
+            this.fleeingUntil = this.tickCount + 80;
+        }
+
+        Vec3 away = this.position().subtract(predator.position());
+        away = new Vec3(away.x, 0.0D, away.z);
+        if (away.lengthSqr() < 1.0E-6D) {
+            away = new Vec3(this.random.nextDouble() - 0.5D, 0.0D, this.random.nextDouble() - 0.5D);
+        }
+        away = away.normalize();
+        Vec3 destination = this.position().add(away.scale(10.0D));
+        this.getNavigation().moveTo(destination.x, this.getY(), destination.z, 1.7D);
+    }
+
+    private void beginBurrowing() {
+        if (this.isTame() || this.isBaby() || this.isInWater() || !this.onGround()
+                || !this.isSoftGround(this.blockPosition().below())) {
+            return;
+        }
+
+        this.getNavigation().stop();
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setNoAi(true);
+        this.buriedUntil = this.tickCount + 70;
+        this.nextBurrowTick = this.tickCount + 200;
+        this.level().playSound(
+                null,
+                this.blockPosition(),
+                SoundEvents.GRAVEL_BREAK,
+                SoundSource.NEUTRAL,
+                0.6F,
+                0.8F + this.random.nextFloat() * 0.3F
+        );
+    }
+
+    private boolean isSoftGround(BlockPos pos) {
+        String path = BuiltInRegistries.BLOCK.getKey(this.level().getBlockState(pos).getBlock()).getPath();
+        return SOFT_GROUND.contains(path);
+    }
+
+    @Override
+    protected float getRiddenSpeed(Player player) {
+        float base = super.getRiddenSpeed(player);
+        var feather = ModItems.CONTENT_ITEMS.get("gallimimus_feather");
+        if (feather == null) {
+            return base;
+        }
+
+        ItemStack main = player.getItemBySlot(EquipmentSlot.MAINHAND);
+        ItemStack off = player.getItemBySlot(EquipmentSlot.OFFHAND);
+        return main.is(feather.get()) || off.is(feather.get()) ? base * 1.65F : base;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("BuriedUntil", this.buriedUntil);
+        tag.putInt("NextBurrowTick", this.nextBurrowTick);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.buriedUntil = tag.getInt("BuriedUntil");
+        this.nextBurrowTick = tag.getInt("NextBurrowTick");
+        if (this.buriedUntil > this.tickCount) {
+            this.setNoAi(true);
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {

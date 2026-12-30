@@ -4,6 +4,7 @@ import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.entity.AquaticCreatureEntity;
 import com.absolutelynotxine.boh.entity.ArchelonEntity;
 import com.absolutelynotxine.boh.entity.AnurognathusEntity;
+import com.absolutelynotxine.boh.entity.IchtyornisEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
 import com.absolutelynotxine.boh.entity.PebasiconchaEntity;
 import com.absolutelynotxine.boh.entity.SacabambaspisEntity;
@@ -130,7 +131,13 @@ public final class ModEntityTypes {
     );
     public static final RegistryObject<EntityType<FlyingCreatureEntity>> ARA = flying("ara", 0.55F, 0.75F);
     public static final RegistryObject<EntityType<FlyingCreatureEntity>> HUEHUECANUH_TLUS = flying("huehuecanauhtlus", 1.30F, 0.90F);
-    public static final RegistryObject<EntityType<FlyingCreatureEntity>> ICHTYORNIS = flying("ichtyornis", 0.65F, 0.75F);
+    public static final RegistryObject<EntityType<IchtyornisEntity>> ICHTYORNIS = ENTITY_TYPES.register(
+            "ichtyornis",
+            () -> EntityType.Builder.of(IchtyornisEntity::new, MobCategory.CREATURE)
+                    .sized(0.65F, 0.75F)
+                    .clientTrackingRange(10)
+                    .build("ichtyornis")
+    );
 
     public static final RegistryObject<EntityType<ArchelonEntity>> ARCHELON = ENTITY_TYPES.register(
             "archelon",
@@ -242,7 +249,7 @@ public final class ModEntityTypes {
         event.put(ANUROGNATHUS.get(), AnurognathusEntity.createAttributes(6.0D).build());
         event.put(ARA.get(), FlyingCreatureEntity.createAttributes(6.0D).build());
         event.put(HUEHUECANUH_TLUS.get(), FlyingCreatureEntity.createAttributes(50.0D).build());
-        event.put(ICHTYORNIS.get(), FlyingCreatureEntity.createAttributes(10.0D).build());
+        event.put(ICHTYORNIS.get(), IchtyornisEntity.createAttributes().build());
         event.put(ARCHELON.get(), ArchelonEntity.createAttributes().build());
         event.put(DIPLOCAULUS.get(), AquaticCreatureEntity.createAttributes(14.0D).build());
         event.put(PALA_EONISCUM.get(), AquaticCreatureEntity.createAttributes(8.0D).build());

@@ -8,7 +8,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.WaterAnimal;
@@ -154,7 +153,7 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
     }
 
     private boolean isValidPrey(WaterAnimal fish) {
-        if (fish == this || !fish.isAlive() || fish.getVehicle() != null) {
+        if (!fish.isAlive() || fish.getVehicle() != null) {
             return false;
         }
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(fish.getType()).getPath();
@@ -162,9 +161,6 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
             return false;
         }
         if (!this.isShallowWater(fish.blockPosition())) {
-            return false;
-        }
-        if (fish instanceof TamableAnimal tameable && tameable.isTame()) {
             return false;
         }
         return true;

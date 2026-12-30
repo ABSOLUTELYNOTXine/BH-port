@@ -1,9 +1,9 @@
 {
   "type": "minecraft:smoking",
   "ingredient": {
-    "item": "boh:raw_palaeo"
+    "item": "boh:raw_palaeoniscum"
   },
-  "result": "boh:cooked_palaeo",
+  "result": "boh:cooked_palaeoniscum",
   "experience": 0.1,
   "cookingtime": 100
 }

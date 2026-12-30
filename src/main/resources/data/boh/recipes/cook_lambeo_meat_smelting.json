@@ -1,9 +1,9 @@
 {
   "type": "minecraft:smelting",
   "ingredient": {
-    "item": "boh:raw_lambeo_meat"
+    "item": "boh:raw_lambeosaurus_meat"
   },
-  "result": "boh:cooked_lambeo_meat",
+  "result": "boh:cooked_lambeosaurus_meat",
   "experience": 0.1,
   "cookingtime": 200
 }

@@ -1,12 +1,12 @@
 {
   "variants": {
-    "hatch=0,age_15=0": {
+    "hatch=0,age=0": {
       "model": "boh:block/baluar_egg"
     },
-    "hatch=1,age_15=0": {
+    "hatch=1,age=0": {
       "model": "boh:block/baluar_egg"
     },
-    "hatch=2,age_15=0": {
+    "hatch=2,age=0": {
       "model": "boh:block/baluar_egg"
     }
   }

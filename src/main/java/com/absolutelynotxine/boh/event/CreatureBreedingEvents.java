@@ -5,6 +5,7 @@ import com.absolutelynotxine.boh.entity.FertileDodoEggEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEggEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
 import com.absolutelynotxine.boh.entity.PebasiconchaEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.absolutelynotxine.boh.registry.ModBlocks;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import net.minecraft.core.BlockPos;
@@ -64,6 +65,18 @@ public final class CreatureBreedingEvents {
             return;
         }
 
+        String firstType = BuiltInRegistries.ENTITY_TYPE.getKey(first.getType()).getPath();
+        String secondType = BuiltInRegistries.ENTITY_TYPE.getKey(second.getType()).getPath();
+
+        if (firstType.equals("baluar") && secondType.equals("baluar")) {
+            BlockPos spot = findEggSpot(level, first, second, java.util.Set.of("dirt", "grass_block", "sand"));
+            if (spot != null) {
+                event.setCanceled(true);
+                level.setBlock(spot, ModBlocks.BLOCKS_BY_ID.get("baluar_egg").get().defaultBlockState(), 3);
+            }
+            return;
+        }
+
         if (first instanceof PebasiconchaEntity && second instanceof PebasiconchaEntity) {
             BlockPos spot = findEggSpot(level, first, second);
             if (spot != null) {
@@ -78,6 +91,10 @@ public final class CreatureBreedingEvents {
     }
 
     private static BlockPos findEggSpot(ServerLevel level, Mob first, Mob second) {
+        return findEggSpot(level, first, second, null);
+    }
+
+    private static BlockPos findEggSpot(ServerLevel level, Mob first, Mob second, java.util.Set<String> allowedBlocks) {
         BlockPos center = BlockPos.containing(
                 (first.getX() + second.getX()) * 0.5D,
                 (first.getY() + second.getY()) * 0.5D,
@@ -102,6 +119,9 @@ public final class CreatureBreedingEvents {
                         String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK
                                 .getKey(below.getBlock()).getPath();
                         if (name.matches(".*(leaves|carpet|slab|stairs|fence|wall|pane|trapdoor|chest|snow|ice|web|vine).*")) {
+                            continue;
+                        }
+                        if (allowedBlocks != null && !allowedBlocks.contains(name)) {
                             continue;
                         }
                         return pos;

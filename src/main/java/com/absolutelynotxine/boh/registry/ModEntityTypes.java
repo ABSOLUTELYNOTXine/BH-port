@@ -4,6 +4,7 @@ import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.entity.AquaticCreatureEntity;
 import com.absolutelynotxine.boh.entity.AnurognathusEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
+import com.absolutelynotxine.boh.entity.PebasiconchaEntity;
 import com.absolutelynotxine.boh.entity.SacabambaspisEntity;
 import com.absolutelynotxine.boh.entity.DodoEntity;
 import com.absolutelynotxine.boh.entity.FertileDodoEggEntity;

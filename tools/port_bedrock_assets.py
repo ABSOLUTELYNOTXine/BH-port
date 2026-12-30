@@ -11,7 +11,10 @@ RP = ROOT / "BOH_v1_2_release" / "beaste horizon RP"
 RES = ROOT / "src" / "main" / "resources"
 JAVA_OUT = ROOT / "src" / "main" / "java" / "com" / "notxine" / "boh" / "generated" / "BHGeneratedCatalog.java"
 MOD_ID = "boh"
-EXCLUDED_ITEM_IDS = {"hutaraptor_dagger", "saber_harpoon", "clawed_glove", "lambeo_axe"}
+EXCLUDED_ITEM_IDS = {
+    "hutaraptor_dagger", "saber_harpoon", "clawed_glove", "lambeo_axe",
+    "hutaraptor_claw", "raptor_claw", "maip_claw", "steno_claw", "saber_head",
+}
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -142,6 +145,7 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[st
             "health": float(health) if isinstance(health, (int, float)) else 20.0,
             "speed": float(speed) if isinstance(speed, (int, float)) else 0.22,
             "damage": float(damage) if isinstance(damage, (int, float)) else 0.0,
+            "spawnable": bool(description.get("is_spawnable", False)),
         }
 
     item_specs: dict[str, dict[str, Any]] = {}
@@ -161,12 +165,16 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[st
         saturation = food.get("saturation_modifier", 0.0)
         if isinstance(saturation, str):
             saturation = {"poor": 0.1, "low": 0.3, "normal": 0.6, "good": 0.8, "supernatural": 1.2}.get(saturation, 0.6)
+        icon = components.get("minecraft:icon", key)
+        if isinstance(icon, dict):
+            icon = icon.get("texture", key)
         item_specs[key] = {
             "id": key,
             "stack": int(stack_size) if isinstance(stack_size, (int, float)) else 64,
             "durability": int(durability) if isinstance(durability, (int, float)) else 0,
             "nutrition": int(nutrition) if isinstance(nutrition, (int, float)) else 0,
             "saturation": float(saturation) if isinstance(saturation, (int, float)) else 0.6,
+            "icon": str(icon),
         }
 
     block_ids: set[str] = set()
@@ -265,22 +273,22 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
         "",
         "public final class BHGeneratedCatalog {",
         "    private BHGeneratedCatalog() {}",
-        "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage) {}",
-        "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation) {}",
+        "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable) {}",
+        "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon) {}",
         "    public record ModelSpec(String model, String babyModel, String texture, String animation, String idleAnimation, String walkAnimation) {}",
         "",
         "    public static final EntitySpec[] ENTITIES = new EntitySpec[] {",
     ]
     for spec in entities:
         lines.append(
-            "        new EntitySpec(%s, %s, %.5ff, %.5ff, %.5ff, %.5ff, %.5ff),"
-            % (java_string(spec["id"]), java_string(spec["category"]), spec["width"], spec["height"], spec["health"], spec["speed"], spec["damage"])
+            "        new EntitySpec(%s, %s, %.5ff, %.5ff, %.5ff, %.5ff, %.5ff, %s),"
+            % (java_string(spec["id"]), java_string(spec["category"]), spec["width"], spec["height"], spec["health"], spec["speed"], spec["damage"], str(spec["spawnable"]).lower())
         )
     lines += ["    };", "", "    public static final ItemSpec[] ITEMS = new ItemSpec[] {"]
     for spec in items:
         lines.append(
-            "        new ItemSpec(%s, %d, %d, %d, %.5ff),"
-            % (java_string(spec["id"]), spec["stack"], spec["durability"], spec["nutrition"], spec["saturation"])
+            "        new ItemSpec(%s, %d, %d, %d, %.5ff, %s),"
+            % (java_string(spec["id"]), spec["stack"], spec["durability"], spec["nutrition"], spec["saturation"], java_string(spec["icon"]))
         )
     lines += ["    };", "", "    public static final String[] BLOCKS = new String[] {"]
     for block_id in blocks:
@@ -342,6 +350,165 @@ def convert_recipes() -> tuple[int, int]:
         (target_root / (recipe_id + ".json")).write_text(json.dumps(recipe, indent=2) + "\n", encoding="utf-8")
         converted += 1
     return converted, skipped
+
+
+BIOME_TAG_MAP = {
+    "savanna": ["minecraft:savanna", "minecraft:savanna_plateau", "minecraft:windswept_savanna"],
+    "roofed": ["minecraft:dark_forest"],
+    "roofed_forest": ["minecraft:dark_forest"],
+    "forest": ["minecraft:forest", "minecraft:flower_forest"],
+    "birch_forest": ["minecraft:birch_forest", "minecraft:old_growth_birch_forest"],
+    "beach": ["minecraft:beach", "minecraft:snowy_beach"],
+    "jungle": ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle"],
+    "taiga": ["minecraft:taiga", "minecraft:snowy_taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga"],
+    "desert": ["minecraft:desert"],
+    "plains": ["minecraft:plains", "minecraft:sunflower_plains"],
+    "river": ["minecraft:river", "minecraft:frozen_river"],
+    "ocean": ["minecraft:ocean", "minecraft:cold_ocean", "minecraft:lukewarm_ocean", "minecraft:warm_ocean", "minecraft:frozen_ocean"],
+    "deep_ocean": ["minecraft:deep_ocean", "minecraft:deep_cold_ocean", "minecraft:deep_lukewarm_ocean", "minecraft:deep_frozen_ocean"],
+    "swamp": ["minecraft:swamp", "minecraft:mangrove_swamp"],
+    "mesa": ["minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands"],
+    "badlands": ["minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands"],
+    "mountain": ["minecraft:meadow", "minecraft:grove", "minecraft:snowy_slopes", "minecraft:jagged_peaks", "minecraft:frozen_peaks", "minecraft:stony_peaks"],
+    "extreme_hills": ["minecraft:meadow", "minecraft:grove", "minecraft:snowy_slopes", "minecraft:jagged_peaks", "minecraft:frozen_peaks", "minecraft:stony_peaks"],
+    "ice": ["minecraft:snowy_plains", "minecraft:ice_spikes", "minecraft:snowy_taiga", "minecraft:frozen_peaks", "minecraft:jagged_peaks"],
+    "mushroom_island": ["minecraft:mushroom_fields"],
+    "mushroom": ["minecraft:mushroom_fields"],
+}
+
+
+def collect_biome_values(node: Any) -> set[str]:
+    found: set[str] = set()
+    if isinstance(node, dict):
+        if node.get("test") == "has_biome_tag" and isinstance(node.get("value"), str):
+            found.add(node["value"])
+        for value in node.values():
+            found.update(collect_biome_values(value))
+    elif isinstance(node, list):
+        for value in node:
+            found.update(collect_biome_values(value))
+    return found
+
+
+def convert_spawn_rules(entity_ids: set[str]) -> tuple[int, int]:
+    tag_root = RES / "data" / MOD_ID / "tags" / "worldgen" / "biome"
+    modifier_root = RES / "data" / MOD_ID / "forge" / "biome_modifier"
+    tag_root.mkdir(parents=True, exist_ok=True)
+    modifier_root.mkdir(parents=True, exist_ok=True)
+    converted = 0
+    skipped = 0
+    for path in sorted((BP / "spawn_rules").glob("*.json")):
+        document = load_json(path).get("minecraft:spawn_rules", {})
+        raw_id = document.get("description", {}).get("identifier")
+        if not raw_id:
+            skipped += 1
+            continue
+        entity_id = identifier_path(raw_id)
+        if entity_id not in entity_ids:
+            skipped += 1
+            continue
+        for rule_index, condition in enumerate(document.get("conditions", [])):
+            biome_values = collect_biome_values(condition.get("minecraft:biome_filter", []))
+            biome_ids = sorted({biome for value in biome_values for biome in BIOME_TAG_MAP.get(value, [])})
+            if not biome_ids:
+                skipped += 1
+                continue
+            weight = int(condition.get("minecraft:weight", {}).get("default", 10))
+            herd = condition.get("minecraft:herd", {})
+            minimum = int(herd.get("min_size", 1))
+            maximum = int(herd.get("max_size", max(1, minimum)))
+            tag_name = f"spawn_{entity_id}_{rule_index}"
+            (tag_root / f"{tag_name}.json").write_text(
+                json.dumps({"replace": False, "values": biome_ids}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            modifier = {
+                "type": "forge:add_spawns",
+                "biomes": f"#{MOD_ID}:{tag_name}",
+                "spawners": [{
+                    "type": f"{MOD_ID}:{entity_id}",
+                    "weight": max(1, weight),
+                    "minCount": max(1, minimum),
+                    "maxCount": max(1, maximum),
+                }],
+            }
+            (modifier_root / f"{tag_name}.json").write_text(json.dumps(modifier, indent=2) + "\n", encoding="utf-8")
+            converted += 1
+    return converted, skipped
+
+
+def generate_item_models(items: list[dict[str, Any]], entities: list[dict[str, Any]]) -> int:
+    model_root = RES / "assets" / MOD_ID / "models" / "item"
+    model_root.mkdir(parents=True, exist_ok=True)
+    texture_data = load_json(RP / "textures" / "item_texture.json").get("texture_data", {})
+    generated = 0
+    for spec in items:
+        icon_key = spec.get("icon", spec["id"])
+        entry = texture_data.get(icon_key, {})
+        texture_value = entry.get("textures", f"textures/items/{spec['id']}") if isinstance(entry, dict) else f"textures/items/{spec['id']}"
+        if isinstance(texture_value, list):
+            texture_value = texture_value[0] if texture_value else f"textures/items/{spec['id']}"
+        if not isinstance(texture_value, str):
+            texture_value = f"textures/items/{spec['id']}"
+        relative = texture_value.removeprefix("textures/").removesuffix(".png")
+        candidate = RES / "assets" / MOD_ID / "textures" / (relative + ".png")
+        if not candidate.exists():
+            candidate = RES / "assets" / MOD_ID / "textures" / "items" / (spec["id"] + ".png")
+            relative = "items/" + spec["id"]
+        if not candidate.exists():
+            continue
+        model = {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD_ID}:{relative}"}}
+        (model_root / (spec["id"] + ".json")).write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
+        generated += 1
+    for entity in entities:
+        if entity.get("spawnable"):
+            egg_id = entity["id"] + "_spawn_egg"
+            (model_root / (egg_id + ".json")).write_text(
+                json.dumps({"parent": "minecraft:item/template_spawn_egg"}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            generated += 1
+    return generated
+
+
+def convert_entity_sounds() -> int:
+    source_path = RP / "sounds.json"
+    if not source_path.exists():
+        return 0
+    source = load_json(source_path)
+    bedrock_source = RES / "assets" / MOD_ID / "bedrock_source"
+    bedrock_source.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source_path, bedrock_source / "sounds.json")
+    output: dict[str, Any] = {}
+    entity_data = source.get("entity_sounds", {}).get("entities", {})
+    sound_root = RP / "sounds"
+    for entity_id, entity_spec in entity_data.items():
+        for event_name, event_spec in entity_spec.get("events", {}).items():
+            sound_id = event_spec if isinstance(event_spec, str) else (event_spec or {}).get("sound")
+            if not isinstance(sound_id, str) or not sound_id:
+                continue
+            candidates = [
+                sound_root / (sound_id.replace(".", "/") + ".ogg"),
+                sound_root / (sound_id + ".ogg"),
+                sound_root / (sound_id.replace(".", "_") + ".ogg"),
+            ]
+            sound_file = next((candidate for candidate in candidates if candidate.exists()), None)
+            if sound_file is None:
+                leaf = sound_id.rsplit(".", 1)[-1] + ".ogg"
+                matches = list(sound_root.rglob(leaf)) if sound_root.exists() else []
+                if len(matches) == 1:
+                    sound_file = matches[0]
+            if sound_file is None:
+                continue
+            relative = sound_file.relative_to(sound_root).with_suffix("").as_posix()
+            entity_path = identifier_path(entity_id)
+            output[f"entity.{entity_path}.{event_name.replace('.', '_')}"] = {
+                "category": "hostile" if "maip" in entity_path or "majungasaurus" in entity_path else "neutral",
+                "sounds": [{"name": f"{MOD_ID}:{relative}", "type": "file"}],
+            }
+    if output:
+        (RES / "assets" / MOD_ID / "sounds.json").write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
+    return len(output)
 
 
 def main() -> None:

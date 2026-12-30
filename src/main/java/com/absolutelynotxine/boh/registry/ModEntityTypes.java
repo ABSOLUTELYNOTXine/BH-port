@@ -3,6 +3,8 @@ package com.absolutelynotxine.boh.registry;
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.entity.AquaticCreatureEntity;
 import com.absolutelynotxine.boh.entity.DodoEntity;
+import com.absolutelynotxine.boh.entity.FertileDodoEggEntity;
+import com.absolutelynotxine.boh.entity.GallimimusEggEntity;
 import com.absolutelynotxine.boh.entity.DunkleosteusEntity;
 import com.absolutelynotxine.boh.entity.FlyingCreatureEntity;
 import com.absolutelynotxine.boh.entity.GroundCreatureEntity;
@@ -77,6 +79,24 @@ public final class ModEntityTypes {
     private static final List<RegistryObject<EntityType<GroundCreatureEntity>>> GROUND = List.of(BALUAR, CRAB, GALLIMIMUS, GRAN_ALCA, LAMBEOSAURUS, MAIP, MAJUNGASAURUS, MICRORAPTOR, PEBASICONCHA, POSTOSUCHUS, HUTARAPTOR, STENONICHUS, THYLACINE);
     private static final List<RegistryObject<EntityType<FlyingCreatureEntity>>> FLYING = List.of(ANUROGNATHUS, ARA, HUEHUECANUH_TLUS, ICHTYORNIS);
     private static final List<RegistryObject<EntityType<AquaticCreatureEntity>>> AQUATIC = List.of(ARCHELON, DIPLOCAULUS, PALA_EONISCUM, PLECIOSAURUS, SABERTOOTH_SALMON, SACABAMBASPIS, SLOVENICUS, THORACOPTERUS);
+
+    public static final RegistryObject<EntityType<FertileDodoEggEntity>> FERTILE_DODO_EGG = ENTITY_TYPES.register(
+            "fertile_dodo_egg",
+            () -> EntityType.Builder.of(FertileDodoEggEntity::new, MobCategory.MISC)
+                    .sized(0.3F, 0.31F)
+                    .clientTrackingRange(6)
+                    .updateInterval(10)
+                    .build("fertile_dodo_egg")
+    );
+
+    public static final RegistryObject<EntityType<GallimimusEggEntity>> GALLIMIMUS_EGG_ENTITY = ENTITY_TYPES.register(
+            "gallimimus_egg_entity",
+            () -> EntityType.Builder.of(GallimimusEggEntity::new, MobCategory.MISC)
+                    .sized(0.375F, 0.7F)
+                    .clientTrackingRange(6)
+                    .updateInterval(10)
+                    .build("gallimimus_egg_entity")
+    );
 
     private ModEntityTypes() {
     }

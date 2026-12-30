@@ -53,14 +53,24 @@ public final class ModBlocks {
         if (id.equals("archelon_egg")) {
             return new HatchableEggBlock(
                     () -> ModEntityTypes.ARCHELON.get(),
-                    BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F).randomTicks()
+                    BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F),
+                    1000,
+                    16,
+                    0.0F,
+                    1.0F,
+                    0.2F
             );
         }
 
         if (id.equals("baluar_egg")) {
             return new HatchableEggBlock(
                     () -> ModEntityTypes.BALUAR.get(),
-                    BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F).randomTicks()
+                    BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F),
+                    20,
+                    1,
+                    0.1F,
+                    4.0F,
+                    0.0F
             );
         }
 

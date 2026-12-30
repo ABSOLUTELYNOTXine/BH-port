@@ -1,48 +1,95 @@
 package com.absolutelynotxine.boh.registry;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import java.util.function.Supplier;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.server.level.ServerLevel;
+
+import java.util.function.Supplier;
 
 public final class HatchableEggBlock extends Block {
     public static final IntegerProperty HATCH = BlockStateProperties.HATCH;
+    public static final IntegerProperty AGE = BlockStateProperties.AGE_15;
 
     private final Supplier<? extends EntityType<? extends Mob>> hatchType;
+    private final int tickInterval;
+    private final int stepsPerStage;
+    private final float advanceChance;
+    private final float mossMultiplier;
+    private final float trampleChance;
 
-    public HatchableEggBlock(Supplier<? extends EntityType<? extends Mob>> hatchType, BlockBehaviour.Properties properties) {
+    public HatchableEggBlock(
+            Supplier<? extends EntityType<? extends Mob>> hatchType,
+            BlockBehaviour.Properties properties,
+            int tickInterval,
+            int stepsPerStage,
+            float advanceChance,
+            float mossMultiplier,
+            float trampleChance
+    ) {
         super(properties);
         this.hatchType = hatchType;
-        this.registerDefaultState(this.stateDefinition.any().setValue(HATCH, 0));
+        this.tickInterval = tickInterval;
+        this.stepsPerStage = stepsPerStage;
+        this.advanceChance = advanceChance;
+        this.mossMultiplier = mossMultiplier;
+        this.trampleChance = trampleChance;
+        this.registerDefaultState(this.stateDefinition.any().setValue(HATCH, 0).setValue(AGE, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HATCH);
+        builder.add(HATCH, AGE);
     }
 
     @Override
-    public boolean isRandomlyTicking(BlockState state) {
-        return state.getValue(HATCH) < 2;
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
+        super.onPlace(state, level, pos, oldState, moving);
+        if (!level.isClientSide && !oldState.is(this)) {
+            level.scheduleTick(pos, this, this.tickInterval);
+        }
     }
 
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(3) != 0) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (this.advanceChance > 0.0F) {
+            float chance = this.advanceChance;
+            if (this.mossMultiplier > 1.0F && level.getBlockState(pos.below()).is(Blocks.MOSS_BLOCK)) {
+                chance *= this.mossMultiplier;
+            }
+            if (random.nextFloat() >= chance) {
+                level.scheduleTick(pos, this, this.tickInterval);
+                return;
+            }
+        }
+
+        int age = state.getValue(AGE);
+        int hatch = state.getValue(HATCH);
+
+        if (age + 1 < this.stepsPerStage) {
+            level.setBlock(pos, state.setValue(AGE, age + 1), 3);
+            level.scheduleTick(pos, this, this.tickInterval);
             return;
         }
 
-        int stage = state.getValue(HATCH);
-        if (stage < 2) {
-            level.setBlock(pos, state.setValue(HATCH, stage + 1), 3);
+        if (hatch < 2) {
+            level.setBlock(pos, state.setValue(AGE, 0).setValue(HATCH, hatch + 1), 3);
+            level.playSound(null, pos, SoundEvents.TURTLE_EGG_CRACK, SoundSource.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
+            level.scheduleTick(pos, this, this.tickInterval);
             return;
         }
 
@@ -55,9 +102,28 @@ public final class HatchableEggBlock extends Block {
                     random.nextFloat() * 360.0F,
                     0.0F
             );
+            if (hatchling instanceof AgeableMob ageable) {
+                ageable.setBaby(true);
+            }
             level.addFreshEntity(hatchling);
         }
 
+        level.playSound(null, pos, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 0.8F, 0.9F + random.nextFloat() * 0.2F);
         level.removeBlock(pos, false);
+    }
+
+    @Override
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        super.stepOn(level, pos, state, entity);
+        if (level.isClientSide || this.trampleChance <= 0.0F || entity.getType() == this.hatchType.get()) {
+            return;
+        }
+        if (entity instanceof Player player && player.isCrouching()) {
+            return;
+        }
+        if (level.random.nextFloat() < this.trampleChance) {
+            level.playSound(null, pos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + level.random.nextFloat() * 0.2F);
+            level.removeBlock(pos, false);
+        }
     }
 }

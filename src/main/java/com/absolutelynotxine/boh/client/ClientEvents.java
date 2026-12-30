@@ -4,6 +4,7 @@ import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.client.renderer.AquaticCreatureRenderer;
 import com.absolutelynotxine.boh.client.renderer.DodoRenderer;
 import com.absolutelynotxine.boh.client.renderer.DunkleosteusRenderer;
+import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import com.absolutelynotxine.boh.client.renderer.FlyingCreatureRenderer;
 import com.absolutelynotxine.boh.client.renderer.GroundCreatureRenderer;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
@@ -25,6 +26,8 @@ public final class ClientEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntityTypes.DODO.get(), DodoRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.DUNKLEOSTEUS.get(), DunkleosteusRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.FERTILE_DODO_EGG.get(), ItemEntityRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.GALLIMIMUS_EGG_ENTITY.get(), ItemEntityRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.BALUAR.get(), GroundCreatureRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.CRAB.get(), GroundCreatureRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.GALLIMIMUS.get(), GroundCreatureRenderer::new);

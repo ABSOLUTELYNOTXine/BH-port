@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
+import com.absolutelynotxine.boh.entity.DodoEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
     private final ModelPart root;
@@ -280,6 +281,16 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.body.xRot = this.aquatic
                 ? Mth.clamp((float) -entity.getDeltaMovement().y * 0.6F, -0.22F, 0.22F)
                 : 0.0F;
+        if (entity instanceof DodoEntity dodo && dodo.isSleeping()) {
+            this.body.xRot = 0.18F;
+            this.head.xRot = 0.35F;
+            this.neck.xRot = 0.12F;
+            this.tail.yRot = 0.0F;
+            this.leftFront.xRot = 0.9F;
+            this.rightFront.xRot = -0.9F;
+            this.leftBack.xRot = 0.85F;
+            this.rightBack.xRot = -0.85F;
+        }
     }
 
     @Override

@@ -68,6 +68,15 @@ public final class CreatureBreedingEvents {
         String firstType = BuiltInRegistries.ENTITY_TYPE.getKey(first.getType()).getPath();
         String secondType = BuiltInRegistries.ENTITY_TYPE.getKey(second.getType()).getPath();
 
+        if (firstType.equals("archelon") && secondType.equals("archelon")) {
+            BlockPos spot = findEggSpot(level, first, second, java.util.Set.of("sand"));
+            if (spot != null) {
+                event.setCanceled(true);
+                level.setBlock(spot, ModBlocks.BLOCKS_BY_ID.get("archelon_egg").get().defaultBlockState(), 3);
+            }
+            return;
+        }
+
         if (firstType.equals("baluar") && secondType.equals("baluar")) {
             BlockPos spot = findEggSpot(level, first, second, java.util.Set.of("dirt", "grass_block", "sand"));
             if (spot != null) {

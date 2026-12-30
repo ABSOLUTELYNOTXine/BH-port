@@ -6,6 +6,7 @@ import net.minecraft.client.model.PigModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.SaddleLayer;
 import net.minecraft.resources.ResourceLocation;
 
 public final class GroundCreatureRenderer extends MobRenderer<GroundCreatureEntity, PigModel<GroundCreatureEntity>> {
@@ -14,6 +15,11 @@ public final class GroundCreatureRenderer extends MobRenderer<GroundCreatureEnti
 
     public GroundCreatureRenderer(EntityRendererProvider.Context context) {
         super(context, new PigModel<>(context.bakeLayer(ModelLayers.PIG)), 0.45F);
+        this.addLayer(new SaddleLayer<>(
+                this,
+                new PigModel<>(context.bakeLayer(ModelLayers.PIG_SADDLE)),
+                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/pig/pig_saddle.png")
+        ));
     }
 
     @Override

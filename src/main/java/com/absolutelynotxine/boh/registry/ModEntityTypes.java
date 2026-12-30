@@ -2,6 +2,7 @@ package com.absolutelynotxine.boh.registry;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.entity.AquaticCreatureEntity;
+import com.absolutelynotxine.boh.entity.ArchelonEntity;
 import com.absolutelynotxine.boh.entity.AnurognathusEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
 import com.absolutelynotxine.boh.entity.PebasiconchaEntity;
@@ -20,6 +21,8 @@ import com.absolutelynotxine.boh.entity.FlyingCreatureEntity;
 import com.absolutelynotxine.boh.entity.GroundCreatureEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.WaterAnimal;
@@ -113,7 +116,13 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<FlyingCreatureEntity>> HUEHUECANUH_TLUS = flying("huehuecanauhtlus", 1.30F, 0.90F);
     public static final RegistryObject<EntityType<FlyingCreatureEntity>> ICHTYORNIS = flying("ichtyornis", 0.65F, 0.75F);
 
-    public static final RegistryObject<EntityType<AquaticCreatureEntity>> ARCHELON = aquatic("archelon", 2.80F, 1.35F);
+    public static final RegistryObject<EntityType<ArchelonEntity>> ARCHELON = ENTITY_TYPES.register(
+            "archelon",
+            () -> EntityType.Builder.of(ArchelonEntity::new, MobCategory.CREATURE)
+                    .sized(2.80F, 1.35F)
+                    .clientTrackingRange(10)
+                    .build("archelon")
+    );
     public static final RegistryObject<EntityType<AquaticCreatureEntity>> DIPLOCAULUS = aquatic("diplocaulus", 0.90F, 0.45F);
     public static final RegistryObject<EntityType<AquaticCreatureEntity>> PALA_EONISCUM = aquatic("palaeoniscum", 0.45F, 0.30F);
     public static final RegistryObject<EntityType<PlesiosaurusEntity>> PLECIOSAURUS = ENTITY_TYPES.register(
@@ -203,7 +212,7 @@ public final class ModEntityTypes {
         event.put(ARA.get(), FlyingCreatureEntity.createAttributes(6.0D).build());
         event.put(HUEHUECANUH_TLUS.get(), FlyingCreatureEntity.createAttributes(50.0D).build());
         event.put(ICHTYORNIS.get(), FlyingCreatureEntity.createAttributes(10.0D).build());
-        event.put(ARCHELON.get(), AquaticCreatureEntity.createAttributes(80.0D).build());
+        event.put(ARCHELON.get(), ArchelonEntity.createAttributes().build());
         event.put(DIPLOCAULUS.get(), AquaticCreatureEntity.createAttributes(14.0D).build());
         event.put(PALA_EONISCUM.get(), AquaticCreatureEntity.createAttributes(8.0D).build());
         event.put(PLECIOSAURUS.get(), PlesiosaurusEntity.createAttributes().build());
@@ -220,7 +229,21 @@ public final class ModEntityTypes {
         registerGround(event, GALLIMIMUS);
         registerGround(event, GRAN_ALCA);
         registerGround(event, LAMBEOSAURUS);
-        registerGround(event, MAIP);
+        event.register(
+                MAIP.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (reason == MobSpawnType.NATURAL) {
+                        long time = Math.floorMod(level.getLevel().getDayTime(), 24000L);
+                        if (time < 13000L || time >= 23000L) {
+                            return false;
+                        }
+                    }
+                    return Animal.checkAnimalSpawnRules(type, level, reason, pos, random);
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, MAJUNGASAURUS);
         registerGround(event, MICRORAPTOR);
         registerGround(event, PEBASICONCHA);
@@ -233,7 +256,13 @@ public final class ModEntityTypes {
         registerGround(event, HUEHUECANUH_TLUS);
         registerGround(event, ICHTYORNIS);
         registerWater(event, DUNKLEOSTEUS);
-        registerWater(event, ARCHELON);
+        event.register(
+                ARCHELON.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                ArchelonEntity::checkSpawnRules,
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerWater(event, DIPLOCAULUS);
         registerWater(event, PALA_EONISCUM);
         registerWater(event, PLECIOSAURUS);

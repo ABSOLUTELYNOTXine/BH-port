@@ -2,6 +2,7 @@ package com.absolutelynotxine.boh.client;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.client.renderer.AquaticCreatureRenderer;
+import com.absolutelynotxine.boh.client.renderer.ArchelonRenderer;
 import com.absolutelynotxine.boh.client.renderer.DodoRenderer;
 import com.absolutelynotxine.boh.client.renderer.DunkleosteusRenderer;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
@@ -45,7 +46,7 @@ public final class ClientEvents {
         event.registerEntityRenderer(ModEntityTypes.ARA.get(), FlyingCreatureRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.HUEHUECANUH_TLUS.get(), FlyingCreatureRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.ICHTYORNIS.get(), FlyingCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.ARCHELON.get(), AquaticCreatureRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.ARCHELON.get(), ArchelonRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.DIPLOCAULUS.get(), AquaticCreatureRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.PALA_EONISCUM.get(), AquaticCreatureRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.PLECIOSAURUS.get(), AquaticCreatureRenderer::new);

@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Cod;
 import net.minecraft.world.level.Level;
 
-public final class AquaticCreatureEntity extends Cod {
+public class AquaticCreatureEntity extends Cod {
     public AquaticCreatureEntity(EntityType<? extends Cod> type, Level level) {
         super(type, level);
     }

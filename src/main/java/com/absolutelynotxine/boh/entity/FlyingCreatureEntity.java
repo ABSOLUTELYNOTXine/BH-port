@@ -23,7 +23,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
-public final class FlyingCreatureEntity extends Animal {
+public class FlyingCreatureEntity extends Animal {
     private static final Ingredient FOOD = Ingredient.of(
             Items.WHEAT_SEEDS,
             Items.MELON_SEEDS,

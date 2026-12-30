@@ -22,7 +22,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
-public final class GroundCreatureEntity extends Animal {
+public class GroundCreatureEntity extends Animal {
     private static final Ingredient FOOD = Ingredient.of(
             Items.WHEAT,
             Items.CARROT,

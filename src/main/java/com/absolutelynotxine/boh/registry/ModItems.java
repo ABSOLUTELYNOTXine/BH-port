@@ -7,6 +7,7 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
 import com.absolutelynotxine.boh.item.BestiaryItem;
 import com.absolutelynotxine.boh.item.PrehistoricEggItem;
+import com.absolutelynotxine.boh.item.SlovenicusFlaskItem;
 import com.absolutelynotxine.boh.item.GallimimusEggItem;
 import com.absolutelynotxine.boh.item.GoldenPufferfishItem;
 import net.minecraft.world.item.Tiers;
@@ -147,7 +148,7 @@ public final class ModItems {
                 ModEntityTypes.SACABAMBASPIS, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
                 new Item.Properties().stacksTo(1)
         )));
-        items.put("slovenicus_frask", ITEMS.register("slovenicus_frask", () -> new Item(new Item.Properties())));
+        items.put("slovenicus_frask", ITEMS.register("slovenicus_frask", () -> new SlovenicusFlaskItem(new Item.Properties().stacksTo(1))));
         items.put("slovenicus_tail", ITEMS.register("slovenicus_tail", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(2).saturationMod(0.3F).build()))));
         items.put("stenonichus_egg", ITEMS.register("stenonichus_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.STENONICHUS)));
         items.put("steno_feather", ITEMS.register("stenonichus_feather", () -> new Item(new Item.Properties())));

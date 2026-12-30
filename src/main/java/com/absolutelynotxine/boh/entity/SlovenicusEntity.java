@@ -1,7 +1,17 @@
 package com.absolutelynotxine.boh.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -11,11 +21,17 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 public final class SlovenicusEntity extends AquaticCreatureEntity {
+    private static final EntityDataAccessor<Integer> COLOR_VARIANT =
+            SynchedEntityData.defineId(SlovenicusEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> BABY_FORM =
+            SynchedEntityData.defineId(SlovenicusEntity.class, EntityDataSerializers.BOOLEAN);
     private BlockPos diggingTarget;
     private int diggingTicks;
     private int diggingCooldown;
@@ -23,6 +39,87 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
 
     public SlovenicusEntity(EntityType<? extends SlovenicusEntity> type, Level level) {
         super(type, level);
+        if (!level.isClientSide) {
+            int roll = this.random.nextInt(100);
+            this.setVariant(roll < 15 ? 0
+                    : roll < 30 ? 1
+                    : roll < 45 ? 2
+                    : roll < 59 ? 3
+                    : roll < 72 ? 4
+                    : roll < 85 ? 5 : 6);
+            this.setBabyForm(this.random.nextInt(10) == 0);
+        }
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(COLOR_VARIANT, 0);
+        this.entityData.define(BABY_FORM, false);
+    }
+
+    public int getVariant() {
+        return this.entityData.get(COLOR_VARIANT);
+    }
+
+    public void setVariant(int variant) {
+        this.entityData.set(COLOR_VARIANT, Math.max(0, Math.min(6, variant)));
+    }
+
+    public boolean isBabyForm() {
+        return this.entityData.get(BABY_FORM);
+    }
+
+    public void setBabyForm(boolean baby) {
+        this.entityData.set(BABY_FORM, baby);
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (stack.is(Items.POTION) && PotionUtils.getPotion(stack) == Potions.WATER) {
+            if (!this.level().isClientSide) {
+                ItemStack flask = new ItemStack(ModItems.CONTENT_ITEMS.get("slovenicus_frask").get());
+                CompoundTag tag = flask.getOrCreateTag();
+                tag.putInt("Variant", this.getVariant());
+                tag.putFloat("Health", this.getHealth());
+                tag.putBoolean("Baby", this.isBabyForm());
+
+                if (!player.getAbilities().instabuild) {
+                    stack.shrink(1);
+                }
+                if (!player.getInventory().add(flask)) {
+                    player.drop(flask, false);
+                }
+
+                this.level().playSound(
+                        null,
+                        this.blockPosition(),
+                        SoundEvents.BUCKET_FILL_FISH,
+                        SoundSource.PLAYERS,
+                        0.8F,
+                        1.0F
+                );
+                this.discard();
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("ColorVariant", this.getVariant());
+        tag.putBoolean("BabyForm", this.isBabyForm());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.setVariant(tag.getInt("ColorVariant"));
+        this.setBabyForm(tag.getBoolean("BabyForm"));
     }
 
     @Override

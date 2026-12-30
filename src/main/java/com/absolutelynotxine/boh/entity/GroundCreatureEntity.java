@@ -20,6 +20,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.EatBlockGoal;
+import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
@@ -58,6 +60,12 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
         super(type, level);
         this.species = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
         this.moveControl = new SmoothMoveControl(this, this.getTurnRate());
+    }
+
+    private boolean isGrazer() {
+        return this.species.equals("baluar")
+                || this.species.equals("lambeosaurus")
+                || this.species.equals("gallimimus");
     }
 
     private boolean isPredatorySpecies() {
@@ -107,7 +115,13 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
             this.goalSelector.addGoal(5, new TemptGoal(this, 1.1D, Ingredient.of(food), false));
         }
         this.goalSelector.addGoal(6, new FollowOwnerGoal(this, 1.1D, 10.0F, 2.0F, false));
-        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.85D));
+        if (this.isGrazer()) {
+            this.goalSelector.addGoal(7, new EatBlockGoal(this));
+        }
+        if (this.species.equals("gran_alca")) {
+            this.goalSelector.addGoal(7, new RandomSwimmingGoal(this, 1.0D, 40));
+        }
+        this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.85D));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 7.0F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
         if (this.isPredatorySpecies()) {

@@ -87,6 +87,11 @@ public final class HatchableEggBlock extends Block {
             return;
         }
 
+        if (this.advanceChance > 0.0F && random.nextFloat() >= this.getAdvanceChance(level, pos)) {
+            this.scheduleNext(level, pos);
+            return;
+        }
+
         this.advance(state, level, pos, random, true);
     }
 

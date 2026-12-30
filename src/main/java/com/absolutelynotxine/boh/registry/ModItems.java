@@ -73,7 +73,7 @@ public final class ModItems {
         items.put("gallimimus_egg", ITEMS.register("gallimimus_egg", () -> new Item(new Item.Properties())));
         items.put("gallimimus_feather", ITEMS.register("gallimimus_feather", () -> new Item(new Item.Properties())));
         items.put("gold_ara_helmet", ITEMS.register("gold_ara_helmet", () -> new ArmorItem(ArmorMaterials.GOLD, ArmorItem.Type.HELMET, new Item.Properties())));
-        items.put("golden_pufferfish", ITEMS.register("golden_pufferfish", () -> new Item(new Item.Properties())));
+        items.put("golden_pufferfish", ITEMS.register("golden_pufferfish", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationMod(0.4F).build()))));
         items.put("golden_puya_item", ITEMS.register("golden_puya_item", () -> new net.minecraft.world.item.BlockItem(
                 ModBlocks.BLOCKS_BY_ID.get("golden_puya_base").get(), new Item.Properties()
         )));

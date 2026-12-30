@@ -291,7 +291,16 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
             case "hutaraptor" -> new Item[]{
                     Items.RABBIT_FOOT, Items.COOKED_RABBIT, Items.RABBIT, Items.COOKED_CHICKEN, Items.CHICKEN
             };
-            case "stenonichus", "thylacine" -> new Item[]{
+            case "stenonichus" -> new Item[]{
+                    ModItems.CONTENT_ITEMS.get("raw_big_beast_meat").get(),
+                    ModItems.CONTENT_ITEMS.get("raw_medium_beast_meat").get(),
+                    ModItems.CONTENT_ITEMS.get("raw_small_beast_meat").get(),
+                    Items.BEEF, Items.COOKED_BEEF, Items.PORKCHOP, Items.COOKED_PORKCHOP,
+                    Items.MUTTON, Items.COOKED_MUTTON, Items.CHICKEN, Items.COOKED_CHICKEN,
+                    Items.RABBIT, Items.COOKED_RABBIT
+            };
+            case "thylacine" -> new Item[]{
+                    ModItems.CONTENT_ITEMS.get("thyla_treat").get(),
                     ModItems.CONTENT_ITEMS.get("raw_big_beast_meat").get(),
                     ModItems.CONTENT_ITEMS.get("raw_medium_beast_meat").get(),
                     ModItems.CONTENT_ITEMS.get("raw_small_beast_meat").get(),

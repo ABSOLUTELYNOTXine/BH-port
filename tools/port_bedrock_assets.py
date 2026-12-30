@@ -380,6 +380,7 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
         "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, String[] breedItems) {}",
         "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon) {}",
         "    public record ModelSpec(String model, String babyModel, String texture, String animation, String idleAnimation, String walkAnimation, String[] textures, String[] babyTextures) {}",
+        "    public record BlockSpec(String id, String texture, String modelParent, boolean noCollision, float hardness, float resistance, float friction, boolean placeable, int segmentIndex, int segmentCount, int tickMin, int tickMax, boolean giantPuya, boolean pebasiconchaEggs, boolean slimeTrail) {}",
         "",
         "    public static final EntitySpec[] ENTITIES = new EntitySpec[] {",
     ]
@@ -394,9 +395,28 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
             "        new ItemSpec(%s, %d, %d, %d, %.5ff, %s),"
             % (java_string(spec["id"]), spec["stack"], spec["durability"], spec["nutrition"], spec["saturation"], java_string(spec["icon"]))
         )
-    lines += ["    };", "", "    public static final String[] BLOCKS = new String[] {"]
-    for block_id in blocks:
-        lines.append("        %s," % java_string(block_id))
+    lines += ["    };", "", "    public static final BlockSpec[] BLOCKS = new BlockSpec[] {"]
+    for spec in blocks:
+        lines.append(
+            "        new BlockSpec(%s, %s, %s, %s, %.5ff, %.5ff, %.5ff, %s, %d, %d, %d, %d, %s, %s, %s),"
+            % (
+                java_string(spec["id"]),
+                java_string(spec["texture"]),
+                java_string(spec["model_parent"]),
+                str(spec["no_collision"]).lower(),
+                spec["hardness"],
+                spec["resistance"],
+                spec["friction"],
+                str(spec["placeable"]).lower(),
+                spec["segment_index"],
+                spec["segment_count"],
+                spec["tick_min"],
+                spec["tick_max"],
+                str(spec["giant_puya"]).lower(),
+                str(spec["pebasiconcha_eggs"]).lower(),
+                str(spec["slime_trail"]).lower(),
+            )
+        )
     lines += ["    };", "", "    public static final Map<String, ModelSpec> MODELS = new LinkedHashMap<>();", "    static {"]
     for entity_id, info in sorted(models.items()):
         lines.append(
@@ -575,6 +595,51 @@ def generate_item_models(items: list[dict[str, Any]], entities: list[dict[str, A
             )
             generated += 1
     return generated
+
+
+def generate_block_models(blocks: list[dict[str, Any]]) -> int:
+    asset_root = RES / "assets" / MOD_ID
+    model_root = asset_root / "models" / "block"
+    blockstate_root = asset_root / "blockstates"
+    model_root.mkdir(parents=True, exist_ok=True)
+    blockstate_root.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for spec in blocks:
+        block_id = spec["id"]
+        texture = f"{MOD_ID}:{spec['texture'].removeprefix('textures/').removesuffix('.png')}"
+        if spec["model_parent"] == "minecraft:block/cross" or spec["giant_puya"]:
+            model = {"parent": "minecraft:block/cross", "textures": {"cross": texture, "particle": texture}}
+        elif spec["slime_trail"] or spec["pebasiconcha_eggs"]:
+            height = 0.6 if spec["slime_trail"] else 2.0
+            model = {
+                "parent": "minecraft:block/block",
+                "textures": {"all": texture, "particle": texture},
+                "elements": [{
+                    "from": [0, 0, 0],
+                    "to": [16, height, 16],
+                    "faces": {
+                        "up": {"texture": "#all"},
+                        "down": {"texture": "#all"},
+                        "north": {"texture": "#all"},
+                        "south": {"texture": "#all"},
+                        "east": {"texture": "#all"},
+                        "west": {"texture": "#all"},
+                    },
+                }],
+            }
+        else:
+            model = {"parent": "minecraft:block/cube_all", "textures": {"all": texture}}
+        (model_root / (block_id + ".json")).write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
+
+        if spec["giant_puya"]:
+            variants = {f"part={index}": {"model": f"{MOD_ID}:block/{block_id}"} for index in range(7)}
+        elif spec["pebasiconcha_eggs"]:
+            variants = {f"age={index}": {"model": f"{MOD_ID}:block/{block_id}"} for index in range(6)}
+        else:
+            variants = {"": {"model": f"{MOD_ID}:block/{block_id}"}}
+        (blockstate_root / (block_id + ".json")).write_text(json.dumps({"variants": variants}, indent=2) + "\n", encoding="utf-8")
+        count += 1
+    return count
 
 
 def convert_entity_sounds() -> int:

@@ -1,0 +1,80 @@
+plugins {
+    id "net.minecraftforge.gradle" version "[6.0,6.2)"
+    id "eclipse"
+    id "idea"
+}
+
+group = mod_group_id
+version = mod_version
+
+base {
+    archivesName = "beasts-of-the-horizon"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+minecraft {
+    mappings channel: "official", version: minecraft_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file("run")
+            property "forge.logging.console.level", "info"
+            mods {
+                boh {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {}
+        server {
+            args "--nogui"
+        }
+    }
+}
+
+repositories {
+    maven { url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/" }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+}
+
+tasks.register("portBedrockAssets", Exec) {
+    workingDir projectDir
+    commandLine "python", "tools/port_bedrock_assets.py"
+}
+
+tasks.named("compileJava").configure {
+    dependsOn tasks.named("portBedrockAssets")
+}
+
+tasks.named("processResources").configure {
+    dependsOn tasks.named("portBedrockAssets")
+    inputs.property "version", project.version
+    filesMatching("META-INF/mods.toml") {
+        expand "version": project.version
+    }
+}
+
+tasks.named("jar", Jar).configure {
+    manifest {
+        attributes([
+            "Specification-Title": "Beasts of the Horizon",
+            "Specification-Vendor": "NOTXine",
+            "Specification-Version": "1",
+            "Implementation-Title": project.name,
+            "Implementation-Version": project.version,
+            "Implementation-Vendor": "NOTXine"
+        ])
+    }
+    finalizedBy "reobfJar"
+}

@@ -1,0 +1,84 @@
+package com.notxine.boh;
+
+import com.notxine.boh.generated.BHGeneratedCatalog;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.EntityType;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public final class BHRegistries {
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, BHMod.MOD_ID);
+    public static final DeferredRegister<Item> ITEMS =
+            DeferredRegister.create(ForgeRegistries.ITEMS, BHMod.MOD_ID);
+    public static final DeferredRegister<Block> BLOCKS =
+            DeferredRegister.create(ForgeRegistries.BLOCKS, BHMod.MOD_ID);
+
+    public static final Map<String, RegistryObject<EntityType<BHCreatureEntity>>> ENTITIES = new LinkedHashMap<>();
+    public static final Map<String, RegistryObject<Item>> REGISTERED_ITEMS = new LinkedHashMap<>();
+    public static final Map<String, RegistryObject<Block>> REGISTERED_BLOCKS = new LinkedHashMap<>();
+
+    static {
+        for (BHGeneratedCatalog.EntitySpec spec : BHGeneratedCatalog.ENTITIES) {
+            ENTITIES.put(spec.id(), ENTITY_TYPES.register(spec.id(), () ->
+                    EntityType.Builder.of(BHCreatureEntity::new, category(spec.category()))
+                            .sized(Math.max(0.25F, spec.width()), Math.max(0.25F, spec.height()))
+                            .clientTrackingRange(10)
+                            .build(spec.id())));
+        }
+
+        for (BHGeneratedCatalog.ItemSpec spec : BHGeneratedCatalog.ITEMS) {
+            REGISTERED_ITEMS.put(spec.id(), ITEMS.register(spec.id(), () -> {
+                Item.Properties properties = new Item.Properties().stacksTo(Math.max(1, Math.min(64, spec.stack())));
+                if (spec.durability() > 0) {
+                    properties = properties.durability(spec.durability());
+                }
+                if (spec.nutrition() > 0) {
+                    FoodProperties food = new FoodProperties.Builder()
+                            .nutrition(spec.nutrition())
+                            .saturationMod(Math.max(0.0F, spec.saturation()))
+                            .build();
+                    properties = properties.food(food);
+                }
+                return new Item(properties);
+            }));
+        }
+
+        for (String id : BHGeneratedCatalog.BLOCKS) {
+            REGISTERED_BLOCKS.put(id, BLOCKS.register(id, () ->
+                    new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1.0F))));
+            if (!REGISTERED_ITEMS.containsKey(id)) {
+                REGISTERED_ITEMS.put(id, ITEMS.register(id, () ->
+                        new BlockItem(REGISTERED_BLOCKS.get(id).get(), new Item.Properties())));
+            }
+        }
+    }
+
+    private BHRegistries() {
+    }
+
+    private static MobCategory category(String category) {
+        try {
+            return MobCategory.valueOf(category);
+        } catch (IllegalArgumentException ignored) {
+            return MobCategory.CREATURE;
+        }
+    }
+
+    public static void register(IEventBus modBus) {
+        ENTITY_TYPES.register(modBus);
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+    }
+}

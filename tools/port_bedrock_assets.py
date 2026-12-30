@@ -549,6 +549,9 @@ def main() -> None:
     entities, items, blocks = build_catalog()
     models = copy_models_and_build_entity_map()
     write_generated_catalog(entities, items, blocks, models)
+    item_model_count = generate_item_models(items, entities)
+    spawn_count, skipped_spawn_rules = convert_spawn_rules({spec["id"] for spec in entities})
+    sound_event_count = convert_entity_sounds()
     recipe_count, skipped_recipes = convert_recipes()
 
     catalog = {
@@ -563,6 +566,10 @@ def main() -> None:
         "textures_copied": texture_count,
         "animations_copied": animation_count,
         "sounds_copied": sound_count,
+        "sound_events_converted": sound_event_count,
+        "item_models_generated": item_model_count,
+        "spawn_rules_converted": spawn_count,
+        "spawn_rules_skipped": skipped_spawn_rules,
         "recipes_converted": recipe_count,
         "recipes_skipped": skipped_recipes,
         "excluded_restricted_items": sorted(EXCLUDED_ITEM_IDS),

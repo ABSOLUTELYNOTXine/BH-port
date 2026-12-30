@@ -13,6 +13,7 @@ import com.absolutelynotxine.boh.entity.PlesiosaurusEntity;
 import com.absolutelynotxine.boh.entity.MaipEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 import com.absolutelynotxine.boh.entity.ThylacineEntity;
+import com.absolutelynotxine.boh.entity.ThoracopterusEntity;
 import com.absolutelynotxine.boh.entity.DodoEntity;
 import com.absolutelynotxine.boh.entity.FertileDodoEggEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEggEntity;
@@ -147,7 +148,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(10)
                     .build("slovenicus")
     );
-    public static final RegistryObject<EntityType<AquaticCreatureEntity>> THORACOPTERUS = aquatic("thoracopterus", 0.60F, 0.35F);
+    public static final RegistryObject<EntityType<ThoracopterusEntity>> THORACOPTERUS = ENTITY_TYPES.register(
+            "thoracopterus",
+            () -> EntityType.Builder.of(ThoracopterusEntity::new, MobCategory.WATER_CREATURE)
+                    .sized(0.60F, 0.35F)
+                    .clientTrackingRange(10)
+                    .build("thoracopterus")
+    );
 
 
     public static final RegistryObject<EntityType<FertileDodoEggEntity>> FERTILE_DODO_EGG = ENTITY_TYPES.register(

@@ -8,6 +8,7 @@ import com.absolutelynotxine.boh.client.renderer.DunkleosteusRenderer;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import com.absolutelynotxine.boh.client.renderer.FlyingCreatureRenderer;
 import com.absolutelynotxine.boh.client.renderer.GroundCreatureRenderer;
+import com.absolutelynotxine.boh.client.renderer.ThoracopterusRenderer;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -53,6 +54,6 @@ public final class ClientEvents {
         event.registerEntityRenderer(ModEntityTypes.SABERTOOTH_SALMON.get(), AquaticCreatureRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SACABAMBASPIS.get(), AquaticCreatureRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SLOVENICUS.get(), AquaticCreatureRenderer::new);
-        event.registerEntityRenderer(ModEntityTypes.THORACOPTERUS.get(), AquaticCreatureRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.THORACOPTERUS.get(), ThoracopterusRenderer::new);
     }
 }

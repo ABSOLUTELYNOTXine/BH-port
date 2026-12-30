@@ -81,6 +81,19 @@ public final class MaipEntity extends GroundCreatureEntity {
 
     @Override
     public void tick() {
+        if (!this.level().isClientSide && !this.knockedOut) {
+            long dayTime = Math.floorMod(this.level().getDayTime(), 24000L);
+            boolean night = dayTime >= 13000L && dayTime < 23000L;
+            boolean active = this.isTame() || night;
+            this.setNoAi(!active);
+
+            if (!active) {
+                this.setTarget(null);
+                this.getNavigation().stop();
+                this.setDeltaMovement(Vec3.ZERO);
+            }
+        }
+
         super.tick();
         if (this.level().isClientSide || !this.knockedOut) {
             return;

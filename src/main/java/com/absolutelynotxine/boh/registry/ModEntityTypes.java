@@ -20,6 +20,7 @@ import com.absolutelynotxine.boh.entity.GallimimusEggEntity;
 import com.absolutelynotxine.boh.entity.DunkleosteusEntity;
 import com.absolutelynotxine.boh.entity.FlyingCreatureEntity;
 import com.absolutelynotxine.boh.entity.GroundCreatureEntity;
+import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
@@ -71,7 +72,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(8)
                     .build("gallimimus")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> GRAN_ALCA = ground("gran_alca", 0.80F, 1.15F);
+    public static final RegistryObject<EntityType<GranAlcaEntity>> GRAN_ALCA = ENTITY_TYPES.register(
+            "gran_alca",
+            () -> EntityType.Builder.of(GranAlcaEntity::new, MobCategory.CREATURE)
+                    .sized(0.80F, 1.15F)
+                    .clientTrackingRange(8)
+                    .build("gran_alca")
+    );
     public static final RegistryObject<EntityType<GroundCreatureEntity>> LAMBEOSAURUS = ground("lambeosaurus", 2.00F, 2.50F);
     public static final RegistryObject<EntityType<MaipEntity>> MAIP = ENTITY_TYPES.register(
             "maip",
@@ -205,7 +212,7 @@ public final class ModEntityTypes {
         event.put(BALUAR.get(), GroundCreatureEntity.createAttributes(16.0D).build());
         event.put(CRAB.get(), CrabEntity.createAttributes().build());
         event.put(GALLIMIMUS.get(), GallimimusEntity.createAttributes().build());
-        event.put(GRAN_ALCA.get(), GroundCreatureEntity.createAttributes().build());
+        event.put(GRAN_ALCA.get(), GranAlcaEntity.createAttributes().build());
         event.put(LAMBEOSAURUS.get(), GroundCreatureEntity.createAttributes(40.0D).build());
         event.put(MAIP.get(), MaipEntity.createAttributes().build());
         event.put(MAJUNGASAURUS.get(), GroundCreatureEntity.createAttributes(90.0D).build());

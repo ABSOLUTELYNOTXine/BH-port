@@ -1,29 +1,36 @@
 package com.notxine.boh;
 
 import com.notxine.boh.generated.BHGeneratedCatalog;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.entity.TamableAnimal;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -32,7 +39,7 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class BHCreatureEntity extends net.minecraft.world.entity.animal.Animal implements GeoEntity {
+public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_VARIANT =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
@@ -57,7 +64,10 @@ public class BHCreatureEntity extends net.minecraft.world.entity.animal.Animal i
 
     public BHGeneratedCatalog.EntitySpec getSpec() {
         BHGeneratedCatalog.EntitySpec spec = BHGeneratedCatalog.entity(getSpeciesId());
-        return spec == null ? new BHGeneratedCatalog.EntitySpec(getSpeciesId(), "CREATURE", 0.9F, 1.2F, 20.0F, 0.22F, 0.0F) : spec;
+        return spec == null
+                ? new BHGeneratedCatalog.EntitySpec(getSpeciesId(), "CREATURE", 0.9F, 1.2F,
+                        20.0F, 0.22F, 0.0F, false, false, 1.0F, new String[0], new String[0])
+                : spec;
     }
 
     @Override
@@ -90,9 +100,15 @@ public class BHCreatureEntity extends net.minecraft.world.entity.animal.Animal i
     protected void registerGoals() {
         BHGeneratedCatalog.EntitySpec spec = getSpec();
         goalSelector.addGoal(0, new FloatGoal(this));
+        if (spec.tameable()) {
+            goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
+            goalSelector.addGoal(6, new FollowOwnerGoal(this, 1.0D, 10.0F, 2.0F, false));
+            targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
+            targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+        }
         if (spec.damage() > 0.0F) {
             goalSelector.addGoal(2, new MeleeAttackGoal(this, Math.max(0.6D, spec.speed() * 1.25D), true));
-            targetSelector.addGoal(1, new HurtByTargetGoal(this));
+            targetSelector.addGoal(3, new HurtByTargetGoal(this));
         }
         goalSelector.addGoal(5, new PanicGoal(this, 1.3D));
         goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, Math.max(0.5D, spec.speed())));
@@ -115,8 +131,60 @@ public class BHCreatureEntity extends net.minecraft.world.entity.animal.Animal i
             return false;
         }
         String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-        BHGeneratedCatalog.ItemSpec spec = BHGeneratedCatalog.item(id);
-        return spec != null && spec.nutrition() > 0;
+        for (String breedItem : getSpec().breedItems()) {
+            if (breedItem.equals(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        BHGeneratedCatalog.EntitySpec spec = getSpec();
+        if (!isTame() && spec.tameable() && !stack.isEmpty()) {
+            String heldId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+            boolean matches = false;
+            for (String tameItem : spec.tameItems()) {
+                if (tameItem.equals(heldId)) {
+                    matches = true;
+                    break;
+                }
+            }
+            if (matches) {
+                if (!level().isClientSide) {
+                    if (!player.getAbilities().instabuild) {
+                        stack.shrink(1);
+                    }
+                    if (random.nextFloat() < Math.max(0.0F, Math.min(1.0F, spec.tameChance()))) {
+                        tame(player);
+                        navigation.stop();
+                        setTarget(null);
+                        level().broadcastEntityEvent(this, (byte) 7);
+                    } else {
+                        level().broadcastEntityEvent(this, (byte) 6);
+                    }
+                }
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
+        }
+
+        if (isTame() && isOwnedBy(player) && player.isShiftKeyDown()) {
+            if (!level().isClientSide) {
+                setOrderedToSit(!isOrderedToSit());
+                navigation.stop();
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
+    public boolean canMate(Animal otherAnimal) {
+        return otherAnimal instanceof BHCreatureEntity other
+                && getSpeciesId().equals(other.getSpeciesId())
+                && super.canMate(otherAnimal);
     }
 
     @Override

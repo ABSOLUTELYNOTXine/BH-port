@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public final class DodoRenderer extends MobRenderer<DodoEntity, ChickenModel<DodoEntity>> {
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation("minecraft", "textures/entity/chicken.png");
+            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/chicken.png");
 
     public DodoRenderer(EntityRendererProvider.Context context) {
         super(context, new ChickenModel<>(context.bakeLayer(ModelLayers.CHICKEN)), 0.35F);

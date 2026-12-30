@@ -100,9 +100,9 @@ public final class ModItems {
         items.put("ichtyornis_egg", ITEMS.register("ichtyornis_egg", () -> new Item(new Item.Properties())));
         items.put("ichtyornis_feather", ITEMS.register("ichtyornis_feather", () -> new Item(new Item.Properties())));
         items.put("iron_ara_helmet", ITEMS.register("iron_ara_helmet", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties())));
-        items.put("lambeo_crest", ITEMS.register("lambeo_crest", () -> new Item(new Item.Properties())));
+        items.put("lambeosaurus_crest", ITEMS.register("lambeosaurus_crest", () -> new Item(new Item.Properties())));
         items.put("lambeo_egg", ITEMS.register("lambeo_egg", () -> new Item(new Item.Properties())));
-        items.put("lambeo_scale", ITEMS.register("lambeo_scale", () -> new Item(new Item.Properties())));
+        items.put("lambeosaurus_scale", ITEMS.register("lambeosaurus_scale", () -> new Item(new Item.Properties())));
         items.put("libro_guia_item", ITEMS.register("libro_guia_item", () -> new BestiaryItem(new Item.Properties().stacksTo(1))));
         items.put("maip_egg", ITEMS.register("maip_egg", () -> new Item(new Item.Properties())));
         items.put("maip_feather", ITEMS.register("maip_feather", () -> new Item(new Item.Properties())));
@@ -140,7 +140,7 @@ public final class ModItems {
                 ModEntityTypes.SABERTOOTH_SALMON, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
                 new Item.Properties().stacksTo(1)
         )));
-        items.put("saber_head", ITEMS.register("saber_head", () -> new Item(new Item.Properties())));
+        items.put("sabertooth_salmon_head", ITEMS.register("sabertooth_salmon_head", () -> new Item(new Item.Properties())));
         items.put("sacabambaspis_bucket", ITEMS.register("sacabambaspis_bucket", () -> new MobBucketItem(
                 ModEntityTypes.SACABAMBASPIS, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
                 new Item.Properties().stacksTo(1)

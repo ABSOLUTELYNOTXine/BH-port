@@ -92,17 +92,17 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
                         .addBox(-2.0F, -2.0F, 0.0F, 4.0F, 4.0F, form.tailLength)
                         .texOffs(72, 32)
                         .addBox(-form.tailFinWidth / 2.0F, -1.0F, form.tailLength - 2.0F,
-                                form.tailFinWidth, 2.0F, 4.0F),
+                                form.tailFinWidth(), 2.0F, 4.0F),
                 PartPose.offset(0.0F, -10.0F, form.bodyLength / 2.0F - 1.0F));
 
         addLimb(root, "left_front", 0, 32, -form.bodyWidth * 0.31F, -7.0F,
-                -form.bodyLength * 0.29F, form.legWidth, form.frontLegLength);
+                -form.bodyLength * 0.29F, form.legWidth(), form.frontLegLength);
         addLimb(root, "right_front", 0, 32, form.bodyWidth * 0.31F, -7.0F,
-                -form.bodyLength * 0.29F, form.legWidth, form.frontLegLength);
+                -form.bodyLength * 0.29F, form.legWidth(), form.frontLegLength);
         addLimb(root, "left_back", 16, 32, -form.bodyWidth * 0.31F, -7.0F,
-                form.bodyLength * 0.29F, form.legWidth, form.backLegLength);
+                form.bodyLength * 0.29F, form.legWidth(), form.backLegLength);
         addLimb(root, "right_back", 16, 32, form.bodyWidth * 0.31F, -7.0F,
-                form.bodyLength * 0.29F, form.legWidth, form.backLegLength);
+                form.bodyLength * 0.29F, form.legWidth(), form.backLegLength);
 
         root.addOrReplaceChild("left_wing",
                 CubeListBuilder.create().texOffs(88, 0)

@@ -1,16 +1,27 @@
 package com.absolutelynotxine.boh.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public final class AnurognathusEntity extends FlyingCreatureEntity {
+    private static final int DAY_REST_SEARCH_INTERVAL = 40;
+    private static final int FLOWER_SEARCH_INTERVAL = 200;
+    private static final int FLOWER_FEED_TICKS = 40;
+    private static final float FLOWER_SPREAD_CHANCE = 0.15F;
+
     private BlockPos restingPosition;
+    private BlockPos feedingFlower;
     private int nextPerchSearch;
-    private int nextPollination;
+    private int nextFlowerSearch;
+    private int nextFlightTarget;
+    private int feedingTicks;
 
     public AnurognathusEntity(EntityType<? extends AnurognathusEntity> type, Level level) {
         super(type, level);
@@ -19,7 +30,6 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
     @Override
     public void tick() {
         super.tick();
-
         if (this.level().isClientSide) {
             return;
         }
@@ -27,50 +37,210 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
         long dayTime = this.level().getDayTime() % 24000L;
         boolean night = dayTime >= 13000L && dayTime < 23000L;
 
+        if (this.isInWater()) {
+            this.wakeFromRest();
+            this.feedingFlower = null;
+            this.feedingTicks = 0;
+            this.setNoGravity(false);
+            this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.08D, 0.0D));
+            return;
+        }
+
+        this.setNoGravity(true);
+
         if (night) {
             this.wakeForNight();
-            if (this.tickCount >= this.nextPollination) {
-                this.nextPollination = this.tickCount + 200;
-                this.spreadNearbyFlower();
+            this.tickFlowerFeeding();
+            if (this.feedingTicks > 0) {
+                return;
+            }
+            if (this.feedingFlower != null) {
+                this.moveTowardFlower();
+                return;
+            }
+            if (this.tickCount >= this.nextFlightTarget) {
+                this.nextFlightTarget = this.tickCount + 40 + this.random.nextInt(40);
+                this.moveToOpenAirTarget();
             }
             return;
         }
 
+        this.feedingFlower = null;
+        this.feedingTicks = 0;
         if (this.restingPosition != null) {
-            BlockState leaf = this.level().getBlockState(this.restingPosition);
-            if (!leaf.is(BlockTags.LEAVES)) {
-                this.restingPosition = null;
-                this.setNoAi(false);
-            } else {
+            if (this.isRestingStructure(this.restingPosition)) {
                 this.holdPosition();
                 return;
             }
+            this.wakeFromRest();
         }
 
         if (this.tickCount >= this.nextPerchSearch) {
-            this.nextPerchSearch = this.tickCount + 40;
-            BlockPos target = this.findCanopyPosition();
-            if (target != null) {
+            this.nextPerchSearch = this.tickCount + DAY_REST_SEARCH_INTERVAL;
+            BlockPos canopy = this.findCanopyPosition();
+            if (canopy != null) {
                 this.getNavigation().moveTo(
-                        target.getX() + 0.5D,
-                        target.getY() + 0.15D,
-                        target.getZ() + 0.5D,
+                        canopy.getX() + 0.5D,
+                        canopy.getY() + 0.15D,
+                        canopy.getZ() + 0.5D,
                         1.0D
                 );
+            } else {
+                Vec3 ceiling = this.findCeilingPosition();
+                if (ceiling != null) {
+                    this.getNavigation().moveTo(ceiling.x, ceiling.y, ceiling.z, 1.0D);
+                }
             }
         }
 
-        if (this.restingPosition == null && this.getNavigation().isDone()) {
-            BlockPos above = this.blockPosition().above();
-            BlockPos leaves = this.findLeafAt(above);
-            if (leaves != null && this.distanceToSqr(Vec3.atCenterOf(leaves.below())) < 1.2D) {
-                this.restingPosition = leaves;
+        if (this.getNavigation().isDone()) {
+            BlockPos leaf = this.findLeafAt(this.blockPosition().above());
+            if (leaf != null && this.distanceToSqr(Vec3.atCenterOf(leaf.below())) < 1.2D) {
+                this.restingPosition = leaf;
                 this.holdPosition();
+                return;
+            }
+
+            BlockPos ceiling = this.findNearbyCeiling();
+            if (ceiling != null) {
+                Vec3 rest = this.getCeilingRestPosition(ceiling);
+                if (this.distanceToSqr(rest) < 1.0D) {
+                    this.restingPosition = ceiling;
+                    this.setPos(rest.x, rest.y, rest.z);
+                    this.holdPosition();
+                }
             }
         }
     }
 
+    private void tickFlowerFeeding() {
+        if (this.feedingTicks <= 0) {
+            return;
+        }
+
+        if (this.feedingFlower == null
+                || !this.level().getBlockState(this.feedingFlower).is(BlockTags.FLOWERS)) {
+            this.feedingFlower = null;
+            this.feedingTicks = 0;
+            return;
+        }
+
+        this.getNavigation().stop();
+        this.setDeltaMovement(Vec3.ZERO);
+        if (this.tickCount % 10 == 0) {
+            this.level().addParticle(
+                    ParticleTypes.HAPPY_VILLAGER,
+                    this.getX(),
+                    this.getY() - 0.2D,
+                    this.getZ(),
+                    0.0D,
+                    0.02D,
+                    0.0D
+            );
+        }
+
+        this.feedingTicks--;
+        if (this.feedingTicks == 0) {
+            this.pollinateFlower(this.feedingFlower);
+            this.heal(2.0F);
+            this.feedingFlower = null;
+            this.nextFlowerSearch = this.tickCount + FLOWER_SEARCH_INTERVAL;
+        }
+    }
+
+    private void moveTowardFlower() {
+        BlockState state = this.level().getBlockState(this.feedingFlower);
+        double flowerHeight = state.is(Blocks.SUNFLOWER)
+                || state.is(Blocks.LILAC)
+                || state.is(Blocks.ROSE_BUSH)
+                || state.is(Blocks.PEONY) ? 1.6D : 0.8D;
+        double x = this.feedingFlower.getX() + 0.5D;
+        double y = this.feedingFlower.getY() + flowerHeight;
+        double z = this.feedingFlower.getZ() + 0.5D;
+
+        if (this.distanceToSqr(x, y, z) < 0.49D) {
+            this.getNavigation().stop();
+            this.feedingTicks = FLOWER_FEED_TICKS;
+            return;
+        }
+
+        this.getNavigation().moveTo(x, y, z, 1.0D);
+    }
+
+    private void pollinateFlower(BlockPos flowerPos) {
+        BlockState flower = this.level().getBlockState(flowerPos);
+        if (!flower.is(BlockTags.FLOWERS)
+                || flower.is(Blocks.SUNFLOWER)
+                || flower.is(Blocks.LILAC)
+                || flower.is(Blocks.ROSE_BUSH)
+                || flower.is(Blocks.PEONY)
+                || this.random.nextFloat() >= FLOWER_SPREAD_CHANCE) {
+            return;
+        }
+
+        for (int attempt = 0; attempt < 8; attempt++) {
+            BlockPos target = flowerPos.offset(
+                    this.random.nextInt(5) - 2,
+                    0,
+                    this.random.nextInt(5) - 2
+            );
+            BlockPos below = target.below();
+            if (!this.level().isEmptyBlock(target)
+                    || !this.level().getBlockState(below).is(BlockTags.DIRT)
+                    && !this.level().getBlockState(below).is(Blocks.GRASS_BLOCK)
+                    && !this.level().getBlockState(below).is(Blocks.PODZOL)
+                    || !flower.canSurvive(this.level(), target)) {
+                continue;
+            }
+
+            this.level().setBlock(target, flower, 3);
+            this.level().addParticle(
+                    ParticleTypes.HAPPY_VILLAGER,
+                    target.getX() + 0.5D,
+                    target.getY() + 0.5D,
+                    target.getZ() + 0.5D,
+                    0.0D,
+                    0.02D,
+                    0.0D
+            );
+            return;
+        }
+    }
+
+    private void moveToOpenAirTarget() {
+        BlockPos origin = this.blockPosition();
+        for (int attempt = 0; attempt < 12; attempt++) {
+            BlockPos target = origin.offset(
+                    this.random.nextInt(13) - 6,
+                    this.random.nextInt(7) - 3,
+                    this.random.nextInt(13) - 6
+            );
+            if (!this.level().isEmptyBlock(target)
+                    || !this.level().isEmptyBlock(target.above())) {
+                continue;
+            }
+            this.getNavigation().moveTo(
+                    target.getX() + 0.5D,
+                    target.getY() + 0.5D,
+                    target.getZ() + 0.5D,
+                    1.0D
+            );
+            return;
+        }
+    }
+
     private void wakeForNight() {
+        this.wakeFromRest();
+        if (this.tickCount >= this.nextFlowerSearch) {
+            this.nextFlowerSearch = this.tickCount + FLOWER_SEARCH_INTERVAL;
+            this.feedingFlower = this.findNearestFlower();
+            if (this.feedingFlower != null) {
+                this.moveTowardFlower();
+            }
+        }
+    }
+
+    private void wakeFromRest() {
         if (this.isNoAi()) {
             this.setNoAi(false);
         }
@@ -79,7 +249,6 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
             this.getNavigation().stop();
             this.setDeltaMovement(Vec3.ZERO);
         }
-        this.setNoGravity(true);
     }
 
     private void holdPosition() {
@@ -120,30 +289,98 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
         return null;
     }
 
-    private void spreadNearbyFlower() {
+    private Vec3 findCeilingPosition() {
         BlockPos origin = this.blockPosition();
-        for (int i = 0; i < 12; i++) {
-            BlockPos pos = origin.offset(
-                    this.random.nextInt(11) - 5,
-                    this.random.nextInt(5) - 3,
-                    this.random.nextInt(11) - 5
-            );
-            BlockState flower = this.level().getBlockState(pos);
-            if (!flower.is(BlockTags.FLOWERS) || this.random.nextFloat() >= 0.15F) {
-                continue;
-            }
-
-            BlockPos target = pos.offset(
-                    this.random.nextInt(5) - 2,
-                    0,
-                    this.random.nextInt(5) - 2
-            );
-            if (!this.level().isEmptyBlock(target) || !flower.canSurvive(this.level(), target)) {
-                continue;
-            }
-
-            this.level().setBlock(target, flower, 3);
-            return;
+        BlockPos roof = this.findNearbyCeiling();
+        if (roof == null) {
+            return null;
         }
+        return this.getCeilingRestPosition(roof);
+    }
+
+    private BlockPos findNearbyCeiling() {
+        BlockPos origin = this.blockPosition();
+        BlockPos nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+
+        for (int x = -10; x <= 10; x += 2) {
+            for (int z = -10; z <= 10; z += 2) {
+                for (int y = 2; y <= 10; y += 2) {
+                    BlockPos pos = origin.offset(x, y, z);
+                    BlockState state = this.level().getBlockState(pos);
+                    if (state.isAir()
+                            || !state.getFluidState().isEmpty()
+                            || state.is(BlockTags.LEAVES)
+                            || state.is(BlockTags.LOGS)
+                            || !this.level().isEmptyBlock(pos.below())) {
+                        continue;
+                    }
+
+                    double distance = this.distanceToSqr(pos.getX() + 0.5D, pos.getY() - 0.55D, pos.getZ() + 0.5D);
+                    if (distance < nearestDistance) {
+                        nearestDistance = distance;
+                        nearest = pos.immutable();
+                    }
+                }
+            }
+        }
+        return nearest;
+    }
+
+    private Vec3 getCeilingRestPosition(BlockPos roof) {
+        return new Vec3(roof.getX() + 0.5D, roof.getY() - 0.55D, roof.getZ() + 0.5D);
+    }
+
+    private boolean isRestingStructure(BlockPos pos) {
+        BlockState state = this.level().getBlockState(pos);
+        return state.is(BlockTags.LEAVES)
+                || (!state.isAir()
+                && state.getFluidState().isEmpty()
+                && !state.is(BlockTags.LOGS));
+    }
+
+    private BlockPos findNearestFlower() {
+        BlockPos origin = this.blockPosition();
+        BlockPos nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+
+        for (int x = -10; x <= 10; x++) {
+            for (int z = -10; z <= 10; z++) {
+                for (int y = 1; y >= -6; y--) {
+                    BlockPos pos = origin.offset(x, y, z);
+                    BlockState flower = this.level().getBlockState(pos);
+                    if (!flower.is(BlockTags.FLOWERS)) {
+                        continue;
+                    }
+
+                    int height = flower.is(Blocks.SUNFLOWER)
+                            || flower.is(Blocks.LILAC)
+                            || flower.is(Blocks.ROSE_BUSH)
+                            || flower.is(Blocks.PEONY) ? 2 : 1;
+                    if (!this.level().isEmptyBlock(pos.above(height))) {
+                        continue;
+                    }
+
+                    double distance = this.distanceToSqr(
+                            pos.getX() + 0.5D,
+                            pos.getY() + (height == 2 ? 1.6D : 0.8D),
+                            pos.getZ() + 0.5D
+                    );
+                    if (distance < nearestDistance) {
+                        nearestDistance = distance;
+                        nearest = pos.immutable();
+                    }
+                }
+            }
+        }
+        return nearest;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        this.wakeFromRest();
+        this.feedingFlower = null;
+        this.feedingTicks = 0;
+        return super.hurt(source, amount);
     }
 }

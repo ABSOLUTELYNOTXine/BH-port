@@ -19,7 +19,14 @@ public final class BHCreatureGeoModel extends GeoModel<BHCreatureEntity> {
 
     @Override
     public ResourceLocation getTextureResource(BHCreatureEntity entity) {
-        return location(BHGeneratedCatalog.model(entity.getSpeciesId()).texture());
+        BHGeneratedCatalog.ModelSpec spec = BHGeneratedCatalog.model(entity.getSpeciesId());
+        String[] variants = entity.isBaby() && spec.babyTextures().length > 0
+                ? spec.babyTextures()
+                : spec.textures();
+        if (variants == null || variants.length == 0) {
+            return location(spec.texture());
+        }
+        return location(variants[Math.floorMod(entity.getVariant(), variants.length)]);
     }
 
     @Override

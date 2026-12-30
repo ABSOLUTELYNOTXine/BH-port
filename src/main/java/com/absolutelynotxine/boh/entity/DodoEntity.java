@@ -3,6 +3,13 @@ package com.absolutelynotxine.boh.entity;
 import com.absolutelynotxine.boh.entity.control.SmoothMoveControl;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -33,6 +40,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
 
@@ -46,6 +54,11 @@ public final class DodoEntity extends TamableAnimal {
     private static final int DIG_EAT_TICK = 50;
     private static final int DIG_END_TICK = 90;
     private static final int DIG_MAX_TICKS = 200;
+    private static final EntityDataAccessor<Boolean> SLEEPING =
+            SynchedEntityData.defineId(DodoEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final int NAP_CHECK_INTERVAL = 100;
+    private int nextNapCheck;
+    private int sleepUntilTick;
     private int nextPassiveFoodTick;
     private int nextDigTick = DIG_INTERVAL;
     private int nextCropSearchTick;
@@ -59,6 +72,20 @@ public final class DodoEntity extends TamableAnimal {
     public DodoEntity(EntityType<? extends TamableAnimal> type, Level level) {
         super(type, level);
         this.moveControl = new SmoothMoveControl(this, 7.0F);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(SLEEPING, false);
+    }
+
+    public boolean isSleeping() {
+        return this.entityData.get(SLEEPING);
+    }
+
+    private void setSleeping(boolean sleeping) {
+        this.entityData.set(SLEEPING, sleeping);
     }
 
     @Override
@@ -89,6 +116,16 @@ public final class DodoEntity extends TamableAnimal {
             return;
         }
 
+        if (this.isSleeping()) {
+            if (this.shouldWakeFromNap()) {
+                this.wakeFromNap();
+            } else {
+                this.getNavigation().stop();
+                this.setDeltaMovement(Vec3.ZERO);
+                return;
+            }
+        }
+
         if (!this.isTame() && this.tickCount >= this.nextPassiveFoodTick) {
             this.nextPassiveFoodTick = this.tickCount + PASSIVE_FOOD_INTERVAL;
             this.tryPassiveTamingFromGroundFood();
@@ -110,6 +147,8 @@ public final class DodoEntity extends TamableAnimal {
                 && this.tickCount >= this.nextDigTick && this.isDiggableGround(this.blockPosition().below())) {
             this.startDigging(false);
         }
+
+        this.tryStartNightNap();
     }
 
     private void tryPassiveTamingFromGroundFood() {
@@ -315,9 +354,101 @@ public final class DodoEntity extends TamableAnimal {
         ));
     }
 
+    private void tryStartNightNap() {
+        if (this.tickCount < this.nextNapCheck) {
+            return;
+        }
+        this.nextNapCheck = this.tickCount + NAP_CHECK_INTERVAL;
+
+        if (this.isTame()
+                || this.isBaby() == false && this.getTarget() != null
+                || !this.onGround()
+                || this.isInWater()
+                || this.isPassenger()
+                || this.isOrderedToSit()
+                || this.digStartTick >= 0
+                || !this.isNight()
+                || this.hasNearbyThreat()) {
+            return;
+        }
+
+        if (this.random.nextFloat() < 0.15F) {
+            this.sleepUntilTick = this.tickCount + 1200 + this.random.nextInt(1201);
+            this.setSleeping(true);
+            this.setNoAi(true);
+            this.getNavigation().stop();
+            this.setDeltaMovement(Vec3.ZERO);
+        }
+    }
+
+    private boolean shouldWakeFromNap() {
+        return this.isTame()
+                || !this.isNight()
+                || !this.onGround()
+                || this.isInWater()
+                || this.getTarget() != null
+                || this.tickCount >= this.sleepUntilTick
+                || this.hasNearbyThreat();
+    }
+
+    private boolean isNight() {
+        long time = Math.floorMod(this.level().getDayTime(), 24000L);
+        return time >= 13000L && time < 23000L;
+    }
+
+    private boolean hasNearbyThreat() {
+        Player player = this.level().getNearestPlayer(this, 3.0D);
+        if (player != null && player.isAlive() && !player.isSpectator()) {
+            return true;
+        }
+        return !this.level().getEntitiesOfClass(
+                Monster.class,
+                this.getBoundingBox().inflate(3.0D),
+                monster -> monster.isAlive() && monster != this
+        ).isEmpty();
+    }
+
+    private void wakeFromNap() {
+        if (!this.isSleeping()) {
+            return;
+        }
+        this.setSleeping(false);
+        this.setNoAi(false);
+        this.sleepUntilTick = 0;
+        this.nextNapCheck = this.tickCount + NAP_CHECK_INTERVAL;
+        this.getNavigation().stop();
+        this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        this.wakeFromNap();
+        return super.hurt(source, amount);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Sleeping", this.isSleeping());
+        tag.putInt("SleepUntilTick", this.sleepUntilTick);
+        tag.putInt("NextNapCheck", this.nextNapCheck);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.setSleeping(tag.getBoolean("Sleeping"));
+        this.sleepUntilTick = tag.getInt("SleepUntilTick");
+        this.nextNapCheck = tag.getInt("NextNapCheck");
+        this.setNoAi(this.isSleeping());
+    }
+
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (!this.level().isClientSide) {
+            this.wakeFromNap();
+        }
 
         if (this.isTame()
                 && this.isOwnedBy(player)

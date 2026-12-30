@@ -10,8 +10,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.navigation.ClimberPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -44,11 +42,6 @@ public final class PebasiconchaEntity extends GroundCreatureEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(SHELL_STATE, 0);
-    }
-
-    @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new ClimberPathNavigation(this, level);
     }
 
     public int getShellState() {

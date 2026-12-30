@@ -45,6 +45,18 @@ def identifier_path(identifier: str) -> str:
     return identifier.split(":", 1)[-1].lower().replace(".", "_")
 
 
+def find_component(entity: dict[str, Any], component: str) -> dict[str, Any] | None:
+    root = entity.get("minecraft:entity", entity)
+    direct = root.get("components", {}).get(component)
+    if isinstance(direct, dict):
+        return direct
+    for group in root.get("component_groups", {}).values():
+        candidate = group.get(component)
+        if isinstance(candidate, dict):
+            return candidate
+    return None
+
+
 def java_string(value: str) -> str:
     return json.dumps(value, ensure_ascii=True)
 
@@ -137,6 +149,10 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[st
         health = component_value(document, "minecraft:health", "value", 20)
         speed = component_value(document, "minecraft:movement", "value", 0.22)
         damage = component_value(document, "minecraft:attack", "damage", 0)
+        tame_data = find_component(document, "minecraft:tameable")
+        breed_data = find_component(document, "minecraft:breedable")
+        tame_items = [identifier_path(value) for value in (tame_data or {}).get("tame_items", []) if isinstance(value, str)]
+        breed_items = [identifier_path(value) for value in (breed_data or {}).get("breed_items", []) if isinstance(value, str)]
         entity_specs[key] = {
             "id": key,
             "category": category,
@@ -146,6 +162,10 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[st
             "speed": float(speed) if isinstance(speed, (int, float)) else 0.22,
             "damage": float(damage) if isinstance(damage, (int, float)) else 0.0,
             "spawnable": bool(description.get("is_spawnable", False)),
+            "tameable": tame_data is not None,
+            "tame_chance": float((tame_data or {}).get("probability", 1.0)),
+            "tame_items": tame_items,
+            "breed_items": breed_items,
         }
 
     item_specs: dict[str, dict[str, Any]] = {}
@@ -296,7 +316,7 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
         "",
         "public final class BHGeneratedCatalog {",
         "    private BHGeneratedCatalog() {}",
-        "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable) {}",
+        "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, String[] breedItems) {}",
         "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon) {}",
         "    public record ModelSpec(String model, String babyModel, String texture, String animation, String idleAnimation, String walkAnimation, String[] textures, String[] babyTextures) {}",
         "",
@@ -304,8 +324,8 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
     ]
     for spec in entities:
         lines.append(
-            "        new EntitySpec(%s, %s, %.5ff, %.5ff, %.5ff, %.5ff, %.5ff, %s),"
-            % (java_string(spec["id"]), java_string(spec["category"]), spec["width"], spec["height"], spec["health"], spec["speed"], spec["damage"], str(spec["spawnable"]).lower())
+            "        new EntitySpec(%s, %s, %.5ff, %.5ff, %.5ff, %.5ff, %.5ff, %s, %s, %.5ff, %s, %s),"
+            % (java_string(spec["id"]), java_string(spec["category"]), spec["width"], spec["height"], spec["health"], spec["speed"], spec["damage"], str(spec["spawnable"]).lower(), str(spec["tameable"]).lower(), spec["tame_chance"], java_string_array(spec["tame_items"]), java_string_array(spec["breed_items"]))
         )
     lines += ["    };", "", "    public static final ItemSpec[] ITEMS = new ItemSpec[] {"]
     for spec in items:

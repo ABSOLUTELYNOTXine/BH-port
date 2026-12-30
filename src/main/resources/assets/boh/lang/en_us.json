@@ -1,5 +1,7 @@
 {
   "entity.boh.dodo": "Dodo",
+  "entity.boh.dunkleosteus": "Dunkleosteus",
   "item.boh.dodo_spawn_egg": "Dodo Spawn Egg",
+  "item.boh.dunkleosteus_spawn_egg": "Dunkleosteus Spawn Egg",
   "itemGroup.boh": "Beasts of the Horizon"
 }

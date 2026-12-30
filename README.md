@@ -24,18 +24,23 @@ Start the development client with:
 gradle runClient
 ```
 
-In a test world, use the Beasts of the Horizon creative tab to find the Dodo Spawn Egg, or run:
+The creative tab contains spawn eggs for the current test creatures. They can also be summoned with:
 
 ```text
 /summon boh:dodo
+/summon boh:dunkleosteus
 ```
 
-Dodos can also spawn naturally in plains, sunflower plains, forests, flower forests, birch forests, old-growth birch forests and meadows. They breed with melon slices.
+Dodos spawn naturally in plains, sunflower plains, forests, flower forests, birch forests, old-growth birch forests and meadows. They breed with melon slices and can be tamed with glistering melon slices.
+
+Dunkleosteus spawns in ocean biomes.
 
 ## Current implementation
 
-The dodo is the first implemented creature. It has a registered entity type, spawn egg, breeding behavior, basic animal goals, natural spawning and a movement controller with gradual heading changes.
+The dodo has a registered entity type, spawn egg, breeding behavior, taming, owner following, sit commands, natural spawning and a movement controller with gradual heading changes.
 
-The dodo currently uses Minecraft's chicken model and texture as a temporary in-game test representation. The original add-on assets are not bundled into the Forge mod.
+Dunkleosteus is the first aquatic prototype. It uses the vanilla fish movement and navigation as a starting point for testing.
+
+Both creatures currently use vanilla models and textures as temporary in-game test representations. The original add-on assets are not bundled into the Forge mod.
 
 The remaining creatures and content have not yet been ported.

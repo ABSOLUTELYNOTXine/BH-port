@@ -21,6 +21,16 @@ public final class ModItems {
             )
     );
 
+    public static final RegistryObject<Item> DUNKLEOSTEUS_SPAWN_EGG = ITEMS.register(
+            "dunkleosteus_spawn_egg",
+            () -> new ForgeSpawnEggItem(
+                    ModEntityTypes.DUNKLEOSTEUS,
+                    0x35464A,
+                    0xB8A99A,
+                    new Item.Properties()
+            )
+    );
+
     private ModItems() {
     }
 }

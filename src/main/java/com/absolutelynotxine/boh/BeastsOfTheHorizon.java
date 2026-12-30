@@ -11,8 +11,8 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 public final class BeastsOfTheHorizon {
     public static final String MOD_ID = "boh";
 
-    public BeastsOfTheHorizon() {
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public BeastsOfTheHorizon(FMLJavaModLoadingContext context) {
+        IEventBus modEventBus = context.getModEventBus();
 
         ModEntityTypes.ENTITY_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);

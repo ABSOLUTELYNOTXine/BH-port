@@ -3,8 +3,7 @@ package com.absolutelynotxine.boh.registry;
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterials;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.FoodProperties;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.sounds.SoundEvents;
@@ -57,8 +56,8 @@ public final class ModItems {
         items.put("cooked_palaeo", ITEMS.register("cooked_palaeo", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
         items.put("cooked_small_beast_meat", ITEMS.register("cooked_small_beast_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
         items.put("cooked_small_fish_meat", ITEMS.register("cooked_small_fish_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
-        items.put("copper_ara_helmet", ITEMS.register("copper_ara_helmet", () -> new ArmorItem(ArmorMaterials.IRON, EquipmentSlot.HEAD, new Item.Properties())));
-        items.put("diamond_ara_helmet", ITEMS.register("diamond_ara_helmet", () -> new ArmorItem(ArmorMaterials.DIAMOND, EquipmentSlot.HEAD, new Item.Properties())));
+        items.put("copper_ara_helmet", ITEMS.register("copper_ara_helmet", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties())));
+        items.put("diamond_ara_helmet", ITEMS.register("diamond_ara_helmet", () -> new ArmorItem(ArmorMaterials.DIAMOND, ArmorItem.Type.HELMET, new Item.Properties())));
         items.put("diplocaulus_bucket", ITEMS.register("diplocaulus_bucket", () -> new MobBucketItem(
                 ModEntityTypes.DIPLOCAULUS, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
                 new Item.Properties().stacksTo(1)
@@ -71,17 +70,17 @@ public final class ModItems {
         )));
         items.put("gallimimus_egg", ITEMS.register("gallimimus_egg", () -> new Item(new Item.Properties())));
         items.put("gallimimus_feather", ITEMS.register("gallimimus_feather", () -> new Item(new Item.Properties())));
-        items.put("gold_ara_helmet", ITEMS.register("gold_ara_helmet", () -> new ArmorItem(ArmorMaterials.GOLD, EquipmentSlot.HEAD, new Item.Properties())));
+        items.put("gold_ara_helmet", ITEMS.register("gold_ara_helmet", () -> new ArmorItem(ArmorMaterials.GOLD, ArmorItem.Type.HELMET, new Item.Properties())));
         items.put("golden_pufferfish", ITEMS.register("golden_pufferfish", () -> new Item(new Item.Properties())));
         items.put("golden_puya_item", ITEMS.register("golden_puya_item", () -> new Item(new Item.Properties())));
         items.put("gran_alca_egg", ITEMS.register("gran_alca_egg", () -> new Item(new Item.Properties())));
         items.put("huehue_egg", ITEMS.register("huehue_egg", () -> new Item(new Item.Properties())));
-        items.put("huehue_helmet", ITEMS.register("huehue_helmet", () -> new ArmorItem(ArmorMaterials.IRON, EquipmentSlot.HEAD, new Item.Properties())));
+        items.put("huehue_helmet", ITEMS.register("huehue_helmet", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties())));
         items.put("huehue_hoof", ITEMS.register("huehue_hoof", () -> new Item(new Item.Properties())));
         items.put("huehue_scale", ITEMS.register("huehue_scale", () -> new Item(new Item.Properties())));
         items.put("ichtyornis_egg", ITEMS.register("ichtyornis_egg", () -> new Item(new Item.Properties())));
         items.put("ichtyornis_feather", ITEMS.register("ichtyornis_feather", () -> new Item(new Item.Properties())));
-        items.put("iron_ara_helmet", ITEMS.register("iron_ara_helmet", () -> new ArmorItem(ArmorMaterials.IRON, EquipmentSlot.HEAD, new Item.Properties())));
+        items.put("iron_ara_helmet", ITEMS.register("iron_ara_helmet", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties())));
         items.put("lambeo_crest", ITEMS.register("lambeo_crest", () -> new Item(new Item.Properties())));
         items.put("lambeo_egg", ITEMS.register("lambeo_egg", () -> new Item(new Item.Properties())));
         items.put("lambeo_scale", ITEMS.register("lambeo_scale", () -> new Item(new Item.Properties())));
@@ -91,7 +90,7 @@ public final class ModItems {
         items.put("majungasaurus_tail", ITEMS.register("majungasaurus_tail", () -> new Item(new Item.Properties())));
         items.put("micro_egg", ITEMS.register("micro_egg", () -> new Item(new Item.Properties())));
         items.put("micro_feather", ITEMS.register("micro_feather", () -> new Item(new Item.Properties())));
-        items.put("netherite_ara_helmet", ITEMS.register("netherite_ara_helmet", () -> new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.HEAD, new Item.Properties())));
+        items.put("netherite_ara_helmet", ITEMS.register("netherite_ara_helmet", () -> new ArmorItem(ArmorMaterials.NETHERITE, ArmorItem.Type.HELMET, new Item.Properties())));
         items.put("palaeoniscum_bucket", ITEMS.register("palaeoniscum_bucket", () -> new MobBucketItem(
                 ModEntityTypes.PALA_EONISCUM, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
                 new Item.Properties().stacksTo(1)

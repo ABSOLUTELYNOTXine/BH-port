@@ -57,7 +57,7 @@ public final class ThylacineEntity extends GroundCreatureEntity {
                     "tropical_fish", "pufferfish", "silverfish", "endermite", "axolotl",
                     "allay", "armadillo" -> true;
             case "archelon", "baluar", "crab", "diplocaulus", "gallimimus", "gran_alca",
-                    "huehuecanauhtlus", "ichtyornis", "lambeosaurus", "maip", "hutaraptor",
+                    "huehuecanauhtlus", "lambeosaurus", "maip", "hutaraptor",
                     "postosuchus", "sabertooth_salmon", "stenonichus",
                     "sheep", "pig", "cow", "mooshroom", "goat", "panda",
                     "llama", "trader_llama", "turtle", "donkey", "mule", "horse" -> baby;

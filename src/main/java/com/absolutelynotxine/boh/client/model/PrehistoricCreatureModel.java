@@ -106,13 +106,13 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
 
         root.addOrReplaceChild("left_wing",
                 CubeListBuilder.create().texOffs(88, 0)
-                        .addBox(-form.wingSpan, -1.0F, -form.wingLength / 2.0F,
-                                form.wingSpan, 2.0F, form.wingLength),
+                        .addBox(-form.wingSpan, -1.0F, -form.bodyLength / 2.0F,
+                                form.wingSpan, 2.0F, form.bodyLength),
                 PartPose.offset(-form.bodyWidth / 2.0F + 1.0F, -12.0F, -1.0F));
         root.addOrReplaceChild("right_wing",
                 CubeListBuilder.create().texOffs(88, 0)
-                        .addBox(0.0F, -1.0F, -form.wingLength / 2.0F,
-                                form.wingSpan, 2.0F, form.wingLength),
+                        .addBox(0.0F, -1.0F, -form.bodyLength / 2.0F,
+                                form.wingSpan, 2.0F, form.bodyLength),
                 PartPose.offset(form.bodyWidth / 2.0F - 1.0F, -12.0F, -1.0F));
 
         if (form.shellWidth > 0.0F) {

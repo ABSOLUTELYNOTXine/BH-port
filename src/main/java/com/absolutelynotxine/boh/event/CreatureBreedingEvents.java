@@ -99,7 +99,7 @@ public final class CreatureBreedingEvents {
         }
 
         if (firstType.equals("baluar") && secondType.equals("baluar")) {
-            BlockPos spot = findEggSpot(level, first, second, java.util.Set.of("dirt", "grass_block", "sand"));
+            BlockPos spot = findEggSpot(level, first, second, java.util.Set.of("dirt", "grass_block", "sand"), 10);
             if (spot != null) {
                 event.setCanceled(true);
                 level.setBlock(spot, ModBlocks.BLOCKS_BY_ID.get("baluar_egg").get().defaultBlockState(), 3);
@@ -142,20 +142,30 @@ public final class CreatureBreedingEvents {
     }
 
     private static BlockPos findEggSpot(ServerLevel level, Mob first, Mob second, java.util.Set<String> allowedBlocks) {
+        return findEggSpot(level, first, second, allowedBlocks, 2);
+    }
+
+    private static BlockPos findEggSpot(
+            ServerLevel level,
+            Mob first,
+            Mob second,
+            java.util.Set<String> allowedBlocks,
+            int maxRadius
+    ) {
         BlockPos center = BlockPos.containing(
                 (first.getX() + second.getX()) * 0.5D,
                 (first.getY() + second.getY()) * 0.5D,
                 (first.getZ() + second.getZ()) * 0.5D
         );
 
-        for (int radius = 0; radius <= 2; radius++) {
+        for (int radius = 0; radius <= maxRadius; radius++) {
             for (int x = -radius; x <= radius; x++) {
                 for (int z = -radius; z <= radius; z++) {
                     if (Math.abs(x) != radius && Math.abs(z) != radius && radius != 0) {
                         continue;
                     }
 
-                    for (int y : new int[]{0, 1, -1, 2, -2}) {
+                    for (int y : new int[]{0, 1, -1, 2, -2, 3, -3}) {
                         BlockPos pos = center.offset(x, y, z);
                         BlockState above = level.getBlockState(pos);
                         BlockState below = level.getBlockState(pos.below());

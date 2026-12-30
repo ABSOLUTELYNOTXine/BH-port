@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:birch_forest"
+  ],
+  "spawners": {
+    "type": "boh:gallimimus",
+    "weight": 12,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

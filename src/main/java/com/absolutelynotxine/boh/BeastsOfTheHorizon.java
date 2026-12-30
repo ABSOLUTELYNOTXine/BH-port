@@ -1,5 +1,6 @@
 package com.absolutelynotxine.boh;
 
+import com.absolutelynotxine.boh.registry.ModBlocks;
 import com.absolutelynotxine.boh.registry.ModCreativeTabs;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import com.absolutelynotxine.boh.registry.ModItems;
@@ -14,6 +15,7 @@ public final class BeastsOfTheHorizon {
     public BeastsOfTheHorizon(FMLJavaModLoadingContext context) {
         IEventBus modEventBus = context.getModEventBus();
 
+        ModBlocks.BLOCKS.register(modEventBus);
         ModEntityTypes.ENTITY_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);

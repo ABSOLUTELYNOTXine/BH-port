@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:taiga"
+  ],
+  "spawners": {
+    "type": "boh:stenonichus",
+    "weight": 6,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

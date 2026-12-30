@@ -1,36 +1,300 @@
 package com.absolutelynotxine.boh.registry;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterials;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, BeastsOfTheHorizon.MOD_ID);
 
-    public static final RegistryObject<Item> DODO_SPAWN_EGG = ITEMS.register(
-            "dodo_spawn_egg",
-            () -> new ForgeSpawnEggItem(
-                    ModEntityTypes.DODO,
-                    0x8A6B48,
-                    0xD8C7A2,
-                    new Item.Properties()
-            )
-    );
-
-    public static final RegistryObject<Item> DUNKLEOSTEUS_SPAWN_EGG = ITEMS.register(
-            "dunkleosteus_spawn_egg",
-            () -> new ForgeSpawnEggItem(
-                    ModEntityTypes.DUNKLEOSTEUS,
-                    0x35464A,
-                    0xB8A99A,
-                    new Item.Properties()
-            )
-    );
+    public static final Map<String, RegistryObject<Item>> CONTENT_ITEMS = registerContentItems();
+    public static final Map<String, RegistryObject<Item>> BLOCK_ITEMS = registerBlockItems();
+    public static final Map<String, RegistryObject<Item>> SPAWN_EGGS = registerSpawnEggs();
 
     private ModItems() {
+    }
+
+    private static Map<String, RegistryObject<Item>> registerContentItems() {
+        Map<String, RegistryObject<Item>> items = new LinkedHashMap<>();
+        items.put("apple_on_a_stick", ITEMS.register("apple_on_a_stick", () -> new Item(new Item.Properties())));
+        items.put("ara_egg", ITEMS.register("ara_egg", () -> new Item(new Item.Properties())));
+        items.put("ara_feather", ITEMS.register("ara_feather", () -> new Item(new Item.Properties())));
+        items.put("archelon_egg_item", ITEMS.register("archelon_egg_item", () -> new Item(new Item.Properties())));
+        items.put("archelon_scale_blue", ITEMS.register("archelon_scale_blue", () -> new Item(new Item.Properties())));
+        items.put("archelon_scale_red", ITEMS.register("archelon_scale_red", () -> new Item(new Item.Properties())));
+        items.put("baluar_egg_item", ITEMS.register("baluar_egg_item", () -> new Item(new Item.Properties())));
+        items.put("baluar_feather", ITEMS.register("baluar_feather", () -> new Item(new Item.Properties())));
+        items.put("cattail_item", ITEMS.register("cattail_item", () -> new Item(new Item.Properties())));
+        items.put("clawed_glove", ITEMS.register("clawed_glove", () -> new Item(new Item.Properties())));
+        items.put("cooked_baluar_thigh", ITEMS.register("cooked_baluar_thigh", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("cooked_big_beast_meat", ITEMS.register("cooked_big_beast_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("cooked_big_fish_meat", ITEMS.register("cooked_big_fish_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("cooked_dunkleosteus_gills", ITEMS.register("cooked_dunkleosteus_gills", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("cooked_fish_skewers_with_cod", ITEMS.register("cooked_fish_skewers_with_cod", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("cooked_fish_skewers_with_tropical_fish", ITEMS.register("cooked_fish_skewers_with_tropical_fish", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("cooked_lambeo_meat", ITEMS.register("cooked_lambeo_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("cooked_majungasaurus_tail", ITEMS.register("cooked_majungasaurus_tail", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("cooked_medium_beast_meat", ITEMS.register("cooked_medium_beast_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("cooked_medium_fish_meat", ITEMS.register("cooked_medium_fish_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("cooked_palaeo", ITEMS.register("cooked_palaeo", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("cooked_small_beast_meat", ITEMS.register("cooked_small_beast_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("cooked_small_fish_meat", ITEMS.register("cooked_small_fish_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
+        items.put("copper_ara_helmet", ITEMS.register("copper_ara_helmet", () -> new ArmorItem(ArmorMaterials.IRON, EquipmentSlot.HEAD, new Item.Properties())));
+        items.put("diamond_ara_helmet", ITEMS.register("diamond_ara_helmet", () -> new ArmorItem(ArmorMaterials.DIAMOND, EquipmentSlot.HEAD, new Item.Properties())));
+        items.put("diplocaulus_bucket", ITEMS.register("diplocaulus_bucket", () -> new Item(new Item.Properties())));
+        items.put("dodo_egg", ITEMS.register("dodo_egg", () -> new Item(new Item.Properties())));
+        items.put("dodo_feather", ITEMS.register("dodo_feather", () -> new Item(new Item.Properties())));
+        items.put("dunkleosteus_bucket", ITEMS.register("dunkleosteus_bucket", () -> new Item(new Item.Properties())));
+        items.put("gallimimus_egg", ITEMS.register("gallimimus_egg", () -> new Item(new Item.Properties())));
+        items.put("gallimimus_feather", ITEMS.register("gallimimus_feather", () -> new Item(new Item.Properties())));
+        items.put("gold_ara_helmet", ITEMS.register("gold_ara_helmet", () -> new ArmorItem(ArmorMaterials.GOLD, EquipmentSlot.HEAD, new Item.Properties())));
+        items.put("golden_pufferfish", ITEMS.register("golden_pufferfish", () -> new Item(new Item.Properties())));
+        items.put("golden_puya_item", ITEMS.register("golden_puya_item", () -> new Item(new Item.Properties())));
+        items.put("gran_alca_egg", ITEMS.register("gran_alca_egg", () -> new Item(new Item.Properties())));
+        items.put("huehue_egg", ITEMS.register("huehue_egg", () -> new Item(new Item.Properties())));
+        items.put("huehue_helmet", ITEMS.register("huehue_helmet", () -> new ArmorItem(ArmorMaterials.IRON, EquipmentSlot.HEAD, new Item.Properties())));
+        items.put("huehue_hoof", ITEMS.register("huehue_hoof", () -> new Item(new Item.Properties())));
+        items.put("huehue_scale", ITEMS.register("huehue_scale", () -> new Item(new Item.Properties())));
+        items.put("ichtyornis_egg", ITEMS.register("ichtyornis_egg", () -> new Item(new Item.Properties())));
+        items.put("ichtyornis_feather", ITEMS.register("ichtyornis_feather", () -> new Item(new Item.Properties())));
+        items.put("iron_ara_helmet", ITEMS.register("iron_ara_helmet", () -> new ArmorItem(ArmorMaterials.IRON, EquipmentSlot.HEAD, new Item.Properties())));
+        items.put("lambeo_axe", ITEMS.register("lambeo_axe", () -> new Item(new Item.Properties())));
+        items.put("lambeo_crest", ITEMS.register("lambeo_crest", () -> new Item(new Item.Properties())));
+        items.put("lambeo_egg", ITEMS.register("lambeo_egg", () -> new Item(new Item.Properties())));
+        items.put("lambeo_scale", ITEMS.register("lambeo_scale", () -> new Item(new Item.Properties())));
+        items.put("leefructus_amber", ITEMS.register("leefructus_amber", () -> new Item(new Item.Properties())));
+        items.put("leefructus_amethyst", ITEMS.register("leefructus_amethyst", () -> new Item(new Item.Properties())));
+        items.put("leefructus_lapis", ITEMS.register("leefructus_lapis", () -> new Item(new Item.Properties())));
+        items.put("leefructus_opal", ITEMS.register("leefructus_opal", () -> new Item(new Item.Properties())));
+        items.put("leefructus_ruby", ITEMS.register("leefructus_ruby", () -> new Item(new Item.Properties())));
+        items.put("libro_guia_item", ITEMS.register("libro_guia_item", () -> new Item(new Item.Properties())));
+        items.put("maip_claw", ITEMS.register("maip_claw", () -> new Item(new Item.Properties())));
+        items.put("maip_egg", ITEMS.register("maip_egg", () -> new Item(new Item.Properties())));
+        items.put("maip_feather", ITEMS.register("maip_feather", () -> new Item(new Item.Properties())));
+        items.put("majungasaurus_tail", ITEMS.register("majungasaurus_tail", () -> new Item(new Item.Properties())));
+        items.put("micro_egg", ITEMS.register("micro_egg", () -> new Item(new Item.Properties())));
+        items.put("micro_feather", ITEMS.register("micro_feather", () -> new Item(new Item.Properties())));
+        items.put("netherite_ara_helmet", ITEMS.register("netherite_ara_helmet", () -> new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.HEAD, new Item.Properties())));
+        items.put("palaeoniscum_bucket", ITEMS.register("palaeoniscum_bucket", () -> new Item(new Item.Properties())));
+        items.put("postosuchus_egg", ITEMS.register("postosuchus_egg", () -> new Item(new Item.Properties())));
+        items.put("pufferfish_on_a_stick", ITEMS.register("pufferfish_on_a_stick", () -> new Item(new Item.Properties())));
+        items.put("puya_giant_item", ITEMS.register("puya_giant_item", () -> new Item(new Item.Properties())));
+        items.put("puya_item", ITEMS.register("puya_item", () -> new Item(new Item.Properties())));
+        items.put("raptor_claw", ITEMS.register("raptor_claw", () -> new Item(new Item.Properties())));
+        items.put("raptor_dagger", ITEMS.register("raptor_dagger", () -> new Item(new Item.Properties())));
+        items.put("raptor_egg", ITEMS.register("raptor_egg", () -> new Item(new Item.Properties())));
+        items.put("raptor_feather", ITEMS.register("raptor_feather", () -> new Item(new Item.Properties())));
+        items.put("raw_baluar_thigh", ITEMS.register("raw_baluar_thigh", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
+        items.put("raw_big_beast_meat", ITEMS.register("raw_big_beast_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
+        items.put("raw_big_fish_meat", ITEMS.register("raw_big_fish_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
+        items.put("raw_dunkleosteus_gills", ITEMS.register("raw_dunkleosteus_gills", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
+        items.put("raw_fish_skewers_with_cod", ITEMS.register("raw_fish_skewers_with_cod", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
+        items.put("raw_fish_skewers_with_tropical_fish", ITEMS.register("raw_fish_skewers_with_tropical_fish", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
+        items.put("raw_lambeo_meat", ITEMS.register("raw_lambeo_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
+        items.put("raw_medium_beast_meat", ITEMS.register("raw_medium_beast_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
+        items.put("raw_medium_fish_meat", ITEMS.register("raw_medium_fish_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
+        items.put("raw_palaeo", ITEMS.register("raw_palaeo", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
+        items.put("raw_small_beast_meat", ITEMS.register("raw_small_beast_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
+        items.put("raw_small_fish_meat", ITEMS.register("raw_small_fish_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
+        items.put("saber_bucket", ITEMS.register("saber_bucket", () -> new Item(new Item.Properties())));
+        items.put("saber_harpoon", ITEMS.register("saber_harpoon", () -> new Item(new Item.Properties())));
+        items.put("saber_head", ITEMS.register("saber_head", () -> new Item(new Item.Properties())));
+        items.put("sacabambaspis_bucket", ITEMS.register("sacabambaspis_bucket", () -> new Item(new Item.Properties())));
+        items.put("slovenicus_frask", ITEMS.register("slovenicus_frask", () -> new Item(new Item.Properties())));
+        items.put("slovenicus_tail", ITEMS.register("slovenicus_tail", () -> new Item(new Item.Properties())));
+        items.put("steno_claw", ITEMS.register("steno_claw", () -> new Item(new Item.Properties())));
+        items.put("steno_egg", ITEMS.register("steno_egg", () -> new Item(new Item.Properties())));
+        items.put("steno_feather", ITEMS.register("steno_feather", () -> new Item(new Item.Properties())));
+        items.put("thoracopterus_bucket", ITEMS.register("thoracopterus_bucket", () -> new Item(new Item.Properties())));
+        items.put("thyla_fur", ITEMS.register("thyla_fur", () -> new Item(new Item.Properties())));
+        items.put("thyla_treat", ITEMS.register("thyla_treat", () -> new Item(new Item.Properties())));
+        return Map.copyOf(items);
+    }
+
+    private static Map<String, RegistryObject<Item>> registerBlockItems() {
+        Map<String, RegistryObject<Item>> items = new LinkedHashMap<>();
+        ModBlocks.BLOCKS_BY_ID.forEach((id, block) ->
+                items.put(id, ITEMS.register(id, () -> new net.minecraft.world.item.BlockItem(block.get(), new Item.Properties())))
+        );
+        return Map.copyOf(items);
+    }
+
+    private static Map<String, RegistryObject<Item>> registerSpawnEggs() {
+        Map<String, RegistryObject<Item>> eggs = new LinkedHashMap<>();
+        eggs.put("dodo", ITEMS.register("dodo_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.DODO,
+                7701323,
+                14206882,
+                new Item.Properties()
+        )));
+        eggs.put("dunkleosteus", ITEMS.register("dunkleosteus_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.DUNKLEOSTEUS,
+                3491402,
+                12102042,
+                new Item.Properties()
+        )));
+        eggs.put("baluar", ITEMS.register("baluar_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.BALUAR,
+                7176276,
+                10991755,
+                new Item.Properties()
+        )));
+        eggs.put("crab", ITEMS.register("crab_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.CRAB,
+                12086600,
+                15126432,
+                new Item.Properties()
+        )));
+        eggs.put("gallimimus", ITEMS.register("gallimimus_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.GALLIMIMUS,
+                13944230,
+                9281448,
+                new Item.Properties()
+        )));
+        eggs.put("gran_alca", ITEMS.register("gran_alca_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.GRAN_ALCA,
+                8035230,
+                13744253,
+                new Item.Properties()
+        )));
+        eggs.put("lambeosaurus", ITEMS.register("lambeosaurus_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.LAMBEOSAURUS,
+                12363866,
+                5524027,
+                new Item.Properties()
+        )));
+        eggs.put("maip", ITEMS.register("maip_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.MAIP,
+                6974092,
+                12890784,
+                new Item.Properties()
+        )));
+        eggs.put("majungasaurus", ITEMS.register("majungasaurus_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.MAJUNGASAURUS,
+                7954763,
+                10794408,
+                new Item.Properties()
+        )));
+        eggs.put("microraptor", ITEMS.register("microraptor_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.MICRORAPTOR,
+                5601864,
+                7826268,
+                new Item.Properties()
+        )));
+        eggs.put("pebasiconcha", ITEMS.register("pebasiconcha_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.PEBASICONCHA,
+                10185552,
+                12959920,
+                new Item.Properties()
+        )));
+        eggs.put("postosuchus", ITEMS.register("postosuchus_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.POSTOSUCHUS,
+                10521957,
+                8031131,
+                new Item.Properties()
+        )));
+        eggs.put("hutaraptor", ITEMS.register("hutaraptor_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.HUTARAPTOR,
+                7701323,
+                14206882,
+                new Item.Properties()
+        )));
+        eggs.put("stenonichus", ITEMS.register("stenonichus_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.STENONICHUS,
+                3491402,
+                12102042,
+                new Item.Properties()
+        )));
+        eggs.put("thylacine", ITEMS.register("thylacine_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.THYLACINE,
+                7176276,
+                10991755,
+                new Item.Properties()
+        )));
+        eggs.put("anurognathus", ITEMS.register("anurognathus_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.ANUROGNATHUS,
+                12086600,
+                15126432,
+                new Item.Properties()
+        )));
+        eggs.put("ara", ITEMS.register("ara_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.ARA,
+                13944230,
+                9281448,
+                new Item.Properties()
+        )));
+        eggs.put("huehuecanauhtlus", ITEMS.register("huehuecanauhtlus_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.HUEHUECANUH_TLUS,
+                8035230,
+                13744253,
+                new Item.Properties()
+        )));
+        eggs.put("ichtyornis", ITEMS.register("ichtyornis_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.ICHTYORNIS,
+                12363866,
+                5524027,
+                new Item.Properties()
+        )));
+        eggs.put("archelon", ITEMS.register("archelon_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.ARCHELON,
+                6974092,
+                12890784,
+                new Item.Properties()
+        )));
+        eggs.put("diplocaulus", ITEMS.register("diplocaulus_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.DIPLOCAULUS,
+                7954763,
+                10794408,
+                new Item.Properties()
+        )));
+        eggs.put("palaeoniscum", ITEMS.register("palaeoniscum_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.PALA_EONISCUM,
+                5601864,
+                7826268,
+                new Item.Properties()
+        )));
+        eggs.put("pleciosaurus", ITEMS.register("pleciosaurus_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.PLECIOSAURUS,
+                10185552,
+                12959920,
+                new Item.Properties()
+        )));
+        eggs.put("sabertooth_salmon", ITEMS.register("sabertooth_salmon_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.SABERTOOTH_SALMON,
+                10521957,
+                8031131,
+                new Item.Properties()
+        )));
+        eggs.put("sacabambaspis", ITEMS.register("sacabambaspis_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.SACABAMBASPIS,
+                7701323,
+                14206882,
+                new Item.Properties()
+        )));
+        eggs.put("slovenicus", ITEMS.register("slovenicus_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.SLOVENICUS,
+                3491402,
+                12102042,
+                new Item.Properties()
+        )));
+        eggs.put("thoracopterus", ITEMS.register("thoracopterus_spawn_egg", () -> new ForgeSpawnEggItem(
+                ModEntityTypes.THORACOPTERUS,
+                7176276,
+                10991755,
+                new Item.Properties()
+        )));
+        return Map.copyOf(eggs);
     }
 }

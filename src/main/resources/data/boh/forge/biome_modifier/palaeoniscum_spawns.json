@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:river",
+    "minecraft:lush_caves",
+    "minecraft:swamp"
+  ],
+  "spawners": {
+    "type": "boh:palaeoniscum",
+    "weight": 6,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

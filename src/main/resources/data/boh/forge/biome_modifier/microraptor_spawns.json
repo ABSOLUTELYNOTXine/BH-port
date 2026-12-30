@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:bamboo_jungle",
+    "minecraft:forest"
+  ],
+  "spawners": {
+    "type": "boh:microraptor",
+    "weight": 6,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:dark_forest",
+    "minecraft:taiga",
+    "minecraft:savanna"
+  ],
+  "spawners": {
+    "type": "boh:ara",
+    "weight": 6,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

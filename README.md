@@ -1,46 +1,29 @@
 # Beasts of the Horizon
 
-A Forge mod for Minecraft 1.20.1.
-
-The project targets Forge 47.4.28 and Java 17.
+Forge port target: Minecraft 1.20.1, Forge 47.4.28, Java 17.
 
 ## Build
 
-Use Gradle 8.8 and a Java 17 JDK.
-
-Run:
+Use Gradle 8.8 with Java 17:
 
 ```text
 gradle --no-daemon build
 ```
 
-The mod jar is written to `build/libs`.
-
-## Run
-
-Start the development client with:
+Run the development client:
 
 ```text
 gradle runClient
 ```
 
-The creative tab contains spawn eggs for the current test creatures. They can also be summoned with:
+## Content registry
 
-```text
-/summon boh:dodo
-/summon boh:dunkleosteus
-```
+The Forge branch registers all 27 creature identifiers from the source pack, a spawn egg for each creature, the source pack's item catalogue, and all 18 source block identifiers.
 
-Dodos spawn naturally in plains, sunflower plains, forests, flower forests, birch forests, old-growth birch forests and meadows. They breed with melon slices and can be tamed with glistering melon slices.
+The current entity implementation is grouped into ground, flying and aquatic base classes. The Dodo keeps its own taming and owner interaction implementation. Dunkleosteus uses aquatic movement. The remaining species have initial navigation, spawning and baseline AI so that entity registration and in-game testing can proceed before species-specific behavior is refined.
 
-Dunkleosteus spawns in ocean biomes.
+The current item and block icons use vanilla textures as temporary placeholders. Original resource-pack assets are not bundled in this branch because the source pack's distribution rights have not been established.
 
-## Current implementation
+## Current scope
 
-The dodo has a registered entity type, spawn egg, breeding behavior, taming, owner following, sit commands, natural spawning and a movement controller with gradual heading changes.
-
-Dunkleosteus is the first aquatic prototype. It uses the vanilla fish movement and navigation as a starting point for testing.
-
-Both creatures currently use vanilla models and textures as temporary in-game test representations. The original add-on assets are not bundled into the Forge mod.
-
-The remaining creatures and content have not yet been ported.
+The registration catalogue and test implementations are in place. Exact species-specific animations, combat, breeding variants, riding inventories, equipment behavior, block growth, structures, loot and recipe parity still require individual implementation and in-game verification.

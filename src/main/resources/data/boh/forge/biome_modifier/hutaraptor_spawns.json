@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:taiga",
+    "minecraft:snowy_taiga",
+    "minecraft:forest"
+  ],
+  "spawners": {
+    "type": "boh:hutaraptor",
+    "weight": 6,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

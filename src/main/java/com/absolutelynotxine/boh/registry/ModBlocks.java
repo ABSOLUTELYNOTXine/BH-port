@@ -1,0 +1,63 @@
+package com.absolutelynotxine.boh.registry;
+
+import com.absolutelynotxine.boh.BeastsOfTheHorizon;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public final class ModBlocks {
+    public static final DeferredRegister<Block> BLOCKS =
+            DeferredRegister.create(ForgeRegistries.BLOCKS, BeastsOfTheHorizon.MOD_ID);
+
+    public static final Map<String, RegistryObject<Block>> BLOCKS_BY_ID = registerBlocks();
+
+    private ModBlocks() {
+    }
+
+    private static Map<String, RegistryObject<Block>> registerBlocks() {
+        Map<String, RegistryObject<Block>> blocks = new LinkedHashMap<>();
+        blocks.put("archelon_egg", BLOCKS.register("archelon_egg", () -> createBlock("archelon_egg")));
+        blocks.put("baluar_egg", BLOCKS.register("baluar_egg", () -> createBlock("baluar_egg")));
+        blocks.put("cattail_bottom", BLOCKS.register("cattail_bottom", () -> createBlock("cattail_bottom")));
+        blocks.put("cattail_top", BLOCKS.register("cattail_top", () -> createBlock("cattail_top")));
+        blocks.put("golden_puya_alpestris", BLOCKS.register("golden_puya_alpestris", () -> createBlock("golden_puya_alpestris")));
+        blocks.put("golden_puya_base", BLOCKS.register("golden_puya_base", () -> createBlock("golden_puya_base")));
+        blocks.put("golden_puya_trunk", BLOCKS.register("golden_puya_trunk", () -> createBlock("golden_puya_trunk")));
+        blocks.put("leefructus_amber", BLOCKS.register("leefructus_amber", () -> createBlock("leefructus_amber")));
+        blocks.put("leefructus_amethyst", BLOCKS.register("leefructus_amethyst", () -> createBlock("leefructus_amethyst")));
+        blocks.put("leefructus_lapis", BLOCKS.register("leefructus_lapis", () -> createBlock("leefructus_lapis")));
+        blocks.put("leefructus_opal", BLOCKS.register("leefructus_opal", () -> createBlock("leefructus_opal")));
+        blocks.put("leefructus_ruby", BLOCKS.register("leefructus_ruby", () -> createBlock("leefructus_ruby")));
+        blocks.put("pebasiconcha_eggs", BLOCKS.register("pebasiconcha_eggs", () -> createBlock("pebasiconcha_eggs")));
+        blocks.put("puya_alpestris", BLOCKS.register("puya_alpestris", () -> createBlock("puya_alpestris")));
+        blocks.put("puya_alpestris_giant", BLOCKS.register("puya_alpestris_giant", () -> createBlock("puya_alpestris_giant")));
+        blocks.put("puya_base", BLOCKS.register("puya_base", () -> createBlock("puya_base")));
+        blocks.put("puya_trunk", BLOCKS.register("puya_trunk", () -> createBlock("puya_trunk")));
+        blocks.put("slime_trail", BLOCKS.register("slime_trail", () -> createBlock("slime_trail")));
+        return Map.copyOf(blocks);
+    }
+
+    private static Block createBlock(String id) {
+        if (id.endsWith("_bottom") || id.endsWith("_top") || id.startsWith("puya_")
+                || id.startsWith("golden_puya_") || id.startsWith("leefructus_")) {
+            return new BushBlock(BlockBehaviour.Properties.copy(Blocks.FERN).strength(0.3F));
+        }
+
+        if (id.contains("egg")) {
+            return new Block(BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F));
+        }
+
+        if (id.equals("slime_trail")) {
+            return new Block(BlockBehaviour.Properties.copy(Blocks.SLIME_BLOCK).strength(0.2F));
+        }
+
+        return new Block(BlockBehaviour.Properties.copy(Blocks.MOSS_BLOCK).strength(0.5F));
+    }
+}

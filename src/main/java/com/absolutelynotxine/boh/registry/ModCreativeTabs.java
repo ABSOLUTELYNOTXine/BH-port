@@ -16,10 +16,11 @@ public final class ModCreativeTabs {
             "main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.boh"))
-                    .icon(() -> new ItemStack(ModItems.DODO_SPAWN_EGG.get()))
+                    .icon(() -> new ItemStack(ModItems.SPAWN_EGGS.get("dodo").get()))
                     .displayItems((parameters, output) -> {
-                        output.accept(ModItems.DODO_SPAWN_EGG.get());
-                        output.accept(ModItems.DUNKLEOSTEUS_SPAWN_EGG.get());
+                        ModItems.CONTENT_ITEMS.values().forEach(item -> output.accept(item.get()));
+                        ModItems.BLOCK_ITEMS.values().forEach(item -> output.accept(item.get()));
+                        ModItems.SPAWN_EGGS.values().forEach(item -> output.accept(item.get()));
                     })
                     .build()
     );

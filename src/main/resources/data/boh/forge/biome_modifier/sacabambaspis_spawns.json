@@ -1,0 +1,13 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:river",
+    "minecraft:lukewarm_ocean"
+  ],
+  "spawners": {
+    "type": "boh:sacabambaspis",
+    "weight": 6,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

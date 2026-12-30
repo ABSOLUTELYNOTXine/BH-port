@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:snowy_beach",
+    "minecraft:cold_ocean",
+    "minecraft:frozen_ocean"
+  ],
+  "spawners": {
+    "type": "boh:gran_alca",
+    "weight": 6,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

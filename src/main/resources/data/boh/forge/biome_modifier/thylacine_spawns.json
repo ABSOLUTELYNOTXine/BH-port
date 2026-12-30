@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:taiga",
+    "minecraft:forest",
+    "minecraft:snowy_taiga"
+  ],
+  "spawners": {
+    "type": "boh:thylacine",
+    "weight": 6,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

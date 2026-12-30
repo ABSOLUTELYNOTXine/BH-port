@@ -2,6 +2,14 @@ package com.absolutelynotxine.boh.registry;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.TridentItem;
+import com.absolutelynotxine.boh.item.BestiaryItem;
+import com.absolutelynotxine.boh.item.GoldenPufferfishItem;
+import net.minecraft.world.item.Tiers;
+import com.absolutelynotxine.boh.item.GoldenPufferfishItem;
+import com.absolutelynotxine.boh.item.BestiaryItem;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
@@ -73,7 +81,14 @@ public final class ModItems {
         items.put("gallimimus_egg", ITEMS.register("gallimimus_egg", () -> new Item(new Item.Properties())));
         items.put("gallimimus_feather", ITEMS.register("gallimimus_feather", () -> new Item(new Item.Properties())));
         items.put("gold_ara_helmet", ITEMS.register("gold_ara_helmet", () -> new ArmorItem(ArmorMaterials.GOLD, ArmorItem.Type.HELMET, new Item.Properties())));
-        items.put("golden_pufferfish", ITEMS.register("golden_pufferfish", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationMod(0.4F).build()))));
+        items.put("clawed_glove", ITEMS.register("clawed_glove", () -> new SwordItem(Tiers.IRON, 4, -2.4F, new Item.Properties().durability(1250))));
+        items.put("lambeosaurus_axe", ITEMS.register("lambeosaurus_axe", () -> new AxeItem(Tiers.DIAMOND, 5.0F, -3.0F, new Item.Properties().durability(2045))));
+        items.put("maip_claw", ITEMS.register("maip_claw", () -> new Item(new Item.Properties())));
+        items.put("hutaraptor_claw", ITEMS.register("hutaraptor_claw", () -> new Item(new Item.Properties())));
+        items.put("hutaraptor_dagger", ITEMS.register("hutaraptor_dagger", () -> new SwordItem(Tiers.IRON, 3, -2.4F, new Item.Properties().durability(1250))));
+        items.put("sabertooth_harpoon", ITEMS.register("sabertooth_harpoon", () -> new TridentItem(new Item.Properties().durability(350))));
+        items.put("stenonichus_claw", ITEMS.register("stenonichus_claw", () -> new Item(new Item.Properties())));
+        items.put("golden_pufferfish", ITEMS.register("golden_pufferfish", () -> new GoldenPufferfishItem(new Item.Properties())));
         items.put("golden_puya_item", ITEMS.register("golden_puya_item", () -> new net.minecraft.world.item.BlockItem(
                 ModBlocks.BLOCKS_BY_ID.get("golden_puya_base").get(), new Item.Properties()
         )));
@@ -88,7 +103,7 @@ public final class ModItems {
         items.put("lambeo_crest", ITEMS.register("lambeo_crest", () -> new Item(new Item.Properties())));
         items.put("lambeo_egg", ITEMS.register("lambeo_egg", () -> new Item(new Item.Properties())));
         items.put("lambeo_scale", ITEMS.register("lambeo_scale", () -> new Item(new Item.Properties())));
-        items.put("libro_guia_item", ITEMS.register("libro_guia_item", () -> new Item(new Item.Properties())));
+        items.put("libro_guia_item", ITEMS.register("libro_guia_item", () -> new BestiaryItem(new Item.Properties().stacksTo(1))));
         items.put("maip_egg", ITEMS.register("maip_egg", () -> new Item(new Item.Properties())));
         items.put("maip_feather", ITEMS.register("maip_feather", () -> new Item(new Item.Properties())));
         items.put("majungasaurus_tail", ITEMS.register("majungasaurus_tail", () -> new Item(new Item.Properties())));

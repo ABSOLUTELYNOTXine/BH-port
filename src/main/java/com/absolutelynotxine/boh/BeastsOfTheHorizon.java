@@ -19,5 +19,6 @@ public final class BeastsOfTheHorizon {
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
 
         modEventBus.addListener(ModEntityTypes::registerAttributes);
+        modEventBus.addListener(ModEntityTypes::registerSpawnPlacements);
     }
 }

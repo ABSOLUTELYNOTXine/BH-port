@@ -6,6 +6,8 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
 import com.absolutelynotxine.boh.item.BestiaryItem;
+import com.absolutelynotxine.boh.item.PrehistoricEggItem;
+import com.absolutelynotxine.boh.item.GallimimusEggItem;
 import com.absolutelynotxine.boh.item.GoldenPufferfishItem;
 import net.minecraft.world.item.Tiers;
 import com.absolutelynotxine.boh.item.GoldenPufferfishItem;
@@ -39,7 +41,7 @@ public final class ModItems {
     private static Map<String, RegistryObject<Item>> registerContentItems() {
         Map<String, RegistryObject<Item>> items = new LinkedHashMap<>();
         items.put("apple_on_a_stick", ITEMS.register("apple_on_a_stick", () -> new Item(new Item.Properties())));
-        items.put("ara_egg", ITEMS.register("ara_egg", () -> new Item(new Item.Properties())));
+        items.put("ara_erythrocephala_egg", ITEMS.register("ara_erythrocephala_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.ARA)));
         items.put("ara_feather", ITEMS.register("ara_feather", () -> new Item(new Item.Properties())));
         items.put("archelon_egg_item", ITEMS.register("archelon_egg_item", () -> new net.minecraft.world.item.BlockItem(
                 ModBlocks.BLOCKS_BY_ID.get("archelon_egg").get(), new Item.Properties()
@@ -72,13 +74,13 @@ public final class ModItems {
                 ModEntityTypes.DIPLOCAULUS, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
                 new Item.Properties().stacksTo(1)
         )));
-        items.put("dodo_egg", ITEMS.register("dodo_egg", () -> new Item(new Item.Properties())));
+        items.put("dodo_egg", ITEMS.register("dodo_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.DODO)));
         items.put("dodo_feather", ITEMS.register("dodo_feather", () -> new Item(new Item.Properties())));
         items.put("dunkleosteus_bucket", ITEMS.register("dunkleosteus_bucket", () -> new MobBucketItem(
                 ModEntityTypes.DUNKLEOSTEUS, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
                 new Item.Properties().stacksTo(1)
         )));
-        items.put("gallimimus_egg", ITEMS.register("gallimimus_egg", () -> new Item(new Item.Properties())));
+        items.put("gallimimus_egg", ITEMS.register("gallimimus_egg", () -> new GallimimusEggItem(new Item.Properties().stacksTo(16))));
         items.put("gallimimus_feather", ITEMS.register("gallimimus_feather", () -> new Item(new Item.Properties())));
         items.put("gold_ara_helmet", ITEMS.register("gold_ara_helmet", () -> new ArmorItem(ArmorMaterials.GOLD, ArmorItem.Type.HELMET, new Item.Properties())));
         items.put("clawed_glove", ITEMS.register("clawed_glove", () -> new SwordItem(Tiers.IRON, 4, -2.4F, new Item.Properties().durability(1250))));
@@ -92,29 +94,29 @@ public final class ModItems {
         items.put("golden_puya_item", ITEMS.register("golden_puya_item", () -> new net.minecraft.world.item.BlockItem(
                 ModBlocks.BLOCKS_BY_ID.get("golden_puya_base").get(), new Item.Properties()
         )));
-        items.put("gran_alca_egg", ITEMS.register("gran_alca_egg", () -> new Item(new Item.Properties())));
-        items.put("huehue_egg", ITEMS.register("huehue_egg", () -> new Item(new Item.Properties())));
+        items.put("gran_alca_egg", ITEMS.register("gran_alca_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.GRAN_ALCA)));
+        items.put("huehuecanauhtlus_egg", ITEMS.register("huehuecanauhtlus_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.HUEHUECANUH_TLUS)));
         items.put("huehue_helmet", ITEMS.register("huehue_helmet", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties())));
         items.put("huehue_hoof", ITEMS.register("huehue_hoof", () -> new Item(new Item.Properties())));
         items.put("huehue_scale", ITEMS.register("huehue_scale", () -> new Item(new Item.Properties())));
-        items.put("ichtyornis_egg", ITEMS.register("ichtyornis_egg", () -> new Item(new Item.Properties())));
+        items.put("ichtyornis_egg", ITEMS.register("ichtyornis_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.ICHTYORNIS)));
         items.put("ichtyornis_feather", ITEMS.register("ichtyornis_feather", () -> new Item(new Item.Properties())));
         items.put("iron_ara_helmet", ITEMS.register("iron_ara_helmet", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties())));
         items.put("lambeosaurus_crest", ITEMS.register("lambeosaurus_crest", () -> new Item(new Item.Properties())));
-        items.put("lambeosaurus_egg", ITEMS.register("lambeosaurus_egg", () -> new Item(new Item.Properties())));
+        items.put("lambeosaurus_egg", ITEMS.register("lambeosaurus_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.LAMBEOSAURUS)));
         items.put("lambeosaurus_scale", ITEMS.register("lambeosaurus_scale", () -> new Item(new Item.Properties())));
         items.put("libro_guia_item", ITEMS.register("libro_guia_item", () -> new BestiaryItem(new Item.Properties().stacksTo(1))));
-        items.put("maip_egg", ITEMS.register("maip_egg", () -> new Item(new Item.Properties())));
+        items.put("maip_egg", ITEMS.register("maip_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.MAIP)));
         items.put("maip_feather", ITEMS.register("maip_feather", () -> new Item(new Item.Properties())));
         items.put("majungasaurus_tail", ITEMS.register("majungasaurus_tail", () -> new Item(new Item.Properties())));
-        items.put("micro_egg", ITEMS.register("micro_egg", () -> new Item(new Item.Properties())));
+        items.put("microraptor_egg", ITEMS.register("microraptor_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.MICRORAPTOR)));
         items.put("micro_feather", ITEMS.register("micro_feather", () -> new Item(new Item.Properties())));
         items.put("netherite_ara_helmet", ITEMS.register("netherite_ara_helmet", () -> new ArmorItem(ArmorMaterials.NETHERITE, ArmorItem.Type.HELMET, new Item.Properties())));
         items.put("palaeoniscum_bucket", ITEMS.register("palaeoniscum_bucket", () -> new MobBucketItem(
                 ModEntityTypes.PALA_EONISCUM, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
                 new Item.Properties().stacksTo(1)
         )));
-        items.put("postosuchus_egg", ITEMS.register("postosuchus_egg", () -> new Item(new Item.Properties())));
+        items.put("postosuchus_egg", ITEMS.register("postosuchus_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.POSTOSUCHUS)));
         items.put("pufferfish_on_a_stick", ITEMS.register("pufferfish_on_a_stick", () -> new Item(new Item.Properties())));
         items.put("puya_giant_item", ITEMS.register("puya_giant_item", () -> new net.minecraft.world.item.BlockItem(
                 ModBlocks.BLOCKS_BY_ID.get("puya_alpestris_giant").get(), new Item.Properties()
@@ -122,7 +124,7 @@ public final class ModItems {
         items.put("puya_item", ITEMS.register("puya_item", () -> new net.minecraft.world.item.BlockItem(
                 ModBlocks.BLOCKS_BY_ID.get("puya_base").get(), new Item.Properties()
         )));
-        items.put("raptor_egg", ITEMS.register("raptor_egg", () -> new Item(new Item.Properties())));
+        items.put("hutaraptor_egg", ITEMS.register("hutaraptor_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.HUTARAPTOR)));
         items.put("raptor_feather", ITEMS.register("raptor_feather", () -> new Item(new Item.Properties())));
         items.put("raw_baluar_thigh", ITEMS.register("raw_baluar_thigh", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
         items.put("raw_big_beast_meat", ITEMS.register("raw_big_beast_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
@@ -147,7 +149,7 @@ public final class ModItems {
         )));
         items.put("slovenicus_frask", ITEMS.register("slovenicus_frask", () -> new Item(new Item.Properties())));
         items.put("slovenicus_tail", ITEMS.register("slovenicus_tail", () -> new Item(new Item.Properties())));
-        items.put("steno_egg", ITEMS.register("steno_egg", () -> new Item(new Item.Properties())));
+        items.put("stenonichus_egg", ITEMS.register("stenonichus_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.STENONICHUS)));
         items.put("steno_feather", ITEMS.register("steno_feather", () -> new Item(new Item.Properties())));
         items.put("thoracopterus_bucket", ITEMS.register("thoracopterus_bucket", () -> new MobBucketItem(
                 ModEntityTypes.THORACOPTERUS, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,

@@ -70,8 +70,15 @@ public final class CreatureBreedingEvents {
 
         if (firstType.equals(secondType)) {
             String eggId = switch (firstType) {
+                case "ara" -> "ara_erythrocephala_egg";
+                case "huehuecanauhtlus" -> "huehuecanauhtlus_egg";
+                case "ichtyornis" -> "ichtyornis_egg";
                 case "lambeosaurus" -> "lambeosaurus_egg";
                 case "maip" -> "maip_egg";
+                case "microraptor" -> "microraptor_egg";
+                case "postosuchus" -> "postosuchus_egg";
+                case "hutaraptor" -> "hutaraptor_egg";
+                case "stenonichus" -> "stenonichus_egg";
                 case "gran_alca" -> "gran_alca_egg";
                 default -> null;
             };

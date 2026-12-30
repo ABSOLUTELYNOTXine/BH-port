@@ -7,6 +7,7 @@ import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -44,6 +45,7 @@ public final class ClientEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntityTypes.FERTILE_DODO_EGG.get(), ItemEntityRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.GALLIMIMUS_EGG_ENTITY.get(), ItemEntityRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.PREHISTORIC_EGG_PROJECTILE.get(), ThrownItemRenderer::new);
         register(event, ModEntityTypes.DODO.get(), "dodo", 0.35F);
         register(event, ModEntityTypes.DUNKLEOSTEUS.get(), "dunkleosteus", 0.6F);
         register(event, ModEntityTypes.BALUAR.get(), "baluar", 0.4F);

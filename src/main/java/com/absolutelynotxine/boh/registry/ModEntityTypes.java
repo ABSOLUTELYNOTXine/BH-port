@@ -17,6 +17,7 @@ import com.absolutelynotxine.boh.entity.ThoracopterusEntity;
 import com.absolutelynotxine.boh.entity.DodoEntity;
 import com.absolutelynotxine.boh.entity.FertileDodoEggEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEggEntity;
+import com.absolutelynotxine.boh.entity.PrehistoricEggProjectileEntity;
 import com.absolutelynotxine.boh.entity.DunkleosteusEntity;
 import com.absolutelynotxine.boh.entity.FlyingCreatureEntity;
 import com.absolutelynotxine.boh.entity.GroundCreatureEntity;
@@ -180,6 +181,15 @@ public final class ModEntityTypes {
                     .clientTrackingRange(6)
                     .updateInterval(10)
                     .build("gallimimus_egg_entity")
+    );
+
+    public static final RegistryObject<EntityType<PrehistoricEggProjectileEntity>> PREHISTORIC_EGG_PROJECTILE = ENTITY_TYPES.register(
+            "prehistoric_egg_projectile",
+            () -> EntityType.Builder.<PrehistoricEggProjectileEntity>of(PrehistoricEggProjectileEntity::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(4)
+                    .updateInterval(10)
+                    .build("prehistoric_egg_projectile")
     );
 
     private ModEntityTypes() {

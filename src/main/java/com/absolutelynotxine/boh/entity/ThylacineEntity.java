@@ -1,15 +1,16 @@
 package com.absolutelynotxine.boh.entity;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -34,30 +35,34 @@ public final class ThylacineEntity extends GroundCreatureEntity {
     }
 
     private boolean isSmallPrey(LivingEntity target) {
-        if (this.isTame() || !target.isAlive() || target == this || target instanceof Player) {
+        if (!target.isAlive()
+                || target == this
+                || target.getType() == this.getType()
+                || target instanceof Player
+                || this.isTame()) {
             return false;
         }
 
-        if (target instanceof AgeableMob ageable && ageable.isBaby()) {
-            return true;
+        if (target instanceof TamableAnimal tameable && tameable.isTame()) {
+            return false;
         }
 
-        return target instanceof net.minecraft.world.entity.animal.Chicken
-                || target instanceof net.minecraft.world.entity.animal.Rabbit
-                || target instanceof net.minecraft.world.entity.animal.Cat
-                || target instanceof net.minecraft.world.entity.animal.Ocelot
-                || target instanceof net.minecraft.world.entity.animal.Fox
-                || target instanceof net.minecraft.world.entity.ambient.Bat
-                || target instanceof net.minecraft.world.entity.animal.Bee
-                || target instanceof net.minecraft.world.entity.animal.frog.Frog
-                || target instanceof net.minecraft.world.entity.animal.frog.Tadpole
-                || target instanceof net.minecraft.world.entity.animal.Cod
-                || target instanceof net.minecraft.world.entity.animal.Salmon
-                || target instanceof net.minecraft.world.entity.animal.TropicalFish
-                || target instanceof net.minecraft.world.entity.animal.Pufferfish
-                || target instanceof net.minecraft.world.entity.monster.Silverfish
-                || target instanceof net.minecraft.world.entity.monster.Endermite
-                || target instanceof net.minecraft.world.entity.animal.axolotl.Axolotl;
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getPath();
+        boolean baby = target instanceof AgeableMob ageable && ageable.isBaby();
+
+        return switch (id) {
+            case "ara", "dodo", "microraptor", "palaeoniscum", "slovenicus", "thylacine",
+                    "thoracopterus", "chicken", "rabbit", "cat", "ocelot", "fox", "wolf",
+                    "parrot", "bat", "bee", "frog", "tadpole", "cod", "salmon",
+                    "tropical_fish", "pufferfish", "silverfish", "endermite", "axolotl",
+                    "allay", "armadillo" -> true;
+            case "archelon", "baluar", "crab", "diplocaulus", "gallimimus", "gran_alca",
+                    "huehuecanauhtlus", "ichtyornis", "lambeosaurus", "maip", "hutaraptor",
+                    "postosuchus", "sabertooth_salmon", "stenonichus",
+                    "sheep", "pig", "cow", "mooshroom", "goat", "panda",
+                    "llama", "trader_llama", "turtle", "donkey", "mule", "horse" -> baby;
+            default -> false;
+        };
     }
 
     public static AttributeSupplier.Builder createAttributes() {

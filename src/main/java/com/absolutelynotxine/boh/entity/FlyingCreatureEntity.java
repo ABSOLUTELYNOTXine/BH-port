@@ -10,7 +10,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import com.absolutelynotxine.boh.entity.control.SmoothFlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
@@ -40,8 +40,16 @@ public class FlyingCreatureEntity extends TamableAnimal {
     public FlyingCreatureEntity(EntityType<? extends FlyingCreatureEntity> type, Level level) {
         super(type, level);
         this.species = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
-        this.moveControl = new FlyingMoveControl(this, 12, true);
+        this.moveControl = new SmoothFlyingMoveControl(this, 12, true, this.getTurnRate());
         this.setNoGravity(true);
+    }
+
+    private float getTurnRate() {
+        return switch (this.species) {
+            case "huehuecanauhtlus" -> 3.5F;
+            case "ara", "ichtyornis", "anurognathus" -> 7.0F;
+            default -> 5.0F;
+        };
     }
 
     @Override

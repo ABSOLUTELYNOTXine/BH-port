@@ -1,5 +1,6 @@
 package com.absolutelynotxine.boh.entity;
 
+import com.absolutelynotxine.boh.entity.control.CreatureSwimmingMoveControl;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -18,6 +19,25 @@ import java.util.UUID;
 public class AquaticCreatureEntity extends Cod {
     public AquaticCreatureEntity(EntityType<? extends Cod> type, Level level) {
         super(type, level);
+        this.moveControl = new CreatureSwimmingMoveControl(
+                this,
+                85,
+                10,
+                0.1F,
+                0.1F,
+                true,
+                this.getTurnRate()
+        );
+    }
+
+    private float getTurnRate() {
+        String species = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .getKey(this.getType()).getPath();
+        return switch (species) {
+            case "pleciosaurus", "diplocaulus" -> 3.5F;
+            case "palaeoniscum", "thoracopterus", "sabertooth_salmon" -> 7.0F;
+            default -> 5.0F;
+        };
     }
 
     @Override

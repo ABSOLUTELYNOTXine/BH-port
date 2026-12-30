@@ -1,6 +1,7 @@
 package com.absolutelynotxine.boh.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -38,8 +39,8 @@ public final class SacabambaspisEntity extends AquaticCreatureEntity {
                 impulseX = dx / distance * 0.17D;
                 impulseZ = dz / distance * 0.17D;
                 float yaw = (float) (Math.atan2(-impulseX, impulseZ) * (180.0D / Math.PI));
-                this.setYRot(yaw);
-                this.setYHeadRot(yaw);
+                this.setYRot(Mth.approachDegrees(this.getYRot(), yaw, 6.0F));
+                this.setYHeadRot(Mth.approachDegrees(this.getYHeadRot(), yaw, 8.0F));
             }
         }
 

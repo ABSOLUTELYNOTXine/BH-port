@@ -51,7 +51,15 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
     public GroundCreatureEntity(EntityType<? extends GroundCreatureEntity> type, Level level) {
         super(type, level);
         this.species = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
-        this.moveControl = new SmoothMoveControl(this, 6.0F);
+        this.moveControl = new SmoothMoveControl(this, this.getTurnRate());
+    }
+
+    private float getTurnRate() {
+        return switch (this.species) {
+            case "lambeosaurus", "maip", "majungasaurus", "postosuchus" -> 3.5F;
+            case "gallimimus", "hutaraptor", "stenonichus", "baluar" -> 5.0F;
+            default -> 7.5F;
+        };
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.absolutelynotxine.boh.entity;
 
 import com.absolutelynotxine.boh.registry.ModItems;
+import com.absolutelynotxine.boh.entity.control.CreatureSwimmingMoveControl;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -38,6 +39,7 @@ public final class DunkleosteusEntity extends Cod {
 
     public DunkleosteusEntity(EntityType<? extends Cod> type, Level level) {
         super(type, level);
+        this.moveControl = new CreatureSwimmingMoveControl(this, 85, 10, 0.1F, 0.1F, true, 3.5F);
     }
 
     @Override

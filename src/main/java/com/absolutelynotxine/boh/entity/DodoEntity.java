@@ -2,11 +2,15 @@ package com.absolutelynotxine.boh.entity;
 
 import com.absolutelynotxine.boh.entity.control.SmoothMoveControl;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -21,16 +25,36 @@ import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.Comparator;
 
 public final class DodoEntity extends TamableAnimal {
     private static final Ingredient BREEDING_FOOD = Ingredient.of(Items.MELON_SLICE);
     private static final float ADULT_TAME_CHANCE = 0.15F;
     private static final float BABY_TAME_CHANCE = 0.30F;
+    private static final int PASSIVE_FOOD_INTERVAL = 20;
+    private static final int DIG_INTERVAL = 1200;
+    private static final int DIG_LOOT_TICK = 35;
+    private static final int DIG_EAT_TICK = 50;
+    private static final int DIG_END_TICK = 90;
+    private static final int DIG_MAX_TICKS = 200;
+    private int nextPassiveFoodTick;
+    private int nextDigTick = DIG_INTERVAL;
+    private int nextCropSearchTick;
+    private int digStartTick = -1;
+    private int cropStayTicks;
+    private BlockPos cropTarget;
+    private ItemStack diggingItem = ItemStack.EMPTY;
+    private boolean flowerDig;
+    private boolean digConsumed;
 
     public DodoEntity(EntityType<? extends TamableAnimal> type, Level level) {
         super(type, level);
@@ -59,8 +83,245 @@ public final class DodoEntity extends TamableAnimal {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide) {
+            return;
+        }
+
+        if (!this.isTame() && this.tickCount >= this.nextPassiveFoodTick) {
+            this.nextPassiveFoodTick = this.tickCount + PASSIVE_FOOD_INTERVAL;
+            this.tryPassiveTamingFromGroundFood();
+        }
+
+        if (this.digStartTick >= 0) {
+            this.tickDigging();
+            return;
+        }
+
+        if (this.isBaby() || this.isOrderedToSit() || this.isInWater() || !this.isOnGround()) {
+            this.cropTarget = null;
+            this.cropStayTicks = 0;
+            return;
+        }
+
+        this.tickCropForaging();
+        if (!this.isInWater() && this.isOnGround() && !this.isOrderedToSit()
+                && this.tickCount >= this.nextDigTick && this.isDiggableGround(this.blockPosition().below())) {
+            this.startDigging(false);
+        }
+    }
+
+    private void tryPassiveTamingFromGroundFood() {
+        ItemEntity food = this.level().getEntitiesOfClass(
+                ItemEntity.class,
+                this.getBoundingBox().inflate(2.5D),
+                item -> item.isAlive() && item.getItem().is(Items.GLISTERING_MELON_SLICE)
+        ).stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        if (food == null) {
+            return;
+        }
+
+        Player owner = this.level().getEntitiesOfClass(
+                Player.class,
+                this.getBoundingBox().inflate(5.0D),
+                player -> player.isAlive() && !player.isSpectator()
+        ).stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        if (owner == null) {
+            return;
+        }
+
+        ItemStack foodStack = food.getItem();
+        if (foodStack.getCount() <= 1) {
+            food.discard();
+        } else {
+            foodStack.shrink(1);
+            food.setItem(foodStack);
+        }
+
+        this.playSound(SoundEvents.GENERIC_EAT, 0.8F, 1.0F);
+        float chance = this.isBaby() ? BABY_TAME_CHANCE : ADULT_TAME_CHANCE;
+        if (this.random.nextFloat() < chance) {
+            this.tame(owner);
+            this.navigation.stop();
+            this.setTarget(null);
+            this.setOrderedToSit(true);
+            this.level().broadcastEntityEvent(this, (byte) 7);
+        }
+    }
+
+    private void tickCropForaging() {
+        if (this.isTame()) {
+            this.cropTarget = null;
+            this.cropStayTicks = 0;
+            return;
+        }
+
+        if (this.cropTarget != null && !this.isCrop(this.cropTarget)) {
+            this.cropTarget = null;
+            this.cropStayTicks = 0;
+        }
+
+        if (this.cropTarget == null && this.tickCount >= this.nextCropSearchTick) {
+            this.nextCropSearchTick = this.tickCount + 40;
+            this.cropTarget = this.findNearestCrop();
+        }
+
+        if (this.cropTarget == null) {
+            return;
+        }
+
+        double x = this.cropTarget.getX() + 0.5D;
+        double y = this.cropTarget.getY();
+        double z = this.cropTarget.getZ() + 0.5D;
+        if (this.distanceToSqr(x, this.getY(), z) > 2.56D) {
+            this.cropStayTicks = 0;
+            this.getNavigation().moveTo(x, y, z, 1.5D);
+            return;
+        }
+
+        this.getNavigation().stop();
+        this.cropStayTicks++;
+        if (this.cropStayTicks >= 40) {
+            if (this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                    && this.isCrop(this.cropTarget)) {
+                this.level().destroyBlock(this.cropTarget, true, this);
+            }
+            this.cropTarget = null;
+            this.cropStayTicks = 0;
+            this.nextCropSearchTick = this.tickCount + 40;
+        }
+    }
+
+    private BlockPos findNearestCrop() {
+        BlockPos origin = this.blockPosition();
+        BlockPos nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+
+        for (int x = -16; x <= 16; x++) {
+            for (int z = -16; z <= 16; z++) {
+                for (int y = -1; y <= 3; y++) {
+                    BlockPos pos = origin.offset(x, y, z);
+                    if (!this.isCrop(pos)) {
+                        continue;
+                    }
+                    double distance = this.distanceToSqr(
+                            pos.getX() + 0.5D,
+                            pos.getY(),
+                            pos.getZ() + 0.5D
+                    );
+                    if (distance < nearestDistance) {
+                        nearestDistance = distance;
+                        nearest = pos.immutable();
+                    }
+                }
+            }
+        }
+        return nearest;
+    }
+
+    private boolean isCrop(BlockPos pos) {
+        var block = this.level().getBlockState(pos).getBlock();
+        return block == Blocks.MELON
+                || block == Blocks.WHEAT
+                || block == Blocks.CARROTS
+                || block == Blocks.POTATOES
+                || block == Blocks.BEETROOTS;
+    }
+
+    private boolean isDiggableGround(BlockPos pos) {
+        var block = this.level().getBlockState(pos).getBlock();
+        return block == Blocks.GRASS_BLOCK
+                || block == Blocks.DIRT
+                || block == Blocks.COARSE_DIRT
+                || block == Blocks.ROOTED_DIRT
+                || block == Blocks.PODZOL
+                || block == Blocks.FARMLAND
+                || block == Blocks.MUD;
+    }
+
+    private void startDigging(boolean flowerDig) {
+        if (!this.isOnGround() || this.isInWater() || this.isBaby() || this.isOrderedToSit()
+                || !this.isDiggableGround(this.blockPosition().below())) {
+            return;
+        }
+        this.flowerDig = flowerDig;
+        this.digStartTick = this.tickCount;
+        this.digConsumed = false;
+        this.diggingItem = ItemStack.EMPTY;
+        this.cropTarget = null;
+        this.cropStayTicks = 0;
+        this.navigation.stop();
+        this.nextDigTick = this.tickCount + DIG_INTERVAL;
+    }
+
+    private void tickDigging() {
+        int elapsed = this.tickCount - this.digStartTick;
+        if (elapsed > DIG_MAX_TICKS || this.isInWater() || !this.isOnGround()) {
+            this.finishDigging();
+            return;
+        }
+
+        if (elapsed >= DIG_LOOT_TICK && this.diggingItem.isEmpty()) {
+            if (this.flowerDig) {
+                this.diggingItem = new ItemStack(
+                        this.random.nextBoolean() ? Items.TORCHFLOWER_SEEDS : Items.PITCHER_POD
+                );
+            } else {
+                this.diggingItem = new ItemStack(switch (this.random.nextInt(3)) {
+                    case 0 -> Items.WHEAT;
+                    case 1 -> Items.BEETROOT;
+                    default -> Items.CARROT;
+                });
+            }
+            this.setItemSlot(EquipmentSlot.MAINHAND, this.diggingItem.copy());
+        }
+
+        if (elapsed >= DIG_EAT_TICK && !this.digConsumed && !this.diggingItem.isEmpty()) {
+            this.digConsumed = true;
+            if (this.flowerDig) {
+                Vec3Helper.spawnItemInFront(this, this.diggingItem.copy());
+                this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                this.diggingItem = ItemStack.EMPTY;
+                this.playSound(SoundEvents.ITEM_PICKUP, 0.6F, 1.1F);
+            } else {
+                this.playSound(SoundEvents.GENERIC_EAT, 0.8F, 1.0F);
+            }
+        }
+
+        if (elapsed >= DIG_END_TICK) {
+            this.finishDigging();
+        }
+    }
+
+    private void finishDigging() {
+        this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        this.diggingItem = ItemStack.EMPTY;
+        this.digStartTick = -1;
+        this.flowerDig = false;
+        this.digConsumed = false;
+        this.nextDigTick = this.tickCount + DIG_INTERVAL;
+    }
+
+    @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+
+        if (this.isTame()
+                && this.isOwnedBy(player)
+                && !this.isBaby()
+                && stack.is(Items.GLISTERING_MELON_SLICE)) {
+            if (!this.level().isClientSide) {
+                if (!this.isDiggableGround(this.blockPosition().below())) {
+                    return InteractionResult.CONSUME;
+                }
+                if (!player.getAbilities().instabuild) {
+                    stack.shrink(1);
+                }
+                this.startDigging(true);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
 
         if (!this.isTame() && stack.is(Items.GLISTERING_MELON_SLICE)) {
             if (!this.level().isClientSide) {
@@ -102,5 +363,16 @@ public final class DodoEntity extends TamableAnimal {
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
         return ModEntityTypes.DODO.get().create(level);
+    }
+}
+
+final class Vec3Helper {
+    private Vec3Helper() {
+    }
+
+    private static void spawnItemInFront(DodoEntity dodo, ItemStack stack) {
+        var direction = dodo.getLookAngle();
+        var location = dodo.position().add(direction.x * 0.8D, 0.5D, direction.z * 0.8D);
+        dodo.level().addFreshEntity(new ItemEntity(dodo.level(), location.x, location.y, location.z, stack));
     }
 }

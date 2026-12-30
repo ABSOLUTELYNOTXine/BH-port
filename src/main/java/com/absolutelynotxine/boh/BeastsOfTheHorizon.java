@@ -1,0 +1,23 @@
+package com.absolutelynotxine.boh;
+
+import com.absolutelynotxine.boh.registry.ModCreativeTabs;
+import com.absolutelynotxine.boh.registry.ModEntityTypes;
+import com.absolutelynotxine.boh.registry.ModItems;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+
+@Mod(BeastsOfTheHorizon.MOD_ID)
+public final class BeastsOfTheHorizon {
+    public static final String MOD_ID = "boh";
+
+    public BeastsOfTheHorizon() {
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+
+        ModEntityTypes.ENTITY_TYPES.register(modEventBus);
+        ModItems.ITEMS.register(modEventBus);
+        ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+
+        modEventBus.addListener(ModEntityTypes::registerAttributes);
+    }
+}

@@ -68,7 +68,7 @@ public final class DunkleosteusEntity extends Cod {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!this.isTamed() && this.isFood(stack)) {
+        if (!this.isTamed() && this.isBaby() && this.isFood(stack)) {
             if (!this.level().isClientSide) {
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
@@ -148,6 +148,9 @@ public final class DunkleosteusEntity extends Cod {
     }
 
     private void searchThrownFood() {
+        if (!this.isBaby() || this.isTamed()) {
+            return;
+        }
         if (this.tickCount < this.tameSearchTick) {
             return;
         }
@@ -172,7 +175,14 @@ public final class DunkleosteusEntity extends Cod {
             food.discard();
         }
 
-        Player owner = this.level().getNearestPlayer(this, TAME_ITEM_RADIUS);
+        Player owner = this.level().getEntitiesOfClass(
+                Player.class,
+                this.getBoundingBox().inflate(TAME_ITEM_RADIUS),
+                player -> player.isAlive()
+                        && !player.isSpectator()
+                        && this.distanceToSqr(player) >= TAME_MIN_DISTANCE * TAME_MIN_DISTANCE
+                        && this.distanceToSqr(player) <= TAME_ITEM_RADIUS * TAME_ITEM_RADIUS
+        ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
         if (owner != null && this.random.nextFloat() < TAME_CHANCE) {
             this.tame(owner);
         }

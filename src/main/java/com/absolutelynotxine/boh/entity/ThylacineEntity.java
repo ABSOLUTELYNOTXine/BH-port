@@ -51,7 +51,7 @@ public final class ThylacineEntity extends GroundCreatureEntity {
         boolean baby = target instanceof AgeableMob ageable && ageable.isBaby();
 
         return switch (id) {
-            case "ara", "dodo", "microraptor", "palaeoniscum", "slovenicus", "thylacine",
+            case "ara", "dodo", "ichtyornis", "microraptor", "palaeoniscum", "slovenicus", "thylacine",
                     "thoracopterus", "chicken", "rabbit", "cat", "ocelot", "fox", "wolf",
                     "parrot", "bat", "bee", "frog", "tadpole", "cod", "salmon",
                     "tropical_fish", "pufferfish", "silverfish", "endermite", "axolotl",

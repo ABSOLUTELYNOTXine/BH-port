@@ -1,7 +1,6 @@
 package com.absolutelynotxine.boh.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
+import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -36,6 +36,7 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
     private int diggingTicks;
     private int diggingCooldown;
     private int nextSearch;
+    private int nextParentSearch;
 
     public SlovenicusEntity(EntityType<? extends SlovenicusEntity> type, Level level) {
         super(type, level);
@@ -136,6 +137,24 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
             return;
         }
 
+        if (this.isBabyForm()) {
+            if (this.tickCount >= this.nextParentSearch) {
+                this.nextParentSearch = this.tickCount + 40;
+                SlovenicusEntity parent = this.level().getEntitiesOfClass(
+                        SlovenicusEntity.class,
+                        this.getBoundingBox().inflate(16.0D),
+                        other -> other != this && other.isAlive() && !other.isBabyForm()
+                ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+
+                if (parent != null && this.distanceToSqr(parent) > 4.0D) {
+                    this.getNavigation().moveTo(parent, 1.1D);
+                } else {
+                    this.getNavigation().stop();
+                }
+            }
+            return;
+        }
+
         if (this.diggingTarget != null) {
             this.updateDigging();
             return;
@@ -180,7 +199,6 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
 
     private boolean isDiggable(BlockPos pos) {
         boolean block = this.level().getBlockState(pos).is(Blocks.SAND)
-                || this.level().getBlockState(pos).is(Blocks.RED_SAND)
                 || this.level().getBlockState(pos).is(Blocks.GRAVEL)
                 || this.level().getBlockState(pos).is(Blocks.CLAY);
         return block && this.level().getFluidState(pos.above()).is(net.minecraft.tags.FluidTags.WATER);

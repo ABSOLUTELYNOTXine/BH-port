@@ -45,7 +45,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.rightWing = root.getChild("right_wing");
         this.flying = isFlying(species);
         this.aquatic = isAquatic(species);
-        this.leftWing.visible = this.flying || this.aquatic || species.equals("microraptor");
+        this.leftWing.visible = this.flying || this.aquatic || species.equals("microraptor") || species.equals("baluar");
         this.rightWing.visible = this.leftWing.visible;
         this.leftFront.visible = !this.aquatic && !species.equals("archelon");
         this.rightFront.visible = this.leftFront.visible;
@@ -246,7 +246,10 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.head.yRot = netHeadYaw * Mth.DEG_TO_RAD;
         this.neck.xRot = this.species.equals("pleciosaurus") ? -0.12F + headPitch * Mth.DEG_TO_RAD * 0.25F : 0.0F;
         this.tail.yRot = Mth.sin(ageInTicks * 0.11F) * 0.12F + walk * 0.08F;
-        if (this.flying) {
+        boolean baluarGliding = this.species.equals("baluar")
+                && entity.getVehicle() instanceof net.minecraft.world.entity.player.Player rider
+                && rider.getDeltaMovement().y < -0.2D;
+        if (this.flying || baluarGliding) {
             float flap = Mth.cos(ageInTicks * 0.72F) * 0.55F;
             this.leftWing.zRot = 0.12F + flap;
             this.rightWing.zRot = -0.12F - flap;

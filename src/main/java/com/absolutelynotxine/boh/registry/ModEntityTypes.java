@@ -21,6 +21,7 @@ import com.absolutelynotxine.boh.entity.PrehistoricEggProjectileEntity;
 import com.absolutelynotxine.boh.entity.DunkleosteusEntity;
 import com.absolutelynotxine.boh.entity.FlyingCreatureEntity;
 import com.absolutelynotxine.boh.entity.GroundCreatureEntity;
+import com.absolutelynotxine.boh.entity.BaluarEntity;
 import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -58,7 +59,13 @@ public final class ModEntityTypes {
                     .build("dunkleosteus")
     );
 
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> BALUAR = ground("baluar", 0.95F, 1.15F);
+    public static final RegistryObject<EntityType<BaluarEntity>> BALUAR = ENTITY_TYPES.register(
+            "baluar",
+            () -> EntityType.Builder.of(BaluarEntity::new, MobCategory.CREATURE)
+                    .sized(0.95F, 1.15F)
+                    .clientTrackingRange(8)
+                    .build("baluar")
+    );
     public static final RegistryObject<EntityType<CrabEntity>> CRAB = ENTITY_TYPES.register(
             "crab",
             () -> EntityType.Builder.of(CrabEntity::new, MobCategory.CREATURE)
@@ -219,7 +226,7 @@ public final class ModEntityTypes {
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(DODO.get(), DodoEntity.createAttributes().build());
         event.put(DUNKLEOSTEUS.get(), DunkleosteusEntity.createAttributes().build());
-        event.put(BALUAR.get(), GroundCreatureEntity.createAttributes(16.0D).build());
+        event.put(BALUAR.get(), BaluarEntity.createAttributes().build());
         event.put(CRAB.get(), CrabEntity.createAttributes().build());
         event.put(GALLIMIMUS.get(), GallimimusEntity.createAttributes().build());
         event.put(GRAN_ALCA.get(), GranAlcaEntity.createAttributes().build());

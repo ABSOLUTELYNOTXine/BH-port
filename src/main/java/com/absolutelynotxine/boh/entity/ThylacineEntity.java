@@ -57,7 +57,7 @@ public final class ThylacineEntity extends GroundCreatureEntity {
                 || target instanceof net.minecraft.world.entity.animal.Pufferfish
                 || target instanceof net.minecraft.world.entity.monster.Silverfish
                 || target instanceof net.minecraft.world.entity.monster.Endermite
-                || target instanceof net.minecraft.world.entity.animal.Axolotl
+                || target instanceof net.minecraft.world.entity.animal.axolotl.Axolotl;
     }
 
     public static AttributeSupplier.Builder createAttributes() {

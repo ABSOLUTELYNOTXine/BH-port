@@ -6,6 +6,9 @@ import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.FoodProperties;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.MobBucketItem;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -56,10 +59,16 @@ public final class ModItems {
         items.put("cooked_small_fish_meat", ITEMS.register("cooked_small_fish_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
         items.put("copper_ara_helmet", ITEMS.register("copper_ara_helmet", () -> new ArmorItem(ArmorMaterials.IRON, EquipmentSlot.HEAD, new Item.Properties())));
         items.put("diamond_ara_helmet", ITEMS.register("diamond_ara_helmet", () -> new ArmorItem(ArmorMaterials.DIAMOND, EquipmentSlot.HEAD, new Item.Properties())));
-        items.put("diplocaulus_bucket", ITEMS.register("diplocaulus_bucket", () -> new Item(new Item.Properties())));
+        items.put("diplocaulus_bucket", ITEMS.register("diplocaulus_bucket", () -> new MobBucketItem(
+                ModEntityTypes.DIPLOCAULUS, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
+                new Item.Properties().stacksTo(1)
+        )));
         items.put("dodo_egg", ITEMS.register("dodo_egg", () -> new Item(new Item.Properties())));
         items.put("dodo_feather", ITEMS.register("dodo_feather", () -> new Item(new Item.Properties())));
-        items.put("dunkleosteus_bucket", ITEMS.register("dunkleosteus_bucket", () -> new Item(new Item.Properties())));
+        items.put("dunkleosteus_bucket", ITEMS.register("dunkleosteus_bucket", () -> new MobBucketItem(
+                ModEntityTypes.DUNKLEOSTEUS, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
+                new Item.Properties().stacksTo(1)
+        )));
         items.put("gallimimus_egg", ITEMS.register("gallimimus_egg", () -> new Item(new Item.Properties())));
         items.put("gallimimus_feather", ITEMS.register("gallimimus_feather", () -> new Item(new Item.Properties())));
         items.put("gold_ara_helmet", ITEMS.register("gold_ara_helmet", () -> new ArmorItem(ArmorMaterials.GOLD, EquipmentSlot.HEAD, new Item.Properties())));
@@ -83,7 +92,10 @@ public final class ModItems {
         items.put("micro_egg", ITEMS.register("micro_egg", () -> new Item(new Item.Properties())));
         items.put("micro_feather", ITEMS.register("micro_feather", () -> new Item(new Item.Properties())));
         items.put("netherite_ara_helmet", ITEMS.register("netherite_ara_helmet", () -> new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.HEAD, new Item.Properties())));
-        items.put("palaeoniscum_bucket", ITEMS.register("palaeoniscum_bucket", () -> new Item(new Item.Properties())));
+        items.put("palaeoniscum_bucket", ITEMS.register("palaeoniscum_bucket", () -> new MobBucketItem(
+                ModEntityTypes.PALA_EONISCUM, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
+                new Item.Properties().stacksTo(1)
+        )));
         items.put("postosuchus_egg", ITEMS.register("postosuchus_egg", () -> new Item(new Item.Properties())));
         items.put("pufferfish_on_a_stick", ITEMS.register("pufferfish_on_a_stick", () -> new Item(new Item.Properties())));
         items.put("puya_giant_item", ITEMS.register("puya_giant_item", () -> new Item(new Item.Properties())));
@@ -102,14 +114,23 @@ public final class ModItems {
         items.put("raw_palaeo", ITEMS.register("raw_palaeo", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
         items.put("raw_small_beast_meat", ITEMS.register("raw_small_beast_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
         items.put("raw_small_fish_meat", ITEMS.register("raw_small_fish_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
-        items.put("saber_bucket", ITEMS.register("saber_bucket", () -> new Item(new Item.Properties())));
+        items.put("saber_bucket", ITEMS.register("saber_bucket", () -> new MobBucketItem(
+                ModEntityTypes.SABERTOOTH_SALMON, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
+                new Item.Properties().stacksTo(1)
+        )));
         items.put("saber_head", ITEMS.register("saber_head", () -> new Item(new Item.Properties())));
-        items.put("sacabambaspis_bucket", ITEMS.register("sacabambaspis_bucket", () -> new Item(new Item.Properties())));
+        items.put("sacabambaspis_bucket", ITEMS.register("sacabambaspis_bucket", () -> new MobBucketItem(
+                ModEntityTypes.SACABAMBASPIS, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
+                new Item.Properties().stacksTo(1)
+        )));
         items.put("slovenicus_frask", ITEMS.register("slovenicus_frask", () -> new Item(new Item.Properties())));
         items.put("slovenicus_tail", ITEMS.register("slovenicus_tail", () -> new Item(new Item.Properties())));
         items.put("steno_egg", ITEMS.register("steno_egg", () -> new Item(new Item.Properties())));
         items.put("steno_feather", ITEMS.register("steno_feather", () -> new Item(new Item.Properties())));
-        items.put("thoracopterus_bucket", ITEMS.register("thoracopterus_bucket", () -> new Item(new Item.Properties())));
+        items.put("thoracopterus_bucket", ITEMS.register("thoracopterus_bucket", () -> new MobBucketItem(
+                ModEntityTypes.THORACOPTERUS, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
+                new Item.Properties().stacksTo(1)
+        )));
         items.put("thyla_fur", ITEMS.register("thyla_fur", () -> new Item(new Item.Properties())));
         items.put("thyla_treat", ITEMS.register("thyla_treat", () -> new Item(new Item.Properties())));
         return Map.copyOf(items);

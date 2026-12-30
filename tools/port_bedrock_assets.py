@@ -214,6 +214,23 @@ def copy_models_and_build_entity_map() -> dict[str, dict[str, str]]:
         default_geometry = geometry_data.get("default") or next(iter(geometry_data.values()), None)
         baby_geometry = geometry_data.get("baby")
         default_texture = texture_data.get("default") or next(iter(texture_data.values()), None)
+        def resolve_texture(value: Any) -> str | None:
+            if not isinstance(value, str):
+                return None
+            relative = value.removeprefix("textures/").lstrip("/").removesuffix(".png")
+            candidate = RES / "assets" / MOD_ID / "textures" / (relative + ".png")
+            return "textures/" + relative + ".png" if candidate.exists() else None
+
+        adult_textures = [
+            resolved for key_name, value in texture_data.items()
+            if not key_name.startswith("baby_")
+            for resolved in [resolve_texture(value)] if resolved
+        ]
+        baby_textures = [
+            resolved for key_name, value in texture_data.items()
+            if key_name.startswith("baby_")
+            for resolved in [resolve_texture(value)] if resolved
+        ]
         selected_model = model_by_identifier.get(default_geometry)
         selected_baby = model_by_identifier.get(baby_geometry)
         model_path = "geo/fallback.geo.json"
@@ -260,11 +277,17 @@ def copy_models_and_build_entity_map() -> dict[str, dict[str, str]]:
             "animation": animation_path,
             "idle_animation": idle_name,
             "walk_animation": walk_name,
+            "textures": adult_textures or [texture_path],
+            "baby_textures": baby_textures or adult_textures or [texture_path],
         }
     return output
 
 
-def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str, Any]], blocks: list[str], models: dict[str, dict[str, str]]) -> None:
+def java_string_array(values: list[str]) -> str:
+    return "new String[] {" + ", ".join(java_string(value) for value in values) + "}"
+
+
+def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str, Any]], blocks: list[str], models: dict[str, dict[str, Any]]) -> None:
     lines = [
         "package com.notxine.boh.generated;",
         "",
@@ -275,7 +298,7 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
         "    private BHGeneratedCatalog() {}",
         "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable) {}",
         "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon) {}",
-        "    public record ModelSpec(String model, String babyModel, String texture, String animation, String idleAnimation, String walkAnimation) {}",
+        "    public record ModelSpec(String model, String babyModel, String texture, String animation, String idleAnimation, String walkAnimation, String[] textures, String[] babyTextures) {}",
         "",
         "    public static final EntitySpec[] ENTITIES = new EntitySpec[] {",
     ]
@@ -296,7 +319,7 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
     lines += ["    };", "", "    public static final Map<String, ModelSpec> MODELS = new LinkedHashMap<>();", "    static {"]
     for entity_id, info in sorted(models.items()):
         lines.append(
-            "        MODELS.put(%s, new ModelSpec(%s, %s, %s, %s, %s, %s));"
+            "        MODELS.put(%s, new ModelSpec(%s, %s, %s, %s, %s, %s, %s, %s));"
             % (
                 java_string(entity_id),
                 java_string(info["model"]),
@@ -305,6 +328,8 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
                 java_string(info["animation"]),
                 java_string(info["idle_animation"]),
                 java_string(info["walk_animation"]),
+                java_string_array(info["textures"]),
+                java_string_array(info["baby_textures"]),
             )
         )
     lines += [
@@ -321,7 +346,7 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
         "    }",
         "",
         "    public static ModelSpec model(String id) {",
-        "        return MODELS.getOrDefault(id, new ModelSpec(\"geo/fallback.geo.json\", \"geo/fallback.geo.json\", \"textures/entity/fallback.png\", \"animations/fallback.animation.json\", \"\", \"\"));",
+        "        return MODELS.getOrDefault(id, new ModelSpec(\"geo/fallback.geo.json\", \"geo/fallback.geo.json\", \"textures/entity/fallback.png\", \"animations/fallback.animation.json\", \"\", \"\", new String[] {\"textures/entity/fallback.png\"}, new String[] {\"textures/entity/fallback.png\"}));",
         "    }",
         "}",
     ]

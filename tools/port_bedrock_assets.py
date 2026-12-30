@@ -511,6 +511,92 @@ def convert_entity_sounds() -> int:
     return len(output)
 
 
+def convert_loot_tables() -> tuple[int, int]:
+    target_root = RES / "data" / MOD_ID / "loot_tables" / "entities"
+    target_root.mkdir(parents=True, exist_ok=True)
+    converted = 0
+    skipped = 0
+    for path in sorted((BP / "loot_tables" / "entities").glob("*.json")):
+        source = load_json(path)
+        pools = []
+        for pool in source.get("pools", []):
+            entries = []
+            for entry in pool.get("entries", []):
+                if entry.get("type") != "item":
+                    continue
+                raw_item = entry.get("name")
+                if not isinstance(raw_item, str):
+                    continue
+                item_id = identifier_path(raw_item)
+                if item_id in EXCLUDED_ITEM_IDS:
+                    continue
+                converted_entry: dict[str, Any] = {
+                    "type": "minecraft:item",
+                    "name": convert_item_reference(raw_item),
+                }
+                weight = entry.get("weight")
+                if isinstance(weight, int) and weight > 0:
+                    converted_entry["weight"] = weight
+                functions = []
+                for function in entry.get("functions", []):
+                    function_name = function.get("function")
+                    if function_name == "set_count":
+                        count = function.get("count", 1)
+                        if isinstance(count, dict):
+                            minimum = count.get("min", 1)
+                            maximum = count.get("max", minimum)
+                            count_provider: Any = {
+                                "type": "minecraft:uniform",
+                                "min": minimum,
+                                "max": maximum,
+                            }
+                        else:
+                            count_provider = count
+                        functions.append({
+                            "function": "minecraft:set_count",
+                            "count": count_provider,
+                        })
+                    elif function_name == "looting_enchant":
+                        functions.append({
+                            "function": "minecraft:enchanted_count",
+                            "count": function.get("count", 1),
+                        })
+                if functions:
+                    converted_entry["functions"] = functions
+                entries.append(converted_entry)
+            if not entries:
+                continue
+            rolls = pool.get("rolls", 1)
+            if isinstance(rolls, dict):
+                rolls = {
+                    "type": "minecraft:uniform",
+                    "min": rolls.get("min", 1),
+                    "max": rolls.get("max", rolls.get("min", 1)),
+                }
+            output_pool: dict[str, Any] = {"rolls": rolls, "entries": entries}
+            if isinstance(pool.get("conditions"), list):
+                translated_conditions = []
+                for condition in pool["conditions"]:
+                    if condition.get("condition") == "random_chance":
+                        translated_conditions.append({
+                            "condition": "minecraft:random_chance",
+                            "chance": condition.get("chance", 1.0),
+                        })
+                if translated_conditions:
+                    output_pool["conditions"] = translated_conditions
+            pools.append(output_pool)
+        if not pools:
+            skipped += 1
+            continue
+        output = {
+            "type": "minecraft:entity",
+            "pools": pools,
+        }
+        (target_root / path.name).write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
+        converted += 1
+    return converted, skipped
+
+
 def main() -> None:
     if not BP.exists() or not RP.exists():
         raise SystemExit("Expected the original Bedrock behavior and resource packs under BOH_v1_2_release.")
@@ -552,6 +638,7 @@ def main() -> None:
     item_model_count = generate_item_models(items, entities)
     spawn_count, skipped_spawn_rules = convert_spawn_rules({spec["id"] for spec in entities})
     sound_event_count = convert_entity_sounds()
+    loot_count, skipped_loot_tables = convert_loot_tables()
     recipe_count, skipped_recipes = convert_recipes()
 
     catalog = {
@@ -567,6 +654,8 @@ def main() -> None:
         "animations_copied": animation_count,
         "sounds_copied": sound_count,
         "sound_events_converted": sound_event_count,
+        "loot_tables_converted": loot_count,
+        "loot_tables_skipped": skipped_loot_tables,
         "item_models_generated": item_model_count,
         "spawn_rules_converted": spawn_count,
         "spawn_rules_skipped": skipped_spawn_rules,

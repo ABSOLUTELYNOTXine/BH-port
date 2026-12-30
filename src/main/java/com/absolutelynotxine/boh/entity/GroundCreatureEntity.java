@@ -3,10 +3,17 @@ package com.absolutelynotxine.boh.entity;
 import com.absolutelynotxine.boh.entity.control.SmoothMoveControl;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PlayerRideable;
+import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -28,19 +35,29 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class GroundCreatureEntity extends TamableAnimal {
+public class GroundCreatureEntity extends TamableAnimal implements PlayerRideable, Saddleable {
+    private static final EntityDataAccessor<Boolean> SADDLED =
+            SynchedEntityData.defineId(GroundCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final String species;
 
     public GroundCreatureEntity(EntityType<? extends GroundCreatureEntity> type, Level level) {
         super(type, level);
         this.species = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
         this.moveControl = new SmoothMoveControl(this, 6.0F);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(SADDLED, false);
     }
 
     @Override
@@ -99,10 +116,25 @@ public class GroundCreatureEntity extends TamableAnimal {
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
 
+        if (this.isSaddleable() && stack.is(Items.SADDLE)) {
+            if (!this.level().isClientSide) {
+                if (!player.getAbilities().instabuild) {
+                    stack.shrink(1);
+                }
+                this.equipSaddle(SoundSource.NEUTRAL);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
         if (this.isOwnedBy(player) && stack.isEmpty()) {
             if (!this.level().isClientSide) {
-                this.setOrderedToSit(!this.isOrderedToSit());
-                this.navigation.stop();
+                if (this.isSaddled() && !this.isVehicle()) {
+                    this.setOrderedToSit(false);
+                    player.startRiding(this);
+                } else {
+                    this.setOrderedToSit(!this.isOrderedToSit());
+                    this.navigation.stop();
+                }
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
@@ -118,6 +150,79 @@ public class GroundCreatureEntity extends TamableAnimal {
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
         return (AgeableMob) this.getType().create(level);
+    }
+
+    @Override
+    public boolean isSaddleable() {
+        return this.isTame() && !this.isBaby() && this.isRideableSpecies() && !this.isSaddled();
+    }
+
+    @Override
+    public boolean isSaddled() {
+        return this.entityData.get(SADDLED);
+    }
+
+    @Override
+    public void equipSaddle(SoundSource soundSource) {
+        this.entityData.set(SADDLED, true);
+        if (soundSource != null) {
+            this.playSound(this.getSaddleSoundEvent(), 0.5F, 1.0F);
+        }
+    }
+
+    @Override
+    public LivingEntity getControllingPassenger() {
+        return this.isSaddled() && this.getFirstPassenger() instanceof Player player ? player : null;
+    }
+
+    @Override
+    protected void tickRidden(Player player, Vec3 travelVector) {
+        super.tickRidden(player, travelVector);
+        this.setRot(player.getYRot(), player.getXRot() * 0.5F);
+        this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
+    }
+
+    @Override
+    protected Vec3 getRiddenInput(Player player, Vec3 travelVector) {
+        float strafe = player.xxa * 0.5F;
+        float forward = player.zza;
+        if (forward <= 0.0F) {
+            forward *= 0.25F;
+        }
+        return new Vec3(strafe, travelVector.y, forward);
+    }
+
+    @Override
+    protected float getRiddenSpeed(Player player) {
+        return this.isSaddled() ? (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED) : 0.0F;
+    }
+
+    @Override
+    protected void dropEquipment() {
+        super.dropEquipment();
+        if (this.isSaddled()) {
+            this.spawnAtLocation(Items.SADDLE);
+            this.entityData.set(SADDLED, false);
+        }
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Saddled", this.isSaddled());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.entityData.set(SADDLED, tag.getBoolean("Saddled"));
+    }
+
+    private boolean isRideableSpecies() {
+        return switch (this.species) {
+            case "gallimimus", "lambeosaurus", "maip", "hutaraptor", "stenonichus" -> true;
+            default -> false;
+        };
     }
 
     protected String getSpecies() {

@@ -68,6 +68,20 @@ public final class CreatureBreedingEvents {
         String firstType = BuiltInRegistries.ENTITY_TYPE.getKey(first.getType()).getPath();
         String secondType = BuiltInRegistries.ENTITY_TYPE.getKey(second.getType()).getPath();
 
+        if (firstType.equals(secondType)) {
+            String eggId = switch (firstType) {
+                case "lambeosaurus" -> "lambeosaurus_egg";
+                case "maip" -> "maip_egg";
+                case "gran_alca" -> "gran_alca_egg";
+                default -> null;
+            };
+            if (eggId != null) {
+                event.setCanceled(true);
+                spawnEgg(level, first, second, eggId);
+                return;
+            }
+        }
+
         if (firstType.equals("archelon") && secondType.equals("archelon")) {
             BlockPos spot = findEggSpot(level, first, second, java.util.Set.of("sand"));
             if (spot != null) {
@@ -97,6 +111,23 @@ public final class CreatureBreedingEvents {
                 );
             }
         }
+    }
+
+    private static void spawnEgg(ServerLevel level, Mob first, Mob second, String itemId) {
+        var item = com.absolutelynotxine.boh.registry.ModItems.CONTENT_ITEMS.get(itemId);
+        if (item == null) {
+            return;
+        }
+
+        net.minecraft.world.entity.item.ItemEntity egg = new net.minecraft.world.entity.item.ItemEntity(
+                level,
+                (first.getX() + second.getX()) * 0.5D,
+                Math.max(first.getY(), second.getY()) + 0.2D,
+                (first.getZ() + second.getZ()) * 0.5D,
+                new net.minecraft.world.item.ItemStack(item.get())
+        );
+        egg.setDefaultPickUpDelay();
+        level.addFreshEntity(egg);
     }
 
     private static BlockPos findEggSpot(ServerLevel level, Mob first, Mob second) {

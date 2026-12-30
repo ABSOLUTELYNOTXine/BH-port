@@ -101,7 +101,7 @@ public final class ModItems {
         items.put("ichtyornis_feather", ITEMS.register("ichtyornis_feather", () -> new Item(new Item.Properties())));
         items.put("iron_ara_helmet", ITEMS.register("iron_ara_helmet", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties())));
         items.put("lambeosaurus_crest", ITEMS.register("lambeosaurus_crest", () -> new Item(new Item.Properties())));
-        items.put("lambeo_egg", ITEMS.register("lambeo_egg", () -> new Item(new Item.Properties())));
+        items.put("lambeosaurus_egg", ITEMS.register("lambeosaurus_egg", () -> new Item(new Item.Properties())));
         items.put("lambeosaurus_scale", ITEMS.register("lambeosaurus_scale", () -> new Item(new Item.Properties())));
         items.put("libro_guia_item", ITEMS.register("libro_guia_item", () -> new BestiaryItem(new Item.Properties().stacksTo(1))));
         items.put("maip_egg", ITEMS.register("maip_egg", () -> new Item(new Item.Properties())));

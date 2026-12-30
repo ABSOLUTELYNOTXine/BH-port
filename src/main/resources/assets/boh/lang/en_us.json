@@ -96,7 +96,6 @@
   "item.boh.ichtyornis_egg": "Ichtyornis Egg",
   "item.boh.ichtyornis_feather": "Ichtyornis Feather",
   "item.boh.iron_ara_helmet": "Iron Ara Helmet",
-  "item.boh.lambeo_egg": "Lambeo Egg",
   "item.boh.leefructus_amber": "Leefructus Amber",
   "item.boh.leefructus_amethyst": "Leefructus Amethyst",
   "item.boh.leefructus_lapis": "Leefructus Lapis",
@@ -163,5 +162,6 @@
   "item.boh.hutaraptor_dagger": "Hutaraptor Dagger",
   "item.boh.sabertooth_harpoon": "Sabertooth Harpoon",
   "item.boh.sabertooth_salmon_head": "Sabertooth Salmon Head",
-  "item.boh.stenonichus_claw": "Stenonichus Claw"
+  "item.boh.stenonichus_claw": "Stenonichus Claw",
+  "item.boh.lambeosaurus_egg": "Lambeosaurus Egg"
 }

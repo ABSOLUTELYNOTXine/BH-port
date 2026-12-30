@@ -73,7 +73,6 @@ public final class ModItems {
         items.put("ichtyornis_egg", ITEMS.register("ichtyornis_egg", () -> new Item(new Item.Properties())));
         items.put("ichtyornis_feather", ITEMS.register("ichtyornis_feather", () -> new Item(new Item.Properties())));
         items.put("iron_ara_helmet", ITEMS.register("iron_ara_helmet", () -> new ArmorItem(ArmorMaterials.IRON, EquipmentSlot.HEAD, new Item.Properties())));
-        items.put("lambeo_axe", ITEMS.register("lambeo_axe", () -> new Item(new Item.Properties())));
         items.put("lambeo_crest", ITEMS.register("lambeo_crest", () -> new Item(new Item.Properties())));
         items.put("lambeo_egg", ITEMS.register("lambeo_egg", () -> new Item(new Item.Properties())));
         items.put("lambeo_scale", ITEMS.register("lambeo_scale", () -> new Item(new Item.Properties())));
@@ -83,7 +82,6 @@ public final class ModItems {
         items.put("leefructus_opal", ITEMS.register("leefructus_opal", () -> new Item(new Item.Properties())));
         items.put("leefructus_ruby", ITEMS.register("leefructus_ruby", () -> new Item(new Item.Properties())));
         items.put("libro_guia_item", ITEMS.register("libro_guia_item", () -> new Item(new Item.Properties())));
-        items.put("maip_claw", ITEMS.register("maip_claw", () -> new Item(new Item.Properties())));
         items.put("maip_egg", ITEMS.register("maip_egg", () -> new Item(new Item.Properties())));
         items.put("maip_feather", ITEMS.register("maip_feather", () -> new Item(new Item.Properties())));
         items.put("majungasaurus_tail", ITEMS.register("majungasaurus_tail", () -> new Item(new Item.Properties())));
@@ -95,7 +93,6 @@ public final class ModItems {
         items.put("pufferfish_on_a_stick", ITEMS.register("pufferfish_on_a_stick", () -> new Item(new Item.Properties())));
         items.put("puya_giant_item", ITEMS.register("puya_giant_item", () -> new Item(new Item.Properties())));
         items.put("puya_item", ITEMS.register("puya_item", () -> new Item(new Item.Properties())));
-        items.put("raptor_claw", ITEMS.register("raptor_claw", () -> new Item(new Item.Properties())));
         items.put("raptor_egg", ITEMS.register("raptor_egg", () -> new Item(new Item.Properties())));
         items.put("raptor_feather", ITEMS.register("raptor_feather", () -> new Item(new Item.Properties())));
         items.put("raw_baluar_thigh", ITEMS.register("raw_baluar_thigh", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
@@ -115,7 +112,6 @@ public final class ModItems {
         items.put("sacabambaspis_bucket", ITEMS.register("sacabambaspis_bucket", () -> new Item(new Item.Properties())));
         items.put("slovenicus_frask", ITEMS.register("slovenicus_frask", () -> new Item(new Item.Properties())));
         items.put("slovenicus_tail", ITEMS.register("slovenicus_tail", () -> new Item(new Item.Properties())));
-        items.put("steno_claw", ITEMS.register("steno_claw", () -> new Item(new Item.Properties())));
         items.put("steno_egg", ITEMS.register("steno_egg", () -> new Item(new Item.Properties())));
         items.put("steno_feather", ITEMS.register("steno_feather", () -> new Item(new Item.Properties())));
         items.put("thoracopterus_bucket", ITEMS.register("thoracopterus_bucket", () -> new Item(new Item.Properties())));

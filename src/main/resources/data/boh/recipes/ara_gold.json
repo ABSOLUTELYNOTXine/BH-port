@@ -9,10 +9,10 @@
       "item": "minecraft:gold_ingot"
     },
     "F": {
-      "item": "boh:ara_feather"
+      "item": "boh:ara_erythrocephala_feather"
     }
   },
   "result": {
-    "item": "boh:gold_ara_helmet"
+    "item": "boh:gold_ara_erythrocephala_helmet"
   }
 }

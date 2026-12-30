@@ -6,13 +6,13 @@
   ],
   "key": {
     "S": {
-      "item": "boh:huehue_scale"
+      "item": "boh:huehuecanauhtlus_scale"
     },
     "L": {
       "item": "minecraft:leather"
     }
   },
   "result": {
-    "item": "boh:huehue_helmet"
+    "item": "boh:huehuecanauhtlus_helmet"
   }
 }

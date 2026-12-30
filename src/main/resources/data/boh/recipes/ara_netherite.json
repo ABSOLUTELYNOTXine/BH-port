@@ -9,10 +9,10 @@
       "item": "minecraft:netherite_ingot"
     },
     "F": {
-      "item": "boh:ara_feather"
+      "item": "boh:ara_erythrocephala_feather"
     }
   },
   "result": {
-    "item": "boh:netherite_ara_helmet"
+    "item": "boh:netherite_ara_erythrocephala_helmet"
   }
 }

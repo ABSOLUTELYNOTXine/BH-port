@@ -1,7 +1,25 @@
 {
   "variants": {
-    "": {
-      "model": "boh:block/puya_alpestris_giant"
+    "part=0": {
+      "model": "boh:block/puya_alpestris_giant_0"
+    },
+    "part=1": {
+      "model": "boh:block/puya_alpestris_giant_1"
+    },
+    "part=2": {
+      "model": "boh:block/puya_alpestris_giant_2"
+    },
+    "part=3": {
+      "model": "boh:block/puya_alpestris_giant_3"
+    },
+    "part=4": {
+      "model": "boh:block/puya_alpestris_giant_4"
+    },
+    "part=5": {
+      "model": "boh:block/puya_alpestris_giant_5"
+    },
+    "part=6": {
+      "model": "boh:block/puya_alpestris_giant_6"
     }
   }
 }

@@ -1,7 +1,10 @@
 package com.absolutelynotxine.boh.registry;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
+import com.absolutelynotxine.boh.entity.AquaticCreatureEntity;
+import com.absolutelynotxine.boh.entity.GroundCreatureEntity;
 import net.minecraft.world.level.block.Block;
+import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -45,13 +48,30 @@ public final class ModBlocks {
     }
 
     private static Block createBlock(String id) {
+        if (id.equals("archelon_egg")) {
+            return new HatchableEggBlock(
+                    ModEntityTypes.ARCHELON.get(),
+                    BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F).randomTicks()
+            );
+        }
+
+        if (id.equals("baluar_egg")) {
+            return new HatchableEggBlock(
+                    ModEntityTypes.BALUAR.get(),
+                    BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F).randomTicks()
+            );
+        }
+
+        if (id.equals("pebasiconcha_eggs")) {
+            return new HatchableEggBlock(
+                    ModEntityTypes.PEBASICONCHA.get(),
+                    BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F).randomTicks()
+            );
+        }
+
         if (id.endsWith("_bottom") || id.endsWith("_top") || id.startsWith("puya_")
                 || id.startsWith("golden_puya_") || id.startsWith("leefructus_")) {
             return new BushBlock(BlockBehaviour.Properties.copy(Blocks.FERN).strength(0.3F));
-        }
-
-        if (id.contains("egg")) {
-            return new Block(BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F));
         }
 
         if (id.equals("slime_trail")) {

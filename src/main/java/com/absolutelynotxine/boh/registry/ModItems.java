@@ -31,13 +31,16 @@ public final class ModItems {
         items.put("apple_on_a_stick", ITEMS.register("apple_on_a_stick", () -> new Item(new Item.Properties())));
         items.put("ara_egg", ITEMS.register("ara_egg", () -> new Item(new Item.Properties())));
         items.put("ara_feather", ITEMS.register("ara_feather", () -> new Item(new Item.Properties())));
-        items.put("archelon_egg_item", ITEMS.register("archelon_egg_item", () -> new Item(new Item.Properties())));
+        items.put("archelon_egg_item", ITEMS.register("archelon_egg_item", () -> new net.minecraft.world.item.BlockItem(
+                ModBlocks.BLOCKS_BY_ID.get("archelon_egg").get(), new Item.Properties()
+        )));
         items.put("archelon_scale_blue", ITEMS.register("archelon_scale_blue", () -> new Item(new Item.Properties())));
         items.put("archelon_scale_red", ITEMS.register("archelon_scale_red", () -> new Item(new Item.Properties())));
-        items.put("baluar_egg_item", ITEMS.register("baluar_egg_item", () -> new Item(new Item.Properties())));
+        items.put("baluar_egg_item", ITEMS.register("baluar_egg_item", () -> new net.minecraft.world.item.BlockItem(
+                ModBlocks.BLOCKS_BY_ID.get("baluar_egg").get(), new Item.Properties()
+        )));
         items.put("baluar_feather", ITEMS.register("baluar_feather", () -> new Item(new Item.Properties())));
         items.put("cattail_item", ITEMS.register("cattail_item", () -> new Item(new Item.Properties())));
-        items.put("clawed_glove", ITEMS.register("clawed_glove", () -> new Item(new Item.Properties())));
         items.put("cooked_baluar_thigh", ITEMS.register("cooked_baluar_thigh", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
         items.put("cooked_big_beast_meat", ITEMS.register("cooked_big_beast_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
         items.put("cooked_big_fish_meat", ITEMS.register("cooked_big_fish_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
@@ -93,7 +96,6 @@ public final class ModItems {
         items.put("puya_giant_item", ITEMS.register("puya_giant_item", () -> new Item(new Item.Properties())));
         items.put("puya_item", ITEMS.register("puya_item", () -> new Item(new Item.Properties())));
         items.put("raptor_claw", ITEMS.register("raptor_claw", () -> new Item(new Item.Properties())));
-        items.put("raptor_dagger", ITEMS.register("raptor_dagger", () -> new Item(new Item.Properties())));
         items.put("raptor_egg", ITEMS.register("raptor_egg", () -> new Item(new Item.Properties())));
         items.put("raptor_feather", ITEMS.register("raptor_feather", () -> new Item(new Item.Properties())));
         items.put("raw_baluar_thigh", ITEMS.register("raw_baluar_thigh", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
@@ -109,7 +111,6 @@ public final class ModItems {
         items.put("raw_small_beast_meat", ITEMS.register("raw_small_beast_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
         items.put("raw_small_fish_meat", ITEMS.register("raw_small_fish_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
         items.put("saber_bucket", ITEMS.register("saber_bucket", () -> new Item(new Item.Properties())));
-        items.put("saber_harpoon", ITEMS.register("saber_harpoon", () -> new Item(new Item.Properties())));
         items.put("saber_head", ITEMS.register("saber_head", () -> new Item(new Item.Properties())));
         items.put("sacabambaspis_bucket", ITEMS.register("sacabambaspis_bucket", () -> new Item(new Item.Properties())));
         items.put("slovenicus_frask", ITEMS.register("slovenicus_frask", () -> new Item(new Item.Properties())));

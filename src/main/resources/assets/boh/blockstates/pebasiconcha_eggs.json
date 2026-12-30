@@ -1,6 +1,12 @@
 {
   "variants": {
-    "": {
+    "hatch=0": {
+      "model": "boh:block/pebasiconcha_eggs"
+    },
+    "hatch=1": {
+      "model": "boh:block/pebasiconcha_eggs"
+    },
+    "hatch=2": {
       "model": "boh:block/pebasiconcha_eggs"
     }
   }

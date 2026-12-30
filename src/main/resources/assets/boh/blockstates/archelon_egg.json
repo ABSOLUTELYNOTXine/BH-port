@@ -1,6 +1,12 @@
 {
   "variants": {
-    "": {
+    "hatch=0": {
+      "model": "boh:block/archelon_egg"
+    },
+    "hatch=1": {
+      "model": "boh:block/archelon_egg"
+    },
+    "hatch=2": {
       "model": "boh:block/archelon_egg"
     }
   }

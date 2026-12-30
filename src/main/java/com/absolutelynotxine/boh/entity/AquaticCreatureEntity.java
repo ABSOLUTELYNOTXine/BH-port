@@ -13,8 +13,12 @@ public final class AquaticCreatureEntity extends Cod {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
+        return createAttributes(16.0D);
+    }
+
+    public static AttributeSupplier.Builder createAttributes(double maxHealth) {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 16.0D)
+                .add(Attributes.MAX_HEALTH, maxHealth)
                 .add(Attributes.MOVEMENT_SPEED, 0.22D)
                 .add(Attributes.FOLLOW_RANGE, 24.0D);
     }

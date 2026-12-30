@@ -1,14 +1,20 @@
 {
   "type": "forge:add_spawns",
   "biomes": [
-    "minecraft:taiga",
-    "minecraft:forest",
-    "minecraft:snowy_taiga"
+    "minecraft:plains",
+    "minecraft:jungle",
+    "minecraft:bamboo_jungle",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:desert"
   ],
   "spawners": {
     "type": "boh:thylacine",
-    "weight": 6,
-    "minCount": 2,
-    "maxCount": 4
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 3
   }
 }

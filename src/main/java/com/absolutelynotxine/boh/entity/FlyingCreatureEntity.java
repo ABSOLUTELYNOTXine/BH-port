@@ -54,8 +54,12 @@ public final class FlyingCreatureEntity extends Animal {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
+        return createAttributes(12.0D);
+    }
+
+    public static AttributeSupplier.Builder createAttributes(double maxHealth) {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 12.0D)
+                .add(Attributes.MAX_HEALTH, maxHealth)
                 .add(Attributes.MOVEMENT_SPEED, 0.25D)
                 .add(Attributes.FLYING_SPEED, 0.35D)
                 .add(Attributes.FOLLOW_RANGE, 24.0D);

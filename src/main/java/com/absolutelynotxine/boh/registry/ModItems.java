@@ -42,7 +42,9 @@ public final class ModItems {
                 ModBlocks.BLOCKS_BY_ID.get("baluar_egg").get(), new Item.Properties()
         )));
         items.put("baluar_feather", ITEMS.register("baluar_feather", () -> new Item(new Item.Properties())));
-        items.put("cattail_item", ITEMS.register("cattail_item", () -> new Item(new Item.Properties())));
+        items.put("cattail_item", ITEMS.register("cattail_item", () -> new net.minecraft.world.item.BlockItem(
+                ModBlocks.BLOCKS_BY_ID.get("cattail_bottom").get(), new Item.Properties()
+        )));
         items.put("cooked_baluar_thigh", ITEMS.register("cooked_baluar_thigh", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
         items.put("cooked_big_beast_meat", ITEMS.register("cooked_big_beast_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
         items.put("cooked_big_fish_meat", ITEMS.register("cooked_big_fish_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationMod(0.8F).meat().build()))));
@@ -72,7 +74,9 @@ public final class ModItems {
         items.put("gallimimus_feather", ITEMS.register("gallimimus_feather", () -> new Item(new Item.Properties())));
         items.put("gold_ara_helmet", ITEMS.register("gold_ara_helmet", () -> new ArmorItem(ArmorMaterials.GOLD, ArmorItem.Type.HELMET, new Item.Properties())));
         items.put("golden_pufferfish", ITEMS.register("golden_pufferfish", () -> new Item(new Item.Properties())));
-        items.put("golden_puya_item", ITEMS.register("golden_puya_item", () -> new Item(new Item.Properties())));
+        items.put("golden_puya_item", ITEMS.register("golden_puya_item", () -> new net.minecraft.world.item.BlockItem(
+                ModBlocks.BLOCKS_BY_ID.get("golden_puya_base").get(), new Item.Properties()
+        )));
         items.put("gran_alca_egg", ITEMS.register("gran_alca_egg", () -> new Item(new Item.Properties())));
         items.put("huehue_egg", ITEMS.register("huehue_egg", () -> new Item(new Item.Properties())));
         items.put("huehue_helmet", ITEMS.register("huehue_helmet", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties())));
@@ -97,8 +101,12 @@ public final class ModItems {
         )));
         items.put("postosuchus_egg", ITEMS.register("postosuchus_egg", () -> new Item(new Item.Properties())));
         items.put("pufferfish_on_a_stick", ITEMS.register("pufferfish_on_a_stick", () -> new Item(new Item.Properties())));
-        items.put("puya_giant_item", ITEMS.register("puya_giant_item", () -> new Item(new Item.Properties())));
-        items.put("puya_item", ITEMS.register("puya_item", () -> new Item(new Item.Properties())));
+        items.put("puya_giant_item", ITEMS.register("puya_giant_item", () -> new net.minecraft.world.item.BlockItem(
+                ModBlocks.BLOCKS_BY_ID.get("puya_alpestris_giant").get(), new Item.Properties()
+        )));
+        items.put("puya_item", ITEMS.register("puya_item", () -> new net.minecraft.world.item.BlockItem(
+                ModBlocks.BLOCKS_BY_ID.get("puya_base").get(), new Item.Properties()
+        )));
         items.put("raptor_egg", ITEMS.register("raptor_egg", () -> new Item(new Item.Properties())));
         items.put("raptor_feather", ITEMS.register("raptor_feather", () -> new Item(new Item.Properties())));
         items.put("raw_baluar_thigh", ITEMS.register("raw_baluar_thigh", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationMod(0.3F).meat().build()))));
@@ -137,9 +145,26 @@ public final class ModItems {
 
     private static Map<String, RegistryObject<Item>> registerBlockItems() {
         Map<String, RegistryObject<Item>> items = new LinkedHashMap<>();
-        ModBlocks.BLOCKS_BY_ID.forEach((id, block) ->
-                items.put(id, ITEMS.register(id, () -> new net.minecraft.world.item.BlockItem(block.get(), new Item.Properties())))
+        java.util.Set<String> internalBlocks = java.util.Set.of(
+                "archelon_egg",
+                "baluar_egg",
+                "cattail_bottom",
+                "cattail_top",
+                "golden_puya_alpestris",
+                "golden_puya_base",
+                "golden_puya_trunk",
+                "puya_alpestris",
+                "puya_base",
+                "puya_trunk",
+                "puya_alpestris_giant"
         );
+
+        ModBlocks.BLOCKS_BY_ID.forEach((id, block) -> {
+            if (internalBlocks.contains(id)) {
+                return;
+            }
+            items.put(id, ITEMS.register(id, () -> new net.minecraft.world.item.BlockItem(block.get(), new Item.Properties())));
+        });
         return Map.copyOf(items);
     }
 

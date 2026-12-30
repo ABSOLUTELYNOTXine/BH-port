@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import java.util.function.Supplier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,9 +16,9 @@ import net.minecraft.server.level.ServerLevel;
 public final class HatchableEggBlock extends Block {
     public static final IntegerProperty HATCH = BlockStateProperties.HATCH;
 
-    private final EntityType<? extends Mob> hatchType;
+    private final Supplier<? extends EntityType<? extends Mob>> hatchType;
 
-    public HatchableEggBlock(EntityType<? extends Mob> hatchType, BlockBehaviour.Properties properties) {
+    public HatchableEggBlock(Supplier<? extends EntityType<? extends Mob>> hatchType, BlockBehaviour.Properties properties) {
         super(properties);
         this.hatchType = hatchType;
         this.registerDefaultState(this.stateDefinition.any().setValue(HATCH, 0));
@@ -45,7 +46,7 @@ public final class HatchableEggBlock extends Block {
             return;
         }
 
-        Mob hatchling = this.hatchType.create(level);
+        Mob hatchling = this.hatchType.get().create(level);
         if (hatchling != null) {
             hatchling.moveTo(
                     pos.getX() + 0.5D,

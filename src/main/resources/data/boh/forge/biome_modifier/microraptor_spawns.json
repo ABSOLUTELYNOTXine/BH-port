@@ -3,12 +3,13 @@
   "biomes": [
     "minecraft:jungle",
     "minecraft:bamboo_jungle",
-    "minecraft:forest"
+    "minecraft:forest",
+    "minecraft:birch_forest"
   ],
   "spawners": {
     "type": "boh:microraptor",
-    "weight": 6,
-    "minCount": 2,
-    "maxCount": 4
+    "weight": 40,
+    "minCount": 1,
+    "maxCount": 3
   }
 }

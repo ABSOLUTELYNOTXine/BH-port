@@ -48,30 +48,63 @@ public final class ModBlocks {
     }
 
     private static Block createBlock(String id) {
+        BlockBehaviour.Properties plant = BlockBehaviour.Properties.copy(Blocks.FERN).strength(0.3F).noCollission();
+
         if (id.equals("archelon_egg")) {
             return new HatchableEggBlock(
-                    ModEntityTypes.ARCHELON.get(),
+                    () -> ModEntityTypes.ARCHELON.get(),
                     BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F).randomTicks()
             );
         }
 
         if (id.equals("baluar_egg")) {
             return new HatchableEggBlock(
-                    ModEntityTypes.BALUAR.get(),
+                    () -> ModEntityTypes.BALUAR.get(),
                     BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F).randomTicks()
             );
         }
 
         if (id.equals("pebasiconcha_eggs")) {
             return new HatchableEggBlock(
-                    ModEntityTypes.PEBASICONCHA.get(),
+                    () -> ModEntityTypes.PEBASICONCHA.get(),
                     BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).strength(0.5F).randomTicks()
             );
         }
 
-        if (id.endsWith("_bottom") || id.endsWith("_top") || id.startsWith("puya_")
-                || id.startsWith("golden_puya_") || id.startsWith("leefructus_")) {
-            return new BushBlock(BlockBehaviour.Properties.copy(Blocks.FERN).strength(0.3F));
+        if (id.equals("cattail_bottom")) {
+            return new CattailBottomBlock(BLOCKS_BY_ID.get("cattail_top"), plant);
+        }
+
+        if (id.equals("cattail_top")) {
+            return new CattailTopBlock(BLOCKS_BY_ID.get("cattail_bottom"), plant);
+        }
+
+        if (id.equals("puya_base")) {
+            return new PuyaBaseBlock(BLOCKS_BY_ID.get("puya_trunk"), BLOCKS_BY_ID.get("puya_alpestris"), plant);
+        }
+
+        if (id.equals("golden_puya_base")) {
+            return new PuyaBaseBlock(BLOCKS_BY_ID.get("golden_puya_trunk"), BLOCKS_BY_ID.get("golden_puya_alpestris"), plant);
+        }
+
+        if (id.equals("puya_trunk")) {
+            return new PuyaPartBlock(BLOCKS_BY_ID.get("puya_base"), plant);
+        }
+
+        if (id.equals("puya_alpestris")) {
+            return new PuyaPartBlock(BLOCKS_BY_ID.get("puya_trunk"), plant);
+        }
+
+        if (id.equals("golden_puya_trunk")) {
+            return new PuyaPartBlock(BLOCKS_BY_ID.get("golden_puya_base"), plant);
+        }
+
+        if (id.equals("golden_puya_alpestris")) {
+            return new PuyaPartBlock(BLOCKS_BY_ID.get("golden_puya_trunk"), plant);
+        }
+
+        if (id.startsWith("puya_") || id.startsWith("golden_puya_") || id.startsWith("leefructus_")) {
+            return new BushBlock(plant);
         }
 
         if (id.equals("slime_trail")) {

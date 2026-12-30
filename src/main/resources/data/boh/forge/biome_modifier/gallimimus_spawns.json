@@ -3,12 +3,13 @@
   "biomes": [
     "minecraft:plains",
     "minecraft:sunflower_plains",
-    "minecraft:birch_forest"
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest"
   ],
   "spawners": {
     "type": "boh:gallimimus",
-    "weight": 12,
-    "minCount": 2,
-    "maxCount": 4
+    "weight": 15,
+    "minCount": 4,
+    "maxCount": 6
   }
 }

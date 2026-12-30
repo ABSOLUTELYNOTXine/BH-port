@@ -2,12 +2,13 @@
   "type": "forge:add_spawns",
   "biomes": [
     "minecraft:dark_forest",
-    "minecraft:birch_forest"
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest"
   ],
   "spawners": {
     "type": "boh:anurognathus",
-    "weight": 6,
-    "minCount": 2,
-    "maxCount": 4
+    "weight": 12,
+    "minCount": 1,
+    "maxCount": 3
   }
 }

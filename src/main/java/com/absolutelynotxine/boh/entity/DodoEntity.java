@@ -361,7 +361,7 @@ public final class DodoEntity extends TamableAnimal {
         this.nextNapCheck = this.tickCount + NAP_CHECK_INTERVAL;
 
         if (this.isTame()
-                || this.isBaby() == false && this.getTarget() != null
+                || this.getTarget() != null
                 || !this.onGround()
                 || this.isInWater()
                 || this.isPassenger()
@@ -404,7 +404,7 @@ public final class DodoEntity extends TamableAnimal {
         return !this.level().getEntitiesOfClass(
                 Monster.class,
                 this.getBoundingBox().inflate(3.0D),
-                monster -> monster.isAlive() && monster != this
+                Monster::isAlive
         ).isEmpty();
     }
 

@@ -4,6 +4,7 @@ import com.notxine.boh.generated.BHGeneratedCatalog;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -53,6 +54,17 @@ public final class BHRegistries {
                 }
                 return new Item(properties);
             }));
+        }
+
+        for (BHGeneratedCatalog.EntitySpec spec : BHGeneratedCatalog.ENTITIES) {
+            if (spec.spawnable()) {
+                String spawnEggId = spec.id() + "_spawn_egg";
+                if (!REGISTERED_ITEMS.containsKey(spawnEggId)) {
+                    REGISTERED_ITEMS.put(spawnEggId, ITEMS.register(spawnEggId, () ->
+                            new ForgeSpawnEggItem(() -> ENTITIES.get(spec.id()).get(),
+                                    0x78634A, 0xD8C49A, new Item.Properties())));
+                }
+            }
         }
 
         for (String id : BHGeneratedCatalog.BLOCKS) {

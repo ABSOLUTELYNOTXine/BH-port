@@ -118,16 +118,22 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
 
-        if (this.isChested() && this.isTame() && this.isOwnedBy(player) && held.isEmpty()) {
-            if (player.isCrouching()) {
+        if (this.isChested() && this.isTame()) {
+            boolean interactionCanToggleSit = !held.is(Items.CHEST) && !this.isFishFood(held);
+            if (player.isCrouching() && interactionCanToggleSit) {
                 if (!this.level().isClientSide) {
                     this.setOrderedToSit(!this.isOrderedToSit());
                     this.getNavigation().stop();
                 }
-            } else if (!this.level().isClientSide && player instanceof ServerPlayer serverPlayer) {
-                NetworkHooks.openScreen(serverPlayer, this);
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
             }
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+
+            if (this.isOwnedBy(player) && !player.isCrouching()
+                    && interactionCanToggleSit && !this.level().isClientSide
+                    && player instanceof ServerPlayer serverPlayer) {
+                NetworkHooks.openScreen(serverPlayer, this);
+                return InteractionResult.sidedSuccess(false);
+            }
         }
 
         return super.mobInteract(player, hand);

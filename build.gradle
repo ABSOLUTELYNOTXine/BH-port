@@ -5,6 +5,19 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
+repositories.all { repository ->
+    if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository
+            && repository.url.toString().contains("maven.minecraftforge.net")) {
+        repository.content {
+            includeGroup "net.minecraftforge"
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
 version = mod_version
 group = mod_group_id
 

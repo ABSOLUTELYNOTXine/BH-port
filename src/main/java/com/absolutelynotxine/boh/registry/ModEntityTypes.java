@@ -118,7 +118,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<ThylacineEntity>> THYLACINE = ENTITY_TYPES.register(
             "thylacine",
             () -> EntityType.Builder.of(ThylacineEntity::new, MobCategory.CREATURE)
-                    .sized(0.80F, 0.75F)
+                    .sized(0.7F, 0.9F)
                     .clientTrackingRange(8)
                     .build("thylacine")
     );

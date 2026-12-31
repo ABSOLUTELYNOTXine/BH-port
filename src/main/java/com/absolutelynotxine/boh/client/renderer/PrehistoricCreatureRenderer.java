@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import com.absolutelynotxine.boh.entity.SlovenicusEntity;
+import com.absolutelynotxine.boh.entity.PalaeoniscumEntity;
 
 public final class PrehistoricCreatureRenderer<T extends Mob>
         extends MobRenderer<T, PrehistoricCreatureModel<T>> {
@@ -37,6 +38,13 @@ public final class PrehistoricCreatureRenderer<T extends Mob>
             return ResourceLocation.fromNamespaceAndPath(
                     "boh",
                     "textures/entity/slovenicus_" + variants[slovenicus.getVariant()] + ".png"
+            );
+        }
+        if (entity instanceof PalaeoniscumEntity palaeoniscum) {
+            String[] variants = {"dark", "pale", "brown", "red", "green"};
+            return ResourceLocation.fromNamespaceAndPath(
+                    "boh",
+                    "textures/entity/palaeo/" + variants[palaeoniscum.getVariant()] + ".png"
             );
         }
         return this.texture;

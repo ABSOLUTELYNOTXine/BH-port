@@ -18,8 +18,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
+import net.minecraft.world.entity.ai.goal.FlyingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -35,6 +37,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.entity.TamableAnimal;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -53,6 +56,9 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
 
     public BHCreatureEntity(EntityType<? extends BHCreatureEntity> type, Level level) {
         super(type, level);
+        if (getSpec().canFly()) {
+            this.moveControl = new FlyingMoveControl(this, 10, false);
+        }
     }
 
     @Override
@@ -76,10 +82,13 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public BHGeneratedCatalog.EntitySpec getSpec() {
         BHGeneratedCatalog.EntitySpec spec = BHGeneratedCatalog.entity(getSpeciesId());
         return spec == null
-                ? new BHGeneratedCatalog.EntitySpec(getSpeciesId(), "CREATURE", 0.9F, 1.2F,
-                        20.0F, 0.22F, 0.0F, false, false, 1.0F,
-                        new String[0], false, false, new String[0], false, 1,
-                        0.0F, 1.0F, 0.0F, false, false, 0.0F, "", 0, 0, 0, 0, "",
+                ? new BHGeneratedCatalog.EntitySpec(getSpeciesId(), "CREATURE",
+                        0.9F, 1.2F, 20.0F, 0.22F, 0.0F,
+                        false, false, 1.0F, new String[0], false, false,
+                        0, 0.5F, 0.45F, 0.6F, new String[0], false, "", new String[0],
+                        false, false, false, true,
+                        false, 1, 0.0F, 1.0F, 0.0F, false,
+                        false, 0.0F, "", 0, 0, 0, 0, "",
                         false, 0, 0, 0, 0, "")
                 : spec;
     }
@@ -149,11 +158,16 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
 
     private boolean isAquaticSpecies() {
         String category = getSpec().category();
-        return "WATER_CREATURE".equals(category) || "WATER_AMBIENT".equals(category);
+        return getSpec().breathesWater()
+                || "WATER_CREATURE".equals(category)
+                || "WATER_AMBIENT".equals(category);
     }
 
     @Override
     protected PathNavigation createNavigation(Level level) {
+        if (getSpec().canFly()) {
+            return new FlyingPathNavigation(this, level);
+        }
         if (isAquaticSpecies()) {
             return new WaterBoundPathNavigation(this, level);
         }
@@ -162,34 +176,42 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public boolean canBreatheUnderwater() {
-        return isAquaticSpecies() || super.canBreatheUnderwater();
+        return getSpec().breathesWater() || isAquaticSpecies() || super.canBreatheUnderwater();
+    }
+
+    @Override
+    public boolean onClimbable() {
+        return getSpec().canClimb() && horizontalCollision;
     }
 
     @Override
     protected void registerGoals() {
         BHGeneratedCatalog.EntitySpec spec = getSpec();
         goalSelector.addGoal(0, new FloatGoal(this));
-        if (isAquaticSpecies()) {
-            if (spec.damage() > 0.0F) {
-                goalSelector.addGoal(2, new MeleeAttackGoal(this, Math.max(0.6D, spec.speed() * 1.25D), true));
-                targetSelector.addGoal(1, new HurtByTargetGoal(this));
-            }
-            goalSelector.addGoal(4, new RandomSwimmingGoal(this, Math.max(0.5D, spec.speed()), 40));
-            goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-            return;
-        }
+
         if (spec.tameable()) {
             goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
             goalSelector.addGoal(6, new FollowOwnerGoal(this, 1.0D, 10.0F, 2.0F, false));
             targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
             targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         }
+
         if (spec.damage() > 0.0F) {
             goalSelector.addGoal(2, new MeleeAttackGoal(this, Math.max(0.6D, spec.speed() * 1.25D), true));
             targetSelector.addGoal(3, new HurtByTargetGoal(this));
         }
-        goalSelector.addGoal(5, new PanicGoal(this, 1.3D));
-        goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, Math.max(0.5D, spec.speed())));
+
+        if (isAquaticSpecies()) {
+            goalSelector.addGoal(4, new RandomSwimmingGoal(this, Math.max(0.5D, spec.speed()), 40));
+        } else if (spec.canFly()) {
+            goalSelector.addGoal(5, new FlyingRandomStrollGoal(this, Math.max(0.5D, spec.speed())));
+        } else {
+            goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, Math.max(0.5D, spec.speed())));
+        }
+
+        if (!isAquaticSpecies() && !spec.canFly()) {
+            goalSelector.addGoal(6, new PanicGoal(this, 1.3D));
+        }
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
     }
@@ -282,16 +304,29 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public boolean canMate(Animal otherAnimal) {
-        return otherAnimal instanceof BHCreatureEntity other
-                && getSpeciesId().equals(other.getSpeciesId())
-                && super.canMate(otherAnimal);
+        if (!(otherAnimal instanceof BHCreatureEntity other) || !getSpeciesId().equals(other.getSpeciesId())) {
+            return false;
+        }
+        if (getSpec().breedRequiresTame() && (!isTame() || !other.isTame())) {
+            return false;
+        }
+        return super.canMate(otherAnimal);
     }
 
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        @SuppressWarnings("unchecked")
-        EntityType<? extends BHCreatureEntity> type = (EntityType<? extends BHCreatureEntity>) getType();
-        return new BHCreatureEntity(type, level);
+        String babyType = getSpec().breedBabyType();
+        if (!babyType.isEmpty()) {
+            var eggType = BHRegistries.INCUBATING_EGGS.get(babyType);
+            if (eggType != null) {
+                return eggType.get().create(level);
+            }
+            var offspringType = BHRegistries.ENTITIES.get(babyType);
+            if (offspringType != null) {
+                return offspringType.get().create(level);
+            }
+        }
+        return new BHCreatureEntity(getType(), level);
     }
 
     @Override

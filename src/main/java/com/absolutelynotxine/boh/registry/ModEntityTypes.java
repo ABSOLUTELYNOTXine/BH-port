@@ -26,12 +26,15 @@ import com.absolutelynotxine.boh.entity.FlyingCreatureEntity;
 import com.absolutelynotxine.boh.entity.GroundCreatureEntity;
 import com.absolutelynotxine.boh.entity.BaluarEntity;
 import com.absolutelynotxine.boh.entity.GranAlcaEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.WaterAnimal;
@@ -281,7 +284,39 @@ public final class ModEntityTypes {
         registerGround(event, BALUAR);
         registerGround(event, CRAB);
         registerGround(event, GALLIMIMUS);
-        registerGround(event, GRAN_ALCA);
+        event.register(
+                GRAN_ALCA.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (reason != MobSpawnType.NATURAL) {
+                        return net.minecraft.world.entity.Mob.checkMobSpawnRules(type, level, reason, pos, random);
+                    }
+
+                    var world = level.getLevel();
+                    var biome = world.getBiome(pos);
+                    boolean coldCoast = (biome.is(BiomeTags.IS_BEACH) || biome.is(BiomeTags.IS_OCEAN))
+                            && biome.value().getBaseTemperature() <= 0.2F;
+                    if (!coldCoast || world.getMaxLocalRawBrightness(pos) < 7) {
+                        return false;
+                    }
+
+                    String ground = BuiltInRegistries.BLOCK.getKey(world.getBlockState(pos.below()).getBlock()).getPath();
+                    if (!switch (ground) {
+                        case "ice", "packed_ice", "blue_ice", "snow", "snow_block", "snow_layer", "sand", "gravel" -> true;
+                        default -> false;
+                    }) {
+                        return false;
+                    }
+
+                    AABB populationArea = new AABB(pos).inflate(24.0D, 8.0D, 24.0D);
+                    if (world.getEntitiesOfClass(GranAlcaEntity.class, populationArea).size() >= 5) {
+                        return false;
+                    }
+                    return net.minecraft.world.entity.Mob.checkMobSpawnRules(type, level, reason, pos, random);
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, LAMBEOSAURUS);
         event.register(
                 MAIP.get(),

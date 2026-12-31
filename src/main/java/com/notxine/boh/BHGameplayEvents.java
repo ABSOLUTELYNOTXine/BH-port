@@ -858,6 +858,7 @@ public final class BHGameplayEvents {
         ara.moveTo(origin.x, origin.y, origin.z, rider.getYRot(), 0.0F);
         ara.setAraMissile(true);
         ara.setNoAi(true);
+        ara.setNoGravity(true);
         ara.setDeltaMovement(look.scale(1.8D).add(0.0D, 0.3D, 0.0D));
         ara.hurtMarked = true;
         int damage = switch (ara.getAraArmor()) {
@@ -905,7 +906,8 @@ public final class BHGameplayEvents {
 
         Vec3 position = ara.position();
         if (state.returning) {
-            Player rider = ara.level().getPlayerByUUID(state.rider);
+            Player rider = ara.level() instanceof ServerLevel server
+                    ? server.getPlayerByUUID(state.rider) : null;
             if (rider == null || !rider.isAlive()) {
                 finishAraMissile(ara, state);
                 return;
@@ -939,7 +941,7 @@ public final class BHGameplayEvents {
 
         BlockPos blockPos = BlockPos.containing(position);
         var hitBlock = ara.level().getBlockState(blockPos);
-        if (!hitBlock.isAir() && !hitBlock.liquid()) {
+        if (!hitBlock.isAir() && ara.level().getFluidState(blockPos).isEmpty()) {
             state.returning = true;
             ara.setAraMissile(false);
             return;
@@ -955,6 +957,7 @@ public final class BHGameplayEvents {
         ARA_MISSILES.remove(ara.getUUID());
         ara.setAraMissile(false);
         ara.setNoAi(false);
+        ara.setNoGravity(false);
     }
 
     private static final class AraMissileState {

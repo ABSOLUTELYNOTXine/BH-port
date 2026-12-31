@@ -2,6 +2,7 @@ package com.absolutelynotxine.boh.entity;
 
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -9,15 +10,19 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -65,6 +70,10 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     private double fallPeakY = Double.NEGATIVE_INFINITY;
     private boolean wasInWater;
     private boolean flapping;
+    private LivingEntity counterTarget;
+    private int counterHitAt = -1;
+    private int counterEndsAt = -1;
+    private boolean counterHitDone;
 
     public GallimimusEntity(EntityType<? extends GallimimusEntity> type, Level level) {
         super(type, level);
@@ -79,6 +88,13 @@ public final class GallimimusEntity extends GroundCreatureEntity {
 
         this.tickWaterState();
         this.tickFallGlide();
+        this.tickCounterAttack();
+
+        if (this.counterEndsAt > this.tickCount) {
+            this.getNavigation().stop();
+            this.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
 
         if (this.buriedUntil > this.tickCount) {
             this.getNavigation().stop();
@@ -192,9 +208,6 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     }
 
     private boolean isPredator(LivingEntity entity) {
-        if (entity instanceof Monster) {
-            return true;
-        }
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
         return MOD_PREDATORS.contains(id);
     }
@@ -223,6 +236,94 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         away = away.normalize();
         Vec3 destination = this.position().add(away.scale(10.0D));
         this.getNavigation().moveTo(destination.x, this.getY(), destination.z, 1.7D);
+    }
+
+    private void startCounterAttack(LivingEntity attacker) {
+        if (this.isTame() || this.isBaby() || this.isPassenger()
+                || this.counterEndsAt > this.tickCount || attacker instanceof GallimimusEntity) {
+            return;
+        }
+        if (this.buriedUntil > this.tickCount || this.isNoAi()) {
+            this.setNoAi(false);
+            this.buriedUntil = 0;
+        }
+        this.counterTarget = attacker;
+        this.counterHitAt = this.tickCount + 6;
+        this.counterEndsAt = this.tickCount + 14;
+        this.counterHitDone = false;
+        this.getNavigation().stop();
+        this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private void tickCounterAttack() {
+        if (this.counterEndsAt < 0) {
+            return;
+        }
+        if (!this.counterHitDone && this.tickCount >= this.counterHitAt) {
+            this.counterHitDone = true;
+            LivingEntity target = this.counterTarget;
+            if (target != null && target.isAlive()
+                    && target.level() == this.level()
+                    && this.distanceToSqr(target) <= 16.0D) {
+                target.hurt(this.damageSources().mobAttack(this), 6.0F);
+            }
+        }
+        if (this.tickCount >= this.counterEndsAt) {
+            LivingEntity target = this.counterTarget;
+            this.counterTarget = null;
+            this.counterHitAt = -1;
+            this.counterEndsAt = -1;
+            this.counterHitDone = false;
+            if (target != null && target.isAlive() && target.level() == this.level()) {
+                this.fleeFrom(target, 120);
+            }
+        }
+    }
+
+    private void fleeFrom(LivingEntity threat, int durationTicks) {
+        this.fleeingUntil = Math.max(this.fleeingUntil, this.tickCount + durationTicks);
+        Vec3 away = this.position().subtract(threat.position());
+        away = new Vec3(away.x, 0.0D, away.z);
+        if (away.lengthSqr() < 1.0E-6D) {
+            away = new Vec3(this.random.nextDouble() - 0.5D, 0.0D, this.random.nextDouble() - 0.5D);
+        }
+        away = away.normalize();
+        Vec3 destination = this.position().add(away.scale(10.0D));
+        this.getNavigation().moveTo(destination.x, this.getY(), destination.z, 1.7D);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean damaged = super.hurt(source, amount);
+        if (damaged && !this.level().isClientSide && source.getEntity() instanceof LivingEntity attacker) {
+            this.startCounterAttack(attacker);
+        }
+        return damaged;
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.isBaby()
+                ? EntityDimensions.scalable(0.5F, 0.9F)
+                : EntityDimensions.scalable(1.0F, 2.5F);
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (this.isSaddled() && stack.is(Items.SHEARS) && !player.isCrouching() && !this.isVehicle()) {
+            if (!this.level().isClientSide) {
+                stack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
+                this.removeSaddle();
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
     }
 
     private void beginBurrowing() {
@@ -284,7 +385,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 50.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.31D)
+                .add(Attributes.MOVEMENT_SPEED, 0.42D)
                 .add(Attributes.FOLLOW_RANGE, 24.0D);
     }
 }

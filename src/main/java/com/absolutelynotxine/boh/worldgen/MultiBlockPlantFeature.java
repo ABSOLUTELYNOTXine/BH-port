@@ -3,6 +3,7 @@ package com.absolutelynotxine.boh.worldgen;
 import com.absolutelynotxine.boh.registry.CattailBottomBlock;
 import com.absolutelynotxine.boh.registry.CattailTopBlock;
 import com.absolutelynotxine.boh.registry.GiantPuyaBlock;
+import com.absolutelynotxine.boh.registry.LeefructusBlock;
 import com.absolutelynotxine.boh.registry.ModBlocks;
 import com.absolutelynotxine.boh.registry.PuyaBaseBlock;
 import com.absolutelynotxine.boh.registry.PuyaPartBlock;
@@ -29,6 +30,9 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
         BlockState sampleState = context.config().toPlace.getState(context.random(), context.origin());
         Block sampleBlock = sampleState.getBlock();
 
+        if (sampleBlock instanceof LeefructusBlock) {
+            return this.scatterLeefructus(context);
+        }
         if (sampleBlock instanceof CattailBottomBlock) {
             return this.scatterCattails(context);
         }
@@ -39,6 +43,23 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
             return this.placeGiantPuyaCluster(context, sampleState, giant);
         }
         return false;
+    }
+
+    private boolean scatterLeefructus(FeaturePlaceContext<SimpleBlockConfiguration> context) {
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        boolean placedAny = false;
+        for (int i = 0; i < 64; i++) {
+            BlockPos pos = offsetGaussian(context.origin(), random, 1.0D, 2.0D, 2, 4);
+            BlockState state = context.config().toPlace.getState(random, pos);
+            if (!(state.getBlock() instanceof LeefructusBlock)
+                    || !level.getBlockState(pos).isAir()
+                    || !state.canSurvive(level, pos)) {
+                continue;
+            }
+            placedAny |= level.setBlock(pos, state, 2);
+        }
+        return placedAny;
     }
 
     private boolean scatterCattails(FeaturePlaceContext<SimpleBlockConfiguration> context) {

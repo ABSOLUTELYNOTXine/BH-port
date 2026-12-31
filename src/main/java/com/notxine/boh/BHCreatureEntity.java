@@ -487,17 +487,26 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
                     return state.setAndContinue(RawAnimation.begin().thenPlay("animation.gallimimus.scream"));
                 }
                 if (isGallimimusFlapping() && !onGround() && !isInWater()) {
-                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.gallimimus.flap"));
+                    String fallAnimation = isBaby()
+                            ? "animation.gallimimus.baby.caer"
+                            : "animation.gallimimus.jump";
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(fallAnimation));
                 }
                 if (isGallimimusWet()) {
-                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.gallimimus.swim"));
+                    String swimAnimation = isBaby()
+                            ? "animation.gallimimus.baby.run"
+                            : "animation.gallimimus.swim";
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(swimAnimation));
                 }
-                if (isSprinting()) {
-                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.gallimimus.run"));
+                String galliMovement;
+                if (isBaby()) {
+                    galliMovement = isSprinting()
+                            ? "animation.gallimimus.baby.run"
+                            : state.isMoving() ? "animation.gallimimus.baby.walk" : "animation.gallimimus.baby.idle";
+                } else {
+                    galliMovement = isSprinting() ? "animation.gallimimus.run"
+                            : state.isMoving() ? "animation.gallimimus.walk_2" : "animation.gallimimus.idle";
                 }
-                String galliMovement = state.isMoving()
-                        ? "animation.gallimimus.walk_2"
-                        : "animation.gallimimus.idle";
                 return state.setAndContinue(RawAnimation.begin().thenLoop(galliMovement));
             }
 

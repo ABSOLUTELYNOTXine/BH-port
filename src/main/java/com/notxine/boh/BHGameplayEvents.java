@@ -625,11 +625,19 @@ public final class BHGameplayEvents {
             state.actionTicks--;
             if (state.actionTicks == 0) {
                 galli.setGallimimusAction(0);
-            } else if (state.actionTicks % 4 == 0 && galli.level() instanceof ServerLevel server) {
+            } else if (state.actionTicks % 4 == 0 && galli.level() instanceof ServerLevel server
+                    && galli.getGallimimusAction() == 1) {
                 server.sendParticles(ParticleTypes.SPLASH,
                         galli.getX(), galli.getY() + 0.8D, galli.getZ(),
                         6, 1.0D, 0.7D, 1.0D, 0.02D);
             }
+        } else if (galli.tickCount % 100 == 0 && galli.getRandom().nextFloat() < 0.02F
+                && !galli.isBaby() && !galli.isGallimimusWet()
+                && galli.getGallimimusAction() == 0 && galli.onGround()
+                && galli.getDeltaMovement().horizontalDistanceSqr() < 0.0004D
+                && !galli.isPassenger()) {
+            state.actionTicks = 40;
+            galli.setGallimimusAction(2);
         }
 
         double y = galli.getY();

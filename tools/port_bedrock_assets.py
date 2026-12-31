@@ -155,6 +155,11 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
         breed_data = find_component(document, "minecraft:breedable")
         tame_items = [identifier_path(value) for value in (tame_data or {}).get("tame_items", []) if isinstance(value, str)]
         breed_items = [identifier_path(value) for value in (breed_data or {}).get("breed_items", []) if isinstance(value, str)]
+        incubating_egg_targets = {
+            "fertile_dodo_egg": ("dodo", 600, 0, 0, 0),
+            "gallimimus_egg": ("gallimimus", 0, 1, 4, 3),
+        }
+        egg_data = incubating_egg_targets.get(key)
         entity_specs[key] = {
             "id": key,
             "category": category,
@@ -176,6 +181,12 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             "first_spawn_count": int(spawn_chance.get("first_spawn_count", 0)) if isinstance(spawn_chance, dict) else 0,
             "second_spawn_count": int(spawn_chance.get("second_spawn_count", 0)) if isinstance(spawn_chance, dict) else 0,
             "projectile_item": "",
+            "incubating_egg": egg_data is not None,
+            "hatch_ticks": egg_data[1] if egg_data else 0,
+            "hatch_chance": egg_data[2] if egg_data else 0,
+            "hatch_chance_on_moss": egg_data[3] if egg_data else 0,
+            "hatch_stages": egg_data[4] if egg_data else 0,
+            "hatch_target": egg_data[0] if egg_data else "",
         }
 
     item_specs: dict[str, dict[str, Any]] = {}
@@ -420,7 +431,7 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
         "",
         "public final class BHGeneratedCatalog {",
         "    private BHGeneratedCatalog() {}",
-        "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, String[] breedItems, boolean projectile, float impactDamage, String spawnTarget, int firstSpawnChance, int secondSpawnChance, int firstSpawnCount, int secondSpawnCount, String projectileItem) {}",
+        "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, String[] breedItems, boolean projectile, float impactDamage, String spawnTarget, int firstSpawnChance, int secondSpawnChance, int firstSpawnCount, int secondSpawnCount, String projectileItem, boolean incubatingEgg, int hatchTicks, int hatchChance, int hatchChanceOnMoss, int hatchStages, String hatchTarget) {}",
         "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon, String blockTarget, String projectileEntity, float attackDamage, boolean handEquipped, int enchantability) {}",
         "    public record ModelSpec(String model, String babyModel, String texture, String animation, String idleAnimation, String walkAnimation, String[] textures, String[] babyTextures) {}",
         "    public record BlockSpec(String id, String texture, String modelParent, boolean noCollision, float hardness, float resistance, float friction, boolean placeable, int segmentIndex, int segmentCount, int tickMin, int tickMax, boolean giantPuya, boolean pebasiconchaEggs, boolean slimeTrail, boolean eggBlock, int crackStages, int ageStages, String[] textureStages) {}",
@@ -429,8 +440,8 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
     ]
     for spec in entities:
         lines.append(
-            "        new EntitySpec(%s, %s, %.5ff, %.5ff, %.5ff, %.5ff, %.5ff, %s, %s, %.5ff, %s, %s, %s, %.5ff, %s, %d, %d, %d, %d, %s),"
-            % (java_string(spec["id"]), java_string(spec["category"]), spec["width"], spec["height"], spec["health"], spec["speed"], spec["damage"], str(spec["spawnable"]).lower(), str(spec["tameable"]).lower(), spec["tame_chance"], java_string_array(spec["tame_items"]), java_string_array(spec["breed_items"]), str(spec["projectile"]).lower(), spec["impact_damage"], java_string(spec["spawn_target"]), spec["first_spawn_chance"], spec["second_spawn_chance"], spec["first_spawn_count"], spec["second_spawn_count"], java_string(spec["projectile_item"]))
+            "        new EntitySpec(%s, %s, %.5ff, %.5ff, %.5ff, %.5ff, %.5ff, %s, %s, %.5ff, %s, %s, %s, %.5ff, %s, %d, %d, %d, %d, %s, %s, %d, %d, %d, %d, %s),"
+            % (java_string(spec["id"]), java_string(spec["category"]), spec["width"], spec["height"], spec["health"], spec["speed"], spec["damage"], str(spec["spawnable"]).lower(), str(spec["tameable"]).lower(), spec["tame_chance"], java_string_array(spec["tame_items"]), java_string_array(spec["breed_items"]), str(spec["projectile"]).lower(), spec["impact_damage"], java_string(spec["spawn_target"]), spec["first_spawn_chance"], spec["second_spawn_chance"], spec["first_spawn_count"], spec["second_spawn_count"], java_string(spec["projectile_item"]), str(spec["incubating_egg"]).lower(), spec["hatch_ticks"], spec["hatch_chance"], spec["hatch_chance_on_moss"], spec["hatch_stages"], java_string(spec["hatch_target"]))
         )
     lines += ["    };", "", "    public static final ItemSpec[] ITEMS = new ItemSpec[] {"]
     for spec in items:

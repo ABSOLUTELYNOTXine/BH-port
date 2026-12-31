@@ -4,6 +4,7 @@ import com.absolutelynotxine.boh.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -255,6 +256,14 @@ public final class PebasiconchaEntity extends GroundCreatureEntity {
                 ModBlocks.BLOCKS_BY_ID.get("slime_trail").get().defaultBlockState(),
                 3
         );
+    }
+
+    @Override
+    protected ResourceLocation getDefaultLootTable() {
+        if (this.isBaby()) {
+            return new ResourceLocation("boh", "entities/pebasiconcha_baby");
+        }
+        return super.getDefaultLootTable();
     }
 
     @Override

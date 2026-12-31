@@ -17,6 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -44,6 +45,7 @@ public final class BHGameplayEvents {
     private static final Map<UUID, Long> GRAB_COOLDOWNS = new HashMap<>();
     private static final Map<UUID, ThoracopterusState> THORACOPTERUS = new HashMap<>();
     private static final Map<UUID, PebasiconchaState> PEBASICONCHA = new HashMap<>();
+    private static final Map<UUID, GallimimusState> GALLIMIMUS = new HashMap<>();
 
     private BHGameplayEvents() {
     }
@@ -197,6 +199,8 @@ public final class BHGameplayEvents {
                 tickThoracopterus(creature);
             } else if ("pebasiconcha".equals(creature.getSpeciesId())) {
                 tickPebasiconcha(creature);
+            } else if ("gallimimus".equals(creature.getSpeciesId())) {
+                tickGallimimus(creature);
             }
         }
     }
@@ -563,6 +567,102 @@ public final class BHGameplayEvents {
         private double distance;
     }
 
+
+
+    @SubscribeEvent
+    public static void cancelGallimimusFallDamage(LivingFallEvent event) {
+        if (event.getEntity() instanceof BHCreatureEntity creature
+                && "gallimimus".equals(creature.getSpeciesId())) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static void tickGallimimus(BHCreatureEntity galli) {
+        GallimimusState state = GALLIMIMUS.computeIfAbsent(galli.getUUID(), ignored -> new GallimimusState());
+        long now = galli.level().getGameTime();
+
+        if (galli.tickCount % 2 == 0) {
+            boolean inWater = galli.isInWater()
+                    || galli.level().getFluidState(BlockPos.containing(
+                            galli.getX(), galli.getY() + 0.3D, galli.getZ())).is(FluidTags.WATER);
+
+            if (inWater) {
+                state.dryTicks = 0;
+                state.wetTicks += 2;
+                if (!state.wet) {
+                    state.wet = true;
+                    galli.setGallimimusWet(true);
+                }
+            } else if (state.wet) {
+                state.dryTicks += 2;
+                if (state.dryTicks >= 10) {
+                    state.wet = false;
+                    galli.setGallimimusWet(false);
+                    if (state.wetTicks >= 20) {
+                        state.shakePending = true;
+                        state.shakeExpires = now + 80L;
+                    }
+                    state.wetTicks = 0;
+                    state.dryTicks = 0;
+                }
+            }
+
+            if (state.shakePending && !state.wet) {
+                if (now > state.shakeExpires) {
+                    state.shakePending = false;
+                } else if (galli.onGround() && !galli.isBaby() && !galli.isPassenger()
+                        && galli.getGallimimusAction() != 1) {
+                    state.shakePending = false;
+                    state.actionTicks = 44;
+                    galli.setGallimimusAction(1);
+                    galli.level().playSound(null, galli.blockPosition(), SoundEvents.PLAYER_SPLASH,
+                            SoundSource.NEUTRAL, 0.8F, 1.15F);
+                }
+            }
+        }
+
+        if (state.actionTicks > 0) {
+            state.actionTicks--;
+            if (state.actionTicks == 0) {
+                galli.setGallimimusAction(0);
+            } else if (state.actionTicks % 4 == 0 && galli.level() instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.SPLASH,
+                        galli.getX(), galli.getY() + 0.8D, galli.getZ(),
+                        6, 1.0D, 0.7D, 1.0D, 0.02D);
+            }
+        }
+
+        double y = galli.getY();
+        if (galli.onGround() || galli.isInWater()) {
+            state.fallPeak = Double.NaN;
+            if (state.flapping) {
+                state.flapping = false;
+                galli.setGallimimusFlapping(false);
+            }
+            return;
+        }
+
+        state.fallPeak = Double.isNaN(state.fallPeak) ? y : Math.max(state.fallPeak, y);
+        if (galli.getDeltaMovement().y < 0.0D && state.fallPeak - y >= 3.0D) {
+            if (!state.flapping) {
+                state.flapping = true;
+                galli.setGallimimusFlapping(true);
+            }
+            galli.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SLOW_FALLING, 10, 0, false, false, false));
+        }
+    }
+
+    private static final class GallimimusState {
+        private int wetTicks;
+        private int dryTicks;
+        private int actionTicks;
+        private boolean wet;
+        private boolean shakePending;
+        private long shakeExpires;
+        private double fallPeak = Double.NaN;
+        private boolean flapping;
+    }
 
     private static void tickBleeding(LivingEntity victim) {
         BleedState state = BLEEDING.get(victim.getUUID());

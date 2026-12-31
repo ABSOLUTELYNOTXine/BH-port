@@ -67,6 +67,12 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_PEBA_CLIMBING =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_GALLI_WET =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_GALLI_FLAPPING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_GALLI_ACTION =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -88,6 +94,9 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_THORA_SIZE, 1);
         entityData.define(DATA_PEBA_SHELL, 0);
         entityData.define(DATA_PEBA_CLIMBING, false);
+        entityData.define(DATA_GALLI_WET, false);
+        entityData.define(DATA_GALLI_FLAPPING, false);
+        entityData.define(DATA_GALLI_ACTION, 0);
     }
 
     public int getVariant() {
@@ -114,6 +123,13 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setPebasiconchaShellState(int value) { entityData.set(DATA_PEBA_SHELL, Math.max(0, Math.min(3, value))); }
     public boolean isPebasiconchaClimbing() { return entityData.get(DATA_PEBA_CLIMBING); }
     public void setPebasiconchaClimbing(boolean value) { entityData.set(DATA_PEBA_CLIMBING, value); }
+
+    public boolean isGallimimusWet() { return entityData.get(DATA_GALLI_WET); }
+    public void setGallimimusWet(boolean value) { entityData.set(DATA_GALLI_WET, value); }
+    public boolean isGallimimusFlapping() { return entityData.get(DATA_GALLI_FLAPPING); }
+    public void setGallimimusFlapping(boolean value) { entityData.set(DATA_GALLI_FLAPPING, value); }
+    public int getGallimimusAction() { return entityData.get(DATA_GALLI_ACTION); }
+    public void setGallimimusAction(int value) { entityData.set(DATA_GALLI_ACTION, Math.max(0, Math.min(3, value))); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -463,6 +479,28 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, 5, state -> {
+            if ("gallimimus".equals(getSpeciesId())) {
+                if (getGallimimusAction() == 1) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.gallimimus.shake_once"));
+                }
+                if (getGallimimusAction() == 2) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.gallimimus.scream"));
+                }
+                if (isGallimimusFlapping() && !onGround() && !isInWater()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.gallimimus.flap"));
+                }
+                if (isGallimimusWet()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.gallimimus.swim"));
+                }
+                if (isSprinting()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.gallimimus.run"));
+                }
+                String galliMovement = state.isMoving()
+                        ? "animation.gallimimus.walk_2"
+                        : "animation.gallimimus.idle";
+                return state.setAndContinue(RawAnimation.begin().thenLoop(galliMovement));
+            }
+
             BHGeneratedCatalog.ModelSpec model = BHGeneratedCatalog.model(getSpeciesId());
             String animation = state.isMoving() ? model.walkAnimation() : model.idleAnimation();
             if (animation == null || animation.isBlank()) {

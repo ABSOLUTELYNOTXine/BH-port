@@ -249,12 +249,10 @@ public final class ArchelonEntity extends Turtle {
 
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        ArchelonEntity child = ModEntityTypes.ARCHELON.get().create(level);
-        if (child != null) {
-            child.setAge(-BABY_GROWTH_TICKS);
-            child.refreshDimensions();
+        if (partner instanceof ArchelonEntity && !this.isBaby()) {
+            this.setPregnant(true);
         }
-        return child;
+        return null;
     }
 
     @Override

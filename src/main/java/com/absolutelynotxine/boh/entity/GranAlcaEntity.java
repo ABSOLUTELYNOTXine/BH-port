@@ -197,8 +197,8 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
 
     private void applyAgeAttributes() {
         boolean baby = this.isBaby();
-        if (baby && this.getAge() < -1200) {
-            this.setAge(-1200);
+        if (baby && this.getAge() < -24_000) {
+            this.setAge(-24_000);
         }
         if (this.lastBabyState != null && this.lastBabyState == baby) {
             return;

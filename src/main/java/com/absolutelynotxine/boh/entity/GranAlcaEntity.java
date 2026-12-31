@@ -11,7 +11,28 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.server.level.ServerLevelAccessor;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
+import net.minecraft.world.entity.ai.goal.FollowParentGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
@@ -28,9 +49,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public final class GranAlcaEntity extends GroundCreatureEntity {
+    private static final EntityDataAccessor<Integer> VARIANT =
+            SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SLEEPING =
             SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> GLIDING =
+            SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> ROARING =
+            SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DIVING =
+            SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> EATING =
+            SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SLIDING =
             SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
 
     private int nextFoodSearch;
@@ -42,6 +73,12 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     private int waterExitAt;
     private int nextShoreSearch;
     private int nextJumpCheck;
+    private int nextHuntCheck;
+    private int nextHuntAt;
+    private int roarUntilTick;
+    private int roarAlertAt;
+    private int huntTicks;
+    private int eatingUntilTick;
     private int jumpTicks = -1;
     private int jumpWetTicks = -1;
     private int slideTicks;
@@ -49,11 +86,16 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     private int slideOffIceTicks;
     private int nextSlideCheck;
     private Vec3 threatPosition;
+    private Vec3 pendingAlarmSource;
+    private LivingEntity huntTarget;
     private BlockPos jumpTarget;
     private BlockPos shoreTarget;
     private Vec3 slideDirection;
     private boolean noAiBeforeSleep;
     private boolean noAiBeforeJump;
+    private boolean noAiBeforeRoar;
+    private boolean noAiBeforeHunt;
+    private Boolean lastBabyState;
 
     public GranAlcaEntity(EntityType<? extends GranAlcaEntity> type, Level level) {
         super(type, level);
@@ -63,8 +105,129 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        this.entityData.define(VARIANT, 0);
         this.entityData.define(SLEEPING, false);
         this.entityData.define(GLIDING, false);
+        this.entityData.define(ROARING, false);
+        this.entityData.define(DIVING, false);
+        this.entityData.define(EATING, false);
+        this.entityData.define(SLIDING, false);
+    }
+
+    public int getVariant() {
+        return this.entityData.get(VARIANT);
+    }
+
+    private void setVariant(int variant) {
+        this.entityData.set(VARIANT, Math.floorMod(variant, 2));
+    }
+
+    public boolean isRoaring() {
+        return this.entityData.get(ROARING);
+    }
+
+    public boolean isDiving() {
+        return this.entityData.get(DIVING);
+    }
+
+    public boolean isEating() {
+        return this.entityData.get(EATING);
+    }
+
+    public boolean isSliding() {
+        return this.entityData.get(SLIDING);
+    }
+
+    private void setRoaring(boolean value) {
+        this.entityData.set(ROARING, value);
+    }
+
+    private void setDiving(boolean value) {
+        this.entityData.set(DIVING, value);
+    }
+
+    private void setEating(boolean value) {
+        this.entityData.set(EATING, value);
+    }
+
+    private void setSliding(boolean value) {
+        this.entityData.set(SLIDING, value);
+    }
+
+    private void applyAgeAttributes() {
+        boolean baby = this.isBaby();
+        if (this.lastBabyState != null && this.lastBabyState == baby) {
+            return;
+        }
+        this.lastBabyState = baby;
+        double maxHealth = baby ? 8.0D : 24.0D;
+        var health = this.getAttribute(Attributes.MAX_HEALTH);
+        var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (health != null) {
+            health.setBaseValue(maxHealth);
+            this.setHealth((float) Math.min(this.getHealth(), maxHealth));
+        }
+        if (speed != null) {
+            speed.setBaseValue(baby ? 0.18D : 0.17D);
+        }
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.3D, true));
+        this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
+        this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1D));
+        this.goalSelector.addGoal(5, new TemptGoal(
+                this, 1.0D, Ingredient.of(this.getTemptItems()), false
+        ));
+        this.goalSelector.addGoal(6, new FollowOwnerGoal(this, 1.3D, 6.0F, 2.0F, false));
+        this.goalSelector.addGoal(7, new RandomSwimmingGoal(this, 1.0D, 40));
+        this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.8D));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            MobSpawnType reason,
+            SpawnGroupData spawnData,
+            CompoundTag dataTag
+    ) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        this.setVariant(this.random.nextInt(2));
+        if (reason == MobSpawnType.NATURAL && this.random.nextInt(10) == 0) {
+            this.setBaby(true);
+        }
+        this.applyAgeAttributes();
+        return result;
+    }
+
+    @Override
+    public net.minecraft.world.entity.AgeableMob getBreedOffspring(
+            net.minecraft.server.level.ServerLevel level,
+            net.minecraft.world.entity.AgeableMob partner
+    ) {
+        GranAlcaEntity child = com.absolutelynotxine.boh.registry.ModEntityTypes.GRAN_ALCA.get().create(level);
+        if (child != null) {
+            child.setVariant(this.random.nextInt(2));
+            child.setBaby(true);
+            child.applyAgeAttributes();
+        }
+        return child;
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 24.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.17D)
+                .add(Attributes.ATTACK_DAMAGE, 3.0D)
+                .add(Attributes.FOLLOW_RANGE, 16.0D);
     }
 
     public boolean isSleeping() {

@@ -17,6 +17,8 @@ public final class BHClientEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         BHRegistries.ENTITIES.values().forEach(entity ->
                 event.registerEntityRenderer(entity.get(), BHCreatureRenderer::new));
+        BHRegistries.INCUBATING_EGGS.values().forEach(entity ->
+                event.registerEntityRenderer(entity.get(), BHCreatureRenderer::new));
         BHRegistries.PROJECTILES.values().forEach(entity ->
                 event.registerEntityRenderer(entity.get(), ThrownItemRenderer::new));
     }

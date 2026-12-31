@@ -81,7 +81,7 @@ public final class PalaeoniscumModel extends HierarchicalModel<PalaeoniscumEntit
                 "jaw",
                 CubeListBuilder.create().texOffs(0, 31)
                         .addBox(-1.5F, -1.0F, -4.0F, 3.0F, 1.0F, 5.0F),
-                PartPose.ZERO
+                PartPose.offset(0.0F, 0.0F, 0.0F)
         );
 
         head.addOrReplaceChild(

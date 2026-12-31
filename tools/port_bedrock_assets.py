@@ -146,6 +146,11 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
         health = component_value(document, "minecraft:health", "value", 20)
         speed = component_value(document, "minecraft:movement", "value", 0.22)
         damage = component_value(document, "minecraft:attack", "damage", 0)
+        projectile_data = find_component(document, "minecraft:projectile") or {}
+        projectile_hit = projectile_data.get("on_hit", {}) if isinstance(projectile_data, dict) else {}
+        spawn_chance = projectile_hit.get("spawn_chance", {}) if isinstance(projectile_hit, dict) else {}
+        spawn_definition = str(spawn_chance.get("spawn_definition", "")) if isinstance(spawn_chance, dict) else ""
+        spawn_target = identifier_path(spawn_definition.split("<", 1)[0]) if spawn_definition else ""
         tame_data = find_component(document, "minecraft:tameable")
         breed_data = find_component(document, "minecraft:breedable")
         tame_items = [identifier_path(value) for value in (tame_data or {}).get("tame_items", []) if isinstance(value, str)]
@@ -163,6 +168,14 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             "tame_chance": float((tame_data or {}).get("probability", 1.0)),
             "tame_items": tame_items,
             "breed_items": breed_items,
+            "projectile": bool(projectile_data),
+            "impact_damage": float(projectile_hit.get("impact_damage", {}).get("damage", 0)) if isinstance(projectile_hit.get("impact_damage", {}), dict) else 0.0,
+            "spawn_target": spawn_target,
+            "first_spawn_chance": int(spawn_chance.get("first_spawn_chance", 0)) if isinstance(spawn_chance, dict) else 0,
+            "second_spawn_chance": int(spawn_chance.get("second_spawn_chance", 0)) if isinstance(spawn_chance, dict) else 0,
+            "first_spawn_count": int(spawn_chance.get("first_spawn_count", 0)) if isinstance(spawn_chance, dict) else 0,
+            "second_spawn_count": int(spawn_chance.get("second_spawn_count", 0)) if isinstance(spawn_chance, dict) else 0,
+            "projectile_item": "",
         }
 
     item_specs: dict[str, dict[str, Any]] = {}
@@ -199,6 +212,14 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             "hand_equipped": bool(components.get("minecraft:hand_equipped", False)),
             "enchantability": int(components.get("minecraft:enchantable", {}).get("value", 0)) if isinstance(components.get("minecraft:enchantable", {}), dict) else 0,
         }
+
+    projectile_items = {
+        spec["projectile_entity"]: spec["id"]
+        for spec in item_specs.values()
+        if spec.get("projectile_entity")
+    }
+    for entity_spec in entity_specs.values():
+        entity_spec["projectile_item"] = projectile_items.get(entity_spec["id"], "")
 
     terrain_data = load_json(RP / "textures" / "terrain_texture.json").get("texture_data", {})
     segment_map = {
@@ -399,7 +420,7 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
         "",
         "public final class BHGeneratedCatalog {",
         "    private BHGeneratedCatalog() {}",
-        "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, String[] breedItems) {}",
+        "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, String[] breedItems, boolean projectile, float impactDamage, String spawnTarget, int firstSpawnChance, int secondSpawnChance, int firstSpawnCount, int secondSpawnCount, String projectileItem) {}",
         "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon, String blockTarget, String projectileEntity, float attackDamage, boolean handEquipped, int enchantability) {}",
         "    public record ModelSpec(String model, String babyModel, String texture, String animation, String idleAnimation, String walkAnimation, String[] textures, String[] babyTextures) {}",
         "    public record BlockSpec(String id, String texture, String modelParent, boolean noCollision, float hardness, float resistance, float friction, boolean placeable, int segmentIndex, int segmentCount, int tickMin, int tickMax, boolean giantPuya, boolean pebasiconchaEggs, boolean slimeTrail, boolean eggBlock, int crackStages, int ageStages, String[] textureStages) {}",
@@ -408,8 +429,8 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
     ]
     for spec in entities:
         lines.append(
-            "        new EntitySpec(%s, %s, %.5ff, %.5ff, %.5ff, %.5ff, %.5ff, %s, %s, %.5ff, %s, %s),"
-            % (java_string(spec["id"]), java_string(spec["category"]), spec["width"], spec["height"], spec["health"], spec["speed"], spec["damage"], str(spec["spawnable"]).lower(), str(spec["tameable"]).lower(), spec["tame_chance"], java_string_array(spec["tame_items"]), java_string_array(spec["breed_items"]))
+            "        new EntitySpec(%s, %s, %.5ff, %.5ff, %.5ff, %.5ff, %.5ff, %s, %s, %.5ff, %s, %s, %s, %.5ff, %s, %d, %d, %d, %d, %s),"
+            % (java_string(spec["id"]), java_string(spec["category"]), spec["width"], spec["height"], spec["health"], spec["speed"], spec["damage"], str(spec["spawnable"]).lower(), str(spec["tameable"]).lower(), spec["tame_chance"], java_string_array(spec["tame_items"]), java_string_array(spec["breed_items"]), str(spec["projectile"]).lower(), spec["impact_damage"], java_string(spec["spawn_target"]), spec["first_spawn_chance"], spec["second_spawn_chance"], spec["first_spawn_count"], spec["second_spawn_count"], java_string(spec["projectile_item"]))
         )
     lines += ["    };", "", "    public static final ItemSpec[] ITEMS = new ItemSpec[] {"]
     for spec in items:

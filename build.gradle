@@ -12,6 +12,7 @@ repositories.all { repository ->
             includeGroup "net.minecraftforge"
             includeGroup "de.oceanlabs.mcp"
             includeGroup "cpw.mods"
+            includeGroup "org.spongepowered"
         }
     }
 }

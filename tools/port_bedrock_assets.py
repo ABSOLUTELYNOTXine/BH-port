@@ -195,6 +195,8 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             breed_baby_type = identifier_path(breed_baby_type)
         else:
             breed_baby_type = ""
+        if not breed_baby_type and key == "dodo":
+            breed_baby_type = "fertile_dodo_egg"
         breathable_data = find_component(document, "minecraft:breathable") or {}
         families = source_family_values(document)
         ride_seats = ride_data.get("seats", {}) if isinstance(ride_data, dict) else {}
@@ -209,7 +211,7 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
         tame_items = [identifier_path(value) for value in (tame_data or {}).get("tame_items", []) if isinstance(value, str)]
         breed_items = [identifier_path(value) for value in (breed_data or {}).get("breed_items", []) if isinstance(value, str)]
         incubating_egg_targets = {
-            "fertile_dodo_egg": ("dodo", 600, 0, 0, 0),
+            "fertile_dodo_egg": ("dodo", 600, 0, 0, 4),
             "gallimimus_egg": ("gallimimus", 0, 1, 4, 3),
         }
         egg_data = incubating_egg_targets.get(key)
@@ -316,8 +318,8 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
         "puya_alpestris_base": ("puya_alpestris", 0, 3),
         "puya_alpestris_trunk": ("puya_alpestris", 1, 3),
         "puya_alpestris": ("puya_alpestris", 2, 3),
-        "golden_puya_base": ("golden_puya", 0, 3),
-        "golden_puya_trunk": ("golden_puya", 1, 3),
+        "golden_puya_alpestris_base": ("golden_puya", 0, 3),
+        "golden_puya_alpestris_trunk": ("golden_puya", 1, 3),
         "golden_puya_alpestris": ("golden_puya", 2, 3),
     }
     block_specs: dict[str, dict[str, Any]] = {}

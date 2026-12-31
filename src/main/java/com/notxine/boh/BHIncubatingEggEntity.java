@@ -44,6 +44,13 @@ public final class BHIncubatingEggEntity extends BHCreatureEntity {
 
         if (spec.hatchTicks() > 0) {
             incubationTicks++;
+            if (spec.hatchStages() > 0 && incubationTicks % 20 == 0) {
+                int stage = Math.min(spec.hatchStages() - 1,
+                        (incubationTicks * spec.hatchStages()) / spec.hatchTicks());
+                if (stage > getVariant()) {
+                    setVariant(stage);
+                }
+            }
             if (incubationTicks >= spec.hatchTicks()) {
                 hatch(spec);
             }

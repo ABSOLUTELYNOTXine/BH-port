@@ -239,6 +239,15 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         return false;
     }
 
+    private boolean isDunkleoTameFood(String itemId) {
+        return switch (itemId) {
+            case "raw_fish_skewers_with_cod", "cooked_fish_skewers_with_cod",
+                    "raw_fish_skewers_with_tropical_fish", "cooked_fish_skewers_with_tropical_fish",
+                    "cod", "salmon", "tropical_fish", "pufferfish", "bone" -> true;
+            default -> false;
+        };
+    }
+
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -247,11 +256,14 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
                 && (!spec.tameRequiresBaby() || isBaby())
                 && (!spec.tameRequiresKnockout() || getTags().contains("knocked_out"))) {
             String heldId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-            boolean matches = false;
-            for (String tameItem : spec.tameItems()) {
-                if (tameItem.equals(heldId)) {
-                    matches = true;
-                    break;
+            boolean dunkleoBabyFood = "dunkleosteus".equals(getSpeciesId()) && isBaby() && isDunkleoTameFood(heldId);
+            boolean matches = dunkleoBabyFood;
+            if (!matches) {
+                for (String tameItem : spec.tameItems()) {
+                    if (tameItem.equals(heldId)) {
+                        matches = true;
+                        break;
+                    }
                 }
             }
             if (matches) {
@@ -259,7 +271,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);
                     }
-                    if (random.nextFloat() < Math.max(0.0F, Math.min(1.0F, spec.tameChance()))) {
+                    float tameChance = "dodo".equals(getSpeciesId()) && isBaby() ? 0.3F : spec.tameChance();
+                    if (random.nextFloat() < Math.max(0.0F, Math.min(1.0F, tameChance))) {
                         tame(player);
                         removeTag("knocked_out");
                         setNoAi(false);

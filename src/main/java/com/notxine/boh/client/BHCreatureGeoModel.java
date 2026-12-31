@@ -19,6 +19,10 @@ public final class BHCreatureGeoModel extends GeoModel<BHCreatureEntity> {
 
     @Override
     public ResourceLocation getTextureResource(BHCreatureEntity entity) {
+        if ("thoracopterus".equals(entity.getSpeciesId())) {
+            String[] bases = {"azul", "vino", "terracota", "cafe", "gris", "rojo", "coral", "rosa", "negro", "naranja", "oliva"};
+            return location("textures/entity/thoracopterus/base/" + bases[entity.getThoracopterusBase()] + ".png");
+        }
         BHGeneratedCatalog.ModelSpec spec = BHGeneratedCatalog.model(entity.getSpeciesId());
         String[] variants = entity.isBaby() && spec.babyTextures().length > 0
                 ? spec.babyTextures()

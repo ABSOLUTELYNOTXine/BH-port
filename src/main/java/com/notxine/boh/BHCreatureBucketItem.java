@@ -56,6 +56,11 @@ public final class BHCreatureBucketItem extends Item {
         int variant = 0;
         float health = 30.0F;
         boolean baby = onlyBaby;
+        int thoraBase = 0;
+        int thoraEyes = 0;
+        int thoraFins = 0;
+        int thoraTail = 0;
+        int thoraSize = 1;
         boolean tamed = false;
         UUID ownerId = null;
         String customName = "";
@@ -67,6 +72,11 @@ public final class BHCreatureBucketItem extends Item {
             variant = stored.getInt("Variant");
             health = stored.getFloat("Health");
             baby = stored.getBoolean("Baby");
+            thoraBase = stored.getInt("ThoraBase");
+            thoraEyes = stored.getInt("ThoraEyes");
+            thoraFins = stored.getInt("ThoraFins");
+            thoraTail = stored.getInt("ThoraTail");
+            thoraSize = stored.contains("ThoraSize") ? stored.getInt("ThoraSize") : 1;
             tamed = stored.getBoolean("Tamed");
             if (stored.hasUUID("Owner")) {
                 ownerId = stored.getUUID("Owner");
@@ -96,6 +106,11 @@ public final class BHCreatureBucketItem extends Item {
         creature.moveTo(placePos.getX() + 0.5D, placePos.getY() + 0.1D,
                 placePos.getZ() + 0.5D, player == null ? 0.0F : player.getYRot(), 0.0F);
         creature.setVariant(variant);
+        creature.setThoracopterusBase(thoraBase);
+        creature.setThoracopterusEyes(thoraEyes);
+        creature.setThoracopterusFins(thoraFins);
+        creature.setThoracopterusTail(thoraTail);
+        creature.setThoracopterusSize(thoraSize);
         creature.setBaby(baby);
         if (!customName.isEmpty()) {
             creature.setCustomName(net.minecraft.network.chat.Component.literal(customName));
@@ -142,6 +157,11 @@ public final class BHCreatureBucketItem extends Item {
         CompoundTag data = new CompoundTag();
         data.putString("EntityId", creature.getSpeciesId());
         data.putInt("Variant", creature.getVariant());
+        data.putInt("ThoraBase", creature.getThoracopterusBase());
+        data.putInt("ThoraEyes", creature.getThoracopterusEyes());
+        data.putInt("ThoraFins", creature.getThoracopterusFins());
+        data.putInt("ThoraTail", creature.getThoracopterusTail());
+        data.putInt("ThoraSize", creature.getThoracopterusSize());
         data.putFloat("Health", creature.getHealth());
         data.putBoolean("Baby", creature.isBaby());
         data.putBoolean("Tamed", creature.isTame());
@@ -159,6 +179,7 @@ public final class BHCreatureBucketItem extends Item {
             case "sacabambaspis" -> "sacabambaspis_bucket";
             case "palaeoniscum" -> "palaeoniscum_bucket";
             case "sabertooth_salmon" -> "sabertooth_salmon_bucket";
+            case "thoracopterus" -> "thoracopterus_bucket";
             default -> "";
         };
     }

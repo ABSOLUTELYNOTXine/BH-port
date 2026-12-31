@@ -53,6 +53,16 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_VARIANT =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_THORA_BASE =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_THORA_EYES =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_THORA_FINS =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_THORA_TAIL =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_THORA_SIZE =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -67,6 +77,11 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(DATA_VARIANT, 0);
+        entityData.define(DATA_THORA_BASE, 0);
+        entityData.define(DATA_THORA_EYES, 0);
+        entityData.define(DATA_THORA_FINS, 0);
+        entityData.define(DATA_THORA_TAIL, 0);
+        entityData.define(DATA_THORA_SIZE, 1);
     }
 
     public int getVariant() {
@@ -75,6 +90,26 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
 
     public void setVariant(int variant) {
         entityData.set(DATA_VARIANT, Math.max(0, variant));
+    }
+
+    public int getThoracopterusBase() { return entityData.get(DATA_THORA_BASE); }
+    public int getThoracopterusEyes() { return entityData.get(DATA_THORA_EYES); }
+    public int getThoracopterusFins() { return entityData.get(DATA_THORA_FINS); }
+    public int getThoracopterusTail() { return entityData.get(DATA_THORA_TAIL); }
+    public int getThoracopterusSize() { return entityData.get(DATA_THORA_SIZE); }
+
+    public void setThoracopterusBase(int value) { entityData.set(DATA_THORA_BASE, Math.floorMod(value, 11)); }
+    public void setThoracopterusEyes(int value) { entityData.set(DATA_THORA_EYES, Math.floorMod(value, 6)); }
+    public void setThoracopterusFins(int value) { entityData.set(DATA_THORA_FINS, Math.floorMod(value, 10)); }
+    public void setThoracopterusTail(int value) { entityData.set(DATA_THORA_TAIL, Math.floorMod(value, 10)); }
+    public void setThoracopterusSize(int value) { entityData.set(DATA_THORA_SIZE, Math.max(0, Math.min(2, value))); }
+
+    public float getThoracopterusSizeScale() {
+        return switch (getThoracopterusSize()) {
+            case 0 -> 0.7F;
+            case 2 -> 1.35F;
+            default -> 1.0F;
+        };
     }
 
     public String getSpeciesId() {
@@ -107,7 +142,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         if (isBaby()) {
             return Math.max(0.05F, getSpec().babyScale());
         }
-        return 1.0F;
+        return "thoracopterus".equals(getSpeciesId()) ? getThoracopterusSizeScale() : 1.0F;
     }
 
     @Override
@@ -130,6 +165,14 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         if (variants != null && variants.length > 1) {
             entityData.set(DATA_VARIANT, random.nextInt(variants.length));
         }
+        if ("thoracopterus".equals(getSpeciesId())) {
+            setThoracopterusBase(random.nextInt(11));
+            setThoracopterusEyes(random.nextInt(6));
+            setThoracopterusFins(random.nextInt(10));
+            setThoracopterusTail(random.nextInt(10));
+            int sizeRoll = random.nextInt(100);
+            setThoracopterusSize(sizeRoll < 30 ? 0 : sizeRoll < 80 ? 1 : 2);
+        }
         return result;
     }
 
@@ -137,6 +180,11 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("BHVariant", getVariant());
+        tag.putInt("BHThoraBase", getThoracopterusBase());
+        tag.putInt("BHThoraEyes", getThoracopterusEyes());
+        tag.putInt("BHThoraFins", getThoracopterusFins());
+        tag.putInt("BHThoraTail", getThoracopterusTail());
+        tag.putInt("BHThoraSize", getThoracopterusSize());
         tag.putBoolean("BHSaddled", bhSaddled);
     }
 
@@ -146,6 +194,11 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         if (tag.contains("BHVariant")) {
             entityData.set(DATA_VARIANT, tag.getInt("BHVariant"));
         }
+        setThoracopterusBase(tag.getInt("BHThoraBase"));
+        setThoracopterusEyes(tag.getInt("BHThoraEyes"));
+        setThoracopterusFins(tag.getInt("BHThoraFins"));
+        setThoracopterusTail(tag.getInt("BHThoraTail"));
+        setThoracopterusSize(tag.contains("BHThoraSize") ? tag.getInt("BHThoraSize") : 1);
         bhSaddled = tag.getBoolean("BHSaddled");
     }
 

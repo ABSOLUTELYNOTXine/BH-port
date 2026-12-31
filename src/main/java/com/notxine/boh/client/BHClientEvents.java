@@ -15,8 +15,13 @@ public final class BHClientEvents {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        BHRegistries.ENTITIES.values().forEach(entity ->
-                event.registerEntityRenderer(entity.get(), BHCreatureRenderer::new));
+        BHRegistries.ENTITIES.forEach((id, entity) -> {
+            if ("thoracopterus".equals(id)) {
+                event.registerEntityRenderer(entity.get(), BHThoracopterusRenderer::new);
+            } else {
+                event.registerEntityRenderer(entity.get(), BHCreatureRenderer::new);
+            }
+        });
         BHRegistries.INCUBATING_EGGS.values().forEach(entity ->
                 event.registerEntityRenderer(entity.get(), BHCreatureRenderer::new));
         BHRegistries.PROJECTILES.values().forEach(entity ->

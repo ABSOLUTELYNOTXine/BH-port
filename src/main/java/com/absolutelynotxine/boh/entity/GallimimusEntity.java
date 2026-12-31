@@ -3,6 +3,7 @@ package com.absolutelynotxine.boh.entity;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -13,6 +14,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -61,8 +63,10 @@ public final class GallimimusEntity extends GroundCreatureEntity {
             "thylacine"
     );
 
-    private int buriedUntil;
+    private int burrowPhase;
+    private int burrowPhaseEndsAt;
     private int nextBurrowTick;
+    private Vec3 burrowEscapeDirection = Vec3.ZERO;
     private int fleeingUntil;
     private int nextFleeTick;
     private int wetTicks;
@@ -96,16 +100,9 @@ public final class GallimimusEntity extends GroundCreatureEntity {
             return;
         }
 
-        if (this.buriedUntil > this.tickCount) {
-            this.getNavigation().stop();
-            this.setDeltaMovement(Vec3.ZERO);
+        if (this.burrowPhase != 0) {
+            this.tickBurrowing();
             return;
-        }
-
-        if (this.isNoAi() && this.buriedUntil != 0) {
-            this.setNoAi(false);
-            this.buriedUntil = 0;
-            this.nextBurrowTick = this.tickCount + 200;
         }
 
         if (this.isTame() || this.isBaby() || this.isInWater() || this.isPassenger()) {
@@ -125,7 +122,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
                 && this.isSoftGround(this.blockPosition().below())
                 && this.getTarget() == null
                 && this.random.nextInt(100) < 8) {
-            this.beginBurrowing();
+            this.beginBurrowing(null);
         }
     }
 
@@ -220,7 +217,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         if (this.onGround()
                 && this.isSoftGround(this.blockPosition().below())
                 && this.tickCount >= this.nextBurrowTick) {
-            this.beginBurrowing();
+            this.beginBurrowing(predator);
             return;
         }
 
@@ -242,10 +239,6 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         if (this.isTame() || this.isBaby() || this.isPassenger()
                 || this.counterEndsAt > this.tickCount || attacker instanceof GallimimusEntity) {
             return;
-        }
-        if (this.buriedUntil > this.tickCount || this.isNoAi()) {
-            this.setNoAi(false);
-            this.buriedUntil = 0;
         }
         this.counterTarget = attacker;
         this.counterHitAt = this.tickCount + 6;
@@ -294,9 +287,25 @@ public final class GallimimusEntity extends GroundCreatureEntity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (this.burrowPhase != 0) {
+            if (!(source.getEntity() instanceof Player player)) {
+                return false;
+            }
+            this.finishBurrowEarly();
+            boolean damaged = super.hurt(source, amount);
+            if (damaged) {
+                this.fleeFrom(player, 120);
+            }
+            return damaged;
+        }
+
         boolean damaged = super.hurt(source, amount);
         if (damaged && !this.level().isClientSide && source.getEntity() instanceof LivingEntity attacker) {
-            this.startCounterAttack(attacker);
+            if (this.isTame() || this.isBaby()) {
+                this.fleeFrom(attacker, 120);
+            } else {
+                this.startCounterAttack(attacker);
+            }
         }
         return damaged;
     }
@@ -326,17 +335,24 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         return super.mobInteract(player, hand);
     }
 
-    private void beginBurrowing() {
+    private void beginBurrowing(LivingEntity threat) {
         if (this.isTame() || this.isBaby() || this.isInWater() || !this.onGround()
-                || !this.isSoftGround(this.blockPosition().below())) {
+                || !this.isSoftGround(this.blockPosition().below()) || this.burrowPhase != 0) {
             return;
         }
 
         this.getNavigation().stop();
         this.setDeltaMovement(Vec3.ZERO);
         this.setNoAi(true);
-        this.buriedUntil = this.tickCount + 70;
-        this.nextBurrowTick = this.tickCount + 200;
+        this.burrowPhase = 1;
+        this.burrowPhaseEndsAt = this.tickCount + 13;
+        this.burrowEscapeDirection = threat == null
+                ? new Vec3(this.random.nextDouble() - 0.5D, 0.0D, this.random.nextDouble() - 0.5D)
+                : this.position().subtract(threat.position()).multiply(1.0D, 0.0D, 1.0D);
+        if (this.burrowEscapeDirection.lengthSqr() < 1.0E-6D) {
+            this.burrowEscapeDirection = new Vec3(1.0D, 0.0D, 0.0D);
+        }
+        this.burrowEscapeDirection = this.burrowEscapeDirection.normalize();
         this.level().playSound(
                 null,
                 this.blockPosition(),
@@ -345,6 +361,42 @@ public final class GallimimusEntity extends GroundCreatureEntity {
                 0.6F,
                 0.8F + this.random.nextFloat() * 0.3F
         );
+    }
+
+    private void tickBurrowing() {
+        this.getNavigation().stop();
+        this.setDeltaMovement(Vec3.ZERO);
+        if (this.tickCount < this.burrowPhaseEndsAt) {
+            return;
+        }
+
+        if (this.burrowPhase == 1) {
+            this.burrowPhase = 2;
+            this.burrowPhaseEndsAt = this.tickCount + 200;
+            return;
+        }
+        if (this.burrowPhase == 2) {
+            this.burrowPhase = 3;
+            this.burrowPhaseEndsAt = this.tickCount + 23;
+            return;
+        }
+
+        this.burrowPhase = 0;
+        this.burrowPhaseEndsAt = 0;
+        this.setNoAi(false);
+        this.nextBurrowTick = this.tickCount + 120;
+        Vec3 destination = this.position().add(this.burrowEscapeDirection.scale(10.0D));
+        this.getNavigation().moveTo(destination.x, this.getY(), destination.z, 1.7D);
+        this.fleeingUntil = this.tickCount + 120;
+        this.burrowEscapeDirection = Vec3.ZERO;
+    }
+
+    private void finishBurrowEarly() {
+        this.burrowPhase = 0;
+        this.burrowPhaseEndsAt = 0;
+        this.setNoAi(false);
+        this.nextBurrowTick = this.tickCount + 120;
+        this.burrowEscapeDirection = Vec3.ZERO;
     }
 
     private boolean isSoftGround(BlockPos pos) {
@@ -368,18 +420,23 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("BuriedUntil", this.buriedUntil);
+        tag.putInt("BurrowPhase", this.burrowPhase);
+        tag.putInt("BurrowPhaseEndsAt", this.burrowPhaseEndsAt);
         tag.putInt("NextBurrowTick", this.nextBurrowTick);
+        tag.putDouble("BurrowEscapeX", this.burrowEscapeDirection.x);
+        tag.putDouble("BurrowEscapeZ", this.burrowEscapeDirection.z);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.buriedUntil = tag.getInt("BuriedUntil");
+        this.burrowPhase = Math.max(0, Math.min(3, tag.getInt("BurrowPhase")));
+        this.burrowPhaseEndsAt = tag.getInt("BurrowPhaseEndsAt");
         this.nextBurrowTick = tag.getInt("NextBurrowTick");
-        if (this.buriedUntil > this.tickCount) {
-            this.setNoAi(true);
-        }
+        this.burrowEscapeDirection = new Vec3(
+                tag.getDouble("BurrowEscapeX"), 0.0D, tag.getDouble("BurrowEscapeZ")
+        );
+        this.setNoAi(this.burrowPhase != 0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

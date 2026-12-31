@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import com.absolutelynotxine.boh.entity.DodoEntity;
+import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
     private final ModelPart root;
@@ -48,7 +49,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.shell = root.getChild("shell");
         this.flying = isFlying(species);
         this.aquatic = isAquatic(species);
-        this.leftWing.visible = this.flying || this.aquatic || species.equals("microraptor") || species.equals("baluar");
+        this.leftWing.visible = this.flying || this.aquatic || species.equals("microraptor") || species.equals("baluar") || species.equals("hutaraptor");
         this.rightWing.visible = this.leftWing.visible;
         this.leftFront.visible = !this.aquatic && !species.equals("archelon");
         this.rightFront.visible = this.leftFront.visible;
@@ -252,8 +253,10 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         boolean baluarGliding = this.species.equals("baluar")
                 && entity.getVehicle() instanceof net.minecraft.world.entity.player.Player rider
                 && rider.getDeltaMovement().y < -0.2D;
-        if (this.flying || baluarGliding) {
-            float flap = Mth.cos(ageInTicks * 0.72F) * 0.55F;
+        boolean hutaraptorGliding = entity instanceof HutaraptorEntity hutaraptor && hutaraptor.isGliding();
+        if (this.flying || baluarGliding || hutaraptorGliding) {
+            float flapRate = hutaraptorGliding ? 0.52F : 0.72F;
+            float flap = Mth.cos(ageInTicks * flapRate) * 0.55F;
             this.leftWing.zRot = 0.12F + flap;
             this.rightWing.zRot = -0.12F - flap;
         } else if (this.aquatic) {

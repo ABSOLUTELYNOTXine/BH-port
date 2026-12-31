@@ -1,6 +1,10 @@
 package com.absolutelynotxine.boh.entity;
 
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -13,8 +17,50 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public final class HutaraptorEntity extends GroundCreatureEntity {
+    private static final EntityDataAccessor<Boolean> GLIDING =
+            SynchedEntityData.defineId(HutaraptorEntity.class, EntityDataSerializers.BOOLEAN);
+
     public HutaraptorEntity(EntityType<? extends HutaraptorEntity> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(GLIDING, false);
+    }
+
+    public boolean isGliding() {
+        return this.entityData.get(GLIDING);
+    }
+
+    private void setGliding(boolean gliding) {
+        this.entityData.set(GLIDING, gliding);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide) {
+            return;
+        }
+
+        if (this.onGround() || this.isInWater() || this.isPassenger()) {
+            this.setGliding(false);
+            return;
+        }
+
+        if (this.getControllingPassenger() instanceof Player rider
+                && this.getDeltaMovement().y < -0.1D
+                && rider.jumping) {
+            Vec3 look = rider.getLookAngle();
+            this.setDeltaMovement(look.x * 0.35D, -0.22D, look.z * 0.35D);
+            this.hasImpulse = true;
+            this.setGliding(true);
+            return;
+        }
+
+        this.setGliding(false);
     }
 
     @Override

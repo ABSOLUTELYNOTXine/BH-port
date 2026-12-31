@@ -303,7 +303,7 @@ public final class ModEntityTypes {
         registerWater(event, DUNKLEOSTEUS);
         event.register(
                 ARCHELON.get(),
-                SpawnPlacements.Type.ON_GROUND,
+                SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ArchelonEntity::checkSpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE

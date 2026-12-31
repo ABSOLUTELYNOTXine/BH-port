@@ -3,6 +3,8 @@ package com.absolutelynotxine.boh.entity;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.MobSpawnType;
@@ -20,6 +22,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -51,9 +54,14 @@ public final class ArchelonEntity extends Turtle {
             SynchedEntityData.defineId(ArchelonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> LAYING_EGG =
             SynchedEntityData.defineId(ArchelonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> EXTRA_ANIMATION =
+            SynchedEntityData.defineId(ArchelonEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> EXTRA_ANIMATION_START =
+            SynchedEntityData.defineId(ArchelonEntity.class, EntityDataSerializers.INT);
     private boolean babyStateInitialized;
     private boolean wasBaby;
     private Boolean lastBabyCombatState;
+    private int nextExtraAnimationTick;
 
     public ArchelonEntity(EntityType<? extends Turtle> type, Level level) {
         super(type, level);
@@ -66,6 +74,8 @@ public final class ArchelonEntity extends Turtle {
         this.entityData.define(COLOR_VARIANT, 0);
         this.entityData.define(PREGNANT, false);
         this.entityData.define(LAYING_EGG, false);
+        this.entityData.define(EXTRA_ANIMATION, 0);
+        this.entityData.define(EXTRA_ANIMATION_START, 0);
     }
 
     public int getColorVariant() {
@@ -89,6 +99,38 @@ public final class ArchelonEntity extends Turtle {
 
     public boolean isLayingEggNow() {
         return this.entityData.get(LAYING_EGG);
+    }
+
+    public int getExtraAnimation() {
+        return this.entityData.get(EXTRA_ANIMATION);
+    }
+
+    public float getExtraAnimationSeconds(float partialTick) {
+        return Math.max(0.0F,
+                (this.tickCount + partialTick - this.entityData.get(EXTRA_ANIMATION_START)) / 20.0F);
+    }
+
+    private void updateExtraAnimation() {
+        int active = this.getExtraAnimation();
+        if (active != 0) {
+            int duration = active == 1 ? 15 : 55;
+            if (this.tickCount - this.entityData.get(EXTRA_ANIMATION_START) >= duration) {
+                this.entityData.set(EXTRA_ANIMATION, 0);
+                this.nextExtraAnimationTick = this.tickCount
+                        + (active == 1 ? 300 + this.random.nextInt(501) : 160 + this.random.nextInt(341));
+            }
+            return;
+        }
+
+        if (!this.getPassengers().isEmpty() || this.tickCount < this.nextExtraAnimationTick
+                || this.random.nextFloat() >= 0.0035F) {
+            return;
+        }
+
+        boolean stationary = this.getDeltaMovement().horizontalDistanceSqr() < 0.0004D;
+        int selected = stationary && this.random.nextBoolean() ? 2 : 1;
+        this.entityData.set(EXTRA_ANIMATION_START, this.tickCount);
+        this.entityData.set(EXTRA_ANIMATION, selected);
     }
 
     private void setLayingEgg(boolean laying) {
@@ -146,6 +188,7 @@ public final class ArchelonEntity extends Turtle {
         }
 
         this.updateAgeCombatState();
+        this.updateExtraAnimation();
         if (!this.babyStateInitialized) {
             this.wasBaby = this.isBaby();
             this.babyStateInitialized = true;
@@ -228,6 +271,7 @@ public final class ArchelonEntity extends Turtle {
         super.readAdditionalSaveData(tag);
         this.setColorVariant(tag.getInt("ColorVariant"));
         this.setPregnant(tag.getBoolean("ArchelonPregnant"));
+        this.entityData.set(EXTRA_ANIMATION, 0);
         this.babyStateInitialized = tag.getBoolean("ArchelonBabyStateInitialized");
         this.wasBaby = tag.getBoolean("ArchelonWasBaby");
         if (!this.babyStateInitialized) {
@@ -246,19 +290,40 @@ public final class ArchelonEntity extends Turtle {
             BlockPos pos,
             net.minecraft.util.RandomSource random
     ) {
-        if (!level.getBlockState(pos.below()).is(Blocks.SAND)) {
+        if (!Mob.checkMobSpawnRules(type, level, reason, pos, random)) {
+            return false;
+        }
+        if (reason != MobSpawnType.NATURAL) {
+            return true;
+        }
+
+        var world = level.getLevel();
+        var biome = level.getBiome(pos);
+        var biomeId = BuiltInRegistries.BIOME.getKey(biome.value());
+        boolean oceanBiome = biome.is(BiomeTags.IS_OCEAN)
+                && biomeId != null
+                && switch (biomeId.getPath()) {
+                    case "warm_ocean", "lukewarm_ocean", "deep_lukewarm_ocean", "ocean", "deep_ocean" -> true;
+                    default -> false;
+                };
+        boolean underwater = oceanBiome
+                && pos.getY() >= -64 && pos.getY() <= 62
+                && level.getFluidState(pos).is(FluidTags.WATER);
+
+        boolean beach = biome.is(BiomeTags.IS_BEACH)
+                && level.getBlockState(pos.below()).is(Blocks.SAND)
+                && world.getHeight(
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                        pos.getX(),
+                        pos.getZ()
+                ) == pos.getY();
+
+        if (!underwater && !beach) {
             return false;
         }
 
-        for (int x = -3; x <= 3; x++) {
-            for (int z = -3; z <= 3; z++) {
-                BlockPos nearby = pos.offset(x, 0, z);
-                if (level.getFluidState(nearby).is(FluidTags.WATER)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        AABB densityArea = new AABB(pos).inflate(16.0D, 8.0D, 16.0D);
+        return world.getEntitiesOfClass(ArchelonEntity.class, densityArea).size() < 3;
     }
 
     public static AttributeSupplier.Builder createAttributes() {

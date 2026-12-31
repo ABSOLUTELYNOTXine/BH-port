@@ -1,16 +1,27 @@
 package com.absolutelynotxine.boh.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public final class AnurognathusEntity extends FlyingCreatureEntity {
+    private static final int BABY_GROWTH_TICKS = 24_000;
     private static final int DAY_REST_SEARCH_INTERVAL = 40;
     private static final int FLOWER_SEARCH_INTERVAL = 200;
     private static final int FLOWER_FEED_TICKS = 40;
@@ -22,9 +33,60 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
     private int nextFlowerSearch;
     private int nextFlightTarget;
     private int feedingTicks;
+    private Boolean lastBabyMovementState;
 
     public AnurognathusEntity(EntityType<? extends AnurognathusEntity> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(
+            ServerLevel level,
+            DifficultyInstance difficulty,
+            MobSpawnType reason,
+            SpawnGroupData spawnData,
+            CompoundTag dataTag
+    ) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        if (reason == MobSpawnType.NATURAL && this.random.nextInt(100) >= 8) {
+            this.setAge(0);
+        } else if (reason == MobSpawnType.NATURAL) {
+            this.setAge(-BABY_GROWTH_TICKS);
+        }
+        this.updateAgeMovement();
+        return result;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.isBaby()
+                ? EntityDimensions.scalable(0.3F, 0.3F)
+                : EntityDimensions.scalable(0.5F, 0.5F);
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    private void updateAgeMovement() {
+        boolean baby = this.isBaby();
+        if (this.lastBabyMovementState != null && this.lastBabyMovementState == baby) {
+            return;
+        }
+        var movement = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (movement != null) {
+            movement.setBaseValue(baby ? 0.22D : 0.3D);
+            this.lastBabyMovementState = baby;
+        }
+    }
+
+    public static AttributeSupplier.Builder createAttributes(double maxHealth) {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, maxHealth)
+                .add(Attributes.MOVEMENT_SPEED, 0.3D)
+                .add(Attributes.FLYING_SPEED, 0.6D)
+                .add(Attributes.FOLLOW_RANGE, 24.0D);
     }
 
     @Override
@@ -34,6 +96,7 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
             return;
         }
 
+        this.updateAgeMovement();
         long dayTime = this.level().getDayTime() % 24000L;
         boolean night = dayTime >= 13000L && dayTime < 23000L;
 

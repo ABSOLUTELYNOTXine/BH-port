@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfiguration> {
     public MultiBlockPlantFeature() {
@@ -49,8 +50,9 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         boolean placedAny = false;
+        BlockPos scatterOrigin = featureRuleOrigin(level, context.origin(), random);
         for (int i = 0; i < 64; i++) {
-            BlockPos pos = offsetGaussian(context.origin(), random, 1.0D, 2.0D, 2, 4);
+            BlockPos pos = offsetGaussian(scatterOrigin, random, 1.0D, 2.0D, 2, 4);
             BlockState state = context.config().toPlace.getState(random, pos);
             if (!(state.getBlock() instanceof LeefructusBlock)
                     || !level.getBlockState(pos).isAir()
@@ -65,9 +67,10 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
     private boolean scatterCattails(FeaturePlaceContext<SimpleBlockConfiguration> context) {
         RandomSource random = context.random();
         int attempts = Mth.nextInt(random, 3, 6);
+        BlockPos scatterOrigin = featureRuleOrigin(context.level(), context.origin(), random);
         boolean placedAny = false;
         for (int i = 0; i < attempts; i++) {
-            BlockPos pos = offsetGaussian(context.origin(), random, 2.5D, 0.5D, 5, 1);
+            BlockPos pos = offsetGaussian(scatterOrigin, random, 2.5D, 0.5D, 5, 1);
             BlockState state = context.config().toPlace.getState(random, pos);
             placedAny |= this.placeCattail(context.level(), pos, state);
         }
@@ -77,9 +80,10 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
     private boolean scatterPuya(FeaturePlaceContext<SimpleBlockConfiguration> context) {
         RandomSource random = context.random();
         int attempts = Mth.nextInt(random, 2, 4);
+        BlockPos scatterOrigin = featureRuleOrigin(context.level(), context.origin(), random);
         boolean placedAny = false;
         for (int i = 0; i < attempts; i++) {
-            BlockPos pos = offsetGaussian(context.origin(), random, 2.5D, 0.5D, 5, 1);
+            BlockPos pos = offsetGaussian(scatterOrigin, random, 2.5D, 0.5D, 5, 1);
             BlockState state = context.config().toPlace.getState(random, pos);
             String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
             placedAny |= this.placePuya(context.level(), pos, state, id.equals("golden_puya_base"));
@@ -87,14 +91,15 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
         return placedAny;
     }
 
-    private boolean placeCattail(WorldGenLevel level, BlockPos origin, BlockState rootState) {
-        BlockPos topPos = origin.above();
-        if (!(rootState.getBlock() instanceof CattailBottomBlock)
-                || !rootState.canSurvive(level, origin)
-                || !canContainWater(level, origin)
-                || !canContainWater(level, topPos)) {
+    private boolean placeCattail(WorldGenLevel level, BlockPos target, BlockState rootState) {
+        if (!(rootState.getBlock() instanceof CattailBottomBlock)) {
             return false;
         }
+        BlockPos origin = findPlantSurface(level, target, rootState, 1);
+        if (origin == null) {
+            return false;
+        }
+        BlockPos topPos = origin.above();
 
         BlockState lower = rootState.setValue(
                 CattailBottomBlock.WATERLOGGED,
@@ -111,16 +116,16 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
         return true;
     }
 
-    private boolean placePuya(WorldGenLevel level, BlockPos origin, BlockState rootState, boolean golden) {
-        BlockPos trunkPos = origin.above();
-        BlockPos flowerPos = origin.above(2);
-        if (!(rootState.getBlock() instanceof PuyaBaseBlock)
-                || !rootState.canSurvive(level, origin)
-                || !canContainWater(level, origin)
-                || !canContainWater(level, trunkPos)
-                || !canContainWater(level, flowerPos)) {
+    private boolean placePuya(WorldGenLevel level, BlockPos target, BlockState rootState, boolean golden) {
+        if (!(rootState.getBlock() instanceof PuyaBaseBlock)) {
             return false;
         }
+        BlockPos origin = findPlantSurface(level, target, rootState, 2);
+        if (origin == null) {
+            return false;
+        }
+        BlockPos trunkPos = origin.above();
+        BlockPos flowerPos = origin.above(2);
 
         String trunkId = golden ? "golden_puya_trunk" : "puya_trunk";
         String flowerId = golden ? "golden_puya_alpestris" : "puya_alpestris";
@@ -241,6 +246,58 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
                     giant.defaultBlockState().setValue(GiantPuyaBlock.PART, part),
                     2
             );
+        }
+        return true;
+    }
+
+    private static BlockPos featureRuleOrigin(
+            WorldGenLevel level,
+            BlockPos origin,
+            RandomSource random
+    ) {
+        int surfaceHeight = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, origin.getX(), origin.getZ());
+        int maximumY = Math.max(surfaceHeight * 2, 0);
+        return new BlockPos(origin.getX(), random.nextInt(maximumY + 1), origin.getZ());
+    }
+
+    private static BlockPos findPlantSurface(
+            WorldGenLevel level,
+            BlockPos target,
+            BlockState rootState,
+            int height
+    ) {
+        for (int distance = 0; distance <= 3; distance++) {
+            if (distance == 0) {
+                if (canPlacePlantAt(level, target, rootState, height)) {
+                    return target;
+                }
+                continue;
+            }
+            BlockPos below = target.below(distance);
+            if (canPlacePlantAt(level, below, rootState, height)) {
+                return below;
+            }
+            BlockPos above = target.above(distance);
+            if (canPlacePlantAt(level, above, rootState, height)) {
+                return above;
+            }
+        }
+        return null;
+    }
+
+    private static boolean canPlacePlantAt(
+            WorldGenLevel level,
+            BlockPos origin,
+            BlockState rootState,
+            int height
+    ) {
+        if (!canContainWater(level, origin) || !rootState.canSurvive(level, origin)) {
+            return false;
+        }
+        for (int part = 1; part <= height; part++) {
+            if (!canContainWater(level, origin.above(part))) {
+                return false;
+            }
         }
         return true;
     }

@@ -245,7 +245,7 @@ public final class BHGameplayEvents {
     }
 
     private static void tickDodoFood(BHCreatureEntity dodo) {
-        if (dodo.isTame() || !dodo.isOnGround() || dodo.tickCount % 20 != 0) {
+        if (dodo.isTame() || !dodo.onGround() || dodo.tickCount % 20 != 0) {
             return;
         }
         Player owner = null;

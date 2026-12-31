@@ -18,7 +18,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
-import net.minecraft.world.entity.ai.goal.FlyingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
@@ -204,7 +204,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         if (isAquaticSpecies()) {
             goalSelector.addGoal(4, new RandomSwimmingGoal(this, Math.max(0.5D, spec.speed()), 40));
         } else if (spec.canFly()) {
-            goalSelector.addGoal(5, new FlyingRandomStrollGoal(this, Math.max(0.5D, spec.speed())));
+            goalSelector.addGoal(5, new RandomStrollGoal(this, Math.max(0.5D, spec.speed()), 40));
         } else {
             goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, Math.max(0.5D, spec.speed())));
         }
@@ -339,7 +339,9 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
                 return offspringType.get().create(level);
             }
         }
-        return new BHCreatureEntity(getType(), level);
+        @SuppressWarnings("unchecked")
+        EntityType<? extends BHCreatureEntity> sameType = (EntityType<? extends BHCreatureEntity>) getType();
+        return new BHCreatureEntity(sameType, level);
     }
 
     @Override

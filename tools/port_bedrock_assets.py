@@ -400,7 +400,7 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
         "public final class BHGeneratedCatalog {",
         "    private BHGeneratedCatalog() {}",
         "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, String[] breedItems) {}",
-        "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon, String blockTarget, String projectileEntity) {}",
+        "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon, String blockTarget, String projectileEntity, float attackDamage, boolean handEquipped, int enchantability) {}",
         "    public record ModelSpec(String model, String babyModel, String texture, String animation, String idleAnimation, String walkAnimation, String[] textures, String[] babyTextures) {}",
         "    public record BlockSpec(String id, String texture, String modelParent, boolean noCollision, float hardness, float resistance, float friction, boolean placeable, int segmentIndex, int segmentCount, int tickMin, int tickMax, boolean giantPuya, boolean pebasiconchaEggs, boolean slimeTrail, boolean eggBlock, int crackStages, int ageStages, String[] textureStages) {}",
         "",
@@ -414,13 +414,13 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
     lines += ["    };", "", "    public static final ItemSpec[] ITEMS = new ItemSpec[] {"]
     for spec in items:
         lines.append(
-            "        new ItemSpec(%s, %d, %d, %d, %.5ff, %s, %s, %s),"
-            % (java_string(spec["id"]), spec["stack"], spec["durability"], spec["nutrition"], spec["saturation"], java_string(spec["icon"]), java_string(spec["block_target"]), java_string(spec["projectile_entity"]))
+            "        new ItemSpec(%s, %d, %d, %d, %.5ff, %s, %s, %s, %.5ff, %s, %d),"
+            % (java_string(spec["id"]), spec["stack"], spec["durability"], spec["nutrition"], spec["saturation"], java_string(spec["icon"]), java_string(spec["block_target"]), java_string(spec["projectile_entity"]), spec["attack_damage"], str(spec["hand_equipped"]).lower(), spec["enchantability"])
         )
     lines += ["    };", "", "    public static final BlockSpec[] BLOCKS = new BlockSpec[] {"]
     for spec in blocks:
         lines.append(
-            "        new BlockSpec(%s, %s, %s, %s, %.5ff, %.5ff, %.5ff, %s, %d, %d, %d, %d, %s, %s, %s),"
+            "        new BlockSpec(%s, %s, %s, %s, %.5ff, %.5ff, %.5ff, %s, %d, %d, %d, %d, %s, %s, %s, %s, %d, %d, %s),"
             % (
                 java_string(spec["id"]),
                 java_string(spec["texture"]),
@@ -497,6 +497,55 @@ def convert_recipes() -> tuple[int, int]:
         raw_id = description.get("identifier", path.stem)
         recipe_id = identifier_path(raw_id)
         (target_root / (recipe_id + ".json")).write_text(json.dumps(recipe, indent=2) + "\n", encoding="utf-8")
+        converted += 1
+    return converted, skipped
+
+
+def convert_block_loot_tables() -> tuple[int, int]:
+    target_root = RES / "data" / MOD_ID / "loot_tables" / "blocks"
+    target_root.mkdir(parents=True, exist_ok=True)
+    converted = 0
+    skipped = 0
+    source_root = BP / "loot_tables" / "blocks"
+    for path in sorted(source_root.glob("*.json")):
+        source = load_json(path)
+        pools = []
+        for pool in source.get("pools", []):
+            entries = []
+            for entry in pool.get("entries", []):
+                if entry.get("type") != "item":
+                    continue
+                raw_item = entry.get("name")
+                if not isinstance(raw_item, str):
+                    continue
+                converted_entry: dict[str, Any] = {
+                    "type": "minecraft:item",
+                    "name": convert_item_reference(raw_item),
+                }
+                weight = entry.get("weight")
+                if isinstance(weight, int) and weight > 0:
+                    converted_entry["weight"] = weight
+                functions = []
+                for function in entry.get("functions", []):
+                    if function.get("function") == "set_count":
+                        count = function.get("count", 1)
+                        if isinstance(count, dict):
+                            count = {
+                                "type": "minecraft:uniform",
+                                "min": count.get("min", 1),
+                                "max": count.get("max", count.get("min", 1)),
+                            }
+                        functions.append({"function": "minecraft:set_count", "count": count})
+                if functions:
+                    converted_entry["functions"] = functions
+                entries.append(converted_entry)
+            if entries:
+                pools.append({"rolls": pool.get("rolls", 1), "entries": entries})
+        if not pools:
+            skipped += 1
+            continue
+        output = {"type": "minecraft:block", "pools": pools}
+        (target_root / path.name).write_text(json.dumps(output, indent=2) + "\\n", encoding="utf-8")
         converted += 1
     return converted, skipped
 
@@ -842,6 +891,7 @@ def main() -> None:
     spawn_count, skipped_spawn_rules = convert_spawn_rules({spec["id"] for spec in entities})
     sound_event_count = convert_entity_sounds()
     loot_count, skipped_loot_tables = convert_loot_tables()
+    block_loot_count, skipped_block_loot_tables = convert_block_loot_tables()
     recipe_count, skipped_recipes = convert_recipes()
 
     catalog = {
@@ -860,6 +910,8 @@ def main() -> None:
         "sound_events_converted": sound_event_count,
         "loot_tables_converted": loot_count,
         "loot_tables_skipped": skipped_loot_tables,
+        "block_loot_tables_converted": block_loot_count,
+        "block_loot_tables_skipped": skipped_block_loot_tables,
         "item_models_generated": item_model_count,
         "spawn_rules_converted": spawn_count,
         "spawn_rules_skipped": skipped_spawn_rules,

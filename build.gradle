@@ -11,6 +11,7 @@ repositories.all { repository ->
         repository.content {
             includeGroup "net.minecraftforge"
             includeGroup "de.oceanlabs.mcp"
+            includeGroup "cpw.mods"
         }
     }
 }

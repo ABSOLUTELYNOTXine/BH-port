@@ -460,9 +460,10 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
 
         if (distance < 1.4D) {
             prey.discard();
+            this.heal(4.0F);
             this.playSound(SoundEvents.GENERIC_EAT, 0.9F, 1.1F);
             this.cancelHunt();
-            this.beginEating(true, false);
+            this.beginEating(false, false);
         }
     }
 

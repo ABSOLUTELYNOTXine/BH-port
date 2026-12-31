@@ -78,6 +78,39 @@ public final class BHRegistries {
                 if (spec.pebasiconchaEggs()) {
                     return new BHPebasiconchaEggBlock(finalProperties);
                 }
+                String blockId = spec.id();
+                if ("both:cattail_bottom".equals(blockId)) {
+                    return new BHMultiBlockPlantBlock(finalProperties,
+                            new String[] {"both:cattail_bottom", "both:cattail_top"}, 0);
+                }
+                if ("both:cattail_top".equals(blockId)) {
+                    return new BHMultiBlockPlantBlock(finalProperties,
+                            new String[] {"both:cattail_bottom", "both:cattail_top"}, 1);
+                }
+                if ("both:puya_alpestris_base".equals(blockId)) {
+                    return new BHMultiBlockPlantBlock(finalProperties,
+                            new String[] {"both:puya_alpestris_base", "both:puya_alpestris_trunk", "both:puya_alpestris"}, 0);
+                }
+                if ("both:puya_alpestris_trunk".equals(blockId)) {
+                    return new BHMultiBlockPlantBlock(finalProperties,
+                            new String[] {"both:puya_alpestris_base", "both:puya_alpestris_trunk", "both:puya_alpestris"}, 1);
+                }
+                if ("both:puya_alpestris".equals(blockId)) {
+                    return new BHMultiBlockPlantBlock(finalProperties,
+                            new String[] {"both:puya_alpestris_base", "both:puya_alpestris_trunk", "both:puya_alpestris"}, 2);
+                }
+                if ("both:golden_puya_alpestris_base".equals(blockId)) {
+                    return new BHMultiBlockPlantBlock(finalProperties,
+                            new String[] {"both:golden_puya_alpestris_base", "both:golden_puya_alpestris_trunk", "both:golden_puya_alpestris"}, 0);
+                }
+                if ("both:golden_puya_alpestris_trunk".equals(blockId)) {
+                    return new BHMultiBlockPlantBlock(finalProperties,
+                            new String[] {"both:golden_puya_alpestris_base", "both:golden_puya_alpestris_trunk", "both:golden_puya_alpestris"}, 1);
+                }
+                if ("both:golden_puya_alpestris".equals(blockId)) {
+                    return new BHMultiBlockPlantBlock(finalProperties,
+                            new String[] {"both:golden_puya_alpestris_base", "both:golden_puya_alpestris_trunk", "both:golden_puya_alpestris"}, 2);
+                }
                 if (spec.slimeTrail()) {
                     return new BHSlimyTrailBlock(finalProperties);
                 }

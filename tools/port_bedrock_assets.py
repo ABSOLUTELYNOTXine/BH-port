@@ -179,6 +179,9 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             continue
         components = item.get("components", {})
         food = components.get("minecraft:food", {})
+        block_placer = components.get("minecraft:block_placer", {})
+        projectile = components.get("minecraft:projectile", {})
+        projectile_entity = projectile.get("projectile_entity", "") if isinstance(projectile, dict) else ""
         stack_size = components.get("minecraft:max_stack_size", 64)
         durability = components.get("minecraft:durability", {}).get("max_durability", 0)
         nutrition = food.get("nutrition", 0)
@@ -195,6 +198,8 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             "nutrition": int(nutrition) if isinstance(nutrition, (int, float)) else 0,
             "saturation": float(saturation) if isinstance(saturation, (int, float)) else 0.6,
             "icon": str(icon),
+            "block_target": identifier_path(block_placer.get("block", "")) if isinstance(block_placer, dict) and block_placer.get("block") else "",
+            "projectile_entity": identifier_path(projectile_entity) if projectile_entity else "",
         }
 
     terrain_data = load_json(RP / "textures" / "terrain_texture.json").get("texture_data", {})
@@ -262,6 +267,9 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             "giant_puya": key == "puya_alpestris_giant",
             "pebasiconcha_eggs": key == "pebasiconcha_eggs",
             "slime_trail": key == "slime_trail",
+            "egg_block": key in {"archelon_egg", "baluar_egg"},
+            "crack_stages": 3 if key in {"archelon_egg", "baluar_egg"} else 0,
+            "age_stages": 16 if key == "archelon_egg" else 0,
         }
 
     return list(entity_specs.values()), list(item_specs.values()), list(block_specs.values())
@@ -378,9 +386,9 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
         "public final class BHGeneratedCatalog {",
         "    private BHGeneratedCatalog() {}",
         "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, String[] breedItems) {}",
-        "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon) {}",
+        "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon, String blockTarget, String projectileEntity) {}",
         "    public record ModelSpec(String model, String babyModel, String texture, String animation, String idleAnimation, String walkAnimation, String[] textures, String[] babyTextures) {}",
-        "    public record BlockSpec(String id, String texture, String modelParent, boolean noCollision, float hardness, float resistance, float friction, boolean placeable, int segmentIndex, int segmentCount, int tickMin, int tickMax, boolean giantPuya, boolean pebasiconchaEggs, boolean slimeTrail) {}",
+        "    public record BlockSpec(String id, String texture, String modelParent, boolean noCollision, float hardness, float resistance, float friction, boolean placeable, int segmentIndex, int segmentCount, int tickMin, int tickMax, boolean giantPuya, boolean pebasiconchaEggs, boolean slimeTrail, boolean eggBlock, int crackStages, int ageStages, String[] textureStages) {}",
         "",
         "    public static final EntitySpec[] ENTITIES = new EntitySpec[] {",
     ]
@@ -392,8 +400,8 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
     lines += ["    };", "", "    public static final ItemSpec[] ITEMS = new ItemSpec[] {"]
     for spec in items:
         lines.append(
-            "        new ItemSpec(%s, %d, %d, %d, %.5ff, %s),"
-            % (java_string(spec["id"]), spec["stack"], spec["durability"], spec["nutrition"], spec["saturation"], java_string(spec["icon"]))
+            "        new ItemSpec(%s, %d, %d, %d, %.5ff, %s, %s, %s),"
+            % (java_string(spec["id"]), spec["stack"], spec["durability"], spec["nutrition"], spec["saturation"], java_string(spec["icon"]), java_string(spec["block_target"]), java_string(spec["projectile_entity"]))
         )
     lines += ["    };", "", "    public static final BlockSpec[] BLOCKS = new BlockSpec[] {"]
     for spec in blocks:
@@ -415,6 +423,10 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
                 str(spec["giant_puya"]).lower(),
                 str(spec["pebasiconcha_eggs"]).lower(),
                 str(spec["slime_trail"]).lower(),
+                str(spec["egg_block"]).lower(),
+                spec["crack_stages"],
+                spec["age_stages"],
+                java_string_array(spec.get("texture_stages", [spec["texture"]])),
             )
         )
     lines += ["    };", "", "    public static final Map<String, ModelSpec> MODELS = new LinkedHashMap<>();", "    static {"]

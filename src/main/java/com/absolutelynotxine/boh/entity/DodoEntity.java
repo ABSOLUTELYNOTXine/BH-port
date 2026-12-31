@@ -130,10 +130,10 @@ public final class DodoEntity extends TamableAnimal {
                 this, Wolf.class, 6.0F, 1.6D, 1.6D
         ));
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(
-                this, Player.class, this::shouldAvoidPlayer, 2.0F, 1.4D, 1.4D
+                this, Player.class, 2.0F, 1.4D, 1.4D, this::shouldAvoidPlayer
         ));
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(
-                this, LivingEntity.class, this::isCarnivore, 12.0F, 1.6D, 1.6D
+                this, LivingEntity.class, 12.0F, 1.6D, 1.6D, this::isCarnivore
         ));
         this.goalSelector.addGoal(3, new PanicGoal(this, 2.0D));
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
@@ -501,12 +501,7 @@ public final class DodoEntity extends TamableAnimal {
     }
 
     @Override
-    protected boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
-        return false;
-    }
-
-    @Override
-    protected boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
         return false;
     }
 

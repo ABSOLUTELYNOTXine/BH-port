@@ -157,6 +157,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_ICHTY_AIR =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_MAIP_ROAR_CD =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -222,6 +224,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_ICHTY_CALLING, false);
         entityData.define(DATA_ICHTY_ATTACK, false);
         entityData.define(DATA_ICHTY_AIR, false);
+        entityData.define(DATA_MAIP_ROAR_CD, false);
     }
 
     public int getVariant() {
@@ -339,6 +342,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setIchtAttacking(boolean value) { entityData.set(DATA_ICHTY_ATTACK, value); }
     public boolean isIchtAir() { return entityData.get(DATA_ICHTY_AIR); }
     public void setIchtAir(boolean value) { entityData.set(DATA_ICHTY_AIR, value); }
+    public boolean isMaipRoarCooldown() { return entityData.get(DATA_MAIP_ROAR_CD); }
+    public void setMaipRoarCooldown(boolean value) { entityData.set(DATA_MAIP_ROAR_CD, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -409,6 +414,9 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             int sizeRoll = random.nextInt(100);
             setThoracopterusSize(sizeRoll < 30 ? 0 : sizeRoll < 80 ? 1 : 2);
         }
+        if ("maip".equals(getSpeciesId()) && reason == MobSpawnType.NATURAL) {
+            addTag("maip_natural");
+        }
         if ("anurognathus".equals(getSpeciesId()) && !isBaby()) {
             setAnuroAir(true);
             setNoAi(true);
@@ -439,6 +447,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         tag.putInt("BHIchtState", getIchtState());
         tag.putBoolean("BHIchtAir", isIchtAir());
         tag.putBoolean("BHIchtEating", isIchtEating());
+        tag.putBoolean("BHMaipRoarCooldown", isMaipRoarCooldown());
     }
 
     @Override
@@ -465,6 +474,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         setIchtState(tag.getInt("BHIchtState"));
         setIchtAir(tag.getBoolean("BHIchtAir"));
         setIchtEating(tag.getBoolean("BHIchtEating"));
+        setMaipRoarCooldown(tag.getBoolean("BHMaipRoarCooldown"));
     }
 
     @Override

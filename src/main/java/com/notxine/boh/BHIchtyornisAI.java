@@ -61,6 +61,9 @@ public final class BHIchtyornisAI {
             return;
         }
         if (bird.isInWater() && s.mode == Mode.GROUND) startCruise(bird, s);
+        if (s.mode == Mode.GROUND && s.nextAirTick == 0L) {
+            s.nextAirTick = now + 120L + bird.getRandom().nextInt(121);
+        }
         switch (s.mode) {
             case GROUND -> {
                 bird.setIchtAir(false); bird.setIchtState(0);

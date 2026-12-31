@@ -75,6 +75,7 @@ public final class BHGameplayEvents {
     private static final Map<UUID, GallimimusState> GALLIMIMUS = new HashMap<>();
     private static final Map<UUID, DodoWaterState> DODO_WATER = new HashMap<>();
     private static final Map<UUID, DodoDigState> DODO_DIG = new HashMap<>();
+    private static final Map<UUID, Long> MAIP_ROAR_COOLDOWNS = new HashMap<>();
     private static final Map<UUID, AraMissileState> ARA_MISSILES = new HashMap<>();
     private static final Map<UUID, Long> SABER_JUMP_COOLDOWNS = new HashMap<>();
     private static final Map<UUID, HuehueDashState> HUEHUE_DASHES = new HashMap<>();
@@ -287,6 +288,9 @@ public final class BHGameplayEvents {
         }
 
         if (living instanceof BHCreatureEntity creature) {
+            if ("maip".equals(creature.getSpeciesId())) {
+                tickMaip(creature);
+            }
             if ("lambeosaurus".equals(creature.getSpeciesId())) {
                 tickLambeGrazing(creature);
             }
@@ -1622,6 +1626,35 @@ public final class BHGameplayEvents {
             return false;
         }
         return "dodo".equals(entity.getSpeciesId()) || "hutaraptor".equals(entity.getSpeciesId());
+    }
+
+    private static void tickMaip(BHCreatureEntity maip) {
+        if (maip.level().dimension() == net.minecraft.world.level.Level.OVERWORLD
+                && maip.getTags().contains("maip_natural")) {
+            long time = Math.floorMod(maip.level().getDayTime(), 24000L);
+            boolean night = time >= 13000L && time < 23000L;
+            if (night) {
+                maip.removeTag("maip_natural");
+            } else {
+                maip.discard();
+                MAIP_ROAR_COOLDOWNS.remove(maip.getUUID());
+                return;
+            }
+        }
+
+        if (maip.tickCount % 20 != 0) {
+            return;
+        }
+        long now = maip.level().getGameTime();
+        if (!maip.isMaipRoarCooldown()) {
+            MAIP_ROAR_COOLDOWNS.remove(maip.getUUID());
+            return;
+        }
+        long started = MAIP_ROAR_COOLDOWNS.computeIfAbsent(maip.getUUID(), ignored -> now);
+        if (now - started >= 180L) {
+            maip.setMaipRoarCooldown(false);
+            MAIP_ROAR_COOLDOWNS.remove(maip.getUUID());
+        }
     }
 
     private static void tickLambeGrazing(BHCreatureEntity lambeo) {

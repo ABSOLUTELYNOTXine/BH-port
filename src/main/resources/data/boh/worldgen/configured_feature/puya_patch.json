@@ -1,0 +1,22 @@
+{
+  "type": "boh:multi_block_plant",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "boh:puya_base"
+          },
+          "weight": 99
+        },
+        {
+          "data": {
+            "Name": "boh:golden_puya_base"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

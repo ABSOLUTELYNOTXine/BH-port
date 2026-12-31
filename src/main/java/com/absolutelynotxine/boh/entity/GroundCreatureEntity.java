@@ -227,6 +227,15 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
         }
     }
 
+    public void removeSaddle() {
+        if (!this.isSaddled() || this.isVehicle()) {
+            return;
+        }
+        this.entityData.set(SADDLED, false);
+        this.spawnAtLocation(Items.SADDLE);
+        this.playSound(SoundEvents.SHEEP_SHEAR, 0.6F, 1.0F);
+    }
+
     @Override
     public LivingEntity getControllingPassenger() {
         return this.isSaddled() && this.getFirstPassenger() instanceof Player player ? player : null;

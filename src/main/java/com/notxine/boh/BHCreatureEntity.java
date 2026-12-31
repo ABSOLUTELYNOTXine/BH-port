@@ -116,14 +116,14 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void tick() {
         super.tick();
         if (level().isClientSide || isBaby() || isTame()) {
-            if (isTame() && hasTag("knocked_out")) {
+            if (isTame() && getTags().contains("knocked_out")) {
                 removeTag("knocked_out");
                 setNoAi(false);
             }
             return;
         }
 
-        if ("maip".equals(getSpeciesId()) && !hasTag("knocked_out")) {
+        if ("maip".equals(getSpeciesId()) && !getTags().contains("knocked_out")) {
             var health = getHealth();
             if (health <= 30.0F) {
                 addTag("knocked_out");
@@ -133,7 +133,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    protected double getPassengersRidingOffset() {
+    public double getPassengersRidingOffset() {
         BHGeneratedCatalog.EntitySpec spec = getSpec();
         if (spec.rideable()) {
             return spec.rideSeatY();
@@ -223,7 +223,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         BHGeneratedCatalog.EntitySpec spec = getSpec();
         if (!isTame() && spec.tameable() && !stack.isEmpty()
                 && (!spec.tameRequiresBaby() || isBaby())
-                && (!spec.tameRequiresKnockout() || hasTag("knocked_out"))) {
+                && (!spec.tameRequiresKnockout() || getTags().contains("knocked_out"))) {
             String heldId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
             boolean matches = false;
             for (String tameItem : spec.tameItems()) {

@@ -10,7 +10,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -28,6 +30,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -57,6 +60,10 @@ public final class BHGameplayEvents {
     private static final Map<UUID, DodoDigState> DODO_DIG = new HashMap<>();
     private static final Map<UUID, AraMissileState> ARA_MISSILES = new HashMap<>();
     private static final Map<UUID, Long> SABER_JUMP_COOLDOWNS = new HashMap<>();
+    private static final Map<UUID, HuehueDashState> HUEHUE_DASHES = new HashMap<>();
+    private static final Map<UUID, Long> HUEHUE_DASH_COOLDOWNS = new HashMap<>();
+    private static final Map<UUID, Integer> HUEHUE_IRRIGATION_TICKS = new HashMap<>();
+    private static final Map<UUID, Integer> HUEHUE_SPIT_TICKS = new HashMap<>();
     private static final Set<String> GALLI_SOFT_GROUND = Set.of(
             "grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
             "dirt_path", "farmland", "sand", "red_sand", "gravel", "clay", "mud",
@@ -228,6 +235,7 @@ public final class BHGameplayEvents {
             tickMicroraptorPlayerPassenger(player);
             tickAraPassenger(player);
             BHBaluarAI.tickPassenger(player);
+            tickHuehueHelmet(player);
         }
 
         if (living instanceof BHCreatureEntity creature) {
@@ -236,6 +244,10 @@ public final class BHGameplayEvents {
             }
             if ("baluar".equals(creature.getSpeciesId())) {
                 BHBaluarAI.tick(creature);
+            }
+            if ("huehuecanauhtlus".equals(creature.getSpeciesId())) {
+                tickHuehue(creature);
+                tickHuehueDash(creature);
             }
             if ("hutaraptor".equals(creature.getSpeciesId())) {
                 tickHutaraptorGlide(creature);
@@ -844,6 +856,192 @@ public final class BHGameplayEvents {
     }
 
 
+
+
+    @SubscribeEvent
+    public static void onHuehueHoofUse(PlayerInteractEvent.RightClickItem event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide
+                || !BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()).getPath()
+                .equals("huehuecanauhtlus_hoof")) {
+            return;
+        }
+        if (!(player.getVehicle() instanceof BHCreatureEntity huehue)
+                || !"huehuecanauhtlus".equals(huehue.getSpeciesId())
+                || huehue.isBaby()) {
+            return;
+        }
+
+        long now = huehue.level().getGameTime();
+        if (HUEHUE_DASH_COOLDOWNS.getOrDefault(player.getUUID(), 0L) > now
+                || HUEHUE_DASHES.containsKey(huehue.getUUID())) {
+            return;
+        }
+
+        event.setCanceled(true);
+        HUEHUE_DASH_COOLDOWNS.put(player.getUUID(), now + 100L);
+        Vec3 view = huehue.getLookAngle();
+        Vec3 velocity = huehue.getDeltaMovement();
+        huehue.setDeltaMovement(view.x * 0.9D, Math.max(0.12D, velocity.y), view.z * 0.9D);
+        huehue.setHuehueDashing(true);
+        huehue.hurtMarked = true;
+        HUEHUE_DASHES.put(huehue.getUUID(), new HuehueDashState(player.getUUID(), view));
+        huehue.level().playSound(null, huehue.blockPosition(), SoundEvents.HORSE_GALLOP,
+                SoundSource.NEUTRAL, 1.0F, 1.2F);
+    }
+
+    private static void tickHuehueHelmet(Player player) {
+        if (player.tickCount % 20 != 0) {
+            return;
+        }
+        String id = BuiltInRegistries.ITEM.getKey(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem()).getPath();
+        if ("huehuecanauhtlus_helmet".equals(id)) {
+            player.addTag("has_huehue_helmet");
+            player.addTag("safe_player");
+        } else {
+            player.removeTag("has_huehue_helmet");
+            player.removeTag("safe_player");
+        }
+    }
+
+    private static void tickHuehue(BHCreatureEntity huehue) {
+        if (huehue.isBaby() || huehue.tickCount % 20 != 0) {
+            return;
+        }
+
+        long now = huehue.level().getGameTime();
+        int mark = huehue.getHuehueMark();
+        if (mark == 0) {
+            huehue.addTag("needs_water");
+            huehue.removeTag("has_water_tag");
+        } else if (mark == 3) {
+            huehue.removeTag("needs_water");
+            huehue.addTag("has_water_tag");
+        } else {
+            huehue.removeTag("needs_water");
+            huehue.removeTag("has_water_tag");
+        }
+
+        if (huehue.isPassenger()) {
+            return;
+        }
+
+        if (mark == 2) {
+            int ticks = HUEHUE_IRRIGATION_TICKS.computeIfAbsent(huehue.getUUID(), ignored -> 60);
+            growHuehueCrops(huehue);
+            ticks -= 20;
+            if (ticks <= 0) {
+                HUEHUE_IRRIGATION_TICKS.remove(huehue.getUUID());
+                huehue.setHuehueMark(0);
+            } else {
+                HUEHUE_IRRIGATION_TICKS.put(huehue.getUUID(), ticks);
+            }
+        }
+
+        if (mark == 3 && huehue.getTarget() != null && huehue.getTarget().isAlive()) {
+            LivingEntity target = huehue.getTarget();
+            if (!huehue.isHuehueSpitting()) {
+                huehue.setHuehueSpitting(true);
+                HUEHUE_SPIT_TICKS.put(huehue.getUUID(), 60);
+                target.hurt(huehue.damageSources().magic(), 8.0F);
+                if (huehue.level() instanceof ServerLevel server) {
+                    server.sendParticles(ParticleTypes.SPLASH,
+                            target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
+                            8, 0.25D, 0.2D, 0.25D, 0.02D);
+                }
+                huehue.level().playSound(null, huehue.blockPosition(), SoundEvents.BREWING_STAND_BREW,
+                        SoundSource.NEUTRAL, 0.8F, 1.1F);
+                huehue.setHuehueMark(0);
+            }
+        }
+
+        Integer spitTicks = HUEHUE_SPIT_TICKS.get(huehue.getUUID());
+        if (spitTicks != null) {
+            spitTicks -= 20;
+            if (spitTicks <= 0) {
+                HUEHUE_SPIT_TICKS.remove(huehue.getUUID());
+                huehue.setHuehueSpitting(false);
+            } else {
+                HUEHUE_SPIT_TICKS.put(huehue.getUUID(), spitTicks);
+            }
+        }
+    }
+
+    private static void growHuehueCrops(BHCreatureEntity huehue) {
+        BlockPos origin = huehue.blockPosition();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                BlockPos pos = origin.offset(dx, 0, dz);
+                var state = huehue.level().getBlockState(pos);
+                String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+                if (!Set.of("wheat", "carrots", "potatoes", "beetroots").contains(id)
+                        || !state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7)) {
+                    continue;
+                }
+                int age = state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7);
+                if (age < 7) {
+                    huehue.level().setBlock(pos, state.setValue(
+                            net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7, age + 1), 3);
+                    if (huehue.level() instanceof ServerLevel server) {
+                        server.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                                pos.getX() + 0.5D, pos.getY() + 0.6D, pos.getZ() + 0.5D,
+                                2, 0.12D, 0.08D, 0.12D, 0.0D);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void tickHuehueDash(BHCreatureEntity huehue) {
+        HuehueDashState state = HUEHUE_DASHES.get(huehue.getUUID());
+        if (state == null) {
+            return;
+        }
+        if (!huehue.isAlive() || state.ticks >= 16) {
+            HUEHUE_DASHES.remove(huehue.getUUID());
+            huehue.setHuehueDashing(false);
+            return;
+        }
+
+        state.ticks++;
+        if (huehue.level() instanceof ServerLevel server && state.ticks % 2 == 0) {
+            server.sendParticles(ParticleTypes.CLOUD,
+                    huehue.getX(), huehue.getY() + 0.4D, huehue.getZ(),
+                    2, 0.2D, 0.1D, 0.2D, 0.01D);
+        }
+
+        AABB area = huehue.getBoundingBox().inflate(4.5D);
+        List<Entity> riders = huehue.getPassengers();
+        for (LivingEntity target : huehue.level().getEntitiesOfClass(LivingEntity.class, area,
+                candidate -> candidate != huehue && candidate.isAlive()
+                        && !candidate.isAlliedTo(huehue)
+                        && riders.stream().noneMatch(rider -> rider.getUUID().equals(candidate.getUUID()))
+                        && !(candidate instanceof TamableAnimal tame && tame.isTame())
+                        && !(candidate instanceof BHCreatureEntity creature && creature.isTame()))) {
+            if (!state.hit.add(target.getUUID())) {
+                continue;
+            }
+            target.hurt(huehue.damageSources().mobAttack(huehue), 18.0F);
+            target.push(state.direction.x * 2.5D, 0.4D, state.direction.z * 2.5D);
+            target.hurtMarked = true;
+            if (huehue.level() instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.CRIT,
+                        target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
+                        5, 0.2D, 0.2D, 0.2D, 0.05D);
+            }
+        }
+    }
+
+    private static final class HuehueDashState {
+        private final UUID rider;
+        private final Vec3 direction;
+        private final Set<UUID> hit = new HashSet<>();
+        private int ticks;
+        private HuehueDashState(UUID rider, Vec3 direction) {
+            this.rider = rider;
+            this.direction = direction;
+        }
+    }
 
     @SubscribeEvent
     public static void onAraFeatherUse(PlayerInteractEvent.RightClickItem event) {

@@ -121,6 +121,12 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_HUTARAPTOR_GLIDING =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_HUEHUE_MARK =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_HUEHUE_DASH =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_HUEHUE_SPITTING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -169,6 +175,9 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_BALUAR_EATING, false);
         entityData.define(DATA_BALUAR_FLEEING, false);
         entityData.define(DATA_HUTARAPTOR_GLIDING, false);
+        entityData.define(DATA_HUEHUE_MARK, 0);
+        entityData.define(DATA_HUEHUE_DASH, false);
+        entityData.define(DATA_HUEHUE_SPITTING, false);
     }
 
     public int getVariant() {
@@ -252,6 +261,12 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setBaluarFleeing(boolean value) { entityData.set(DATA_BALUAR_FLEEING, value); }
     public boolean isHutaraptorGliding() { return entityData.get(DATA_HUTARAPTOR_GLIDING); }
     public void setHutaraptorGliding(boolean value) { entityData.set(DATA_HUTARAPTOR_GLIDING, value); }
+    public int getHuehueMark() { return entityData.get(DATA_HUEHUE_MARK); }
+    public void setHuehueMark(int value) { entityData.set(DATA_HUEHUE_MARK, Math.max(0, Math.min(3, value))); }
+    public boolean isHuehueDashing() { return entityData.get(DATA_HUEHUE_DASH); }
+    public void setHuehueDashing(boolean value) { entityData.set(DATA_HUEHUE_DASH, value); }
+    public boolean isHuehueSpitting() { return entityData.get(DATA_HUEHUE_SPITTING); }
+    public void setHuehueSpitting(boolean value) { entityData.set(DATA_HUEHUE_SPITTING, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -340,6 +355,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         tag.putInt("BHThoraTail", getThoracopterusTail());
         tag.putInt("BHThoraSize", getThoracopterusSize());
         tag.putInt("BHAraArmor", getAraArmor());
+        tag.putInt("BHHuehueMark", getHuehueMark());
         tag.putBoolean("BHAnuroSleeping", isAnuroSleeping());
         tag.putBoolean("BHAnuroHanging", isAnuroHanging());
         tag.putBoolean("BHAnuroAir", isAnuroAir());
@@ -362,6 +378,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         setThoracopterusTail(tag.getInt("BHThoraTail"));
         setThoracopterusSize(tag.contains("BHThoraSize") ? tag.getInt("BHThoraSize") : 1);
         setAraArmor(tag.getInt("BHAraArmor"));
+        setHuehueMark(tag.getInt("BHHuehueMark"));
         setAnuroSleeping(tag.getBoolean("BHAnuroSleeping"));
         setAnuroHanging(tag.getBoolean("BHAnuroHanging"));
         setAnuroAir(tag.getBoolean("BHAnuroAir"));
@@ -527,6 +544,26 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         BHGeneratedCatalog.EntitySpec spec = getSpec();
+        if ("huehuecanauhtlus".equals(getSpeciesId()) && isTame() && !isBaby()
+                && stack.is(Items.WATER_BUCKET) && getHuehueMark() == 0) {
+            if (!level().isClientSide) {
+                setHuehueMark(3);
+                if (!player.getAbilities().instabuild) {
+                    if (stack.getCount() == 1) {
+                        player.setItemInHand(hand, Items.BUCKET.getDefaultInstance());
+                    } else {
+                        stack.shrink(1);
+                        ItemStack emptyBucket = Items.BUCKET.getDefaultInstance();
+                        if (!player.getInventory().add(emptyBucket)) {
+                            player.drop(emptyBucket, false);
+                        }
+                    }
+                }
+                level().playSound(null, blockPosition(), SoundEvents.BUCKET_EMPTY,
+                        SoundSource.NEUTRAL, 0.8F, 1.0F);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if ("ara_erythrocephala".equals(getSpeciesId()) && isTame() && !isBaby()) {
             int armorLevel = araHelmetLevel(stack);
             if (armorLevel > 0 && getAraArmor() == 0) {
@@ -679,6 +716,43 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, 5, state -> {
+            if ("huehuecanauhtlus".equals(getSpeciesId())) {
+                if (isHuehueDashing()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.huehuecanauhtlus.lunge"));
+                }
+                if (isHuehueSpitting()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.huehuecanauhtlus.split"));
+                }
+                if (getHuehueMark() == 2) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.huehuecanauhtlus.irrigating"));
+                }
+                if (getHuehueMark() == 1) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.huehuecanauhtlus.roar"));
+                }
+                if (isSleeping()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.huehuecanauhtlus.baby.sleep" : "animation.huehuecanauhtlus.sleep"));
+                }
+                if (isOrderedToSit() || isPassenger()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.huehuecanauhtlus.baby.sit" : "animation.huehuecanauhtlus.sit"));
+                }
+                if (isSprinting() || getTarget() != null) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.huehuecanauhtlus.baby.run" : "animation.huehuecanauhtlus.run"));
+                }
+                if (isInWater()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.huehuecanauhtlus.baby.swim" : "animation.huehuecanauhtlus.swim"));
+                }
+                if (state.isMoving()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.huehuecanauhtlus.baby.walk" : "animation.huehuecanauhtlus.walk"));
+                }
+                return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                        ? "animation.huehuecanauhtlus.baby.idle" : "animation.huehuecanauhtlus.idle"));
+            }
+
             if ("hutaraptor".equals(getSpeciesId())) {
                 if (isHutaraptorGliding()) {
                     return state.setAndContinue(RawAnimation.begin().thenLoop("animation.hutaraptor.pounce"));

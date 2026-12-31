@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "waterlogged=false": {
+      "model": "boh:block/puya_base"
+    },
+    "waterlogged=true": {
       "model": "boh:block/puya_base"
     }
   }

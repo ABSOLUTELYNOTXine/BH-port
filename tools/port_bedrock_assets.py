@@ -11,10 +11,7 @@ RP = ROOT / "BOH_v1_2_release" / "beaste horizon RP"
 RES = ROOT / "src" / "main" / "resources"
 JAVA_OUT = ROOT / "src" / "main" / "java" / "com" / "notxine" / "boh" / "generated" / "BHGeneratedCatalog.java"
 MOD_ID = "boh"
-EXCLUDED_ITEM_IDS = {
-    "hutaraptor_dagger", "saber_harpoon", "clawed_glove", "lambeo_axe",
-    "hutaraptor_claw", "raptor_claw", "maip_claw", "steno_claw", "saber_head",
-}
+EXCLUDED_ITEM_IDS: set[str] = set()
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -175,8 +172,6 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
         if not raw_id:
             continue
         key = identifier_path(raw_id)
-        if key in EXCLUDED_ITEM_IDS:
-            continue
         components = item.get("components", {})
         food = components.get("minecraft:food", {})
         block_placer = components.get("minecraft:block_placer", {})
@@ -200,6 +195,9 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             "icon": str(icon),
             "block_target": identifier_path(block_placer.get("block", "")) if isinstance(block_placer, dict) and block_placer.get("block") else "",
             "projectile_entity": identifier_path(projectile_entity) if projectile_entity else "",
+            "attack_damage": float(components.get("minecraft:damage", 0)) if isinstance(components.get("minecraft:damage", 0), (int, float)) else 0.0,
+            "hand_equipped": bool(components.get("minecraft:hand_equipped", False)),
+            "enchantability": int(components.get("minecraft:enchantable", {}).get("value", 0)) if isinstance(components.get("minecraft:enchantable", {}), dict) else 0,
         }
 
     terrain_data = load_json(RP / "textures" / "terrain_texture.json").get("texture_data", {})
@@ -250,9 +248,25 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             interval = [0, 0]
         segment_group, segment_index, segment_count = segment_map.get(key, (key, 0, 1))
         category = description.get("menu_category", {}).get("category")
+        stage_textures = []
+        for permutation in document.get("permutations", []):
+            stage_materials = permutation.get("components", {}).get("minecraft:material_instances", {})
+            stage_material = stage_materials.get("*") or next(iter(stage_materials.values()), {})
+            stage_key = stage_material.get("texture") if isinstance(stage_material, dict) else None
+            if not stage_key:
+                continue
+            stage_entry = terrain_data.get(stage_key, {})
+            stage_path = stage_entry.get("textures", f"textures/blocks/{stage_key}") if isinstance(stage_entry, dict) else f"textures/blocks/{stage_key}"
+            if isinstance(stage_path, list):
+                stage_path = stage_path[0] if stage_path else f"textures/blocks/{stage_key}"
+            stage_relative = str(stage_path).removeprefix("textures/").removesuffix(".png")
+            stage_file = RES / "assets" / MOD_ID / "textures" / (stage_relative + ".png")
+            if stage_file.exists():
+                stage_textures.append("textures/" + stage_relative + ".png")
         block_specs[key] = {
             "id": key,
             "texture": "textures/" + texture_relative + ".png",
+            "texture_stages": stage_textures or ["textures/" + texture_relative + ".png"],
             "model_parent": model_parent,
             "no_collision": components.get("minecraft:collision_box") is False,
             "hardness": float(mining.get("seconds_to_destroy", 1.0)) if isinstance(mining, dict) else 1.0,
@@ -479,9 +493,6 @@ def convert_recipes() -> tuple[int, int]:
             skipped += 1
             continue
         encoded = json.dumps(recipe, indent=2)
-        if any(token in encoded for token in EXCLUDED_ITEM_IDS):
-            skipped += 1
-            continue
         description = next((value.get("description", {}) for value in document.values() if isinstance(value, dict)), {})
         raw_id = description.get("identifier", path.stem)
         recipe_id = identifier_path(raw_id)

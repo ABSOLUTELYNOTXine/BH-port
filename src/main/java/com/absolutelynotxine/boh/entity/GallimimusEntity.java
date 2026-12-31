@@ -5,6 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -15,6 +18,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -34,6 +38,8 @@ import java.util.Comparator;
 import java.util.Set;
 
 public final class GallimimusEntity extends GroundCreatureEntity {
+    private static final EntityDataAccessor<Boolean> BURIED =
+            SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.BOOLEAN);
     private static final Set<String> SOFT_GROUND = Set.of(
             "grass_block",
             "dirt",
@@ -76,6 +82,20 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     private boolean flapping;
     private LivingEntity counterTarget;
     private int counterAtTick;
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(BURIED, false);
+    }
+
+    public boolean isBurrowed() {
+        return this.entityData.get(BURIED);
+    }
+
+    private void setBuried(boolean buried) {
+        this.entityData.set(BURIED, buried);
+    }
 
     public GallimimusEntity(EntityType<? extends GallimimusEntity> type, Level level) {
         super(type, level);
@@ -133,6 +153,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
 
         if (this.isNoAi() && this.buriedUntil != 0) {
             this.setNoAi(false);
+            this.setBuried(false);
             this.buriedUntil = 0;
             this.nextBurrowTick = this.tickCount + 200;
         }
@@ -291,17 +312,19 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     }
 
     public boolean isBurrowed() {
-        return this.buriedUntil > this.tickCount;
+        return this.entityData.get(BURIED);
     }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
         LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
-        if (this.isBurrowed()) {
+        boolean wasBuried = this.isBurrowed();
+        if (wasBuried) {
             if (!(attacker instanceof Player)) {
                 return false;
             }
             this.buriedUntil = 0;
+            this.setBuried(false);
             this.setNoAi(false);
             this.fleeingUntil = this.tickCount + 120;
             this.nextFleeTick = 0;
@@ -313,7 +336,8 @@ public final class GallimimusEntity extends GroundCreatureEntity {
             return hurt;
         }
 
-        if (this.isBaby() || this.isTame()) {
+        if (wasBuried || this.isBaby() || this.isTame()) {
+            this.counterTarget = null;
             this.fleeingUntil = this.tickCount + 120;
             this.nextFleeTick = 0;
         } else if (source.getDirectEntity() == attacker
@@ -340,6 +364,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         this.setDeltaMovement(Vec3.ZERO);
         this.setNoAi(true);
         this.buriedUntil = this.tickCount + 13 + 200 + 23;
+        this.setBuried(true);
         this.nextBurrowTick = this.tickCount + 200;
         this.level().playSound(
                 null,
@@ -383,6 +408,9 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         this.nextBurrowTick = tag.getInt("NextBurrowTick");
         if (this.buriedUntil > this.tickCount) {
             this.setNoAi(true);
+            this.setBuried(true);
+        } else {
+            this.setBuried(false);
         }
     }
 

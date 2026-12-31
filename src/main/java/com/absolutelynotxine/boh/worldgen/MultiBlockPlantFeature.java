@@ -9,13 +9,15 @@ import com.absolutelynotxine.boh.registry.PuyaPartBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
-import net.minecraft.world.level.WorldGenLevel;
 
 public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfiguration> {
     public MultiBlockPlantFeature() {
@@ -24,35 +26,52 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
 
     @Override
     public boolean place(FeaturePlaceContext<SimpleBlockConfiguration> context) {
-        WorldGenLevel level = context.level();
-        BlockPos origin = context.origin();
-        BlockState rootState = context.config().toPlace.getState(context.random(), origin);
-        Block rootBlock = rootState.getBlock();
+        BlockState sampleState = context.config().toPlace.getState(context.random(), context.origin());
+        Block sampleBlock = sampleState.getBlock();
 
-        if (!rootState.canSurvive(level, origin)) {
-            return false;
+        if (sampleBlock instanceof CattailBottomBlock) {
+            return this.scatterCattails(context);
         }
-
-        if (rootBlock instanceof CattailBottomBlock) {
-            return this.placeCattail(level, origin, rootState);
+        if (sampleBlock instanceof PuyaBaseBlock) {
+            return this.scatterPuya(context);
         }
-
-        if (rootBlock instanceof PuyaBaseBlock) {
-            String path = BuiltInRegistries.BLOCK.getKey(rootBlock).getPath();
-            boolean golden = path.equals("golden_puya_base");
-            return this.placePuya(level, origin, rootState, golden);
+        if (sampleBlock instanceof GiantPuyaBlock giant) {
+            return this.placeGiantPuya(context.level(), context.origin(), sampleState, giant);
         }
-
-        if (rootBlock instanceof GiantPuyaBlock giant) {
-            return this.placeGiantPuya(level, origin, rootState, giant);
-        }
-
         return false;
+    }
+
+    private boolean scatterCattails(FeaturePlaceContext<SimpleBlockConfiguration> context) {
+        RandomSource random = context.random();
+        int attempts = Mth.nextInt(random, 3, 6);
+        boolean placedAny = false;
+        for (int i = 0; i < attempts; i++) {
+            BlockPos pos = offsetGaussian(context.origin(), random, 2.5D, 0.5D, 5, 1);
+            BlockState state = context.config().toPlace.getState(random, pos);
+            placedAny |= this.placeCattail(context.level(), pos, state);
+        }
+        return placedAny;
+    }
+
+    private boolean scatterPuya(FeaturePlaceContext<SimpleBlockConfiguration> context) {
+        RandomSource random = context.random();
+        int attempts = Mth.nextInt(random, 2, 4);
+        boolean placedAny = false;
+        for (int i = 0; i < attempts; i++) {
+            BlockPos pos = offsetGaussian(context.origin(), random, 2.5D, 0.5D, 5, 1);
+            BlockState state = context.config().toPlace.getState(random, pos);
+            String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+            placedAny |= this.placePuya(context.level(), pos, state, id.equals("golden_puya_base"));
+        }
+        return placedAny;
     }
 
     private boolean placeCattail(WorldGenLevel level, BlockPos origin, BlockState rootState) {
         BlockPos topPos = origin.above();
-        if (!canContainWater(level, origin) || !canContainWater(level, topPos)) {
+        if (!(rootState.getBlock() instanceof CattailBottomBlock)
+                || !rootState.canSurvive(level, origin)
+                || !canContainWater(level, origin)
+                || !canContainWater(level, topPos)) {
             return false;
         }
 
@@ -74,7 +93,9 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
     private boolean placePuya(WorldGenLevel level, BlockPos origin, BlockState rootState, boolean golden) {
         BlockPos trunkPos = origin.above();
         BlockPos flowerPos = origin.above(2);
-        if (!canContainWater(level, origin)
+        if (!(rootState.getBlock() instanceof PuyaBaseBlock)
+                || !rootState.canSurvive(level, origin)
+                || !canContainWater(level, origin)
                 || !canContainWater(level, trunkPos)
                 || !canContainWater(level, flowerPos)) {
             return false;
@@ -103,6 +124,9 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
             BlockState rootState,
             GiantPuyaBlock giant
     ) {
+        if (!rootState.canSurvive(level, origin) || !isGiantReplaceable(level.getBlockState(origin))) {
+            return false;
+        }
         for (int part = 1; part <= 6; part++) {
             if (!isGiantReplaceable(level.getBlockState(origin.above(part)))) {
                 return false;
@@ -118,6 +142,20 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
             );
         }
         return true;
+    }
+
+    private static BlockPos offsetGaussian(
+            BlockPos origin,
+            RandomSource random,
+            double horizontalDeviation,
+            double verticalDeviation,
+            int horizontalLimit,
+            int verticalLimit
+    ) {
+        int x = Mth.clamp((int) Math.round(random.nextGaussian() * horizontalDeviation), -horizontalLimit, horizontalLimit);
+        int y = Mth.clamp((int) Math.round(random.nextGaussian() * verticalDeviation), -verticalLimit, verticalLimit);
+        int z = Mth.clamp((int) Math.round(random.nextGaussian() * horizontalDeviation), -horizontalLimit, horizontalLimit);
+        return origin.offset(x, y, z);
     }
 
     private static boolean canContainWater(WorldGenLevel level, BlockPos pos) {

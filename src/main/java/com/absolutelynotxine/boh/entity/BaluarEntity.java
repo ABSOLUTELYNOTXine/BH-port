@@ -1,11 +1,19 @@
 package com.absolutelynotxine.boh.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -13,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import com.absolutelynotxine.boh.registry.ModBlocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -32,6 +41,10 @@ public final class BaluarEntity extends GroundCreatureEntity {
     private BlockPos targetChest;
     private BlockPos ignoredChest;
     private boolean fleeingFromTheft;
+    private boolean layingEgg;
+    private int eggLayTicks;
+    private int nextEggSearchTick;
+    private BlockPos eggLayTarget;
 
     public BaluarEntity(EntityType<? extends BaluarEntity> type, Level level) {
         super(type, level);
@@ -45,6 +58,8 @@ public final class BaluarEntity extends GroundCreatureEntity {
         }
 
         this.tickTheft();
+        this.tickEggLaying();
+        this.updateBaluarMovement();
 
         if (this.getVehicle() instanceof Player rider) {
             if (rider.isShiftKeyDown() || rider.isInWater()) {
@@ -92,6 +107,171 @@ public final class BaluarEntity extends GroundCreatureEntity {
 
         this.getNavigation().stop();
         this.startRiding(player, true);
+    }
+
+    private void updateBaluarMovement() {
+        var movement = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (movement != null) {
+            movement.setBaseValue(this.eatingTicks > 0 ? 0.0D : 0.22D);
+        }
+    }
+
+    private void tickEggLaying() {
+        if (!this.layingEgg) {
+            return;
+        }
+        if (this.isBaby() || this.isPassenger() || this.isInWater() || this.isOrderedToSit()) {
+            this.getNavigation().stop();
+            return;
+        }
+
+        if (this.eggLayTarget == null || !this.isValidEggNest(this.eggLayTarget)) {
+            if (this.tickCount < this.nextEggSearchTick) {
+                return;
+            }
+            this.nextEggSearchTick = this.tickCount + 20;
+            this.eggLayTarget = this.findEggNest();
+            this.eggLayTicks = 0;
+            if (this.eggLayTarget == null) {
+                this.getNavigation().stop();
+                return;
+            }
+        }
+
+        BlockPos eggPosition = this.eggLayTarget.above();
+        double distance = this.distanceToSqr(
+                eggPosition.getX() + 0.5D,
+                eggPosition.getY(),
+                eggPosition.getZ() + 0.5D
+        );
+        if (distance > 2.89D) {
+            this.eggLayTicks = 0;
+            this.getNavigation().moveTo(
+                    eggPosition.getX() + 0.5D,
+                    eggPosition.getY(),
+                    eggPosition.getZ() + 0.5D,
+                    1.0D
+            );
+            return;
+        }
+
+        this.getNavigation().stop();
+        this.eggLayTicks++;
+        if (this.eggLayTicks < 40) {
+            return;
+        }
+
+        var eggBlock = ModBlocks.BLOCKS_BY_ID.get("baluar_egg");
+        if (eggBlock != null && this.level().getBlockState(eggPosition).canBeReplaced()) {
+            this.level().setBlock(eggPosition, eggBlock.get().defaultBlockState(), 3);
+            this.level().playSound(
+                    null,
+                    eggPosition,
+                    net.minecraft.sounds.SoundEvents.CHICKEN_EGG,
+                    net.minecraft.sounds.SoundSource.BLOCKS,
+                    0.8F,
+                    0.9F + this.random.nextFloat() * 0.2F
+            );
+            this.layingEgg = false;
+            this.eggLayTicks = 0;
+            this.eggLayTarget = null;
+            this.nextEggSearchTick = 0;
+            return;
+        }
+
+        this.eggLayTarget = null;
+        this.eggLayTicks = 0;
+        this.nextEggSearchTick = this.tickCount + 20;
+    }
+
+    private BlockPos findEggNest() {
+        BlockPos origin = this.blockPosition();
+        BlockPos nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (int x = -10; x <= 10; x++) {
+            for (int y = -3; y <= 3; y++) {
+                for (int z = -10; z <= 10; z++) {
+                    BlockPos ground = origin.offset(x, y, z);
+                    if (!this.isEggNestGround(ground) || !this.isValidEggNest(ground)) {
+                        continue;
+                    }
+                    double distance = this.distanceToSqr(
+                            ground.getX() + 0.5D,
+                            ground.getY() + 1.0D,
+                            ground.getZ() + 0.5D
+                    );
+                    if (distance < nearestDistance) {
+                        nearestDistance = distance;
+                        nearest = ground.immutable();
+                    }
+                }
+            }
+        }
+        return nearest;
+    }
+
+    private boolean isEggNestGround(BlockPos pos) {
+        return this.level().getBlockState(pos).is(Blocks.DIRT)
+                || this.level().getBlockState(pos).is(Blocks.GRASS_BLOCK)
+                || this.level().getBlockState(pos).is(Blocks.SAND);
+    }
+
+    private boolean isValidEggNest(BlockPos ground) {
+        return this.isEggNestGround(ground)
+                && this.level().getBlockState(ground.above()).canBeReplaced();
+    }
+
+    @Override
+    public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
+        if (!(partner instanceof BaluarEntity) || this.layingEgg) {
+            return;
+        }
+        this.layingEgg = true;
+        this.eggLayTicks = 0;
+        this.eggLayTarget = null;
+        this.nextEggSearchTick = 0;
+        this.getNavigation().stop();
+    }
+
+    @Override
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+        return null;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.isBaby()
+                ? EntityDimensions.scalable(0.4F, 0.6F)
+                : EntityDimensions.scalable(0.6F, 1.0F);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 16.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.22D)
+                .add(Attributes.FOLLOW_RANGE, 16.0D);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("LayingEgg", this.layingEgg);
+        tag.putInt("EggLayTicks", this.eggLayTicks);
+        tag.putInt("NextEggSearchDelay", Math.max(0, this.nextEggSearchTick - this.tickCount));
+        if (this.eggLayTarget != null) {
+            tag.putLong("EggLayTarget", this.eggLayTarget.asLong());
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.layingEgg = tag.getBoolean("LayingEgg");
+        this.eggLayTicks = Math.max(0, Math.min(40, tag.getInt("EggLayTicks")));
+        this.nextEggSearchTick = this.tickCount + Math.max(0, tag.getInt("NextEggSearchDelay"));
+        this.eggLayTarget = tag.contains("EggLayTarget")
+                ? BlockPos.of(tag.getLong("EggLayTarget"))
+                : null;
     }
 
     private void tickTheft() {

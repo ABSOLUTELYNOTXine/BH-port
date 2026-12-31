@@ -95,7 +95,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         root.addOrReplaceChild("tail",
                 CubeListBuilder.create().texOffs(40, 32)
                         .addBox(-2.0F, -2.0F, 0.0F, 4.0F, 4.0F, form.tailLength)
-                        .texOffs(72, 32)
+                        .texOffs(species.equals("palaeoniscum") ? 48 : 72, 32)
                         .addBox(-form.tailFinWidth() / 2.0F, -1.0F, form.tailLength - 2.0F,
                                 form.tailFinWidth(), 2.0F, 4.0F),
                 PartPose.offset(0.0F, -10.0F, form.bodyLength / 2.0F - 1.0F));
@@ -110,12 +110,12 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
                 form.bodyLength * 0.29F, form.legWidth(), form.backLegLength());
 
         root.addOrReplaceChild("left_wing",
-                CubeListBuilder.create().texOffs(88, 0)
+                CubeListBuilder.create().texOffs(species.equals("palaeoniscum") ? 0 : 88, species.equals("palaeoniscum") ? 48 : 0)
                         .addBox(-form.wingSpan, -1.0F, -form.bodyLength / 2.0F,
                                 form.wingSpan, 2.0F, form.bodyLength),
                 PartPose.offset(-form.bodyWidth / 2.0F + 1.0F, -12.0F, -1.0F));
         root.addOrReplaceChild("right_wing",
-                CubeListBuilder.create().texOffs(88, 0)
+                CubeListBuilder.create().texOffs(species.equals("palaeoniscum") ? 16 : 88, species.equals("palaeoniscum") ? 48 : 0)
                         .addBox(0.0F, -1.0F, -form.bodyLength / 2.0F,
                                 form.wingSpan, 2.0F, form.bodyLength),
                 PartPose.offset(form.bodyWidth / 2.0F - 1.0F, -12.0F, -1.0F));
@@ -175,7 +175,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
                     PartPose.offset(0.0F, -form.headHeight / 2.0F, 0.0F));
         }
 
-        return LayerDefinition.create(mesh, 128, 64);
+        return LayerDefinition.create(mesh, species.equals("palaeoniscum") ? 64 : 128, 64);
     }
 
     private static void addLimb(PartDefinition root, String name, int u, int v,

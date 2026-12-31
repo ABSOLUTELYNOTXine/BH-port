@@ -82,6 +82,12 @@ public final class BHBaluarAI {
             if (state.heldSince == 0L) {
                 state.heldSince = now;
             }
+            if (state.fleeUntil > now) {
+                tickFlee(baluar, state);
+            } else {
+                baluar.setBaluarFleeing(false);
+                baluar.setSprinting(false);
+            }
             if (now - state.heldSince >= 300L) {
                 baluar.setBaluarFleeing(false);
                 baluar.setSprinting(false);
@@ -264,7 +270,7 @@ public final class BHBaluarAI {
         baluar.setBaluarFleeing(true);
         baluar.setSprinting(true);
         state.heldSince = now;
-        state.fleeUntil = now + 200L;
+        state.fleeUntil = now + 300L;
         state.chestCooldown = now + 300L;
         state.inspectChest = null;
         state.chestTarget = null;

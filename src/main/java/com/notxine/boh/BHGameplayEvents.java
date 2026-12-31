@@ -39,6 +39,17 @@ import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = BHMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class BHGameplayEvents {
+    private static final String RIDER_HIT_TAG = "boh_rider_hit";
+    private static final String RIDER_ROAR_TAG = "boh_rider_roar";
+    private static final String RIDING_DINO_TAG = "boh_riding_dino";
+    private static final Map<String, RiderAttackConfig> RIDER_ATTACKS = Map.of(
+            "gallimimus", new RiderAttackConfig(3.0D, 5.0F, 16, 120.0D, false, 200),
+            "huehuecanauhtlus", new RiderAttackConfig(5.0D, 20.0F, 20, 120.0D, false, 200),
+            "lambeosaurus", new RiderAttackConfig(5.0D, 18.0F, 30, 120.0D, false, 200),
+            "maip", new RiderAttackConfig(7.0D, 18.0F, 20, 120.0D, true, 200),
+            "hutaraptor", new RiderAttackConfig(5.0D, 16.0F, 20, 120.0D, true, 200)
+    );
+
     private static final Set<String> NON_BLEEDING = Set.of(
             "skeleton", "wither_skeleton", "stray", "bogged", "skeleton_horse",
             "iron_golem", "snow_golem", "vex", "allay", "breeze", "guardian",
@@ -67,6 +78,10 @@ public final class BHGameplayEvents {
     private static final Map<UUID, Integer> HUEHUE_SPIT_TICKS = new HashMap<>();
     private static final Map<UUID, Long> THYLACINE_ROAR_UNTIL = new HashMap<>();
     private static final Map<UUID, Long> THYLACINE_ROAR_COOLDOWNS = new HashMap<>();
+    private static final Map<UUID, Long> RIDER_ATTACK_COOLDOWNS = new HashMap<>();
+    private static final Map<UUID, Long> RIDER_ROAR_COOLDOWNS = new HashMap<>();
+    private static final Map<UUID, Long> RIDER_ATTACK_UNTIL = new HashMap<>();
+    private static final Map<UUID, Long> RIDER_ROAR_UNTIL = new HashMap<>();
     private static final Set<String> GALLI_SOFT_GROUND = Set.of(
             "grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
             "dirt_path", "farmland", "sand", "red_sand", "gravel", "clay", "mud",
@@ -253,6 +268,7 @@ public final class BHGameplayEvents {
             tickAraPassenger(player);
             BHBaluarAI.tickPassenger(player);
             tickHuehueHelmet(player);
+            tickRiderMount(player);
         }
 
         if (living instanceof BHCreatureEntity creature) {
@@ -978,6 +994,12 @@ public final class BHGameplayEvents {
         }
 
         Integer spitTicks = HUEHUE_SPIT_TICKS.get(huehue.getUUID());
+        if (huehue.getHuehueMark() == 1 && !huehue.isRiderRoaring()) {
+            Long roarUntil = RIDER_ROAR_UNTIL.get(huehue.getUUID());
+            if (roarUntil != null && now >= roarUntil) {
+                huehue.setHuehueMark(0);
+            }
+        }
         if (spitTicks != null) {
             spitTicks -= 20;
             if (spitTicks <= 0) {
@@ -1211,6 +1233,96 @@ public final class BHGameplayEvents {
         }
     }
 
+
+
+    private static void tickRiderMount(Player player) {
+        if (!(player.getVehicle() instanceof BHCreatureEntity mount)) {
+            player.removeTag(RIDING_DINO_TAG);
+            return;
+        }
+        RiderAttackConfig config = RIDER_ATTACKS.get(mount.getSpeciesId());
+        if (config == null) {
+            player.removeTag(RIDING_DINO_TAG);
+            return;
+        }
+        player.addTag(RIDING_DINO_TAG);
+
+        if (mount.getTags().contains(RIDER_HIT_TAG)) {
+            mount.removeTag(RIDER_HIT_TAG);
+            performRiderAttack(mount, player, config);
+        }
+        if (mount.getTags().contains(RIDER_ROAR_TAG)) {
+            mount.removeTag(RIDER_ROAR_TAG);
+            performRiderRoar(mount, config);
+        }
+
+        long now = mount.level().getGameTime();
+        Long attackUntil = RIDER_ATTACK_UNTIL.get(mount.getUUID());
+        if (attackUntil != null && now >= attackUntil) {
+            RIDER_ATTACK_UNTIL.remove(mount.getUUID());
+            mount.setRiderAttacking(false);
+        }
+        Long roarUntil = RIDER_ROAR_UNTIL.get(mount.getUUID());
+        if (roarUntil != null && now >= roarUntil) {
+            RIDER_ROAR_UNTIL.remove(mount.getUUID());
+            mount.setRiderRoaring(false);
+        }
+    }
+
+    private static void performRiderAttack(BHCreatureEntity mount, Player rider, RiderAttackConfig config) {
+        long now = mount.level().getGameTime();
+        if (RIDER_ATTACK_COOLDOWNS.getOrDefault(mount.getUUID(), 0L) > now) {
+            return;
+        }
+        RIDER_ATTACK_COOLDOWNS.put(mount.getUUID(), now + config.cooldownTicks());
+        mount.setRiderAttacking(true);
+        RIDER_ATTACK_UNTIL.put(mount.getUUID(), now + 20L);
+
+        Vec3 look = rider.getLookAngle();
+        double horizontal = Math.max(0.001D, Math.hypot(look.x, look.z));
+        double dirX = look.x / horizontal;
+        double dirZ = look.z / horizontal;
+        double minDot = Math.cos(Math.toRadians(config.arcDegrees() * 0.5D));
+        AABB area = mount.getBoundingBox().inflate(config.range());
+        for (LivingEntity target : mount.level().getEntitiesOfClass(LivingEntity.class, area,
+                candidate -> candidate != mount && candidate != rider && candidate.isAlive()
+                        && !candidate.isAlliedTo(mount)
+                        && !candidate.getTags().contains("tamed")
+                        && !(candidate instanceof Player)
+                        && !(candidate instanceof TamableAnimal tame && tame.isTame())
+                        && !(candidate instanceof BHCreatureEntity creature && creature.isTame()))) {
+            double dx = target.getX() - mount.getX();
+            double dz = target.getZ() - mount.getZ();
+            double distance = Math.hypot(dx, dz);
+            if (distance > config.range() || distance > 0.3D
+                    && (dx * dirX + dz * dirZ) / distance < minDot) {
+                continue;
+            }
+            if (target.hurt(rider.damageSources().playerAttack(rider), config.damage())
+                    && config.bleed()) {
+                applyBleeding(target);
+            }
+        }
+    }
+
+    private static void performRiderRoar(BHCreatureEntity mount, RiderAttackConfig config) {
+        long now = mount.level().getGameTime();
+        if (RIDER_ROAR_COOLDOWNS.getOrDefault(mount.getUUID(), 0L) > now) {
+            return;
+        }
+        RIDER_ROAR_COOLDOWNS.put(mount.getUUID(), now + config.roarCooldownTicks());
+        mount.setRiderRoaring(true);
+        RIDER_ROAR_UNTIL.put(mount.getUUID(), now + 45L);
+        if ("huehuecanauhtlus".equals(mount.getSpeciesId())) {
+            mount.setHuehueMark(1);
+        }
+        mount.level().playSound(null, mount.blockPosition(), SoundEvents.RAVAGER_ROAR,
+                SoundSource.NEUTRAL, 1.0F, 0.9F);
+    }
+
+    private record RiderAttackConfig(double range, float damage, int cooldownTicks,
+                                     double arcDegrees, boolean bleed, int roarCooldownTicks) {
+    }
 
     private static void tickHutaraptorGlide(BHCreatureEntity raptor) {
         if (raptor.isInWater()) {

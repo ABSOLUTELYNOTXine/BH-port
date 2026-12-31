@@ -139,6 +139,10 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_POSTO_WATER =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_RIDER_ATTACKING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_RIDER_ROARING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -195,6 +199,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_POSTO_ROAR, false);
         entityData.define(DATA_POSTO_SHAKE, false);
         entityData.define(DATA_POSTO_WATER, false);
+        entityData.define(DATA_RIDER_ATTACKING, false);
+        entityData.define(DATA_RIDER_ROARING, false);
     }
 
     public int getVariant() {
@@ -294,6 +300,10 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setPostoShaking(boolean value) { entityData.set(DATA_POSTO_SHAKE, value); }
     public boolean isPostoWaterRunning() { return entityData.get(DATA_POSTO_WATER); }
     public void setPostoWaterRunning(boolean value) { entityData.set(DATA_POSTO_WATER, value); }
+    public boolean isRiderAttacking() { return entityData.get(DATA_RIDER_ATTACKING); }
+    public void setRiderAttacking(boolean value) { entityData.set(DATA_RIDER_ATTACKING, value); }
+    public boolean isRiderRoaring() { return entityData.get(DATA_RIDER_ROARING); }
+    public void setRiderRoaring(boolean value) { entityData.set(DATA_RIDER_ROARING, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -768,6 +778,32 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, 5, state -> {
+            if (isRiderAttacking()) {
+                String attack = switch (getSpeciesId()) {
+                    case "gallimimus" -> "animation.gallimimus.attack";
+                    case "huehuecanauhtlus" -> "animation.huehuecanauhtlus.attack";
+                    case "lambeosaurus" -> "animation.lambeosaurus.attack1";
+                    case "maip" -> "animation.maip.attack";
+                    case "hutaraptor" -> "animation.hutaraptor.attack";
+                    default -> null;
+                };
+                if (attack != null) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay(attack));
+                }
+            }
+            if (isRiderRoaring()) {
+                String roar = switch (getSpeciesId()) {
+                    case "gallimimus" -> "animation.gallimimus.scream";
+                    case "huehuecanauhtlus" -> "animation.huehuecanauhtlus.roar";
+                    case "lambeosaurus" -> "animation.lambeosaurus.scream";
+                    case "maip" -> "animation.maip.roar";
+                    case "hutaraptor" -> "animation.hutaraptor.roar";
+                    default -> null;
+                };
+                if (roar != null) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay(roar));
+                }
+            }
             if ("postosuchus".equals(getSpeciesId())) {
                 if (isPostoRoaring()) {
                     return state.setAndContinue(RawAnimation.begin().thenPlay(isBaby()

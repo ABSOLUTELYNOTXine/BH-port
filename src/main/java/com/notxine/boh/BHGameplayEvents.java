@@ -14,6 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -50,6 +51,7 @@ public final class BHGameplayEvents {
     private static final Map<UUID, PebasiconchaState> PEBASICONCHA = new HashMap<>();
     private static final Map<UUID, GallimimusState> GALLIMIMUS = new HashMap<>();
     private static final Map<UUID, DodoWaterState> DODO_WATER = new HashMap<>();
+    private static final Map<UUID, DodoDigState> DODO_DIG = new HashMap<>();
     private static final Set<String> GALLI_SOFT_GROUND = Set.of(
             "grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
             "dirt_path", "farmland", "sand", "red_sand", "gravel", "clay", "mud",
@@ -212,6 +214,7 @@ public final class BHGameplayEvents {
             } else if ("dodo".equals(creature.getSpeciesId())) {
                 tickDodoFood(creature);
                 tickDodoWater(creature);
+                tickDodoDig(creature);
             } else if ("sacabambaspis".equals(creature.getSpeciesId())) {
                 tickSacabambaspis(creature);
             } else if ("thoracopterus".equals(creature.getSpeciesId())) {
@@ -1089,6 +1092,154 @@ public final class BHGameplayEvents {
         private boolean initialized;
         private boolean wet;
         private int dryTicks;
+    }
+
+
+    private static final Set<String> DODO_DIG_GROUND = Set.of(
+            "grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "farmland", "mud"
+    );
+
+    public static boolean startDodoFlowerDig(BHCreatureEntity dodo, Player player, ItemStack held) {
+        if (dodo.level().isClientSide || !"dodo".equals(dodo.getSpeciesId())
+                || !dodo.isTame() || dodo.isBaby() || dodo.isInWater()
+                || !dodo.onGround() || dodo.isPassenger() || dodo.isSleeping()
+                || !isDodoDigGround(dodo)
+                || !BuiltInRegistries.ITEM.getKey(held.getItem()).getPath().equals("glistering_melon_slice")) {
+            return false;
+        }
+
+        DodoDigState state = DODO_DIG.computeIfAbsent(dodo.getUUID(), ignored -> new DodoDigState());
+        if (state.startTick > 0L) {
+            return false;
+        }
+        if (!player.getAbilities().instabuild) {
+            held.shrink(1);
+        }
+        beginDodoDig(dodo, state, true);
+        return true;
+    }
+
+    private static boolean isDodoDigGround(BHCreatureEntity dodo) {
+        BlockPos below = dodo.blockPosition().below();
+        String block = BuiltInRegistries.BLOCK.getKey(dodo.level().getBlockState(below).getBlock()).getPath();
+        return DODO_DIG_GROUND.contains(block);
+    }
+
+    private static void beginDodoDig(BHCreatureEntity dodo, DodoDigState state, boolean flowerMode) {
+        state.startTick = dodo.level().getGameTime();
+        state.flowerMode = flowerMode;
+        state.lootSpawned = false;
+        state.ate = false;
+        state.heldItem = null;
+        dodo.setDodoAction(1);
+        dodo.setNoAi(true);
+        dodo.getNavigation().stop();
+        Vec3 velocity = dodo.getDeltaMovement();
+        dodo.setDeltaMovement(0.0D, velocity.y, 0.0D);
+    }
+
+    private static void tickDodoDig(BHCreatureEntity dodo) {
+        DodoDigState state = DODO_DIG.computeIfAbsent(dodo.getUUID(), ignored -> new DodoDigState());
+        long now = dodo.level().getGameTime();
+
+        if (state.startTick == 0L) {
+            if (dodo.isBaby() || dodo.isTame() || dodo.isDodoWet() || !dodo.onGround()
+                    || dodo.isInWater() || dodo.isPassenger() || dodo.isSleeping()) {
+                return;
+            }
+            if (state.nextStartTick == 0L) {
+                state.nextStartTick = now + 1200L;
+                return;
+            }
+            if (now < state.nextStartTick) {
+                return;
+            }
+            state.nextStartTick = now + 1200L;
+            if (isDodoDigGround(dodo)) {
+                beginDodoDig(dodo, state, false);
+            }
+            return;
+        }
+
+        if (dodo.isBaby() || dodo.isDodoWet() || dodo.isInWater() || !dodo.onGround()
+                || dodo.isPassenger() || dodo.isSleeping()) {
+            finishDodoDig(dodo, state, now);
+            return;
+        }
+
+        long elapsed = now - state.startTick;
+        if (!state.lootSpawned && elapsed >= 35L) {
+            ItemStack loot;
+            if (state.flowerMode) {
+                loot = new ItemStack(dodo.getRandom().nextBoolean() ? Items.TORCHFLOWER_SEEDS : Items.PITCHER_POD);
+            } else {
+                Item[] food = {Items.WHEAT, Items.BEETROOT, Items.CARROT};
+                loot = new ItemStack(food[dodo.getRandom().nextInt(food.length)]);
+            }
+            Vec3 view = dodo.getLookAngle();
+            Vec3 beak = dodo.position().add(view.x * 0.45D, 0.55D, view.z * 0.45D);
+            state.heldItem = new ItemEntity(dodo.level(), beak.x, beak.y, beak.z, loot);
+            state.heldItem.setNoPickUpDelay();
+            state.heldItem.setPickUpDelay(Short.MAX_VALUE);
+            state.heldItem.setDeltaMovement(Vec3.ZERO);
+            dodo.level().addFreshEntity(state.heldItem);
+            state.lootSpawned = true;
+        }
+
+        if (!state.ate && elapsed >= 50L) {
+            state.ate = true;
+            if (state.flowerMode) {
+                if (state.heldItem != null && state.heldItem.isAlive()) {
+                    Vec3 view = dodo.getLookAngle();
+                    Vec3 drop = dodo.position().add(view.x * 0.8D, 0.5D, view.z * 0.8D);
+                    state.heldItem.setPos(drop.x, drop.y, drop.z);
+                    state.heldItem.setDeltaMovement(view.x * 0.12D, 0.12D, view.z * 0.12D);
+                    state.heldItem.setPickUpDelay(10);
+                }
+                dodo.setDodoAction(0);
+                dodo.level().playSound(null, dodo.blockPosition(), SoundEvents.ITEM_PICKUP,
+                        SoundSource.NEUTRAL, 0.6F, 1.1F);
+            } else {
+                dodo.setDodoAction(2);
+                dodo.level().playSound(null, dodo.blockPosition(), SoundEvents.GENERIC_EAT,
+                        SoundSource.NEUTRAL, 0.8F, 1.0F);
+                if (dodo.level() instanceof ServerLevel server) {
+                    server.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                            dodo.getX(), dodo.getY() + 0.5D, dodo.getZ(),
+                            4, 0.15D, 0.1D, 0.15D, 0.0D);
+                }
+            }
+        }
+
+        if (elapsed >= 90L) {
+            if (!state.flowerMode && state.heldItem != null && state.heldItem.isAlive()) {
+                state.heldItem.discard();
+            }
+            finishDodoDig(dodo, state, now);
+        }
+    }
+
+    private static void finishDodoDig(BHCreatureEntity dodo, DodoDigState state, long now) {
+        if (!state.flowerMode && state.heldItem != null && state.heldItem.isAlive()) {
+            state.heldItem.discard();
+        }
+        state.heldItem = null;
+        state.startTick = 0L;
+        state.flowerMode = false;
+        state.lootSpawned = false;
+        state.ate = false;
+        state.nextStartTick = Math.max(state.nextStartTick, now + 40L);
+        dodo.setDodoAction(0);
+        dodo.setNoAi(false);
+    }
+
+    private static final class DodoDigState {
+        private long startTick;
+        private long nextStartTick;
+        private boolean flowerMode;
+        private boolean lootSpawned;
+        private boolean ate;
+        private ItemEntity heldItem;
     }
 
     private static void tickDodoFood(BHCreatureEntity dodo) {

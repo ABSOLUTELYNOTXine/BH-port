@@ -449,6 +449,10 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         BHGeneratedCatalog.EntitySpec spec = getSpec();
+        if ("dodo".equals(getSpeciesId()) && isTame() && !isBaby()
+                && BHGameplayEvents.startDodoFlowerDig(this, player, stack)) {
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (!isTame() && spec.tameable() && !stack.isEmpty()
                 && (!spec.tameRequiresBaby() || isBaby())
                 && (!spec.tameRequiresKnockout() || getTags().contains("knocked_out"))) {
@@ -547,6 +551,9 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             if ("dodo".equals(getSpeciesId())) {
                 if (getDodoAction() == 1 && !isDodoWet() && !isBaby()) {
                     return state.setAndContinue(RawAnimation.begin().thenPlay("animation.dodo.escarbar"));
+                }
+                if (getDodoAction() == 2 && !isDodoWet() && !isBaby()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.dodo.eat"));
                 }
                 if (isDodoWet() || isInWater()) {
                     return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()

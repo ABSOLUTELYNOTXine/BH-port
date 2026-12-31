@@ -92,6 +92,9 @@ public final class GallimimusEntity extends GroundCreatureEntity {
 
         this.tickWaterState();
         this.tickFallGlide();
+        if (this.getControllingPassenger() instanceof Player rider) {
+            rider.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 10, 0, false, false));
+        }
         this.tickCounterAttack();
 
         if (this.counterEndsAt > this.tickCount) {
@@ -421,8 +424,8 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("BurrowPhase", this.burrowPhase);
-        tag.putInt("BurrowPhaseEndsAt", this.burrowPhaseEndsAt);
-        tag.putInt("NextBurrowTick", this.nextBurrowTick);
+        tag.putInt("BurrowPhaseRemainingTicks", Math.max(0, this.burrowPhaseEndsAt - this.tickCount));
+        tag.putInt("NextBurrowDelayTicks", Math.max(0, this.nextBurrowTick - this.tickCount));
         tag.putDouble("BurrowEscapeX", this.burrowEscapeDirection.x);
         tag.putDouble("BurrowEscapeZ", this.burrowEscapeDirection.z);
     }
@@ -431,8 +434,8 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.burrowPhase = Math.max(0, Math.min(3, tag.getInt("BurrowPhase")));
-        this.burrowPhaseEndsAt = tag.getInt("BurrowPhaseEndsAt");
-        this.nextBurrowTick = tag.getInt("NextBurrowTick");
+        this.burrowPhaseEndsAt = this.tickCount + Math.max(0, tag.getInt("BurrowPhaseRemainingTicks"));
+        this.nextBurrowTick = this.tickCount + Math.max(0, tag.getInt("NextBurrowDelayTicks"));
         this.burrowEscapeDirection = new Vec3(
                 tag.getDouble("BurrowEscapeX"), 0.0D, tag.getDouble("BurrowEscapeZ")
         );

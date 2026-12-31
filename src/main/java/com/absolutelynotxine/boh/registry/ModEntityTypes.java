@@ -78,7 +78,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<GallimimusEntity>> GALLIMIMUS = ENTITY_TYPES.register(
             "gallimimus",
             () -> EntityType.Builder.of(GallimimusEntity::new, MobCategory.CREATURE)
-                    .sized(1.15F, 1.70F)
+                    .sized(1.0F, 2.5F)
                     .clientTrackingRange(8)
                     .build("gallimimus")
     );

@@ -2,6 +2,7 @@ package com.notxine.boh.client;
 
 import com.notxine.boh.BHMod;
 import com.notxine.boh.BHRegistries;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -16,5 +17,7 @@ public final class BHClientEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         BHRegistries.ENTITIES.values().forEach(entity ->
                 event.registerEntityRenderer(entity.get(), BHCreatureRenderer::new));
+        BHRegistries.PROJECTILES.values().forEach(entity ->
+                event.registerEntityRenderer(entity.get(), ThrownItemRenderer::new));
     }
 }

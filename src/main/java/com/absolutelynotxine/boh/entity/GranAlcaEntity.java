@@ -5,6 +5,7 @@ import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,6 +19,17 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.HopperMenu;
+import net.minecraft.world.inventory.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.SimpleContainer;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -27,11 +39,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-public final class GranAlcaEntity extends GroundCreatureEntity {
+public final class GranAlcaEntity extends GroundCreatureEntity implements MenuProvider {
     private static final EntityDataAccessor<Boolean> SLEEPING =
             SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> GLIDING =
             SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> CHESTED =
+            SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
+    private final SimpleContainer chestInventory = new SimpleContainer(5);
 
     private int nextFoodSearch;
     private int nextSleepCheck;
@@ -65,6 +80,57 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         super.defineSynchedData();
         this.entityData.define(SLEEPING, false);
         this.entityData.define(GLIDING, false);
+        this.entityData.define(CHESTED, false);
+    }
+
+    public boolean isChested() {
+        return this.entityData.get(CHESTED);
+    }
+
+    private void setChested(boolean chested) {
+        this.entityData.set(CHESTED, chested);
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("container.boh.gran_alca_inventory");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        if (!this.isChested() || !this.isOwnedBy(player)) {
+            return null;
+        }
+        return new HopperMenu(containerId, playerInventory, this.chestInventory);
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (this.isTame() && !this.isBaby() && !this.isChested() && held.is(Items.CHEST)) {
+            if (!this.level().isClientSide) {
+                this.setChested(true);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+                this.playSound(SoundEvents.ARMOR_EQUIP_GENERIC, 1.0F, 1.0F);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
+        if (this.isChested() && this.isTame() && this.isOwnedBy(player) && held.isEmpty()) {
+            if (player.isCrouching()) {
+                if (!this.level().isClientSide) {
+                    this.setOrderedToSit(!this.isOrderedToSit());
+                    this.getNavigation().stop();
+                }
+            } else if (!this.level().isClientSide && player instanceof ServerPlayer serverPlayer) {
+                NetworkHooks.openScreen(serverPlayer, this);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
+        return super.mobInteract(player, hand);
     }
 
     public boolean isSleeping() {
@@ -569,15 +635,37 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     }
 
     @Override
+    protected void dropEquipment() {
+        super.dropEquipment();
+        if (this.isChested()) {
+            this.spawnAtLocation(Items.CHEST);
+            this.setChested(false);
+        }
+        for (ItemStack stack : this.chestInventory.removeAllItems()) {
+            if (!stack.isEmpty()) {
+                this.spawnAtLocation(stack);
+            }
+        }
+    }
+
+    @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("GranAlcaSleeping", this.isSleeping());
+        tag.putBoolean("GranAlcaChested", this.isChested());
+        CompoundTag inventoryTag = new CompoundTag();
+        ContainerHelper.saveAllItems(inventoryTag, this.chestInventory.getItems());
+        tag.put("GranAlcaInventory", inventoryTag);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.setSleeping(tag.getBoolean("GranAlcaSleeping"));
+        this.setChested(tag.getBoolean("GranAlcaChested"));
+        if (tag.contains("GranAlcaInventory", 10)) {
+            ContainerHelper.loadAllItems(tag.getCompound("GranAlcaInventory"), this.chestInventory.getItems());
+        }
         if (this.isSleeping()) {
             this.noAiBeforeSleep = false;
             this.setNoAi(true);

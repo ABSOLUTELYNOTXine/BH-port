@@ -26,12 +26,19 @@ public final class BHEggBlock extends Block {
     public BHEggBlock(BlockBehaviour.Properties properties, String species) {
         super(properties);
         this.species = species;
-        registerDefaultState(stateDefinition.any().setValue(CRACK_STAGE, 0).setValue(AGE, 0));
+        BlockState defaultState = stateDefinition.any().setValue(CRACK_STAGE, 0);
+        if ("archelon_egg".equals(species)) {
+            defaultState = defaultState.setValue(AGE, 0);
+        }
+        registerDefaultState(defaultState);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(CRACK_STAGE, AGE);
+        builder.add(CRACK_STAGE);
+        if ("archelon_egg".equals(species)) {
+            builder.add(AGE);
+        }
     }
 
     @Override

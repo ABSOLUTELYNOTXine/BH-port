@@ -22,6 +22,7 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -53,6 +54,7 @@ public final class BHGameplayEvents {
     private static final Map<UUID, GallimimusState> GALLIMIMUS = new HashMap<>();
     private static final Map<UUID, DodoWaterState> DODO_WATER = new HashMap<>();
     private static final Map<UUID, DodoDigState> DODO_DIG = new HashMap<>();
+    private static final Map<UUID, AraMissileState> ARA_MISSILES = new HashMap<>();
     private static final Set<String> GALLI_SOFT_GROUND = Set.of(
             "grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
             "dirt_path", "farmland", "sand", "red_sand", "gravel", "clay", "mud",
@@ -213,9 +215,13 @@ public final class BHGameplayEvents {
 
         if (living instanceof Player player) {
             tickMicroraptorPlayerPassenger(player);
+            tickAraPassenger(player);
         }
 
         if (living instanceof BHCreatureEntity creature) {
+            if ("ara_erythrocephala".equals(creature.getSpeciesId())) {
+                tickAraMissile(creature);
+            }
             if ("gran_alca".equals(creature.getSpeciesId())) {
                 BHGranAlcaAI.tick(creature);
             } else if ("dunkleosteus".equals(creature.getSpeciesId())) {
@@ -817,6 +823,150 @@ public final class BHGameplayEvents {
         private long nextScareCheck;
     }
 
+
+
+    @SubscribeEvent
+    public static void onAraFeatherUse(PlayerInteractEvent.RightClickItem event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide) {
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        if (!"ara_erythrocephala_feather".equals(
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath())) {
+            return;
+        }
+        if (!(player.getVehicle() instanceof BHCreatureEntity ara)
+                || !"ara_erythrocephala".equals(ara.getSpeciesId())
+                || ara.isBaby() || !ara.isAlive()) {
+            return;
+        }
+        event.setCanceled(true);
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
+        launchAraMissile(player, ara);
+    }
+
+    private static void launchAraMissile(Player rider, BHCreatureEntity ara) {
+        if (ARA_MISSILES.containsKey(ara.getUUID())) {
+            return;
+        }
+        Vec3 look = rider.getLookAngle().normalize();
+        rider.stopRiding();
+        Vec3 origin = rider.position().add(look.scale(1.5D)).add(0.0D, 1.0D, 0.0D);
+        ara.moveTo(origin.x, origin.y, origin.z, rider.getYRot(), 0.0F);
+        ara.setAraMissile(true);
+        ara.setNoAi(true);
+        ara.setDeltaMovement(look.scale(1.8D).add(0.0D, 0.3D, 0.0D));
+        ara.hurtMarked = true;
+        int damage = switch (ara.getAraArmor()) {
+            case 1 -> 4;
+            case 2 -> 6;
+            case 3 -> 8;
+            case 4 -> 10;
+            case 5 -> 14;
+            default -> 2;
+        };
+        ARA_MISSILES.put(ara.getUUID(), new AraMissileState(rider.getUUID(), damage));
+        ara.level().playSound(null, ara.blockPosition(), SoundEvents.GHAST_SHOOT,
+                SoundSource.NEUTRAL, 0.8F, 1.2F);
+    }
+
+    private static void tickAraPassenger(Player player) {
+        if (!(player.getVehicle() instanceof BHCreatureEntity ara)
+                || !"ara_erythrocephala".equals(ara.getSpeciesId())) {
+            return;
+        }
+        boolean deepWater = player.isInWater()
+                || player.level().getFluidState(BlockPos.containing(
+                        player.getX(), player.getY() + 1.0D, player.getZ())).is(FluidTags.WATER);
+        if (!player.isShiftKeyDown() && !deepWater) {
+            return;
+        }
+        player.stopRiding();
+        Vec3 look = player.getLookAngle();
+        ara.moveTo(player.getX() - look.x * 1.5D, player.getY(),
+                player.getZ() - look.z * 1.5D, player.getYRot(), 0.0F);
+        ara.setDeltaMovement(Vec3.ZERO);
+        ara.hurtMarked = true;
+    }
+
+    private static void tickAraMissile(BHCreatureEntity ara) {
+        AraMissileState state = ARA_MISSILES.get(ara.getUUID());
+        if (state == null) {
+            return;
+        }
+        state.ticks++;
+        if (!ara.isAlive() || state.ticks > 120) {
+            finishAraMissile(ara, state);
+            return;
+        }
+
+        Vec3 position = ara.position();
+        if (state.returning) {
+            Player rider = ara.level().getPlayerByUUID(state.rider);
+            if (rider == null || !rider.isAlive()) {
+                finishAraMissile(ara, state);
+                return;
+            }
+            Vec3 delta = rider.position().subtract(position);
+            double distance = Math.max(0.001D, delta.length());
+            if (distance < 2.0D) {
+                finishAraMissile(ara, state);
+                return;
+            }
+            ara.setDeltaMovement(delta.scale(0.1D).add(0.0D, 0.03D, 0.0D));
+            ara.hurtMarked = true;
+            return;
+        }
+
+        if (ara.level() instanceof ServerLevel server && state.ticks % 2 == 0) {
+            server.sendParticles(ParticleTypes.CLOUD,
+                    position.x, position.y + 0.2D, position.z,
+                    1, 0.08D, 0.08D, 0.08D, 0.0D);
+        }
+
+        AABB hitArea = ara.getBoundingBox().inflate(1.5D);
+        for (LivingEntity target : ara.level().getEntitiesOfClass(LivingEntity.class, hitArea,
+                candidate -> candidate != ara && candidate.isAlive()
+                        && !candidate.getUUID().equals(state.rider))) {
+            target.hurt(ara.damageSources().mobAttack(ara), state.damage);
+            state.returning = true;
+            ara.setAraMissile(false);
+            return;
+        }
+
+        BlockPos blockPos = BlockPos.containing(position);
+        var hitBlock = ara.level().getBlockState(blockPos);
+        if (!hitBlock.isAir() && !hitBlock.liquid()) {
+            state.returning = true;
+            ara.setAraMissile(false);
+            return;
+        }
+
+        if (state.ticks >= 20) {
+            state.returning = true;
+            ara.setAraMissile(false);
+        }
+    }
+
+    private static void finishAraMissile(BHCreatureEntity ara, AraMissileState state) {
+        ARA_MISSILES.remove(ara.getUUID());
+        ara.setAraMissile(false);
+        ara.setNoAi(false);
+    }
+
+    private static final class AraMissileState {
+        private final UUID rider;
+        private final int damage;
+        private int ticks;
+        private boolean returning;
+        private AraMissileState(UUID rider, int damage) {
+            this.rider = rider;
+            this.damage = damage;
+        }
+    }
 
     private static void tickMicroraptorPlayerPassenger(Player player) {
         if (!player.isShiftKeyDown() && !player.isInWater()) {

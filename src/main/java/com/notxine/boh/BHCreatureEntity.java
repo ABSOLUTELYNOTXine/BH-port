@@ -109,6 +109,10 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_ALCA_FLEE =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_ARA_ARMOR =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_ARA_MISSILE =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -151,6 +155,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_ALCA_ROAR, false);
         entityData.define(DATA_ALCA_SIT, false);
         entityData.define(DATA_ALCA_FLEE, false);
+        entityData.define(DATA_ARA_ARMOR, 0);
+        entityData.define(DATA_ARA_MISSILE, false);
     }
 
     public int getVariant() {
@@ -222,6 +228,10 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setAlcaSitting(boolean value) { entityData.set(DATA_ALCA_SIT, value); }
     public boolean isAlcaFleeing() { return entityData.get(DATA_ALCA_FLEE); }
     public void setAlcaFleeing(boolean value) { entityData.set(DATA_ALCA_FLEE, value); }
+    public int getAraArmor() { return entityData.get(DATA_ARA_ARMOR); }
+    public void setAraArmor(int value) { entityData.set(DATA_ARA_ARMOR, Math.max(0, Math.min(5, value))); }
+    public boolean isAraMissile() { return entityData.get(DATA_ARA_MISSILE); }
+    public void setAraMissile(boolean value) { entityData.set(DATA_ARA_MISSILE, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -309,6 +319,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         tag.putInt("BHThoraFins", getThoracopterusFins());
         tag.putInt("BHThoraTail", getThoracopterusTail());
         tag.putInt("BHThoraSize", getThoracopterusSize());
+        tag.putInt("BHAraArmor", getAraArmor());
         tag.putBoolean("BHAnuroSleeping", isAnuroSleeping());
         tag.putBoolean("BHAnuroHanging", isAnuroHanging());
         tag.putBoolean("BHAnuroAir", isAnuroAir());
@@ -330,6 +341,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         setThoracopterusFins(tag.getInt("BHThoraFins"));
         setThoracopterusTail(tag.getInt("BHThoraTail"));
         setThoracopterusSize(tag.contains("BHThoraSize") ? tag.getInt("BHThoraSize") : 1);
+        setAraArmor(tag.getInt("BHAraArmor"));
         setAnuroSleeping(tag.getBoolean("BHAnuroSleeping"));
         setAnuroHanging(tag.getBoolean("BHAnuroHanging"));
         setAnuroAir(tag.getBoolean("BHAnuroAir"));
@@ -495,6 +507,25 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         BHGeneratedCatalog.EntitySpec spec = getSpec();
+        if ("ara_erythrocephala".equals(getSpeciesId()) && isTame() && !isBaby()) {
+            int armorLevel = araHelmetLevel(stack);
+            if (armorLevel > 0 && getAraArmor() == 0) {
+                if (!level().isClientSide) {
+                    setAraArmor(armorLevel);
+                    if (!player.getAbilities().instabuild) {
+                        stack.shrink(1);
+                    }
+                }
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
+            if (stack.is(Items.SHEARS) && getAraArmor() > 0) {
+                if (!level().isClientSide) {
+                    dropAraHelmet();
+                    setAraArmor(0);
+                }
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
+        }
         if ("dodo".equals(getSpeciesId()) && isTame() && !isBaby()
                 && BHGameplayEvents.startDodoFlowerDig(this, player, stack)) {
             return InteractionResult.sidedSuccess(level().isClientSide);
@@ -562,6 +593,40 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         return super.mobInteract(player, hand);
     }
 
+    private static int araHelmetLevel(ItemStack stack) {
+        String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        return switch (id) {
+            case "copper_ara_erythrocephala_helmet" -> 1;
+            case "gold_ara_erythrocephala_helmet" -> 2;
+            case "iron_ara_erythrocephala_helmet" -> 3;
+            case "diamond_ara_erythrocephala_helmet" -> 4;
+            case "netherite_ara_erythrocephala_helmet" -> 5;
+            default -> 0;
+        };
+    }
+
+    private void dropAraHelmet() {
+        String id = switch (getAraArmor()) {
+            case 1 -> "copper_ara_erythrocephala_helmet";
+            case 2 -> "gold_ara_erythrocephala_helmet";
+            case 3 -> "iron_ara_erythrocephala_helmet";
+            case 4 -> "diamond_ara_erythrocephala_helmet";
+            case 5 -> "netherite_ara_erythrocephala_helmet";
+            default -> null;
+        };
+        if (id == null) {
+            return;
+        }
+        var item = BHRegistries.REGISTERED_ITEMS.get(id);
+        if (item != null) {
+            net.minecraft.world.entity.item.ItemEntity dropped =
+                    new net.minecraft.world.entity.item.ItemEntity(level(), getX(), getY() + 0.6D, getZ(),
+                            new ItemStack(item.get()));
+            dropped.setDefaultPickUpDelay();
+            level().addFreshEntity(dropped);
+        }
+    }
+
     @Override
     public boolean canMate(Animal otherAnimal) {
         if (!(otherAnimal instanceof BHCreatureEntity other) || !getSpeciesId().equals(other.getSpeciesId())) {
@@ -594,6 +659,34 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, 5, state -> {
+            if ("ara_erythrocephala".equals(getSpeciesId())) {
+                if (isAraMissile()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.ara_erythrocephala.shooted"));
+                }
+                if (isPassenger() || isOrderedToSit()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.ara_erythrocephala.baby.sit" : "animation.ara_erythrocephala.sit"));
+                }
+                if (isInWater()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.ara_erythrocephala.baby.swim" : "animation.ara_erythrocephala.swim"));
+                }
+                if (isSleeping()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.ara_erythrocephala.baby.sleep" : "animation.ara_erythrocephala.sleep"));
+                }
+                if (getSpec().canFly() && !onGround()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.ara_erythrocephala.baby.fly" : "animation.ara_erythrocephala.fly"));
+                }
+                if (state.isMoving()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.ara_erythrocephala.baby.move" : "animation.ara_erythrocephala.move"));
+                }
+                return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                        ? "animation.ara_erythrocephala.baby.idle" : "animation.ara_erythrocephala.idle"));
+            }
+
             if ("gran_alca".equals(getSpeciesId())) {
                 if (isAlcaSleeping()) {
                     return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()

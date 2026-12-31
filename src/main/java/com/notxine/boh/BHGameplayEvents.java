@@ -25,6 +25,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -64,6 +65,8 @@ public final class BHGameplayEvents {
     private static final Map<UUID, Long> HUEHUE_DASH_COOLDOWNS = new HashMap<>();
     private static final Map<UUID, Integer> HUEHUE_IRRIGATION_TICKS = new HashMap<>();
     private static final Map<UUID, Integer> HUEHUE_SPIT_TICKS = new HashMap<>();
+    private static final Map<UUID, Long> THYLACINE_ROAR_UNTIL = new HashMap<>();
+    private static final Map<UUID, Long> THYLACINE_ROAR_COOLDOWNS = new HashMap<>();
     private static final Set<String> GALLI_SOFT_GROUND = Set.of(
             "grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
             "dirt_path", "farmland", "sand", "red_sand", "gravel", "clay", "mud",
@@ -138,6 +141,16 @@ public final class BHGameplayEvents {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide || !victim.isAlive()) {
             return;
+        }
+
+        if (victim instanceof BHCreatureEntity thylacine
+                && "thylacine".equals(thylacine.getSpeciesId())) {
+            onThylacineHurt(thylacine, event.getSource().getEntity() instanceof LivingEntity attacker
+                    ? attacker : null);
+        }
+        if (victim instanceof BHCreatureEntity posto
+                && "postosuchus".equals(posto.getSpeciesId())) {
+            BHPostosuchusAI.onDamaged(posto);
         }
 
         if (victim instanceof BHCreatureEntity alca
@@ -230,6 +243,9 @@ public final class BHGameplayEvents {
 
         tickBleeding(living);
         tickGrab(living);
+        if (living.tickCount % 100 == 0) {
+            markThylacinePrey(living);
+        }
 
         if (living instanceof Player player) {
             tickMicroraptorPlayerPassenger(player);
@@ -244,6 +260,11 @@ public final class BHGameplayEvents {
             }
             if ("baluar".equals(creature.getSpeciesId())) {
                 BHBaluarAI.tick(creature);
+            }
+            if ("thylacine".equals(creature.getSpeciesId())) {
+                tickThylacineRoar(creature);
+            } else if ("postosuchus".equals(creature.getSpeciesId())) {
+                BHPostosuchusAI.tick(creature);
             }
             if ("huehuecanauhtlus".equals(creature.getSpeciesId())) {
                 tickHuehue(creature);
@@ -1275,6 +1296,89 @@ public final class BHGameplayEvents {
         salmon.level().playSound(null, origin, SoundEvents.DOLPHIN_JUMP,
                 SoundSource.NEUTRAL, 0.8F, 0.9F + salmon.getRandom().nextFloat() * 0.2F);
         SABER_JUMP_COOLDOWNS.put(salmon.getUUID(), now + 200L);
+    }
+
+
+    private static final Set<String> THYLA_PREY_TYPES = Set.of(
+            "both:gallimimus", "both:ara_erythrocephala", "both:ara_erythrocephala_egg",
+            "boh:archelon", "boh:baluar", "both:horseshoe_crab", "boh:diplocaulus",
+            "both:dodo", "both:dodo_egg", "both:fertile_dodo_egg", "both:gallimimus_egg",
+            "both:huehuecanauhtlus_egg", "both:ichtyornis", "both:ichtyornis_egg",
+            "boh:lambeosaurus", "boh:lambeosaurus_egg", "both:maip", "both:maip_egg",
+            "both:microraptor", "both:microraptor_egg", "boh:palaeoniscum",
+            "boh:hutaraptor", "boh:hutaraptor_egg", "both:sabertooth_salmon",
+            "boh:slovenicus", "both:stenonichus", "both:stenonichus_egg",
+            "boh:thoracopterus", "both:thylacine", "both:postosuchus", "both:postosuchus_egg",
+            "minecraft:chicken", "minecraft:rabbit", "minecraft:cat", "minecraft:ocelot",
+            "minecraft:fox", "minecraft:wolf", "minecraft:parrot", "minecraft:bat",
+            "minecraft:bee", "minecraft:frog", "minecraft:tadpole", "minecraft:cod",
+            "minecraft:salmon", "minecraft:tropical_fish", "minecraft:pufferfish",
+            "minecraft:silverfish", "minecraft:endermite", "minecraft:cave_spider",
+            "minecraft:axolotl", "minecraft:allay", "minecraft:armadillo",
+            "minecraft:sheep", "minecraft:pig", "minecraft:cow", "minecraft:mooshroom",
+            "minecraft:goat", "minecraft:panda", "minecraft:llama", "minecraft:trader_llama",
+            "minecraft:turtle", "minecraft:donkey", "minecraft:mule", "minecraft:horse"
+    );
+    private static final Set<String> THYLA_SMALL_ADULTS = Set.of(
+            "both:ara_erythrocephala", "both:dodo", "both:dodo_egg", "both:fertile_dodo_egg",
+            "both:huehuecanauhtlus_egg", "both:ichtyornis", "both:ichtyornis_egg",
+            "both:microraptor", "both:microraptor_egg", "boh:palaeoniscum",
+            "boh:slovenicus", "boh:thoracopterus", "both:thylacine",
+            "minecraft:chicken", "minecraft:rabbit", "minecraft:cat", "minecraft:ocelot",
+            "minecraft:fox", "minecraft:wolf", "minecraft:parrot", "minecraft:bat",
+            "minecraft:bee", "minecraft:frog", "minecraft:tadpole", "minecraft:cod",
+            "minecraft:salmon", "minecraft:tropical_fish", "minecraft:pufferfish",
+            "minecraft:silverfish", "minecraft:endermite", "minecraft:cave_spider",
+            "minecraft:axolotl", "minecraft:allay", "minecraft:armadillo"
+    );
+
+    private static void markThylacinePrey(LivingEntity entity) {
+        if (entity instanceof Player) {
+            return;
+        }
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+        if (!THYLA_PREY_TYPES.contains(id)) {
+            return;
+        }
+        boolean baby = entity instanceof AgeableMob ageable && ageable.isBaby();
+        if (baby || THYLA_SMALL_ADULTS.contains(id)) {
+            entity.addTag("presa_tilacino");
+        } else {
+            entity.removeTag("presa_tilacino");
+        }
+    }
+
+    private static void onThylacineHurt(BHCreatureEntity thylacine, LivingEntity attacker) {
+        long now = thylacine.level().getGameTime();
+        if (attacker != null && attacker != thylacine
+                && !(thylacine.isTame() && attacker instanceof Player)
+                && !"thylacine".equals(attacker instanceof BHCreatureEntity c ? c.getSpeciesId() : "")) {
+            attacker.addTag("colera_tilacino");
+        }
+
+        long cooldown = THYLACINE_ROAR_COOLDOWNS.getOrDefault(thylacine.getUUID(), 0L);
+        if (now >= cooldown) {
+            thylacine.setThylacineRoaring(true);
+            THYLACINE_ROAR_UNTIL.put(thylacine.getUUID(), now + 45L);
+            THYLACINE_ROAR_COOLDOWNS.put(thylacine.getUUID(), now + 205L);
+            thylacine.level().playSound(null, thylacine.blockPosition(), SoundEvents.WOLF_GROWL,
+                    SoundSource.NEUTRAL, 1.5F, 0.8F);
+        }
+    }
+
+    private static void tickThylacineRoar(BHCreatureEntity thylacine) {
+        Long until = THYLACINE_ROAR_UNTIL.get(thylacine.getUUID());
+        if (until != null && thylacine.level().getGameTime() >= until) {
+            THYLACINE_ROAR_UNTIL.remove(thylacine.getUUID());
+            thylacine.setThylacineRoaring(false);
+        }
+    }
+
+    @SubscribeEvent
+    public static void clearThylacineRageTarget(LivingDeathEvent event) {
+        LivingEntity dead = event.getEntity();
+        dead.removeTag("colera_tilacino");
+        THYLACINE_ROAR_UNTIL.remove(dead.getUUID());
     }
 
     private static void tickMicroraptorPlayerPassenger(Player player) {

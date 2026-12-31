@@ -127,6 +127,16 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_HUEHUE_SPITTING =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_THYLA_ROARING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_POSTO_SLEEP =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_POSTO_ROAR =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_POSTO_SHAKE =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_POSTO_WATER =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -178,6 +188,11 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_HUEHUE_MARK, 0);
         entityData.define(DATA_HUEHUE_DASH, false);
         entityData.define(DATA_HUEHUE_SPITTING, false);
+        entityData.define(DATA_THYLA_ROARING, false);
+        entityData.define(DATA_POSTO_SLEEP, false);
+        entityData.define(DATA_POSTO_ROAR, false);
+        entityData.define(DATA_POSTO_SHAKE, false);
+        entityData.define(DATA_POSTO_WATER, false);
     }
 
     public int getVariant() {
@@ -267,6 +282,16 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setHuehueDashing(boolean value) { entityData.set(DATA_HUEHUE_DASH, value); }
     public boolean isHuehueSpitting() { return entityData.get(DATA_HUEHUE_SPITTING); }
     public void setHuehueSpitting(boolean value) { entityData.set(DATA_HUEHUE_SPITTING, value); }
+    public boolean isThylacineRoaring() { return entityData.get(DATA_THYLA_ROARING); }
+    public void setThylacineRoaring(boolean value) { entityData.set(DATA_THYLA_ROARING, value); }
+    public boolean isPostoSleeping() { return entityData.get(DATA_POSTO_SLEEP); }
+    public void setPostoSleeping(boolean value) { entityData.set(DATA_POSTO_SLEEP, value); }
+    public boolean isPostoRoaring() { return entityData.get(DATA_POSTO_ROAR); }
+    public void setPostoRoaring(boolean value) { entityData.set(DATA_POSTO_ROAR, value); }
+    public boolean isPostoShaking() { return entityData.get(DATA_POSTO_SHAKE); }
+    public void setPostoShaking(boolean value) { entityData.set(DATA_POSTO_SHAKE, value); }
+    public boolean isPostoWaterRunning() { return entityData.get(DATA_POSTO_WATER); }
+    public void setPostoWaterRunning(boolean value) { entityData.set(DATA_POSTO_WATER, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -485,6 +510,13 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         }
 
+        if ("thylacine".equals(getSpeciesId())) {
+            targetSelector.addGoal(0, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(
+                    this, net.minecraft.world.entity.LivingEntity.class, 10, true, false,
+                    target -> target != this && (target.getTags().contains("colera_tilacino")
+                            || target.getTags().contains("presa_tilacino") && isThylacineHerbivore(target))));
+        }
+
         if (spec.damage() > 0.0F) {
             goalSelector.addGoal(2, new MeleeAttackGoal(this, Math.max(0.6D, spec.speed() * 1.25D), true));
             targetSelector.addGoal(3, new HurtByTargetGoal(this));
@@ -503,6 +535,24 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         }
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+    }
+
+    private boolean isThylacineHerbivore(net.minecraft.world.entity.LivingEntity target) {
+        if (target instanceof net.minecraft.world.entity.player.Player) {
+            return false;
+        }
+        if (target instanceof BHCreatureEntity creature) {
+            return creature.getSpec().families().contains("herbivore")
+                    || creature.getSpec().families().contains("sheep")
+                    || creature.getSpec().families().contains("rabbit")
+                    || creature.getSpec().families().contains("chicken");
+        }
+        return target instanceof net.minecraft.world.entity.animal.Sheep
+                || target instanceof net.minecraft.world.entity.animal.Rabbit
+                || target instanceof net.minecraft.world.entity.animal.Chicken
+                || target instanceof net.minecraft.world.entity.animal.Cow
+                || target instanceof net.minecraft.world.entity.animal.Pig
+                || target instanceof net.minecraft.world.entity.animal.Goat;
     }
 
     public static AttributeSupplier.Builder createAttributes(BHGeneratedCatalog.EntitySpec spec) {
@@ -716,6 +766,57 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, 5, state -> {
+            if ("postosuchus".equals(getSpeciesId())) {
+                if (isPostoRoaring()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay(isBaby()
+                            ? "animation.postosuchus.baby.roar" : "animation.postosuchus.roar"));
+                }
+                if (isPostoSleeping() || isSleeping()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.postosuchus.baby.sleep" : "animation.postosuchus.sleep"));
+                }
+                if (isPostoShaking()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay(isBaby()
+                            ? "animation.postosuchus.baby.shake" : "animation.postosuchus.shake"));
+                }
+                if (isPostoWaterRunning()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.postosuchus.baby.run" : "animation.postosuchus.run"));
+                }
+                if (isInWater()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.postosuchus.baby.swim" : "animation.postosuchus.swim"));
+                }
+                String animation = isSprinting() ? "animation.postosuchus.run"
+                        : state.isMoving() ? "animation.postosuchus.walk" : "animation.postosuchus.idle";
+                if (isBaby()) {
+                    animation = isSprinting() ? "animation.postosuchus.baby.run"
+                            : state.isMoving() ? "animation.postosuchus.baby.walk" : "animation.postosuchus.baby.idle";
+                }
+                return state.setAndContinue(RawAnimation.begin().thenLoop(animation));
+            }
+
+            if ("thylacine".equals(getSpeciesId())) {
+                if (isThylacineRoaring()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay(isBaby()
+                            ? "animation.thylacine.baby.roar" : "animation.thylacine.roar"));
+                }
+                if (isSleeping()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.thylacine.baby.sleep" : "animation.thylacine.sleep"));
+                }
+                if (isSprinting() || getTarget() != null) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.thylacine.baby.run" : "animation.thylacine.run"));
+                }
+                if (state.isMoving()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.thylacine.baby.walk" : "animation.thylacine.walk"));
+                }
+                return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                        ? "animation.thylacine.baby.idle" : "animation.thylacine.idle"));
+            }
+
             if ("huehuecanauhtlus".equals(getSpeciesId())) {
                 if (isHuehueDashing()) {
                     return state.setAndContinue(RawAnimation.begin().thenLoop("animation.huehuecanauhtlus.lunge"));

@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerLevelAccessor;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -230,17 +231,28 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     }
 
     @Override
-    public net.minecraft.world.entity.AgeableMob getBreedOffspring(
-            net.minecraft.server.level.ServerLevel level,
-            net.minecraft.world.entity.AgeableMob partner
-    ) {
-        GranAlcaEntity child = com.absolutelynotxine.boh.registry.ModEntityTypes.GRAN_ALCA.get().create(level);
-        if (child != null) {
-            child.setVariant(this.random.nextInt(2));
-            child.setBaby(true);
-            child.applyAgeAttributes();
+    public void spawnChildFromBreeding(ServerLevel level, net.minecraft.world.entity.animal.Animal mate) {
+        if (!(mate instanceof GranAlcaEntity)) {
+            super.spawnChildFromBreeding(level, mate);
+            return;
         }
-        return child;
+
+        this.setAge(6000);
+        mate.setAge(6000);
+        this.resetLove();
+        mate.resetLove();
+
+        ItemStack eggStack = new ItemStack(ModItems.CONTENT_ITEMS.get("gran_alca_egg").get());
+        ItemEntity egg = new ItemEntity(
+                level,
+                this.getX(),
+                this.getY() + 0.5D,
+                this.getZ(),
+                eggStack
+        );
+        egg.setDefaultPickUpDelay();
+        level.addFreshEntity(egg);
+        level.broadcastEntityEvent(this, (byte) 18);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

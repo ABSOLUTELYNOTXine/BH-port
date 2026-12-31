@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 
@@ -37,6 +38,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
+import java.util.List;
 
 public final class SlovenicusEntity extends AquaticCreatureEntity {
     private static final int BABY_GROWTH_DURATION_TICKS = 24_000;
@@ -52,6 +54,7 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
     private int babyAgeTicks;
     private int nextWaterSearch;
     private int nextLandSkip;
+    private int nextSchoolCheck;
     private Boolean lastWaterMovementState;
     private BlockPos waterTarget;
 
@@ -180,6 +183,7 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 6.0F, 1.5D, 2.0D));
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Axolotl.class, 6.0F, 1.5D, 2.0D));
         this.goalSelector.addGoal(3, new LandRandomStrollGoal(this));
+        this.goalSelector.addGoal(3, new LandRandomStrollGoal(this));
     }
 
     @Override
@@ -190,7 +194,11 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
         }
 
         this.updateMovementMode();
-        this.tryLandSkip();
+        if (this.isInWater()) {
+            this.updateSchooling();
+        } else {
+            this.tryLandSkip();
+        }
 
         if (this.isBabyForm()) {
             this.babyAgeTicks++;
@@ -243,6 +251,70 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
                 target.getZ() + 0.5D,
                 1.25D
         );
+    }
+
+    private void updateSchooling() {
+        if (this.tickCount < this.nextSchoolCheck) {
+            return;
+        }
+        this.nextSchoolCheck = this.tickCount + 10;
+        if (this.random.nextFloat() < 0.1F) {
+            return;
+        }
+
+        List<SlovenicusEntity> school = this.level().getEntitiesOfClass(
+                SlovenicusEntity.class,
+                this.getBoundingBox().inflate(3.0D, 4.0D, 3.0D),
+                fish -> fish != this && fish.isAlive() && fish.isInWater()
+        ).stream().limit(7).toList();
+        if (school.size() < 3) {
+            return;
+        }
+
+        Vec3 center = Vec3.ZERO;
+        Vec3 separation = Vec3.ZERO;
+        for (SlovenicusEntity fish : school) {
+            center = center.add(fish.position());
+            Vec3 offset = this.position().subtract(fish.position());
+            double distanceSqr = offset.lengthSqr();
+            if (distanceSqr > 1.0E-5D && distanceSqr < 0.0225D) {
+                separation = separation.add(offset.scale(1.0D / distanceSqr));
+            }
+        }
+        center = center.scale(1.0D / school.size());
+        Vec3 cohesion = center.subtract(this.position());
+        Vec3 impulse = Vec3.ZERO;
+        if (cohesion.lengthSqr() > 2.25D) {
+            impulse = impulse.add(cohesion.normalize().scale(0.012D * 2.25D));
+        }
+        if (separation.lengthSqr() > 1.0E-5D) {
+            impulse = impulse.add(separation.normalize().scale(0.015D * 0.65D));
+        }
+
+        Vec3 velocity = this.getDeltaMovement();
+        double horizontalSpeed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+        if (horizontalSpeed > 1.0E-4D) {
+            BlockPos ahead = BlockPos.containing(
+                    this.getX() + velocity.x / horizontalSpeed,
+                    this.getY(),
+                    this.getZ() + velocity.z / horizontalSpeed
+            );
+            if (!this.level().getBlockState(ahead).getCollisionShape(this.level(), ahead).isEmpty()) {
+                Vec3 away = new Vec3(
+                        this.getX() - ahead.getX() - 0.5D,
+                        0.0D,
+                        this.getZ() - ahead.getZ() - 0.5D
+                );
+                if (away.lengthSqr() > 1.0E-5D) {
+                    impulse = impulse.add(away.normalize().scale(0.01D * 0.75D));
+                }
+            }
+        }
+
+        if (impulse.lengthSqr() > 0.0D) {
+            this.setDeltaMovement(this.getDeltaMovement().add(impulse));
+            this.hasImpulse = true;
+        }
     }
 
     private BlockPos findWaterTarget() {

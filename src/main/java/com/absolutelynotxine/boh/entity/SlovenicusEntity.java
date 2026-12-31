@@ -199,6 +199,9 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
         } else {
             this.tryLandSkip();
         }
+        if (this.isInLava()) {
+            this.hurt(this.damageSources().lava(), 4.0F);
+        }
 
         if (this.isBabyForm()) {
             this.babyAgeTicks++;
@@ -499,6 +502,17 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
         this.diggingTicks = 0;
         this.diggingCooldown = this.tickCount + 200 + this.random.nextInt(201);
         this.getNavigation().stop();
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        if (this.isPersistenceRequired()) {
+            return false;
+        }
+        if (distanceToClosestPlayer > 40.0D) {
+            return true;
+        }
+        return distanceToClosestPlayer > 32.0D && this.random.nextInt(800) == 0;
     }
 
     public static AttributeSupplier.Builder createAttributes() {

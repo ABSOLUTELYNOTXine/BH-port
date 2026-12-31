@@ -606,6 +606,15 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         BHGeneratedCatalog.EntitySpec spec = getSpec();
+        if (player.getVehicle() == this && switch (getSpeciesId()) {
+            case "gallimimus", "huehuecanauhtlus", "lambeosaurus", "maip", "hutaraptor" -> true;
+            default -> false;
+        }) {
+            if (!level().isClientSide) {
+                addTag("boh_rider_roar");
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if ("huehuecanauhtlus".equals(getSpeciesId()) && isTame() && !isBaby()
                 && stack.is(Items.WATER_BUCKET) && getHuehueMark() == 0) {
             if (!level().isClientSide) {

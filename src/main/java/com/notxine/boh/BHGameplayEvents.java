@@ -27,6 +27,7 @@ import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -272,6 +273,7 @@ public final class BHGameplayEvents {
         }
 
         if (living instanceof BHCreatureEntity creature) {
+            tickRiderAnimationTimers(creature);
             if ("ara_erythrocephala".equals(creature.getSpeciesId())) {
                 tickAraMissile(creature);
             }
@@ -897,6 +899,17 @@ public final class BHGameplayEvents {
 
 
     @SubscribeEvent
+    public static void onPlayerRiderAttack(AttackEntityEvent event) {
+        Player rider = event.getEntity();
+        if (!(event.getTarget() instanceof BHCreatureEntity mount)
+                || rider.getVehicle() != mount || !RIDER_ATTACKS.containsKey(mount.getSpeciesId())) {
+            return;
+        }
+        event.setCanceled(true);
+        mount.addTag(RIDER_HIT_TAG);
+    }
+
+    @SubscribeEvent
     public static void onHuehueHoofUse(PlayerInteractEvent.RightClickItem event) {
         Player player = event.getEntity();
         if (player.level().isClientSide
@@ -1234,6 +1247,23 @@ public final class BHGameplayEvents {
     }
 
 
+
+    private static void tickRiderAnimationTimers(BHCreatureEntity mount) {
+        long now = mount.level().getGameTime();
+        Long attackUntil = RIDER_ATTACK_UNTIL.get(mount.getUUID());
+        if (attackUntil != null && now >= attackUntil) {
+            RIDER_ATTACK_UNTIL.remove(mount.getUUID());
+            mount.setRiderAttacking(false);
+        }
+        Long roarUntil = RIDER_ROAR_UNTIL.get(mount.getUUID());
+        if (roarUntil != null && now >= roarUntil) {
+            RIDER_ROAR_UNTIL.remove(mount.getUUID());
+            mount.setRiderRoaring(false);
+            if ("huehuecanauhtlus".equals(mount.getSpeciesId()) && mount.getHuehueMark() == 1) {
+                mount.setHuehueMark(0);
+            }
+        }
+    }
 
     private static void tickRiderMount(Player player) {
         if (!(player.getVehicle() instanceof BHCreatureEntity mount)) {

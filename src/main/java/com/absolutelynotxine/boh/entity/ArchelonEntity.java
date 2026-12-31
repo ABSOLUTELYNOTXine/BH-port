@@ -231,7 +231,7 @@ public final class ArchelonEntity extends Turtle {
         this.goalSelector.addGoal(0, new ArchelonLayEggGoal(this));
         this.goalSelector.addGoal(1, new BabyPanicGoal(this, 1.0D));
         this.goalSelector.addGoal(2, new ArchelonMeleeAttackGoal(this));
-        this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
+        this.goalSelector.addGoal(3, new ArchelonBreedGoal(this));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, Ingredient.of(Items.KELP), false));
         this.goalSelector.addGoal(5, new ReturnToWaterGoal(this));
         this.goalSelector.addGoal(6, new FollowParentGoal(this, 1.0D));
@@ -386,6 +386,25 @@ public final class ArchelonEntity extends Turtle {
         @Override
         public boolean canContinueToUse() {
             return this.archelon.isBaby() && super.canContinueToUse();
+        }
+    }
+
+    private static final class ArchelonBreedGoal extends BreedGoal {
+        private final ArchelonEntity archelon;
+
+        private ArchelonBreedGoal(ArchelonEntity archelon) {
+            super(archelon, 1.0D);
+            this.archelon = archelon;
+        }
+
+        @Override
+        public boolean canUse() {
+            return !this.archelon.isPregnant() && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !this.archelon.isPregnant() && super.canContinueToUse();
         }
     }
 

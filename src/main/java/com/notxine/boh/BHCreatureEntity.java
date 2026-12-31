@@ -554,17 +554,17 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             return false;
         }
         if (target instanceof BHCreatureEntity creature) {
-            return creature.getSpec().families().contains("herbivore")
-                    || creature.getSpec().families().contains("sheep")
-                    || creature.getSpec().families().contains("rabbit")
-                    || creature.getSpec().families().contains("chicken");
+            return java.util.Arrays.asList(creature.getSpec().families()).contains("herbivore")
+                    || java.util.Arrays.asList(creature.getSpec().families()).contains("sheep")
+                    || java.util.Arrays.asList(creature.getSpec().families()).contains("rabbit")
+                    || java.util.Arrays.asList(creature.getSpec().families()).contains("chicken");
         }
         return target instanceof net.minecraft.world.entity.animal.Sheep
                 || target instanceof net.minecraft.world.entity.animal.Rabbit
                 || target instanceof net.minecraft.world.entity.animal.Chicken
                 || target instanceof net.minecraft.world.entity.animal.Cow
                 || target instanceof net.minecraft.world.entity.animal.Pig
-                || target instanceof net.minecraft.world.entity.animal.Goat;
+                || target instanceof net.minecraft.world.entity.animal.goat.Goat;
     }
 
     public static AttributeSupplier.Builder createAttributes(BHGeneratedCatalog.EntitySpec spec) {

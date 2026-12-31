@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -30,6 +31,8 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.entity.TamableAnimal;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -98,10 +101,37 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         }
     }
 
+    private boolean isAquaticSpecies() {
+        String category = getSpec().category();
+        return "WATER_CREATURE".equals(category) || "WATER_AMBIENT".equals(category);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        if (isAquaticSpecies()) {
+            return new WaterBoundPathNavigation(this, level);
+        }
+        return super.createNavigation(level);
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return isAquaticSpecies() || super.canBreatheUnderwater();
+    }
+
     @Override
     protected void registerGoals() {
         BHGeneratedCatalog.EntitySpec spec = getSpec();
         goalSelector.addGoal(0, new FloatGoal(this));
+        if (isAquaticSpecies()) {
+            if (spec.damage() > 0.0F) {
+                goalSelector.addGoal(2, new MeleeAttackGoal(this, Math.max(0.6D, spec.speed() * 1.25D), true));
+                targetSelector.addGoal(1, new HurtByTargetGoal(this));
+            }
+            goalSelector.addGoal(4, new RandomSwimmingGoal(this, Math.max(0.5D, spec.speed()), 40));
+            goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+            return;
+        }
         if (spec.tameable()) {
             goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
             goalSelector.addGoal(6, new FollowOwnerGoal(this, 1.0D, 10.0F, 2.0F, false));

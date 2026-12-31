@@ -63,6 +63,10 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_THORA_SIZE =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_PEBA_SHELL =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_PEBA_CLIMBING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -82,6 +86,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_THORA_FINS, 0);
         entityData.define(DATA_THORA_TAIL, 0);
         entityData.define(DATA_THORA_SIZE, 1);
+        entityData.define(DATA_PEBA_SHELL, 0);
+        entityData.define(DATA_PEBA_CLIMBING, false);
     }
 
     public int getVariant() {
@@ -103,6 +109,11 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setThoracopterusFins(int value) { entityData.set(DATA_THORA_FINS, Math.floorMod(value, 10)); }
     public void setThoracopterusTail(int value) { entityData.set(DATA_THORA_TAIL, Math.floorMod(value, 10)); }
     public void setThoracopterusSize(int value) { entityData.set(DATA_THORA_SIZE, Math.max(0, Math.min(2, value))); }
+
+    public int getPebasiconchaShellState() { return entityData.get(DATA_PEBA_SHELL); }
+    public void setPebasiconchaShellState(int value) { entityData.set(DATA_PEBA_SHELL, Math.max(0, Math.min(3, value))); }
+    public boolean isPebasiconchaClimbing() { return entityData.get(DATA_PEBA_CLIMBING); }
+    public void setPebasiconchaClimbing(boolean value) { entityData.set(DATA_PEBA_CLIMBING, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -185,6 +196,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         tag.putInt("BHThoraFins", getThoracopterusFins());
         tag.putInt("BHThoraTail", getThoracopterusTail());
         tag.putInt("BHThoraSize", getThoracopterusSize());
+        tag.putInt("BHPebaShell", getPebasiconchaShellState());
+        tag.putBoolean("BHPebaClimbing", isPebasiconchaClimbing());
         tag.putBoolean("BHSaddled", bhSaddled);
     }
 
@@ -199,6 +212,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         setThoracopterusFins(tag.getInt("BHThoraFins"));
         setThoracopterusTail(tag.getInt("BHThoraTail"));
         setThoracopterusSize(tag.contains("BHThoraSize") ? tag.getInt("BHThoraSize") : 1);
+        setPebasiconchaShellState(tag.getInt("BHPebaShell"));
+        setPebasiconchaClimbing(tag.getBoolean("BHPebaClimbing"));
         bhSaddled = tag.getBoolean("BHSaddled");
     }
 
@@ -270,6 +285,23 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         BHGeneratedCatalog.EntitySpec spec = getSpec();
         goalSelector.addGoal(0, new FloatGoal(this));
 
+        if ("pebasiconcha".equals(getSpeciesId())) {
+            goalSelector.addGoal(3, new net.minecraft.world.entity.ai.goal.BreedGoal(this, 1.0D));
+            goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.TemptGoal(
+                    this, 1.0D,
+                    net.minecraft.world.item.crafting.Ingredient.of(
+                            Items.DANDELION, Items.POPPY, Items.BLUE_ORCHID, Items.ALLIUM,
+                            Items.AZURE_BLUET, Items.RED_TULIP, Items.ORANGE_TULIP,
+                            Items.WHITE_TULIP, Items.PINK_TULIP, Items.OXEYE_DAISY,
+                            Items.CORNFLOWER, Items.LILY_OF_THE_VALLEY, Items.WITHER_ROSE,
+                            Items.SUNFLOWER, Items.LILAC, Items.ROSE_BUSH, Items.PEONY,
+                            Items.TORCHFLOWER, Items.PITCHER_PLANT), false));
+            goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, Math.max(0.5D, spec.speed())));
+            goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
+            goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+            return;
+        }
+
         if (spec.tameable()) {
             goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
             goalSelector.addGoal(6, new FollowOwnerGoal(this, 1.0D, 10.0F, 2.0F, false));
@@ -309,6 +341,9 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     @Override
     public boolean isFood(ItemStack stack) {
         if (stack.isEmpty()) {
+            return false;
+        }
+        if ("pebasiconcha".equals(getSpeciesId()) && getPebasiconchaShellState() != 0) {
             return false;
         }
         String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();

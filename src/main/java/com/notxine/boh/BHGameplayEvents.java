@@ -43,6 +43,7 @@ public final class BHGameplayEvents {
     private static final Map<UUID, GrabState> GRABS = new HashMap<>();
     private static final Map<UUID, Long> GRAB_COOLDOWNS = new HashMap<>();
     private static final Map<UUID, ThoracopterusState> THORACOPTERUS = new HashMap<>();
+    private static final Map<UUID, PebasiconchaState> PEBASICONCHA = new HashMap<>();
 
     private BHGameplayEvents() {
     }
@@ -103,6 +104,14 @@ public final class BHGameplayEvents {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide || !victim.isAlive()) {
             return;
+        }
+
+        if (victim instanceof BHCreatureEntity creature
+                && "pebasiconcha".equals(creature.getSpeciesId())) {
+            creature.addTag("pebasiconcha_hurt");
+            if (event.getSource().getEntity() != null && creature.getPebasiconchaShellState() == 0) {
+                beginPebasiconchaShell(creature);
+            }
         }
 
         Entity source = event.getSource().getEntity();
@@ -186,10 +195,136 @@ public final class BHGameplayEvents {
                 tickSacabambaspis(creature);
             } else if ("thoracopterus".equals(creature.getSpeciesId())) {
                 tickThoracopterus(creature);
+            } else if ("pebasiconcha".equals(creature.getSpeciesId())) {
+                tickPebasiconcha(creature);
             }
         }
     }
 
+
+
+    private static void beginPebasiconchaShell(BHCreatureEntity snail) {
+        snail.setPebasiconchaShellState(1);
+        snail.setNoAi(true);
+        snail.getNavigation().stop();
+        PEBASICONCHA.computeIfAbsent(snail.getUUID(), ignored -> new PebasiconchaState()).phaseTicks = 15;
+        snail.level().playSound(null, snail.blockPosition(), SoundEvents.SLIME_ATTACK,
+                SoundSource.NEUTRAL, 1.0F, 0.7F);
+    }
+
+    private static void tickPebasiconcha(BHCreatureEntity snail) {
+        PebasiconchaState state = PEBASICONCHA.computeIfAbsent(
+                snail.getUUID(), ignored -> new PebasiconchaState());
+        long now = snail.level().getGameTime();
+        int shell = snail.getPebasiconchaShellState();
+        boolean climbing = snail.onClimbable() || (snail.getSpec().canClimb() && snail.horizontalCollision);
+        snail.setPebasiconchaClimbing(climbing);
+
+        if (snail.isBaby()) {
+            snail.setPebasiconchaShellState(0);
+            snail.setNoAi(false);
+            state.previousY = Double.NaN;
+            PEBASICONCHA.put(snail.getUUID(), state);
+            return;
+        }
+
+        if (shell == 0) {
+            if (hasNearbyMonster(snail, 3.0D)
+                    || snail.getTags().contains("pebasiconcha_hurt") && hasNearbyUncrouchingPlayer(snail, 5.0D)) {
+                beginPebasiconchaShell(snail);
+                shell = 1;
+            }
+        } else if (shell == 1) {
+            if (--state.phaseTicks <= 0) {
+                snail.setPebasiconchaShellState(2);
+                snail.setNoAi(true);
+                state.nextExitCheck = now + 160L + snail.getRandom().nextInt(81);
+                shell = 2;
+            }
+        } else if (shell == 2) {
+            if (now >= state.nextExitCheck) {
+                state.nextExitCheck = now + 160L + snail.getRandom().nextInt(81);
+                if (!hasNearbyPlayer(snail, 5.0D)) {
+                    snail.setPebasiconchaShellState(3);
+                    state.phaseTicks = 15;
+                    snail.level().playSound(null, snail.blockPosition(), SoundEvents.SLIME_SQUISH,
+                            SoundSource.NEUTRAL, 0.9F, 1.1F);
+                    shell = 3;
+                }
+            }
+        } else if (shell == 3) {
+            if (--state.phaseTicks <= 0) {
+                snail.setPebasiconchaShellState(0);
+                snail.setNoAi(false);
+                snail.removeTag("pebasiconcha_hurt");
+                shell = 0;
+            }
+        }
+
+        if (climbing) {
+            if (!Double.isNaN(state.previousY)) {
+                double movedY = snail.getY() - state.previousY;
+                double maximumStep = Math.max(0.005D, snail.getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.5D);
+                if (Math.abs(movedY) > maximumStep * 1.25D) {
+                    Vec3 velocity = snail.getDeltaMovement();
+                    snail.setDeltaMovement(velocity.x, Math.copySign(maximumStep, movedY), velocity.z);
+                    snail.hurtMarked = true;
+                }
+            }
+            state.previousY = snail.getY();
+        } else {
+            state.previousY = Double.NaN;
+        }
+
+        if (shell == 0 && !climbing && snail.onGround() && snail.tickCount % 6 == 0) {
+            placePebasiconchaTrail(snail);
+        }
+    }
+
+    private static boolean hasNearbyMonster(BHCreatureEntity snail, double range) {
+        return !snail.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class,
+                snail.getBoundingBox().inflate(range), net.minecraft.world.entity.monster.Monster::isAlive).isEmpty();
+    }
+
+    private static boolean hasNearbyUncrouchingPlayer(BHCreatureEntity snail, double range) {
+        return !snail.level().getEntitiesOfClass(Player.class, snail.getBoundingBox().inflate(range),
+                player -> player.isAlive() && !player.isShiftKeyDown()).isEmpty();
+    }
+
+    private static boolean hasNearbyPlayer(BHCreatureEntity snail, double range) {
+        return !snail.level().getEntitiesOfClass(Player.class, snail.getBoundingBox().inflate(range),
+                Player::isAlive).isEmpty();
+    }
+
+    private static void placePebasiconchaTrail(BHCreatureEntity snail) {
+        BlockPos feet = BlockPos.containing(snail.getX(), snail.getBoundingBox().minY + 0.01D, snail.getZ());
+        BlockPos below = feet.below();
+        if (!snail.level().getBlockState(feet).isAir()) {
+            return;
+        }
+        var support = snail.level().getBlockState(below);
+        if (support.isAir() || !support.getFluidState().isEmpty()
+                || !support.isFaceSturdy(snail.level(), below, net.minecraft.core.Direction.UP)) {
+            return;
+        }
+
+        String supportId = BuiltInRegistries.BLOCK.getKey(support.getBlock()).getPath();
+        if (supportId.matches(".*(snow|leaves|carpet|slab|stairs|fence|_wall|pane|farmland|dirt_path|trapdoor|chest).*")
+                || supportId.equals("slime_trail")) {
+            return;
+        }
+
+        var trail = BHRegistries.REGISTERED_BLOCKS.get("slime_trail");
+        if (trail != null) {
+            snail.level().setBlock(feet, trail.get().defaultBlockState(), 3);
+        }
+    }
+
+    private static final class PebasiconchaState {
+        private int phaseTicks;
+        private long nextExitCheck;
+        private double previousY = Double.NaN;
+    }
 
     private static void tickSacabambaspis(BHCreatureEntity fish) {
         if (fish.isInWater() || !fish.onGround() || fish.tickCount % 10 != 0) {

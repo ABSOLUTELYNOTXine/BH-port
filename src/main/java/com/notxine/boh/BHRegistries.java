@@ -29,16 +29,26 @@ public final class BHRegistries {
             DeferredRegister.create(ForgeRegistries.BLOCKS, BHMod.MOD_ID);
 
     public static final Map<String, RegistryObject<EntityType<BHCreatureEntity>>> ENTITIES = new LinkedHashMap<>();
+    public static final Map<String, RegistryObject<EntityType<BHThrownEggEntity>>> PROJECTILES = new LinkedHashMap<>();
     public static final Map<String, RegistryObject<Item>> REGISTERED_ITEMS = new LinkedHashMap<>();
     public static final Map<String, RegistryObject<Block>> REGISTERED_BLOCKS = new LinkedHashMap<>();
 
     static {
         for (BHGeneratedCatalog.EntitySpec spec : BHGeneratedCatalog.ENTITIES) {
-            ENTITIES.put(spec.id(), ENTITY_TYPES.register(spec.id(), () ->
-                    EntityType.Builder.of(BHCreatureEntity::new, category(spec.category()))
-                            .sized(Math.max(0.25F, spec.width()), Math.max(0.25F, spec.height()))
-                            .clientTrackingRange(10)
-                            .build(spec.id())));
+            if (spec.projectile()) {
+                PROJECTILES.put(spec.id(), ENTITY_TYPES.register(spec.id(), () ->
+                        EntityType.Builder.<BHThrownEggEntity>of(BHThrownEggEntity::new, MobCategory.MISC)
+                                .sized(Math.max(0.125F, spec.width()), Math.max(0.125F, spec.height()))
+                                .clientTrackingRange(4)
+                                .updateInterval(10)
+                                .build(spec.id())));
+            } else {
+                ENTITIES.put(spec.id(), ENTITY_TYPES.register(spec.id(), () ->
+                        EntityType.Builder.of(BHCreatureEntity::new, category(spec.category()))
+                                .sized(Math.max(0.25F, spec.width()), Math.max(0.25F, spec.height()))
+                                .clientTrackingRange(10)
+                                .build(spec.id())));
+            }
         }
 
         for (BHGeneratedCatalog.BlockSpec spec : BHGeneratedCatalog.BLOCKS) {
@@ -83,6 +93,10 @@ public final class BHRegistries {
                             .saturationMod(Math.max(0.0F, spec.saturation()))
                             .build();
                     properties = properties.food(food);
+                }
+
+                if (!spec.projectileEntity().isEmpty() && PROJECTILES.containsKey(spec.projectileEntity())) {
+                    return new BHTossableEggItem(properties, spec.projectileEntity());
                 }
 
                 if (!spec.blockTarget().isEmpty()) {

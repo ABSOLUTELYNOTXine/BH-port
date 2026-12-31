@@ -219,6 +219,10 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
         return this.entityData.get(SADDLED);
     }
 
+    protected void setSaddled(boolean saddled) {
+        this.entityData.set(SADDLED, saddled);
+    }
+
     @Override
     public void equipSaddle(SoundSource soundSource) {
         this.entityData.set(SADDLED, true);

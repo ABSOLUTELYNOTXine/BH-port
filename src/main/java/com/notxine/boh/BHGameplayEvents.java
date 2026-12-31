@@ -2,6 +2,7 @@ package com.notxine.boh;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.Mth;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -48,6 +49,7 @@ public final class BHGameplayEvents {
     private static final Map<UUID, ThoracopterusState> THORACOPTERUS = new HashMap<>();
     private static final Map<UUID, PebasiconchaState> PEBASICONCHA = new HashMap<>();
     private static final Map<UUID, GallimimusState> GALLIMIMUS = new HashMap<>();
+    private static final Map<UUID, DodoWaterState> DODO_WATER = new HashMap<>();
     private static final Set<String> GALLI_SOFT_GROUND = Set.of(
             "grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
             "dirt_path", "farmland", "sand", "red_sand", "gravel", "clay", "mud",
@@ -209,6 +211,7 @@ public final class BHGameplayEvents {
                 tickDunkleoFood(creature);
             } else if ("dodo".equals(creature.getSpeciesId())) {
                 tickDodoFood(creature);
+                tickDodoWater(creature);
             } else if ("sacabambaspis".equals(creature.getSpeciesId())) {
                 tickSacabambaspis(creature);
             } else if ("thoracopterus".equals(creature.getSpeciesId())) {
@@ -992,6 +995,100 @@ public final class BHGameplayEvents {
         Vec3 direction = food.position().subtract(dunkleo.position()).normalize();
         Vec3 velocity = dunkleo.getDeltaMovement().scale(0.7D).add(direction.scale(0.04D));
         dunkleo.setDeltaMovement(velocity);
+    }
+
+
+    private static void tickDodoWater(BHCreatureEntity dodo) {
+        DodoWaterState state = DODO_WATER.computeIfAbsent(dodo.getUUID(), ignored -> new DodoWaterState());
+        if (dodo.tickCount % 2 != 0) {
+            return;
+        }
+
+        double x = dodo.getX();
+        double y = dodo.getY();
+        double z = dodo.getZ();
+        boolean wet = dodo.isInWater();
+        if (!wet) {
+            for (double offset : new double[] {-0.7D, -0.2D, 0.1D, 0.4D, 0.8D}) {
+                if (dodo.level().getFluidState(BlockPos.containing(x, y + offset, z)).is(FluidTags.WATER)) {
+                    wet = true;
+                    break;
+                }
+            }
+        }
+
+        if (!state.initialized) {
+            state.initialized = true;
+            state.wet = wet;
+            dodo.setDodoWet(wet);
+            return;
+        }
+
+        if (wet) {
+            state.dryTicks = 0;
+            if (!state.wet) {
+                state.wet = true;
+                dodo.setDodoWet(true);
+            }
+        } else if (state.wet) {
+            state.dryTicks += 2;
+            if (state.dryTicks >= 20) {
+                state.wet = false;
+                state.dryTicks = 0;
+                dodo.setDodoWet(false);
+            }
+        }
+
+        if (!state.wet || dodo.isPassenger() || dodo.isOrderedToSit()) {
+            return;
+        }
+
+        double surface = findDodoWaterSurface(dodo.level(), x, y, z);
+        if (Double.isNaN(surface) || y > surface + 0.5D) {
+            return;
+        }
+
+        Vec3 velocity = dodo.getDeltaMovement();
+        if (velocity.y > 0.15D) {
+            return;
+        }
+
+        double difference = surface - 0.3D - y;
+        double vertical = Math.max(-0.08D, Math.min(0.08D, 0.025D + difference * 0.3D));
+        if (Math.abs(difference) < 0.02D) {
+            vertical = 0.025D;
+        }
+        dodo.setDeltaMovement(velocity.x, vertical, velocity.z);
+        dodo.hurtMarked = true;
+    }
+
+    private static double findDodoWaterSurface(net.minecraft.world.level.Level level,
+                                               double x, double y, double z) {
+        int baseY = Mth.floor(y + 0.4D);
+        int found = Integer.MIN_VALUE;
+        for (int offset = 0; offset < 4; offset++) {
+            if (level.getFluidState(BlockPos.containing(x, baseY - offset, z)).is(FluidTags.WATER)) {
+                found = baseY - offset;
+                break;
+            }
+        }
+        if (found == Integer.MIN_VALUE) {
+            return Double.NaN;
+        }
+        int top = found;
+        for (int offset = 0; offset < 12; offset++) {
+            if (!level.getFluidState(BlockPos.containing(x, top + 1, z)).is(FluidTags.WATER)) {
+                break;
+            }
+            top++;
+        }
+        return top + 0.88D;
+    }
+
+    private static final class DodoWaterState {
+        private boolean initialized;
+        private boolean wet;
+        private int dryTicks;
     }
 
     private static void tickDodoFood(BHCreatureEntity dodo) {

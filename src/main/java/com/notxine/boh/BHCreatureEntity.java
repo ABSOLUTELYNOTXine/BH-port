@@ -87,6 +87,10 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_MICRO_GLIDING =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_DODO_WET =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_DODO_ACTION =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -118,6 +122,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_ANURO_CLIMBING, false);
         entityData.define(DATA_ANURO_EATING, false);
         entityData.define(DATA_MICRO_GLIDING, false);
+        entityData.define(DATA_DODO_WET, false);
+        entityData.define(DATA_DODO_ACTION, 0);
     }
 
     public int getVariant() {
@@ -166,6 +172,10 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setAnuroEating(boolean value) { entityData.set(DATA_ANURO_EATING, value); }
     public boolean isMicroraptorGliding() { return entityData.get(DATA_MICRO_GLIDING); }
     public void setMicroraptorGliding(boolean value) { entityData.set(DATA_MICRO_GLIDING, value); }
+    public boolean isDodoWet() { return entityData.get(DATA_DODO_WET); }
+    public void setDodoWet(boolean value) { entityData.set(DATA_DODO_WET, value); }
+    public int getDodoAction() { return entityData.get(DATA_DODO_ACTION); }
+    public void setDodoAction(int value) { entityData.set(DATA_DODO_ACTION, Math.max(0, Math.min(2, value))); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -352,6 +362,10 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         BHGeneratedCatalog.EntitySpec spec = getSpec();
         goalSelector.addGoal(0, new FloatGoal(this));
 
+        if ("dodo".equals(getSpeciesId())) {
+            goalSelector.addGoal(4, new RandomSwimmingGoal(this, Math.max(0.5D, spec.speed()), 100));
+        }
+
         if ("pebasiconcha".equals(getSpeciesId())) {
             goalSelector.addGoal(3, new net.minecraft.world.entity.ai.goal.BreedGoal(this, 1.0D));
             goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.TemptGoal(
@@ -530,6 +544,34 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, 5, state -> {
+            if ("dodo".equals(getSpeciesId())) {
+                if (getDodoAction() == 1 && !isDodoWet() && !isBaby()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.dodo.escarbar"));
+                }
+                if (isDodoWet() || isInWater()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.dodo.baby.swim" : "animation.dodo.swim"));
+                }
+                if (isSleeping()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.dodo.baby.sleep" : "animation.dodo.asslep"));
+                }
+                if (isOrderedToSit() || isPassenger()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.dodo.baby.sit" : "animation.dodo.sit"));
+                }
+                if (isSprinting()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.dodo.baby.run" : "animation.dodo.run"));
+                }
+                if (state.isMoving()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.dodo.baby.walk" : "animation.dodo.walk"));
+                }
+                return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                        ? "animation.dodo.baby.idle" : "animation.dodo.idle"));
+            }
+
             if ("microraptor".equals(getSpeciesId())) {
                 if (isTame() && isOrderedToSit()) {
                     return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()

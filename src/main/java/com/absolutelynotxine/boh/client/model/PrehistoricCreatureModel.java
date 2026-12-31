@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import com.absolutelynotxine.boh.entity.DodoEntity;
+import com.absolutelynotxine.boh.entity.GallimimusEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
@@ -293,6 +294,18 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             this.rightFront.xRot = -0.9F;
             this.leftBack.xRot = 0.85F;
             this.rightBack.xRot = -0.85F;
+        }
+
+        if (entity instanceof GallimimusEntity gallimimus && gallimimus.isBurrowed()) {
+            this.body.xRot = 0.28F;
+            this.body.yRot = 0.0F;
+            this.neck.xRot = 1.15F;
+            this.head.xRot = 1.0F;
+            this.tail.yRot = 0.0F;
+            this.leftFront.xRot = 0.7F;
+            this.rightFront.xRot = 0.7F;
+            this.leftBack.xRot = -0.15F;
+            this.rightBack.xRot = -0.15F;
         }
     }
 

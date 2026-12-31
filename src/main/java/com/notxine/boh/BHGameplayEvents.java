@@ -245,6 +245,7 @@ public final class BHGameplayEvents {
         tickGrab(living);
         if (living.tickCount % 100 == 0) {
             markThylacinePrey(living);
+            BHPostosuchusAI.markPrey(living);
         }
 
         if (living instanceof Player player) {

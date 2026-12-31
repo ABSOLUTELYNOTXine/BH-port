@@ -18,6 +18,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -72,6 +74,8 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     private double fallPeakY = Double.NEGATIVE_INFINITY;
     private boolean wasInWater;
     private boolean flapping;
+    private LivingEntity counterTarget;
+    private int counterAtTick;
 
     public GallimimusEntity(EntityType<? extends GallimimusEntity> type, Level level) {
         super(type, level);
@@ -132,8 +136,25 @@ public final class GallimimusEntity extends GroundCreatureEntity {
             this.buriedUntil = 0;
             this.nextBurrowTick = this.tickCount + 200;
         }
+        if (this.counterTarget != null) {
+            this.getNavigation().stop();
+            this.setDeltaMovement(Vec3.ZERO);
+            if (this.tickCount >= this.counterAtTick) {
+                LivingEntity target = this.counterTarget;
+                this.counterTarget = null;
+                if (target.isAlive() && this.distanceToSqr(target) <= 16.0D) {
+                    target.hurt(this.damageSources().mobAttack(this), 6.0F);
+                }
+                this.fleeingUntil = this.tickCount + 120;
+                this.nextFleeTick = 0;
+            } else {
+                return;
+            }
+        }
 
-        if (this.isTame() || this.isBaby() || this.isInWater() || this.isPassenger()) {
+
+
+        if (this.isTame() || this.isBaby() || this.isInWater() || this.isPassenger() || this.counterTarget != null) {
             return;
         }
 
@@ -233,6 +254,9 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     }
 
     private boolean isPredator(LivingEntity entity) {
+        if (entity instanceof TamableAnimal tameable && tameable.isTame()) {
+            return false;
+        }
         if (entity instanceof Monster) {
             return true;
         }
@@ -266,6 +290,46 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         this.getNavigation().moveTo(destination.x, this.getY(), destination.z, 1.7D);
     }
 
+    public boolean isBurrowed() {
+        return this.buriedUntil > this.tickCount;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
+        if (this.isBurrowed()) {
+            if (!(attacker instanceof Player)) {
+                return false;
+            }
+            this.buriedUntil = 0;
+            this.setNoAi(false);
+            this.fleeingUntil = this.tickCount + 120;
+            this.nextFleeTick = 0;
+        }
+
+        boolean hurt = super.hurt(source, amount);
+        if (!hurt || this.level().isClientSide || !this.isAlive() || attacker == null
+                || attacker == this || this.isPassenger()) {
+            return hurt;
+        }
+
+        if (this.isBaby() || this.isTame()) {
+            this.fleeingUntil = this.tickCount + 120;
+            this.nextFleeTick = 0;
+        } else if (source.getDirectEntity() == attacker
+                && this.counterTarget == null
+                && this.fleeingUntil <= this.tickCount) {
+            this.counterTarget = attacker;
+            this.counterAtTick = this.tickCount + 6;
+        }
+        return true;
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
+    }
+
     private void beginBurrowing() {
         if (this.isTame() || this.isBaby() || this.isInWater() || !this.onGround()
                 || !this.isSoftGround(this.blockPosition().below())) {
@@ -275,7 +339,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         this.getNavigation().stop();
         this.setDeltaMovement(Vec3.ZERO);
         this.setNoAi(true);
-        this.buriedUntil = this.tickCount + 70;
+        this.buriedUntil = this.tickCount + 13 + 200 + 23;
         this.nextBurrowTick = this.tickCount + 200;
         this.level().playSound(
                 null,

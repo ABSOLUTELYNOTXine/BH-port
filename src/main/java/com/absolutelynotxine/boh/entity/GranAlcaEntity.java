@@ -40,6 +40,8 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.HopperMenu;
@@ -188,6 +190,9 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
 
     private void applyAgeAttributes() {
         boolean baby = this.isBaby();
+        if (baby && this.getAge() < -1200) {
+            this.setAge(-1200);
+        }
         if (this.lastBabyState != null && this.lastBabyState == baby) {
             return;
         }
@@ -206,6 +211,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         if (attackDamage != null) {
             attackDamage.setBaseValue(baby ? 0.0D : 3.0D);
         }
+        this.refreshDimensions();
     }
 
     @Override
@@ -251,8 +257,8 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
             return;
         }
 
-        this.setAge(6000);
-        mate.setAge(6000);
+        this.setAge(300);
+        mate.setAge(300);
         this.resetLove();
         mate.resetLove();
 
@@ -267,6 +273,23 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         egg.setDefaultPickUpDelay();
         level.addFreshEntity(egg);
         level.broadcastEntityEvent(this, (byte) 18);
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.isBaby()
+                ? EntityDimensions.scalable(0.5F, 0.6F)
+                : EntityDimensions.scalable(0.9F, 1.8F);
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
+    }
+
+    @Override
+    public int getMaxAirSupply() {
+        return 60;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -319,7 +342,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     }
 
     @Override
-    protected int getAmbientSoundInterval() {
+    public int getAmbientSoundInterval() {
         return 200 + this.random.nextInt(300);
     }
 
@@ -334,7 +357,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     }
 
     @Override
-    protected float getVoicePitch() {
+    public float getVoicePitch() {
         return this.isBaby() ? 1.6F : 0.95F + this.random.nextFloat() * 0.1F;
     }
 
@@ -1129,6 +1152,13 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         if (this.isChested()) {
             this.spawnAtLocation(Items.CHEST);
             this.setChested(false);
+        }
+        if (!this.isBaby()) {
+            this.spawnAtLocation(new ItemStack(Items.FEATHER, this.random.nextInt(3) + 1));
+            this.spawnAtLocation(new ItemStack(
+                    ModItems.CONTENT_ITEMS.get("raw_small_beast_meat").get(),
+                    this.random.nextInt(2) + 1
+            ));
         }
         for (int slot = 0; slot < this.cargo.getContainerSize(); slot++) {
             ItemStack stack = this.cargo.removeItemNoUpdate(slot);

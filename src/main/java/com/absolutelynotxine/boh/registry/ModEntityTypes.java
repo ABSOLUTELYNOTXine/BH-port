@@ -91,7 +91,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<GranAlcaEntity>> GRAN_ALCA = ENTITY_TYPES.register(
             "gran_alca",
             () -> EntityType.Builder.of(GranAlcaEntity::new, MobCategory.CREATURE)
-                    .sized(0.80F, 1.15F)
+                    .sized(0.90F, 1.80F)
                     .clientTrackingRange(8)
                     .build("gran_alca")
     );
@@ -290,7 +290,7 @@ public final class ModEntityTypes {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (type, level, reason, pos, random) -> {
                     if (reason != MobSpawnType.NATURAL) {
-                        return net.minecraft.world.entity.Mob.checkMobSpawnRules(type, level, reason, pos, random);
+                        return Animal.checkAnimalSpawnRules(type, level, reason, pos, random);
                     }
 
                     var world = level.getLevel();
@@ -303,7 +303,7 @@ public final class ModEntityTypes {
 
                     String ground = BuiltInRegistries.BLOCK.getKey(world.getBlockState(pos.below()).getBlock()).getPath();
                     if (!switch (ground) {
-                        case "ice", "packed_ice", "blue_ice", "snow", "snow_block", "snow_layer", "sand", "gravel" -> true;
+                        case "ice", "packed_ice", "blue_ice", "snow", "snow_layer", "snow_block", "sand", "gravel" -> true;
                         default -> false;
                     }) {
                         return false;
@@ -313,7 +313,7 @@ public final class ModEntityTypes {
                     if (world.getEntitiesOfClass(GranAlcaEntity.class, populationArea).size() >= 5) {
                         return false;
                     }
-                    return net.minecraft.world.entity.Mob.checkMobSpawnRules(type, level, reason, pos, random);
+                    return Animal.checkAnimalSpawnRules(type, level, reason, pos, random);
                 },
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );

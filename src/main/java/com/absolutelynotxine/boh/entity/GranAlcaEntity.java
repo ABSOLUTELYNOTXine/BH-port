@@ -170,7 +170,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
 
         if (this.isChested() && this.isTame()) {
             boolean interactionCanToggleSit = !held.is(Items.CHEST) && !this.isFishFood(held);
-            if (player.isCrouching() && interactionCanToggleSit) {
+            if (player.isCrouching() && interactionCanToggleSit && this.isOwnedBy(player)) {
                 if (!this.level().isClientSide) {
                     this.setOrderedToSit(!this.isOrderedToSit());
                     this.getNavigation().stop();

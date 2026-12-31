@@ -30,6 +30,8 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
@@ -47,6 +49,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_VARIANT =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
+    private boolean bhSaddled;
 
     public BHCreatureEntity(EntityType<? extends BHCreatureEntity> type, Level level) {
         super(type, level);
@@ -75,7 +78,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         return spec == null
                 ? new BHGeneratedCatalog.EntitySpec(getSpeciesId(), "CREATURE", 0.9F, 1.2F,
                         20.0F, 0.22F, 0.0F, false, false, 1.0F,
-                        new String[0], new String[0], false, 0.0F, "", 0, 0, 0, 0, "",
+                        new String[0], false, false, new String[0], false, 1,
+                        0.0F, 1.0F, 0.0F, false, false, 0.0F, "", 0, 0, 0, 0, "",
                         false, 0, 0, 0, 0, "")
                 : spec;
     }
@@ -96,6 +100,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("BHVariant", getVariant());
+        tag.putBoolean("BHSaddled", bhSaddled);
     }
 
     @Override
@@ -104,6 +109,42 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         if (tag.contains("BHVariant")) {
             entityData.set(DATA_VARIANT, tag.getInt("BHVariant"));
         }
+        bhSaddled = tag.getBoolean("BHSaddled");
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide || isBaby() || isTame()) {
+            if (isTame() && hasTag("knocked_out")) {
+                removeTag("knocked_out");
+                setNoAi(false);
+            }
+            return;
+        }
+
+        if ("maip".equals(getSpeciesId()) && !hasTag("knocked_out")) {
+            var health = getHealth();
+            if (health <= 30.0F) {
+                addTag("knocked_out");
+                setNoAi(true);
+            }
+        }
+    }
+
+    @Override
+    protected double getPassengersRidingOffset() {
+        BHGeneratedCatalog.EntitySpec spec = getSpec();
+        if (spec.rideable()) {
+            return spec.rideSeatY();
+        }
+        return super.getPassengersRidingOffset();
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        int seats = getSpec().rideable() ? Math.max(1, getSpec().rideSeatCount()) : 0;
+        return getSpec().rideable() && getPassengers().size() < seats && super.canAddPassenger(passenger);
     }
 
     private boolean isAquaticSpecies() {
@@ -180,7 +221,9 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         BHGeneratedCatalog.EntitySpec spec = getSpec();
-        if (!isTame() && spec.tameable() && !stack.isEmpty()) {
+        if (!isTame() && spec.tameable() && !stack.isEmpty()
+                && (!spec.tameRequiresBaby() || isBaby())
+                && (!spec.tameRequiresKnockout() || hasTag("knocked_out"))) {
             String heldId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
             boolean matches = false;
             for (String tameItem : spec.tameItems()) {
@@ -196,12 +239,32 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
                     }
                     if (random.nextFloat() < Math.max(0.0F, Math.min(1.0F, spec.tameChance()))) {
                         tame(player);
+                        removeTag("knocked_out");
+                        setNoAi(false);
                         navigation.stop();
                         setTarget(null);
                         level().broadcastEntityEvent(this, (byte) 7);
                     } else {
                         level().broadcastEntityEvent(this, (byte) 6);
                     }
+                }
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
+        }
+
+        if (spec.rideable() && !player.isPassenger()) {
+            if (stack.is(Items.SADDLE) && !bhSaddled && spec.rideRequiresSaddle()) {
+                if (!level().isClientSide) {
+                    bhSaddled = true;
+                    if (!player.getAbilities().instabuild) {
+                        stack.shrink(1);
+                    }
+                }
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
+            if (!spec.rideRequiresSaddle() || bhSaddled) {
+                if (!level().isClientSide) {
+                    player.startRiding(this);
                 }
                 return InteractionResult.sidedSuccess(level().isClientSide);
             }

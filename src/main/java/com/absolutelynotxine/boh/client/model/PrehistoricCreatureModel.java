@@ -82,7 +82,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
                                 4.0F, form.neckLength, 4.0F),
                 PartPose.offset(0.0F, -12.0F, -form.bodyLength / 2.0F + 1.0F));
 
-        CubeListBuilder head = CubeListBuilder.create().texOffs(species.equals("palaeoniscum") ? 40 : 48, 0)
+        CubeListBuilder head = CubeListBuilder.create().texOffs(48, 0)
                 .addBox(-form.headWidth / 2.0F, -form.headHeight / 2.0F, -form.headLength / 2.0F,
                         form.headWidth, form.headHeight, form.headLength);
         if (form.beakLength > 0.0F) {
@@ -95,7 +95,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         root.addOrReplaceChild("tail",
                 CubeListBuilder.create().texOffs(40, 32)
                         .addBox(-2.0F, -2.0F, 0.0F, 4.0F, 4.0F, form.tailLength)
-                        .texOffs(species.equals("palaeoniscum") ? 48 : 72, 32)
+                        .texOffs(72, 32)
                         .addBox(-form.tailFinWidth() / 2.0F, -1.0F, form.tailLength - 2.0F,
                                 form.tailFinWidth(), 2.0F, 4.0F),
                 PartPose.offset(0.0F, -10.0F, form.bodyLength / 2.0F - 1.0F));
@@ -110,12 +110,12 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
                 form.bodyLength * 0.29F, form.legWidth(), form.backLegLength());
 
         root.addOrReplaceChild("left_wing",
-                CubeListBuilder.create().texOffs(species.equals("palaeoniscum") ? 0 : 88, species.equals("palaeoniscum") ? 48 : 0)
+                CubeListBuilder.create().texOffs(88, 0)
                         .addBox(-form.wingSpan, -1.0F, -form.bodyLength / 2.0F,
                                 form.wingSpan, 2.0F, form.bodyLength),
                 PartPose.offset(-form.bodyWidth / 2.0F + 1.0F, -12.0F, -1.0F));
         root.addOrReplaceChild("right_wing",
-                CubeListBuilder.create().texOffs(species.equals("palaeoniscum") ? 16 : 88, species.equals("palaeoniscum") ? 48 : 0)
+                CubeListBuilder.create().texOffs(88, 0)
                         .addBox(0.0F, -1.0F, -form.bodyLength / 2.0F,
                                 form.wingSpan, 2.0F, form.bodyLength),
                 PartPose.offset(form.bodyWidth / 2.0F - 1.0F, -12.0F, -1.0F));
@@ -175,7 +175,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
                     PartPose.offset(0.0F, -form.headHeight / 2.0F, 0.0F));
         }
 
-        return LayerDefinition.create(mesh, species.equals("palaeoniscum") ? 64 : 128, 64);
+        return LayerDefinition.create(mesh, 128, 64);
     }
 
     private static void addLimb(PartDefinition root, String name, int u, int v,
@@ -201,7 +201,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
 
     private static boolean isAquatic(String species) {
         return species.equals("dunkleosteus") || species.equals("diplocaulus")
-                || species.equals("palaeoniscum") || species.equals("pleciosaurus")
+                || species.equals("pleciosaurus")
                 || species.equals("sabertooth_salmon") || species.equals("sacabambaspis")
                 || species.equals("slovenicus") || species.equals("thoracopterus");
     }
@@ -229,7 +229,6 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             case "archelon" -> new Form(19, 7, 20, 8, 6, 7, 3, 5, 6, 10, 13, 7, 17, 0);
             case "dunkleosteus" -> new Form(16, 11, 19, 10, 8, 9, 2, 4, 5, 8, 0, 0, 0, 0);
             case "diplocaulus" -> new Form(10, 7, 15, 13, 5, 6, 3, 12, 9, 8, 0, 0, 0, 0);
-            case "palaeoniscum" -> new Form(7, 7, 10, 5, 4, 5, 1, 4, 5, 5, 0, 0, 0, 0);
             case "pleciosaurus" -> new Form(12, 9, 17, 6, 6, 7, 23, 5, 7, 7, 0, 0, 0, 0);
             case "sabertooth_salmon" -> new Form(11, 9, 17, 7, 7, 8, 2, 5, 7, 7, 0, 0, 0, 0);
             case "sacabambaspis" -> new Form(10, 8, 12, 9, 7, 6, 2, 5, 6, 6, 0, 0, 0, 0);

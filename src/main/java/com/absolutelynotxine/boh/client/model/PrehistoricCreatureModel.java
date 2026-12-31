@@ -82,7 +82,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
                                 4.0F, form.neckLength, 4.0F),
                 PartPose.offset(0.0F, -12.0F, -form.bodyLength / 2.0F + 1.0F));
 
-        CubeListBuilder head = CubeListBuilder.create().texOffs(48, 0)
+        CubeListBuilder head = CubeListBuilder.create().texOffs(species.equals("palaeoniscum") ? 40 : 48, 0)
                 .addBox(-form.headWidth / 2.0F, -form.headHeight / 2.0F, -form.headLength / 2.0F,
                         form.headWidth, form.headHeight, form.headLength);
         if (form.beakLength > 0.0F) {

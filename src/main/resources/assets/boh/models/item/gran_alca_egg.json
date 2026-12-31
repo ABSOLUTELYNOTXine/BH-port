@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "boh:item/gran_alca_egg"
+    "layer0": "minecraft:item/egg"
   }
 }

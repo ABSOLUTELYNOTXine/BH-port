@@ -9,12 +9,17 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 
 
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
@@ -26,8 +31,11 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.world.level.Level;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
 
 public final class SlovenicusEntity extends AquaticCreatureEntity {
     private static final int BABY_GROWTH_DURATION_TICKS = 24_000;
@@ -41,6 +49,10 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
     private int nextSearch;
     private int nextParentSearch;
     private int babyAgeTicks;
+    private int nextWaterSearch;
+    private int nextLandSkip;
+    private Boolean lastWaterMovementState;
+    private BlockPos waterTarget;
 
     public SlovenicusEntity(EntityType<? extends SlovenicusEntity> type, Level level) {
         super(type, level);
@@ -76,7 +88,29 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
     }
 
     public void setBabyForm(boolean baby) {
-        this.entityData.set(BABY_FORM, baby);
+        if (this.isBabyForm() != baby) {
+            this.entityData.set(BABY_FORM, baby);
+            this.refreshDimensions();
+        }
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        float scale = this.isBabyForm() ? 0.5F : 1.0F;
+        return EntityDimensions.scalable(0.4F * scale, 0.8F * scale);
+    }
+
+    private void updateMovementMode() {
+        boolean inWater = this.isInWater();
+        if (this.lastWaterMovementState != null && this.lastWaterMovementState == inWater) {
+            return;
+        }
+        var movement = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (movement == null) {
+            return;
+        }
+        this.lastWaterMovementState = inWater;
+        movement.setBaseValue(inWater ? 0.1D : 0.2D);
     }
 
     @Override
@@ -141,6 +175,7 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        this.goalSelector.addGoal(0, new MoveToWaterGoal(this));
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 6.0F, 1.5D, 2.0D));
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Axolotl.class, 6.0F, 1.5D, 2.0D));
     }
@@ -151,6 +186,9 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
         if (this.level().isClientSide) {
             return;
         }
+
+        this.updateMovementMode();
+        this.tryLandSkip();
 
         if (this.isBabyForm()) {
             this.babyAgeTicks++;
@@ -198,8 +236,103 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
                 target.getX() + 0.5D,
                 target.getY() + 1.0D,
                 target.getZ() + 0.5D,
-                1.0D
+                1.25D
         );
+    }
+
+    private BlockPos findWaterTarget() {
+        BlockPos origin = this.blockPosition();
+        for (int radius = 1; radius <= 16; radius++) {
+            for (int step = 0; step < 16; step++) {
+                double angle = step * (Math.PI / 8.0D);
+                int x = (int) Math.floor(this.getX() + Math.cos(angle) * radius);
+                int z = (int) Math.floor(this.getZ() + Math.sin(angle) * radius);
+                for (int dy = 8; dy >= -8; dy--) {
+                    BlockPos water = new BlockPos(x, origin.getY() + dy, z);
+                    if (this.level().getFluidState(water).is(FluidTags.WATER)
+                            && this.level().getBlockState(water.above()).isAir()) {
+                        return water;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private void tryLandSkip() {
+        if (this.isInWater() || !this.onGround() || this.waterTarget == null
+                || this.tickCount < this.nextLandSkip
+                || this.distanceToSqr(Vec3.atCenterOf(this.waterTarget)) <= 4.0D) {
+            return;
+        }
+        this.nextLandSkip = this.tickCount + 10;
+        double dx = this.waterTarget.getX() + 0.5D - this.getX();
+        double dz = this.waterTarget.getZ() + 0.5D - this.getZ();
+        double length = Math.sqrt(dx * dx + dz * dz);
+        if (length < 1.0E-5D) {
+            return;
+        }
+        this.setDeltaMovement(dx / length * 0.16D, 0.4D, dz / length * 0.16D);
+        this.hasImpulse = true;
+    }
+
+    private static final class MoveToWaterGoal extends Goal {
+        private final SlovenicusEntity fish;
+        private int nextRepath;
+
+        private MoveToWaterGoal(SlovenicusEntity fish) {
+            this.fish = fish;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.fish.isInWater() || this.fish.tickCount < this.fish.nextWaterSearch) {
+                return false;
+            }
+            this.fish.nextWaterSearch = this.fish.tickCount + 20;
+            this.fish.waterTarget = this.fish.findWaterTarget();
+            return this.fish.waterTarget != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !this.fish.isInWater() && this.fish.waterTarget != null;
+        }
+
+        @Override
+        public void start() {
+            this.nextRepath = 0;
+        }
+
+        @Override
+        public void tick() {
+            if (this.fish.isInWater()) {
+                return;
+            }
+            if (this.fish.waterTarget == null || this.fish.tickCount >= this.nextRepath) {
+                this.nextRepath = this.fish.tickCount + 20;
+                BlockPos updatedTarget = this.fish.findWaterTarget();
+                if (updatedTarget != null) {
+                    this.fish.waterTarget = updatedTarget;
+                }
+            }
+            if (this.fish.waterTarget != null && (this.fish.getNavigation().isDone()
+                    || this.fish.tickCount % 10 == 0)) {
+                this.fish.getNavigation().moveTo(
+                        this.fish.waterTarget.getX() + 0.5D,
+                        this.fish.waterTarget.getY() + 0.5D,
+                        this.fish.waterTarget.getZ() + 0.5D,
+                        1.0D
+                );
+            }
+        }
+
+        @Override
+        public void stop() {
+            this.fish.waterTarget = null;
+            this.fish.getNavigation().stop();
+        }
     }
 
     private BlockPos findDiggingTarget() {
@@ -241,7 +374,7 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
                     target.getX() + 0.5D,
                     target.getY() + 1.0D,
                     target.getZ() + 0.5D,
-                    1.0D
+                    1.25D
             );
             return;
         }

@@ -2,6 +2,9 @@ package com.notxine.boh;
 
 import com.notxine.boh.generated.BHGeneratedCatalog;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -38,6 +41,19 @@ public final class BHModEvents {
                     placement,
                     heightmap,
                     (entityType, level, reason, pos, random) -> {
+                        if (reason == MobSpawnType.NATURAL && "maip".equals(spec.id())
+                                && level.getLevel().dimension() == Level.OVERWORLD) {
+                            long timeOfDay = Math.floorMod(level.getLevel().getDayTime(), 24000L);
+                            if (timeOfDay < 13000L || timeOfDay >= 23000L) {
+                                return false;
+                            }
+                        }
+
+                        if (reason == MobSpawnType.NATURAL && "sacabambaspis".equals(spec.id())
+                                && !hasLiveCoralNearby(level, pos)) {
+                            return false;
+                        }
+
                         if (aquatic) {
                             return level.getFluidState(pos).is(FluidTags.WATER);
                         }
@@ -49,6 +65,21 @@ public final class BHModEvents {
                     SpawnPlacementRegisterEvent.Operation.REPLACE
             );
         }
+    }
+
+    private static boolean hasLiveCoralNearby(net.minecraft.world.level.ServerLevelAccessor level, BlockPos origin) {
+        for (int dx = -6; dx <= 6; dx += 2) {
+            for (int dz = -6; dz <= 6; dz += 2) {
+                for (int dy = -10; dy <= 1; dy++) {
+                    BlockPos check = origin.offset(dx, dy, dz);
+                    String blockId = BuiltInRegistries.BLOCK.getKey(level.getBlockState(check).getBlock()).getPath();
+                    if (blockId.contains("coral") && !blockId.contains("dead_")) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     @SubscribeEvent

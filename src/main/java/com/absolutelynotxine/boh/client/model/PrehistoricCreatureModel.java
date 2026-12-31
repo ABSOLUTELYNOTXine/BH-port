@@ -308,6 +308,14 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             this.leftWing.zRot = -0.08F;
             this.rightWing.zRot = 0.08F;
         }
+
+        if (entity instanceof GranAlcaEntity granAlca && granAlca.isEating()) {
+            float eatingCycle = Mth.sin(ageInTicks * 0.62F);
+            this.body.xRot = 0.08F + Mth.sin(ageInTicks * 0.31F) * 0.06F;
+            this.neck.xRot = 0.28F + eatingCycle * 0.24F;
+            this.head.xRot = 0.35F - eatingCycle * 0.30F;
+            this.tail.yRot = Mth.sin(ageInTicks * 0.45F) * 0.06F;
+        }
     }
 
     @Override

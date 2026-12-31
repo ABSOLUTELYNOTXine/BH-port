@@ -106,6 +106,15 @@ public final class BHRegistries {
                     return new BHTossableEggItem(properties, spec.projectileEntity());
                 }
 
+                if (spec.fishFlask()) {
+                    return new BHSlovenicusFlaskItem(properties);
+                }
+
+                if (!spec.bucketEntity().isEmpty()) {
+                    return new BHCreatureBucketItem(properties, spec.bucketEntity(),
+                            spec.bucketOnlyBaby(), spec.bucketPlacesWater());
+                }
+
                 if (!spec.entityTarget().isEmpty()) {
                     return new BHEntityPlacerItem(properties, spec.entityTarget());
                 }

@@ -288,6 +288,14 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
         icon = components.get("minecraft:icon", key)
         if isinstance(icon, dict):
             icon = icon.get("texture", key)
+        bucket_definitions = {
+            "dunkleosteus_bucket": ("dunkleosteus", True),
+            "diplocaulus_bucket": ("diplocaulus", False),
+            "sacabambaspis_bucket": ("sacabambaspis", False),
+            "palaeoniscum_bucket": ("palaeoniscum", False),
+            "saber_bucket": ("sabertooth_salmon", False),
+        }
+        bucket_data = bucket_definitions.get(key, ("", False))
         item_specs[key] = {
             "id": key,
             "stack": int(stack_size) if isinstance(stack_size, (int, float)) else 64,
@@ -301,6 +309,10 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             "attack_damage": float(components.get("minecraft:damage", 0)) if isinstance(components.get("minecraft:damage", 0), (int, float)) else 0.0,
             "hand_equipped": bool(components.get("minecraft:hand_equipped", False)),
             "enchantability": int(components.get("minecraft:enchantable", {}).get("value", 0)) if isinstance(components.get("minecraft:enchantable", {}), dict) else 0,
+            "bucket_entity": bucket_data[0],
+            "bucket_only_baby": bool(bucket_data[1]),
+            "bucket_places_water": bool(bucket_data[0]),
+            "fish_flask": key == "slovenicus_frask",
         }
 
     projectile_items = {
@@ -511,7 +523,7 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
         "public final class BHGeneratedCatalog {",
         "    private BHGeneratedCatalog() {}",
         "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, boolean tameRequiresKnockout, boolean tameRequiresBaby, int ageDurationTicks, float babyScale, float babyWidth, float babyHeight, String[] breedItems, boolean breedRequiresTame, String breedBabyType, String[] families, boolean canFly, boolean canClimb, boolean breathesWater, boolean breathesAir, boolean rideable, int rideSeatCount, float rideSeatX, float rideSeatY, float rideSeatZ, boolean rideRequiresSaddle, boolean projectile, float impactDamage, String spawnTarget, int firstSpawnChance, int secondSpawnChance, int firstSpawnCount, int secondSpawnCount, String projectileItem, boolean incubatingEgg, int hatchTicks, int hatchChance, int hatchChanceOnMoss, int hatchStages, String hatchTarget) {}",
-        "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon, String blockTarget, String entityTarget, String projectileEntity, float attackDamage, boolean handEquipped, int enchantability) {}",
+        "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon, String blockTarget, String entityTarget, String projectileEntity, float attackDamage, boolean handEquipped, int enchantability, String bucketEntity, boolean bucketOnlyBaby, boolean bucketPlacesWater, boolean fishFlask) {}",
         "    public record ModelSpec(String model, String babyModel, String texture, String animation, String idleAnimation, String walkAnimation, String[] textures, String[] babyTextures) {}",
         "    public record BlockSpec(String id, String texture, String modelParent, boolean noCollision, float hardness, float resistance, float friction, boolean placeable, int segmentIndex, int segmentCount, int tickMin, int tickMax, boolean giantPuya, boolean pebasiconchaEggs, boolean slimeTrail, boolean eggBlock, int crackStages, int ageStages, String[] textureStages) {}",
         "",
@@ -525,8 +537,8 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
     lines += ["    };", "", "    public static final ItemSpec[] ITEMS = new ItemSpec[] {"]
     for spec in items:
         lines.append(
-            "        new ItemSpec(%s, %d, %d, %d, %.5ff, %s, %s, %s, %s, %.5ff, %s, %d),"
-            % (java_string(spec["id"]), spec["stack"], spec["durability"], spec["nutrition"], spec["saturation"], java_string(spec["icon"]), java_string(spec["block_target"]), java_string(spec["entity_target"]), java_string(spec["projectile_entity"]), spec["attack_damage"], str(spec["hand_equipped"]).lower(), spec["enchantability"])
+            "        new ItemSpec(%s, %d, %d, %d, %.5ff, %s, %s, %s, %s, %.5ff, %s, %d, %s, %s, %s, %s),"
+            % (java_string(spec["id"]), spec["stack"], spec["durability"], spec["nutrition"], spec["saturation"], java_string(spec["icon"]), java_string(spec["block_target"]), java_string(spec["entity_target"]), java_string(spec["projectile_entity"]), spec["attack_damage"], str(spec["hand_equipped"]).lower(), spec["enchantability"], java_string(spec["bucket_entity"]), str(spec["bucket_only_baby"]).lower(), str(spec["bucket_places_water"]).lower(), str(spec["fish_flask"]).lower())
         )
     lines += ["    };", "", "    public static final BlockSpec[] BLOCKS = new BlockSpec[] {"]
     for spec in blocks:

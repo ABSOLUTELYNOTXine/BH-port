@@ -147,6 +147,16 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_CAN_DANCE =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_ICHTY_STATE =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_ICHTY_EATING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ICHTY_CALLING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ICHTY_ATTACK =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ICHTY_AIR =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -207,6 +217,11 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_RIDER_ROARING, false);
         entityData.define(DATA_LAMBE_GRAZING, false);
         entityData.define(DATA_CAN_DANCE, false);
+        entityData.define(DATA_ICHTY_STATE, 0);
+        entityData.define(DATA_ICHTY_EATING, false);
+        entityData.define(DATA_ICHTY_CALLING, false);
+        entityData.define(DATA_ICHTY_ATTACK, false);
+        entityData.define(DATA_ICHTY_AIR, false);
     }
 
     public int getVariant() {
@@ -314,6 +329,16 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setLambeGrazing(boolean value) { entityData.set(DATA_LAMBE_GRAZING, value); }
     public boolean canDance() { return entityData.get(DATA_CAN_DANCE); }
     public void setCanDance(boolean value) { entityData.set(DATA_CAN_DANCE, value); }
+    public int getIchtState() { return entityData.get(DATA_ICHTY_STATE); }
+    public void setIchtState(int value) { entityData.set(DATA_ICHTY_STATE, Math.max(0, Math.min(2, value))); }
+    public boolean isIchtEating() { return entityData.get(DATA_ICHTY_EATING); }
+    public void setIchtEating(boolean value) { entityData.set(DATA_ICHTY_EATING, value); }
+    public boolean isIchtCalling() { return entityData.get(DATA_ICHTY_CALLING); }
+    public void setIchtCalling(boolean value) { entityData.set(DATA_ICHTY_CALLING, value); }
+    public boolean isIchtAttacking() { return entityData.get(DATA_ICHTY_ATTACK); }
+    public void setIchtAttacking(boolean value) { entityData.set(DATA_ICHTY_ATTACK, value); }
+    public boolean isIchtAir() { return entityData.get(DATA_ICHTY_AIR); }
+    public void setIchtAir(boolean value) { entityData.set(DATA_ICHTY_AIR, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -411,6 +436,9 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         tag.putInt("BHPebaShell", getPebasiconchaShellState());
         tag.putBoolean("BHPebaClimbing", isPebasiconchaClimbing());
         tag.putBoolean("BHSaddled", bhSaddled);
+        tag.putInt("BHIchtState", getIchtState());
+        tag.putBoolean("BHIchtAir", isIchtAir());
+        tag.putBoolean("BHIchtEating", isIchtEating());
     }
 
     @Override
@@ -434,6 +462,9 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         setPebasiconchaShellState(tag.getInt("BHPebaShell"));
         setPebasiconchaClimbing(tag.getBoolean("BHPebaClimbing"));
         bhSaddled = tag.getBoolean("BHSaddled");
+        setIchtState(tag.getInt("BHIchtState"));
+        setIchtAir(tag.getBoolean("BHIchtAir"));
+        setIchtEating(tag.getBoolean("BHIchtEating"));
     }
 
     @Override
@@ -934,6 +965,42 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
                     return state.setAndContinue(RawAnimation.begin().thenLoop("animation.hutaraptor.walk"));
                 }
                 return state.setAndContinue(RawAnimation.begin().thenLoop("animation.hutaraptor.idle"));
+            }
+
+            if ("ichtyornis".equals(getSpeciesId())) {
+                if (isIchtEating()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay(isBaby()
+                            ? "animation.ichtyornis.baby.eat" : "animation.ichtyornis.eat"));
+                }
+                if (isBaby() && isIchtCalling()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.ichtyornis.baby.extra"));
+                }
+                if (!isBaby() && isIchtAttacking()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.ichtyornis.attack"));
+                }
+                if (isPassenger()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.ichtyornis.idle"));
+                }
+                if (getIchtState() == 2) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.ichtyornis.dive"));
+                }
+                if (getIchtState() == 1) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.ichtyornis.glide"));
+                }
+                if (isInWater()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.ichtyornis.baby.swim" : "animation.ichtyornis.swim"));
+                }
+                if (isIchtAir() || !onGround()) {
+                    String flight = state.isMoving() ? "animation.ichtyornis.fly" : "animation.ichtyornis.fly_idle";
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(flight));
+                }
+                if (state.isMoving()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.ichtyornis.baby.walk" : "animation.ichtyornis.walk"));
+                }
+                return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                        ? "animation.ichtyornis.baby.idle" : "animation.ichtyornis.idle"));
             }
 
             if ("baluar".equals(getSpeciesId())) {

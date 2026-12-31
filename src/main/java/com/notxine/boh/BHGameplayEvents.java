@@ -195,6 +195,9 @@ public final class BHGameplayEvents {
         }
 
         Entity source = event.getSource().getEntity();
+        if (source instanceof BHCreatureEntity ichthy && "ichtyornis".equals(ichthy.getSpeciesId())) {
+            BHIchtyornisAI.onAttackHit(ichthy);
+        }
         if (source instanceof Player player
                 && "lambeo_axe".equals(BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()).getPath())) {
             applyLambeAxeCombo(player);
@@ -280,6 +283,7 @@ public final class BHGameplayEvents {
             BHBaluarAI.tickPassenger(player);
             tickHuehueHelmet(player);
             tickRiderMount(player);
+            BHIchtyornisAI.tickPlayer(player);
         }
 
         if (living instanceof BHCreatureEntity creature) {
@@ -287,6 +291,9 @@ public final class BHGameplayEvents {
                 tickLambeGrazing(creature);
             }
             tickRiderAnimationTimers(creature);
+            if ("ichtyornis".equals(creature.getSpeciesId())) {
+                BHIchtyornisAI.tick(creature);
+            }
             if ("ara_erythrocephala".equals(creature.getSpeciesId())) {
                 tickAraMissile(creature);
             }
@@ -914,6 +921,7 @@ public final class BHGameplayEvents {
     @SubscribeEvent
     public static void onPlayerRiderAttack(AttackEntityEvent event) {
         Player rider = event.getEntity();
+        BHIchtyornisAI.onPlayerAttack(rider, event.getTarget());
         if (!(event.getTarget() instanceof BHCreatureEntity mount)
                 || rider.getVehicle() != mount || !RIDER_ATTACKS.containsKey(mount.getSpeciesId())) {
             return;
@@ -1533,6 +1541,9 @@ public final class BHGameplayEvents {
     @SubscribeEvent
     public static void clearThylacineRageTarget(LivingDeathEvent event) {
         LivingEntity dead = event.getEntity();
+        if (dead instanceof BHCreatureEntity ichthy && "ichtyornis".equals(ichthy.getSpeciesId())) {
+            BHIchtyornisAI.onDeath(ichthy);
+        }
         dead.removeTag("colera_tilacino");
         THYLACINE_ROAR_UNTIL.remove(dead.getUUID());
     }

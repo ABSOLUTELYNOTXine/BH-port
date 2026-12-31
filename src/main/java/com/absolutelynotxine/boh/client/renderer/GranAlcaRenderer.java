@@ -23,11 +23,6 @@ public final class GranAlcaRenderer extends MobRenderer<GranAlcaEntity, GranAlca
 
     @Override
     public ResourceLocation getTextureLocation(GranAlcaEntity entity) {
-        String variant = entity.getVariant() == 0 ? "v1" : "v2";
-        String stage = entity.isBaby() ? "baby" : "";
-        return ResourceLocation.fromNamespaceAndPath(
-                "boh",
-                "textures/entity/gran_alca/" + variant + stage + ".png"
-        );
+        return ResourceLocation.fromNamespaceAndPath("boh", "textures/entity/gran_alca.png");
     }
 }

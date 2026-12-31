@@ -47,7 +47,15 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
             SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> CHESTED =
             SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
-    private final SimpleContainer chestInventory = new SimpleContainer(5);
+    private final SimpleContainer chestInventory = new SimpleContainer(5) {
+        @Override
+        public boolean stillValid(Player player) {
+            return GranAlcaEntity.this.isAlive()
+                    && GranAlcaEntity.this.isChested()
+                    && GranAlcaEntity.this.isOwnedBy(player)
+                    && GranAlcaEntity.this.distanceToSqr(player) <= 64.0D;
+        }
+    };
     private static final Set<String> FISH_FAMILY_ENTITY_IDS = Set.of(
             "minecraft:cod",
             "minecraft:salmon",

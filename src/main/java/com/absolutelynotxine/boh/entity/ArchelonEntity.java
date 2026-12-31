@@ -3,7 +3,7 @@ package com.absolutelynotxine.boh.entity;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
@@ -299,7 +299,7 @@ public final class ArchelonEntity extends Turtle {
 
         var world = level.getLevel();
         var biome = level.getBiome(pos);
-        var biomeId = BuiltInRegistries.BIOME.getKey(biome.value());
+        var biomeId = world.registryAccess().registryOrThrow(Registries.BIOME).getKey(biome.value());
         boolean oceanBiome = biome.is(BiomeTags.IS_OCEAN)
                 && biomeId != null
                 && switch (biomeId.getPath()) {

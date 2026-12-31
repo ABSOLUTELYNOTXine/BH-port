@@ -36,6 +36,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -78,6 +79,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     private int roarUntilTick;
     private int roarAlertAt;
     private int huntTicks;
+    private int huntDivingTicks;
     private int eatingUntilTick;
     private int jumpTicks = -1;
     private int jumpWetTicks = -1;
@@ -296,6 +298,20 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
             this.shoreTarget = null;
         }
 
+        if (this.huntTarget != null && this.tickHunt()) {
+            return;
+        }
+
+        if (!this.isTame() && !this.isBaby() && !this.isOrderedToSit()
+                && this.tickCount >= this.nextHuntCheck && this.tickCount >= this.nextHuntAt) {
+            this.nextHuntCheck = this.tickCount + 20;
+            LivingEntity prey = this.findPrey();
+            if (prey != null) {
+                this.startHunt(prey);
+                return;
+            }
+        }
+
         if (this.tickIceSlide()) {
             return;
         }
@@ -347,6 +363,119 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
                 this.setOrderedToSit(true);
                 this.level().broadcastEntityEvent(this, (byte) 7);
             }
+        }
+    }
+
+    private LivingEntity findPrey() {
+        return this.level().getEntitiesOfClass(
+                LivingEntity.class,
+                this.getBoundingBox().inflate(16.0D),
+                this::isPrey
+        ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+    }
+
+    private boolean isPrey(LivingEntity prey) {
+        if (prey == this || !prey.isAlive() || !prey.isInWater() || !(prey instanceof AbstractFish)) {
+            return false;
+        }
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(prey.getType());
+        if (id == null || id.getPath().equals("dunkleosteus")
+                || id.getPath().equals("pleciosaurus")
+                || id.getPath().equals("archelon")
+                || id.getPath().equals("diplocaulus")) {
+            return false;
+        }
+        var maxHealth = prey.getAttribute(Attributes.MAX_HEALTH);
+        return (maxHealth == null || maxHealth.getValue() <= 12.0D)
+                && prey.getY() <= this.getY() + 3.0D;
+    }
+
+    private void startHunt(LivingEntity prey) {
+        this.huntTarget = prey;
+        this.huntTicks = 0;
+        this.huntDivingTicks = 0;
+        this.huntStartedOnLand = !this.isInWater();
+        this.nextHuntAt = this.tickCount + 600;
+        this.setTarget(null);
+        this.getNavigation().moveTo(prey, 1.0D);
+    }
+
+    private boolean tickHunt() {
+        LivingEntity prey = this.huntTarget;
+        this.huntTicks++;
+        if (prey == null || !this.isAlive() || !this.isPrey(prey) || this.huntTicks > 160) {
+            this.endHunt(false);
+            return false;
+        }
+
+        double dx = prey.getX() - this.getX();
+        double dy = prey.getY() - this.getY();
+        double dz = prey.getZ() - this.getZ();
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+        if (!this.isDiving()) {
+            if (flat > 9.0D) {
+                this.getNavigation().moveTo(prey, 1.0D);
+                return true;
+            }
+            if (!this.isInWater() && !this.onGround()) {
+                return true;
+            }
+            this.noAiBeforeHunt = this.isNoAi();
+            this.setNoAi(true);
+            this.getNavigation().stop();
+            this.setDiving(true);
+            this.huntDivingTicks = 0;
+        }
+
+        this.huntDivingTicks++;
+        float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+        this.setYRot(yaw);
+        this.setYHeadRot(yaw);
+
+        if (this.huntStartedOnLand && !this.isInWater() && this.huntDivingTicks <= 7) {
+            double horizontal = Math.max(0.0D, Math.min(0.32D, flat / 16.0D));
+            double safeFlat = Math.max(flat, 1.0E-5D);
+            this.setDeltaMovement(
+                    dx / safeFlat * horizontal,
+                    0.45D - this.huntDivingTicks * 0.055D,
+                    dz / safeFlat * horizontal
+            );
+        } else {
+            double safeDistance = Math.max(distance, 1.0E-5D);
+            double boost = Math.max(0.0D, 1.0D - this.huntDivingTicks / 10.0D) * 0.25D;
+            double speed = Math.min(0.55D, 0.3D + this.huntDivingTicks * 0.012D) + boost;
+            this.setDeltaMovement(
+                    dx / safeDistance * speed,
+                    dy / safeDistance * speed,
+                    dz / safeDistance * speed
+            );
+        }
+        this.hasImpulse = true;
+
+        if (distance < 1.4D) {
+            prey.discard();
+            this.heal(4.0F);
+            this.endHunt(true);
+        }
+        return true;
+    }
+
+    private void endHunt(boolean ate) {
+        boolean wasDiving = this.isDiving();
+        this.huntTarget = null;
+        this.huntTicks = 0;
+        this.huntDivingTicks = 0;
+        this.setDiving(false);
+        if (wasDiving) {
+            this.setNoAi(this.noAiBeforeHunt);
+        }
+        this.nextHuntAt = this.tickCount + 600;
+        this.getNavigation().stop();
+        if (ate) {
+            this.setEating(true);
+            this.eatingUntilTick = this.tickCount + 30;
         }
     }
 
@@ -416,6 +545,9 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
             return;
         }
         this.wakeFromSleep();
+        if (this.huntTarget != null) {
+            this.endHunt(false);
+        }
         this.pendingAlarmSource = source;
         this.roarUntilTick = this.tickCount + 25;
         this.roarAlertAt = alertNearby ? this.tickCount + 10 : Integer.MAX_VALUE;
@@ -460,6 +592,9 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
             return;
         }
         this.wakeFromSleep();
+        if (this.huntTarget != null) {
+            this.endHunt(false);
+        }
         this.fleeUntilTick = this.tickCount + 200;
         this.threatPosition = source;
         this.nextFleePath = 0;

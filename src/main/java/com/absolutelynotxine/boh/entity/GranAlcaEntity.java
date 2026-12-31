@@ -5,9 +5,11 @@ import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -33,7 +35,12 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.HopperMenu;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.AbstractFish;
@@ -63,6 +70,8 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     private static final EntityDataAccessor<Boolean> EATING =
             SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SLIDING =
+            SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> CHESTED =
             SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
 
     private int nextFoodSearch;
@@ -98,6 +107,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     private boolean noAiBeforeRoar;
     private boolean noAiBeforeHunt;
     private Boolean lastBabyState;
+    private final SimpleContainer cargo = new SimpleContainer(5);
 
     public GranAlcaEntity(EntityType<? extends GranAlcaEntity> type, Level level) {
         super(type, level);
@@ -114,6 +124,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         this.entityData.define(DIVING, false);
         this.entityData.define(EATING, false);
         this.entityData.define(SLIDING, false);
+        this.entityData.define(CHESTED, false);
     }
 
     public int getVariant() {
@@ -138,6 +149,14 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
 
     public boolean isSliding() {
         return this.entityData.get(SLIDING);
+    }
+
+    public boolean isChested() {
+        return this.entityData.get(CHESTED);
+    }
+
+    private void setChested(boolean value) {
+        this.entityData.set(CHESTED, value);
     }
 
     private void setRoaring(boolean value) {
@@ -918,10 +937,54 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     }
 
     @Override
+    public net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+
+        if (!this.isBaby() && !this.isChested() && stack.is(Items.CHEST)) {
+            if (!this.level().isClientSide) {
+                if (!player.getAbilities().instabuild) {
+                    stack.shrink(1);
+                }
+                this.setChested(true);
+                this.playSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC, 0.8F, 1.0F);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
+        if (this.isOwnedBy(player)) {
+            if (player.isShiftKeyDown() && !this.isFishFood(stack) && !stack.is(Items.CHEST)) {
+                if (!this.level().isClientSide) {
+                    this.setOrderedToSit(!this.isOrderedToSit());
+                    this.getNavigation().stop();
+                }
+                return net.minecraft.world.InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+
+            if (!player.isShiftKeyDown() && this.isChested()) {
+                if (!this.level().isClientSide) {
+                    player.openMenu(new SimpleMenuProvider(
+                            (containerId, inventory, user) -> new HopperMenu(containerId, inventory, this.cargo),
+                            Component.translatable("container.hopper")
+                    ));
+                }
+                return net.minecraft.world.InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+
+            if (stack.isEmpty()) {
+                return net.minecraft.world.InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+        }
+
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("GranAlcaVariant", this.getVariant());
         tag.putBoolean("GranAlcaSleeping", this.isSleeping());
+        tag.putBoolean("GranAlcaChested", this.isChested());
+        ContainerHelper.saveAllItems(tag, this.cargo.getItems());
     }
 
     @Override
@@ -930,10 +993,27 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         this.setVariant(tag.getInt("GranAlcaVariant"));
         this.lastBabyState = null;
         this.applyAgeAttributes();
+        this.setChested(tag.getBoolean("GranAlcaChested"));
+        ContainerHelper.loadAllItems(tag, this.cargo.getItems());
         this.setSleeping(tag.getBoolean("GranAlcaSleeping"));
         if (this.isSleeping()) {
             this.noAiBeforeSleep = false;
             this.setNoAi(true);
+        }
+    }
+
+    @Override
+    protected void dropEquipment() {
+        super.dropEquipment();
+        if (this.isChested()) {
+            this.spawnAtLocation(Items.CHEST);
+            this.setChested(false);
+        }
+        for (int slot = 0; slot < this.cargo.getContainerSize(); slot++) {
+            ItemStack stack = this.cargo.removeItemNoUpdate(slot);
+            if (!stack.isEmpty()) {
+                this.spawnAtLocation(stack);
+            }
         }
     }
 

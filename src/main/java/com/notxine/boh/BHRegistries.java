@@ -6,6 +6,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -39,18 +41,65 @@ public final class BHRegistries {
                             .build(spec.id())));
         }
 
+        for (BHGeneratedCatalog.BlockSpec spec : BHGeneratedCatalog.BLOCKS) {
+            BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT)
+                    .friction(Math.max(0.01F, Math.min(1.0F, spec.friction())));
+            if (spec.hardness() <= 0.0F) {
+                properties = properties.instabreak();
+            } else {
+                properties = properties.strength(spec.hardness(), Math.max(0.0F, spec.resistance()));
+            }
+            if (spec.noCollision()) {
+                properties = properties.noCollission().noOcclusion();
+            }
+            if (spec.eggBlock() && "baluar_egg".equals(spec.id())) {
+                properties = properties.randomTicks();
+            }
+            BlockBehaviour.Properties finalProperties = properties;
+            REGISTERED_BLOCKS.put(spec.id(), BLOCKS.register(spec.id(), () -> {
+                if (spec.pebasiconchaEggs()) {
+                    return new BHPebasiconchaEggBlock(finalProperties);
+                }
+                if (spec.slimeTrail()) {
+                    return new BHSlimyTrailBlock(finalProperties);
+                }
+                if (spec.giantPuya()) {
+                    return new BHGiantPuyaBlock(finalProperties);
+                }
+                if (spec.eggBlock()) {
+                    return new BHEggBlock(finalProperties, spec.id());
+                }
+                return new Block(finalProperties);
+            }));
+        }
+
         for (BHGeneratedCatalog.ItemSpec spec : BHGeneratedCatalog.ITEMS) {
             REGISTERED_ITEMS.put(spec.id(), ITEMS.register(spec.id(), () -> {
                 Item.Properties properties = new Item.Properties().stacksTo(Math.max(1, Math.min(64, spec.stack())));
-                if (spec.durability() > 0) {
-                    properties = properties.durability(spec.durability());
-                }
                 if (spec.nutrition() > 0) {
                     FoodProperties food = new FoodProperties.Builder()
                             .nutrition(spec.nutrition())
                             .saturationMod(Math.max(0.0F, spec.saturation()))
                             .build();
                     properties = properties.food(food);
+                }
+
+                if (!spec.blockTarget().isEmpty()) {
+                    RegistryObject<Block> target = REGISTERED_BLOCKS.get(spec.blockTarget());
+                    if (target != null) {
+                        return new BlockItem(target.get(), properties);
+                    }
+                }
+
+                if (spec.attackDamage() > 0.0F) {
+                    int durability = Math.max(1, spec.durability());
+                    BHToolTier tier = new BHToolTier(durability, spec.enchantability());
+                    return new SwordItem(tier, Math.round(spec.attackDamage()), -2.4F, properties);
+                }
+
+                if (spec.durability() > 0) {
+                    properties = properties.durability(spec.durability());
                 }
                 return new Item(properties);
             }));
@@ -68,30 +117,6 @@ public final class BHRegistries {
         }
 
         for (BHGeneratedCatalog.BlockSpec spec : BHGeneratedCatalog.BLOCKS) {
-            BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.PLANT)
-                    .friction(Math.max(0.01F, Math.min(1.0F, spec.friction())));
-            if (spec.hardness() <= 0.0F) {
-                properties = properties.instabreak();
-            } else {
-                properties = properties.strength(spec.hardness(), Math.max(0.0F, spec.resistance()));
-            }
-            if (spec.noCollision()) {
-                properties = properties.noCollission().noOcclusion();
-            }
-            BlockBehaviour.Properties finalProperties = properties;
-            REGISTERED_BLOCKS.put(spec.id(), BLOCKS.register(spec.id(), () -> {
-                if (spec.pebasiconchaEggs()) {
-                    return new BHPebasiconchaEggBlock(finalProperties);
-                }
-                if (spec.slimeTrail()) {
-                    return new BHSlimyTrailBlock(finalProperties);
-                }
-                if (spec.giantPuya()) {
-                    return new BHGiantPuyaBlock(finalProperties);
-                }
-                return new Block(finalProperties);
-            }));
             if (spec.placeable() && !REGISTERED_ITEMS.containsKey(spec.id())) {
                 REGISTERED_ITEMS.put(spec.id(), ITEMS.register(spec.id(), () ->
                         new BlockItem(REGISTERED_BLOCKS.get(spec.id()).get(), new Item.Properties())));

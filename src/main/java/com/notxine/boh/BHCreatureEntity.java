@@ -62,6 +62,10 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         return entityData.get(DATA_VARIANT);
     }
 
+    public void setVariant(int variant) {
+        entityData.set(DATA_VARIANT, Math.max(0, variant));
+    }
+
     public String getSpeciesId() {
         return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath();
     }
@@ -71,7 +75,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         return spec == null
                 ? new BHGeneratedCatalog.EntitySpec(getSpeciesId(), "CREATURE", 0.9F, 1.2F,
                         20.0F, 0.22F, 0.0F, false, false, 1.0F,
-                        new String[0], new String[0], false, 0.0F, "", 0, 0, 0, 0, "")
+                        new String[0], new String[0], false, 0.0F, "", 0, 0, 0, 0, "",
+                        false, 0, 0, 0, 0, "")
                 : spec;
     }
 

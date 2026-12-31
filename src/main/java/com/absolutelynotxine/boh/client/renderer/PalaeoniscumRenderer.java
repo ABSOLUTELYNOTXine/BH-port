@@ -8,8 +8,6 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 public final class PalaeoniscumRenderer extends MobRenderer<PalaeoniscumEntity, PalaeoniscumModel> {
-    private static final String[] VARIANTS = {"dark", "pale", "brown", "red", "green"};
-
     public PalaeoniscumRenderer(EntityRendererProvider.Context context) {
         super(context, new PalaeoniscumModel(
                 context.bakeLayer(PalaeoniscumModel.LAYER_LOCATION)
@@ -25,10 +23,6 @@ public final class PalaeoniscumRenderer extends MobRenderer<PalaeoniscumEntity, 
 
     @Override
     public ResourceLocation getTextureLocation(PalaeoniscumEntity entity) {
-        int variant = Math.max(0, Math.min(VARIANTS.length - 1, entity.getVariant()));
-        return ResourceLocation.fromNamespaceAndPath(
-                "boh",
-                "textures/entity/palaeo/" + VARIANTS[variant] + ".png"
-        );
+        return ResourceLocation.fromNamespaceAndPath("boh", "textures/entity/palaeoniscum.png");
     }
 }

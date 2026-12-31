@@ -153,6 +153,10 @@ public final class PalaeoniscumModel extends HierarchicalModel<PalaeoniscumEntit
             this.animateIdle(seconds);
         }
 
+        if (entity.isAttackAnimating()) {
+            this.animateAttack(entity.getAttackAnimationSeconds(ageInTicks - entity.tickCount));
+        }
+
         this.body.yRot += entity.getRootYawLag() * Mth.DEG_TO_RAD;
         this.tail1.yRot += entity.getTail1YawLag() * Mth.DEG_TO_RAD;
         this.tail2.yRot += entity.getTail2YawLag() * Mth.DEG_TO_RAD;
@@ -269,6 +273,97 @@ public final class PalaeoniscumModel extends HierarchicalModel<PalaeoniscumEntit
         this.tail2.yRot += radians(targetYaw * 0.2F);
         float targetPitch = Mth.clamp((float) (-entity.getDeltaMovement().y * 25.0F), -45.0F, 45.0F);
         this.body.xRot = Mth.lerp(0.25F, this.body.xRot, radians(targetPitch));
+    }
+
+    private void animateAttack(float seconds) {
+        this.body.z += sampleCatmull(
+                seconds,
+                new float[]{0.0F, 0.125F, 0.25F, 0.75F},
+                new float[]{0.0F, 1.0F, -1.0F, 0.0F}
+        );
+
+        this.head.xRot = radians(sampleCatmull(
+                seconds,
+                new float[]{0.0F, 0.125F, 0.1667F, 0.25F, 0.2917F, 0.3333F, 0.375F, 0.4167F, 0.5833F, 0.75F},
+                new float[]{0.0F, -27.5F, 2.5F, 0.0F, 0.0F, 0.0F, 0.0F, 3.1461F, 19.2138F, 0.0F}
+        ));
+        this.head.yRot = radians(sampleCatmull(
+                seconds,
+                new float[]{0.0F, 0.125F, 0.1667F, 0.25F, 0.2917F, 0.3333F, 0.375F, 0.4167F, 0.5833F, 0.75F},
+                new float[]{0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.8426F, 0.1226F, 0.0F}
+        ));
+        this.head.zRot = radians(sampleCatmull(
+                seconds,
+                new float[]{0.0F, 0.125F, 0.1667F, 0.25F, 0.2917F, 0.3333F, 0.375F, 0.4167F, 0.5833F, 0.75F},
+                new float[]{0.0F, 0.0F, 0.0F, -15.0F, 0.0F, 0.0F, 15.0F, -0.0732F, -0.6185F, 0.0F}
+        ));
+        this.head.z -= sampleCatmull(
+                seconds,
+                new float[]{0.0F, 0.25F, 0.375F, 0.5833F, 0.75F},
+                new float[]{0.0F, 1.0F, 0.74F, -0.76F, 0.0F}
+        );
+
+        this.jaw.xRot = radians(sampleCatmull(
+                seconds,
+                new float[]{0.0F, 0.125F, 0.25F, 0.5F, 0.625F, 0.6667F, 0.75F},
+                new float[]{0.0F, 85.0F, 0.0F, 15.0F, 0.0F, 5.0F, 0.0F}
+        ));
+        this.eyes.xScale = sampleCatmull(
+                seconds,
+                new float[]{0.0417F, 0.125F, 0.25F, 0.5417F, 0.75F},
+                new float[]{1.0F, 1.0F, 1.0F, 1.0F, 1.0F}
+        );
+        this.eyes.yScale = sampleCatmull(
+                seconds,
+                new float[]{0.0417F, 0.125F, 0.25F, 0.5417F, 0.75F},
+                new float[]{1.0F, 0.9F, 0.0F, 0.4F, 1.0F}
+        );
+        this.eyes.zScale = sampleCatmull(
+                seconds,
+                new float[]{0.0417F, 0.125F, 0.25F, 0.5417F, 0.75F},
+                new float[]{1.0F, 1.3F, 1.2F, 1.2F, 1.0F}
+        );
+    }
+
+    private static float sampleCatmull(float time, float[] keyTimes, float[] values) {
+        int count = keyTimes.length;
+        if (count == 0 || count != values.length) {
+            return 0.0F;
+        }
+        if (count == 1 || time <= keyTimes[0]) {
+            return values[0];
+        }
+        int last = count - 1;
+        if (time >= keyTimes[last]) {
+            return values[last];
+        }
+
+        int right = 1;
+        while (right < count && keyTimes[right] < time) {
+            right++;
+        }
+        int left = right - 1;
+        float leftTime = keyTimes[left];
+        float rightTime = keyTimes[right];
+        float span = Math.max(1.0E-5F, rightTime - leftTime);
+        float u = Mth.clamp((time - leftTime) / span, 0.0F, 1.0F);
+        float u2 = u * u;
+        float u3 = u2 * u;
+
+        int p0Index = Math.max(0, left - 1);
+        int p3Index = Math.min(last, right + 1);
+        float p0Time = keyTimes[p0Index];
+        float p3Time = keyTimes[p3Index];
+        float a = values[left];
+        float b = values[right];
+        float p0 = values[p0Index];
+        float p3 = values[p3Index];
+        float m0 = (b - p0) * span / Math.max(1.0E-5F, rightTime - p0Time);
+        float m1 = (p3 - a) * span / Math.max(1.0E-5F, p3Time - leftTime);
+        return (2.0F * u3 - 3.0F * u2 + 1.0F) * a
+                + (u3 - 2.0F * u2 + u) * m0
+                + (-2.0F * u3 + 3.0F * u2) * b
+                + (u3 - u2) * m1;
     }
 
     private void animateLand(float seconds) {

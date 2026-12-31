@@ -17,6 +17,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -41,10 +44,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
+import java.util.EnumSet;
 import java.util.Optional;
 
 public final class PalaeoniscumEntity extends Animal implements Bucketable {
-    private static final int BABY_AGE_TICKS = 24000;
+    private static final int BABY_AGE_TICKS = 1200;
     private static final EntityDataAccessor<Integer> COLOR_VARIANT =
             SynchedEntityData.defineId(PalaeoniscumEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FROM_BUCKET =
@@ -53,10 +57,19 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
             SynchedEntityData.defineId(PalaeoniscumEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SPECIAL_IDLE_START =
             SynchedEntityData.defineId(PalaeoniscumEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> ATTACKING =
+            SynchedEntityData.defineId(PalaeoniscumEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> ATTACK_START_TICK =
+            SynchedEntityData.defineId(PalaeoniscumEntity.class, EntityDataSerializers.INT);
 
     private int nextSchoolCheck;
     private int nextLandSkip;
     private int nextSpecialIdleAt;
+    private int retreatUntilTick;
+    private int nextRetreatPath;
+    private int targetLostSightTicks;
+    private Boolean lastBabyCombatState;
+    private Boolean lastWaterMovementState;
     private boolean yawSmoothingInitialized;
     private float smoothedYaw0;
     private float smoothedYaw1;
@@ -71,6 +84,8 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
                 this.setAge(-BABY_AGE_TICKS);
             }
         }
+        this.updateAgeCombatAttributes();
+        this.updateMovementMode();
     }
 
     @Override
@@ -80,6 +95,8 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
         this.entityData.define(FROM_BUCKET, false);
         this.entityData.define(SPECIAL_IDLE, false);
         this.entityData.define(SPECIAL_IDLE_START, 0);
+        this.entityData.define(ATTACKING, false);
+        this.entityData.define(ATTACK_START_TICK, 0);
     }
 
     public int getVariant() {
@@ -100,6 +117,30 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
                 0.0F,
                 2.0F
         );
+    }
+
+    public boolean isAttackAnimating() {
+        return this.entityData.get(ATTACKING);
+    }
+
+    public float getAttackAnimationSeconds(float partialTick) {
+        return Mth.clamp(
+                (this.tickCount + partialTick - this.entityData.get(ATTACK_START_TICK)) / 20.0F,
+                0.0F,
+                0.75F
+        );
+    }
+
+    private void startAttackAnimation() {
+        this.entityData.set(ATTACK_START_TICK, this.tickCount);
+        this.entityData.set(ATTACKING, true);
+    }
+
+    private void updateAttackAnimation() {
+        if (this.isAttackAnimating()
+                && this.tickCount - this.entityData.get(ATTACK_START_TICK) >= 15) {
+            this.entityData.set(ATTACKING, false);
+        }
     }
 
     public float getRootYawLag() {
@@ -155,6 +196,7 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new PalaeoniscumDelayedAttackGoal(this));
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.2D, Ingredient.of(Items.COD, Items.SALMON), false));
         this.goalSelector.addGoal(4, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(5, new RandomSwimmingGoal(this, 1.0D, 40));
@@ -166,10 +208,224 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
         return new WaterBoundPathNavigation(this, level);
     }
 
+    private void updateAgeCombatAttributes() {
+        boolean baby = this.isBaby();
+        if (this.lastBabyCombatState != null && this.lastBabyCombatState == baby) {
+            return;
+        }
+        var attack = this.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (attack == null) {
+            return;
+        }
+        this.lastBabyCombatState = baby;
+        attack.setBaseValue(baby ? 1.0D : 2.0D);
+    }
+
+    private void updateMovementMode() {
+        boolean inWater = this.isInWater();
+        if (this.lastWaterMovementState != null && this.lastWaterMovementState == inWater) {
+            return;
+        }
+        var movement = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (movement == null) {
+            return;
+        }
+        this.lastWaterMovementState = inWater;
+        movement.setBaseValue(inWater ? 0.10D : 0.20D);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean damaged = super.hurt(source, amount);
+        if (damaged && !this.level().isClientSide
+                && source.getEntity() instanceof LivingEntity attacker
+                && attacker.isAlive() && attacker != this && !(attacker instanceof PalaeoniscumEntity)) {
+            this.setTarget(attacker);
+            for (PalaeoniscumEntity other : this.level().getEntitiesOfClass(
+                    PalaeoniscumEntity.class,
+                    this.getBoundingBox().inflate(16.0D),
+                    fish -> fish != this && fish.isAlive() && fish.hasLineOfSight(attacker)
+            )) {
+                other.setTarget(attacker);
+            }
+        }
+        return damaged;
+    }
+
+    private void updateCombatTargetVisibility() {
+        LivingEntity target = this.getTarget();
+        if (target == null) {
+            this.targetLostSightTicks = 0;
+            return;
+        }
+        if (!target.isAlive() || target instanceof PalaeoniscumEntity
+                || this.distanceToSqr(target) > 256.0D) {
+            this.setTarget(null);
+            this.targetLostSightTicks = 0;
+            return;
+        }
+        if (this.hasLineOfSight(target)) {
+            this.targetLostSightTicks = 0;
+        } else if (++this.targetLostSightTicks >= 140) {
+            this.setTarget(null);
+            this.targetLostSightTicks = 0;
+        }
+    }
+
+    private boolean isRetreating() {
+        return this.retreatUntilTick > this.tickCount;
+    }
+
+    private void beginCombatRetreat() {
+        this.retreatUntilTick = this.tickCount + 23 + this.random.nextInt(13);
+        this.nextRetreatPath = 0;
+        this.getNavigation().stop();
+    }
+
+    private void tickCombatRetreat() {
+        LivingEntity target = this.getTarget();
+        if (!this.isRetreating()) {
+            this.retreatUntilTick = 0;
+            return;
+        }
+        if (target == null || !target.isAlive()) {
+            this.retreatUntilTick = 0;
+            return;
+        }
+        if (this.distanceToSqr(target) > 196.0D) {
+            this.getNavigation().stop();
+            return;
+        }
+        if (this.tickCount < this.nextRetreatPath && !this.getNavigation().isDone()) {
+            return;
+        }
+        this.nextRetreatPath = this.tickCount + 8;
+        double dx = this.getX() - target.getX();
+        double dz = this.getZ() - target.getZ();
+        double baseAngle = Math.atan2(dz, dx);
+        double spread = Math.toRadians((this.random.nextDouble() * 2.0D - 1.0D) * 110.0D);
+        double radius = 4.0D + this.random.nextDouble() * 2.0D;
+        double angle = baseAngle + spread;
+        double x = target.getX() + Math.cos(angle) * radius;
+        double z = target.getZ() + Math.sin(angle) * radius;
+        BlockPos destination = this.findRetreatWater(BlockPos.containing(x, target.getY(), z));
+        if (destination != null) {
+            this.getNavigation().moveTo(
+                    destination.getX() + 0.5D,
+                    destination.getY() + 0.5D,
+                    destination.getZ() + 0.5D,
+                    1.0D
+            );
+        } else {
+            this.getNavigation().stop();
+        }
+    }
+
+    private BlockPos findRetreatWater(BlockPos center) {
+        for (int radius = 0; radius <= 8; radius++) {
+            for (int x = -radius; x <= radius; x++) {
+                for (int z = -radius; z <= radius; z++) {
+                    if (radius > 0 && Math.abs(x) != radius && Math.abs(z) != radius) {
+                        continue;
+                    }
+                    for (int dy = -5; dy <= 5; dy++) {
+                        BlockPos pos = center.offset(x, dy, z);
+                        if (this.level().getFluidState(pos).is(FluidTags.WATER)
+                                && this.level().getBlockState(pos).getCollisionShape(this.level(), pos).isEmpty()) {
+                            return pos;
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static final class PalaeoniscumDelayedAttackGoal extends Goal {
+        private final PalaeoniscumEntity fish;
+        private int attackTicks = -1;
+
+        private PalaeoniscumDelayedAttackGoal(PalaeoniscumEntity fish) {
+            this.fish = fish;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            LivingEntity target = this.fish.getTarget();
+            return target != null && target.isAlive() && !(target instanceof PalaeoniscumEntity)
+                    && !this.fish.isRetreating();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            LivingEntity target = this.fish.getTarget();
+            return target != null && target.isAlive() && !(target instanceof PalaeoniscumEntity)
+                    && this.fish.distanceToSqr(target) <= 256.0D
+                    && !this.fish.isRetreating();
+        }
+
+        @Override
+        public void start() {
+            this.attackTicks = -1;
+        }
+
+        @Override
+        public void stop() {
+            this.attackTicks = -1;
+            this.fish.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = this.fish.getTarget();
+            if (target == null || !target.isAlive()) {
+                return;
+            }
+            this.fish.getLookControl().setLookAt(target, 90.0F, 90.0F);
+            this.fish.getNavigation().moveTo(target, this.fish.isBaby() ? 1.45D : 1.35D);
+
+            if (this.attackTicks >= 0) {
+                this.attackTicks++;
+                if (this.attackTicks == 5 && this.isWithinAttackReach(target) && this.isFacingTarget(target)) {
+                    if (this.fish.doHurtTarget(target)) {
+                        this.fish.beginCombatRetreat();
+                    }
+                }
+                if (this.attackTicks >= 15) {
+                    this.attackTicks = -1;
+                }
+                return;
+            }
+
+            if (this.isWithinAttackReach(target) && this.isFacingTarget(target)) {
+                this.attackTicks = 0;
+                this.fish.startAttackAnimation();
+                this.fish.swing(InteractionHand.MAIN_HAND);
+            }
+        }
+
+        private boolean isWithinAttackReach(LivingEntity target) {
+            double baseReach = this.fish.getBbWidth() * 2.0D
+                    * this.fish.getBbWidth() * 2.0D + target.getBbWidth();
+            double multiplier = this.fish.isBaby() ? 2.1D : 2.0D;
+            return this.fish.distanceToSqr(target) <= baseReach * multiplier;
+        }
+
+        private boolean isFacingTarget(LivingEntity target) {
+            Vec3 direction = target.position().subtract(this.fish.position());
+            if (direction.lengthSqr() < 1.0E-6D) {
+                return true;
+            }
+            double dot = this.fish.getLookAngle().normalize().dot(direction.normalize());
+            return dot >= Math.cos(Math.toRadians(80.0D));
+        }
+    }
+
     @Override
     public void travel(Vec3 travelVector) {
         if (this.isEffectiveAi() && this.isInWater()) {
-            this.moveRelative(this.getSpeed() * (0.16F / 0.11F), travelVector);
+            this.moveRelative(this.getSpeed() * (0.16F / 0.10F), travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
             if (this.getTarget() == null) {
@@ -188,6 +444,11 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
             return;
         }
 
+        this.updateAgeCombatAttributes();
+        this.updateMovementMode();
+        this.updateCombatTargetVisibility();
+        this.tickCombatRetreat();
+        this.updateAttackAnimation();
         this.updateSpecialIdle();
         if (this.isSpecialIdling()) {
             return;
@@ -211,7 +472,7 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
 
         List<PalaeoniscumEntity> school = this.level().getEntitiesOfClass(
                 PalaeoniscumEntity.class,
-                this.getBoundingBox().inflate(3.0D, 2.0D, 3.0D),
+                this.getBoundingBox().inflate(3.0D, 4.0D, 3.0D),
                 fish -> fish != this && fish.isAlive() && fish.isInWater()
         ).stream().limit(9).toList();
 
@@ -225,7 +486,7 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
             center = center.add(fish.position());
             Vec3 offset = this.position().subtract(fish.position());
             double distanceSqr = offset.lengthSqr();
-            if (distanceSqr > 1.0E-5D && distanceSqr < 1.0D) {
+            if (distanceSqr > 1.0E-5D && distanceSqr < 0.0225D) {
                 separation = separation.add(offset.scale(1.0D / distanceSqr));
             }
         }
@@ -317,6 +578,8 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
         PalaeoniscumEntity child = ModEntityTypes.PALA_EONISCUM.get().create(level);
         if (child != null) {
             child.setAge(-BABY_AGE_TICKS);
+            child.lastBabyCombatState = null;
+            child.updateAgeCombatAttributes();
         }
         return child;
     }
@@ -406,12 +669,17 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
         super.readAdditionalSaveData(tag);
         this.setVariant(tag.getInt("PalaeoniscumVariant"));
         this.setFromBucket(tag.getBoolean("FromBucket"));
+        this.lastBabyCombatState = null;
+        this.lastWaterMovementState = null;
+        this.updateAgeCombatAttributes();
+        this.updateMovementMode();
     }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 8.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.11D)
+                .add(Attributes.ATTACK_DAMAGE, 2.0D)
                 .add(Attributes.FOLLOW_RANGE, 16.0D);
     }
 }

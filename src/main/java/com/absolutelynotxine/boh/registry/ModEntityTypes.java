@@ -362,7 +362,11 @@ public final class ModEntityTypes {
                                 && level.getFluidState(pos).is(FluidTags.WATER)
                                 && (reason != MobSpawnType.NATURAL
                                 || (pos.getY() >= 50 && pos.getY() <= 64
-                                && level.getBiome(pos).is(BiomeTags.IS_OCEAN))),
+                                && level.getBiome(pos).is(BiomeTags.IS_OCEAN)
+                                && level.getLevel().getEntitiesOfClass(
+                                        PalaeoniscumEntity.class,
+                                        new AABB(pos).inflate(16.0D, 8.0D, 16.0D)
+                                ).size() < 8)),
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
         registerWater(event, PLECIOSAURUS);

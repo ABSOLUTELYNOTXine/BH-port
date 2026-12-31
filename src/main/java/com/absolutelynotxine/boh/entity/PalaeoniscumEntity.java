@@ -40,8 +40,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 import java.util.EnumSet;
@@ -64,6 +62,7 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
 
     private int nextSchoolCheck;
     private int nextLandSkip;
+    private int ticksWithoutWater;
     private int nextSpecialIdleAt;
     private int retreatUntilTick;
     private int nextRetreatPath;
@@ -196,6 +195,7 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new PalaeoniscumRetreatGoal(this));
         this.goalSelector.addGoal(2, new PalaeoniscumDelayedAttackGoal(this));
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.2D, Ingredient.of(Items.COD, Items.SALMON), false));
         this.goalSelector.addGoal(4, new BreedGoal(this, 1.0D));
@@ -206,6 +206,18 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new WaterBoundPathNavigation(this, level);
+    }
+
+    private void tickBreathing() {
+        if (this.isInWater()) {
+            this.ticksWithoutWater = 0;
+            return;
+        }
+
+        this.ticksWithoutWater++;
+        if (this.ticksWithoutWater >= 300 && (this.ticksWithoutWater - 300) % 20 == 0) {
+            this.hurt(this.damageSources().drown(), 2.0F);
+        }
     }
 
     private void updateAgeCombatAttributes() {
@@ -341,6 +353,42 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
         return null;
     }
 
+    private static final class PalaeoniscumRetreatGoal extends Goal {
+        private final PalaeoniscumEntity fish;
+
+        private PalaeoniscumRetreatGoal(PalaeoniscumEntity fish) {
+            this.fish = fish;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            LivingEntity target = this.fish.getTarget();
+            return this.fish.isRetreating() && target != null && target.isAlive();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            LivingEntity target = this.fish.getTarget();
+            return this.fish.isRetreating() && target != null && target.isAlive();
+        }
+
+        @Override
+        public void start() {
+            this.fish.nextRetreatPath = 0;
+        }
+
+        @Override
+        public void tick() {
+            this.fish.tickCombatRetreat();
+        }
+
+        @Override
+        public void stop() {
+            this.fish.getNavigation().stop();
+        }
+    }
+
     private static final class PalaeoniscumDelayedAttackGoal extends Goal {
         private final PalaeoniscumEntity fish;
         private int attackTicks = -1;
@@ -446,8 +494,8 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
 
         this.updateAgeCombatAttributes();
         this.updateMovementMode();
+        this.tickBreathing();
         this.updateCombatTargetVisibility();
-        this.tickCombatRetreat();
         this.updateAttackAnimation();
         this.updateSpecialIdle();
         if (this.isSpecialIdling()) {
@@ -662,6 +710,7 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
         super.addAdditionalSaveData(tag);
         tag.putInt("PalaeoniscumVariant", this.getVariant());
         tag.putBoolean("FromBucket", this.fromBucket());
+        tag.putInt("TicksWithoutWater", this.ticksWithoutWater);
     }
 
     @Override
@@ -669,6 +718,7 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
         super.readAdditionalSaveData(tag);
         this.setVariant(tag.getInt("PalaeoniscumVariant"));
         this.setFromBucket(tag.getBoolean("FromBucket"));
+        this.ticksWithoutWater = Math.max(0, Math.min(300, tag.getInt("TicksWithoutWater")));
         this.lastBabyCombatState = null;
         this.lastWaterMovementState = null;
         this.updateAgeCombatAttributes();

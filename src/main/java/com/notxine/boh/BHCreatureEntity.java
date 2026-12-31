@@ -113,6 +113,12 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_ARA_MISSILE =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_BALUAR_GLIDING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_BALUAR_EATING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_BALUAR_FLEEING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -157,6 +163,9 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_ALCA_FLEE, false);
         entityData.define(DATA_ARA_ARMOR, 0);
         entityData.define(DATA_ARA_MISSILE, false);
+        entityData.define(DATA_BALUAR_GLIDING, false);
+        entityData.define(DATA_BALUAR_EATING, false);
+        entityData.define(DATA_BALUAR_FLEEING, false);
     }
 
     public int getVariant() {
@@ -232,6 +241,12 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setAraArmor(int value) { entityData.set(DATA_ARA_ARMOR, Math.max(0, Math.min(5, value))); }
     public boolean isAraMissile() { return entityData.get(DATA_ARA_MISSILE); }
     public void setAraMissile(boolean value) { entityData.set(DATA_ARA_MISSILE, value); }
+    public boolean isBaluarGliding() { return entityData.get(DATA_BALUAR_GLIDING); }
+    public void setBaluarGliding(boolean value) { entityData.set(DATA_BALUAR_GLIDING, value); }
+    public boolean isBaluarEating() { return entityData.get(DATA_BALUAR_EATING); }
+    public void setBaluarEating(boolean value) { entityData.set(DATA_BALUAR_EATING, value); }
+    public boolean isBaluarFleeing() { return entityData.get(DATA_BALUAR_FLEEING); }
+    public void setBaluarFleeing(boolean value) { entityData.set(DATA_BALUAR_FLEEING, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -659,6 +674,43 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, 5, state -> {
+            if ("baluar".equals(getSpeciesId())) {
+                if (isBaluarEating()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay(isBaby()
+                            ? "animation.baluar.baby.eat" : "animation.baluar.eat"));
+                }
+                if (isBaluarGliding() || isPassenger() && !onGround()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.baluar.baby.fly" : "animation.baluar.fly"));
+                }
+                if (isBaluarFleeing() || isSprinting()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.baluar.baby.run" : "animation.baluar.run"));
+                }
+                if (isOrderedToSit()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.baluar.baby.sit" : "animation.baluar.sit"));
+                }
+                if (isSleeping()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.baluar.baby.sleep" : "animation.baluar.sleep"));
+                }
+                if (isInWater()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.baluar.baby.swim" : "animation.baluar.swim"));
+                }
+                if (onClimbable()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.baluar.baby.climb" : "animation.baluar.climb"));
+                }
+                if (state.isMoving()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.baluar.baby.walk" : "animation.baluar.walk"));
+                }
+                return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                        ? "animation.baluar.baby.idle" : "animation.baluar.idle"));
+            }
+
             if ("ara_erythrocephala".equals(getSpeciesId())) {
                 if (isAraMissile()) {
                     return state.setAndContinue(RawAnimation.begin().thenPlay("animation.ara_erythrocephala.shooted"));

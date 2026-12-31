@@ -22,6 +22,7 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -113,6 +114,15 @@ public final class BHGameplayEvents {
             }
         }
         return null;
+    }
+
+    @SubscribeEvent
+    public static void onBaluarDrops(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof BHCreatureEntity baluar)
+                || !"baluar".equals(baluar.getSpeciesId())) {
+            return;
+        }
+        BHBaluarAI.dropHeldItem(baluar, event);
     }
 
     @SubscribeEvent
@@ -216,11 +226,15 @@ public final class BHGameplayEvents {
         if (living instanceof Player player) {
             tickMicroraptorPlayerPassenger(player);
             tickAraPassenger(player);
+            BHBaluarAI.tickPassenger(player);
         }
 
         if (living instanceof BHCreatureEntity creature) {
             if ("ara_erythrocephala".equals(creature.getSpeciesId())) {
                 tickAraMissile(creature);
+            }
+            if ("baluar".equals(creature.getSpeciesId())) {
+                BHBaluarAI.tick(creature);
             }
             if ("gran_alca".equals(creature.getSpeciesId())) {
                 BHGranAlcaAI.tick(creature);

@@ -677,23 +677,187 @@ def generate_item_models(items: list[dict[str, Any]], entities: list[dict[str, A
     return generated
 
 
+def resolve_block_texture(texture_key: str, terrain_data: dict[str, Any]) -> str:
+    entry = terrain_data.get(texture_key, {})
+    value = entry.get("textures", f"textures/blocks/{texture_key}") if isinstance(entry, dict) else f"textures/blocks/{texture_key}"
+    if isinstance(value, list):
+        value = value[0] if value else f"textures/blocks/{texture_key}"
+    relative = str(value).removeprefix("textures/").removesuffix(".png")
+    candidate = RES / "assets" / MOD_ID / "textures" / (relative + ".png")
+    if candidate.exists():
+        return "textures/" + relative + ".png"
+    matches = list((RES / "assets" / MOD_ID / "textures").rglob(texture_key + ".png"))
+    if matches:
+        return "textures/" + matches[0].relative_to(RES / "assets" / MOD_ID / "textures").as_posix()
+    return "textures/entity/fallback.png"
+
+
+def convert_geo_geometry(geometry: dict[str, Any], material_textures: dict[str, str], fallback_texture: str) -> dict[str, Any]:
+    description = geometry.get("description", {})
+    texture_width = max(1, int(description.get("texture_width", 64)))
+    texture_height = max(1, int(description.get("texture_height", 64)))
+    textures: dict[str, str] = {"particle": f"{MOD_ID}:{fallback_texture.removeprefix('textures/').removesuffix('.png')}"}
+    material_slots: dict[str, str] = {}
+    for index, (material_name, texture_path) in enumerate(material_textures.items()):
+        slot = f"mat{index}"
+        relative = texture_path.removeprefix("textures/").removesuffix(".png")
+        textures[slot] = f"{MOD_ID}:{relative}"
+        material_slots[material_name] = "#" + slot
+    textures.setdefault("all", next(iter(textures.values())))
+
+    elements = []
+    for bone in geometry.get("bones", []):
+        for cube in bone.get("cubes", []):
+            origin = cube.get("origin", [0, 0, 0])
+            size = cube.get("size", [0, 0, 0])
+            inflate = float(cube.get("inflate", 0.0))
+            from_pos = [max(0.0, min(16.0, float(origin[i]) + 8.0 - inflate)) for i in range(3)]
+            to_pos = [max(0.0, min(16.0, float(origin[i]) + float(size[i]) + 8.0 + inflate)) for i in range(3)]
+            for axis in range(3):
+                if abs(to_pos[axis] - from_pos[axis]) < 0.01:
+                    to_pos[axis] = min(16.0, from_pos[axis] + 0.01)
+                    if abs(to_pos[axis] - from_pos[axis]) < 0.01:
+                        from_pos[axis] = max(0.0, to_pos[axis] - 0.01)
+
+            uv_data = cube.get("uv", [0, 0])
+            faces: dict[str, Any] = {}
+            face_names = ("north", "south", "east", "west", "up", "down")
+            default_uv = uv_data if isinstance(uv_data, list) and len(uv_data) >= 2 else [0, 0]
+            for face in face_names:
+                face_data = uv_data.get(face) if isinstance(uv_data, dict) else None
+                if isinstance(face_data, dict):
+                    uv = face_data.get("uv", default_uv)
+                    uv_size = face_data.get("uv_size", [1, 1])
+                    material_name = face_data.get("material_instance", "all")
+                    texture_ref = material_slots.get(material_name, "#all")
+                else:
+                    uv = default_uv
+                    if face in ("north", "south"):
+                        uv_size = [size[0], size[1]]
+                    elif face in ("east", "west"):
+                        uv_size = [size[2], size[1]]
+                    else:
+                        uv_size = [size[0], size[2]]
+                    texture_ref = "#all"
+                if not isinstance(uv, list) or len(uv) < 2:
+                    uv = [0, 0]
+                if not isinstance(uv_size, list) or len(uv_size) < 2:
+                    uv_size = [1, 1]
+                faces[face] = {
+                    "uv": [float(uv[0]), float(uv[1]), float(uv[0]) + float(uv_size[0]), float(uv[1]) + float(uv_size[1])],
+                    "texture": texture_ref,
+                }
+
+            element: dict[str, Any] = {"from": from_pos, "to": to_pos, "faces": faces}
+            rotation = cube.get("rotation")
+            pivot = cube.get("pivot", bone.get("pivot", [0, 0, 0]))
+            if isinstance(rotation, list) and len(rotation) == 3:
+                axes = ["x", "y", "z"]
+                nonzero = [(axis, float(value)) for axis, value in zip(axes, rotation) if abs(float(value)) > 0.001]
+                if len(nonzero) == 1:
+                    axis, angle = nonzero[0]
+                    element["rotation"] = {
+                        "origin": [float(pivot[i]) + 8.0 for i in range(3)],
+                        "axis": axis,
+                        "angle": max(-45.0, min(45.0, angle)),
+                        "rescale": False,
+                    }
+            elements.append(element)
+
+    if not elements:
+        return {"parent": "minecraft:block/cube_all", "textures": {"all": textures["particle"]}}
+    return {
+        "parent": "minecraft:block/block",
+        "textures": textures,
+        "elements": elements,
+        "gui_light": "side",
+    }
+
+
 def generate_block_models(blocks: list[dict[str, Any]]) -> int:
     asset_root = RES / "assets" / MOD_ID
     model_root = asset_root / "models" / "block"
     blockstate_root = asset_root / "blockstates"
     model_root.mkdir(parents=True, exist_ok=True)
     blockstate_root.mkdir(parents=True, exist_ok=True)
+
+    terrain_data = load_json(RP / "textures" / "terrain_texture.json").get("texture_data", {})
+    source_by_id: dict[str, dict[str, Any]] = {}
+    for source_path in (BP / "blocks").glob("*.json"):
+        block_document = load_json(source_path).get("minecraft:block", {})
+        raw_id = block_document.get("description", {}).get("identifier")
+        if raw_id:
+            source_by_id[identifier_path(raw_id)] = block_document
+
+    geometry_by_id: dict[str, dict[str, Any]] = {}
+    for geometry_path in (RP / "models" / "blocks").glob("*.geo.json"):
+        geometries = load_json(geometry_path).get("minecraft:geometry", [])
+        if isinstance(geometries, dict):
+            geometries = [geometries]
+        for geometry in geometries:
+            identifier = geometry.get("description", {}).get("identifier")
+            if identifier:
+                geometry_by_id[identifier] = geometry
+
     count = 0
     for spec in blocks:
         block_id = spec["id"]
-        texture = f"{MOD_ID}:{spec['texture'].removeprefix('textures/').removesuffix('.png')}"
-        if spec["model_parent"] == "minecraft:block/cross" or spec["giant_puya"]:
-            model = {"parent": "minecraft:block/cross", "textures": {"cross": texture, "particle": texture}}
-        elif spec["slime_trail"] or spec["pebasiconcha_eggs"]:
-            height = 0.6 if spec["slime_trail"] else 2.0
+        fallback = spec["texture"]
+        source = source_by_id.get(block_id, {})
+        components = source.get("components", {})
+        material_instances = components.get("minecraft:material_instances", {})
+        material_textures: dict[str, str] = {}
+        for material_name, material_data in material_instances.items():
+            if isinstance(material_data, dict) and material_data.get("texture"):
+                material_textures[material_name] = resolve_block_texture(str(material_data["texture"]), terrain_data)
+
+        default_texture = resolve_block_texture(
+            next(iter(material_instances.values())).get("texture", block_id)
+            if material_instances and isinstance(next(iter(material_instances.values())), dict)
+            else block_id,
+            terrain_data,
+        )
+
+        if spec["giant_puya"]:
+            variants = {}
+            for part in range(spec["segment_count"]):
+                geometry = geometry_by_id.get(f"geometry.boh.puya_giant_{part}")
+                if geometry:
+                    model = convert_geo_geometry(geometry, material_textures, default_texture)
+                else:
+                    model = {"parent": "minecraft:block/cross", "textures": {"cross": f"{MOD_ID}:{default_texture.removeprefix('textures/').removesuffix('.png')}"}}
+                model_name = f"{block_id}_part_{part}"
+                (model_root / (model_name + ".json")).write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
+                variants[f"part={part}"] = {"model": f"{MOD_ID}:block/{model_name}"}
+            (blockstate_root / (block_id + ".json")).write_text(json.dumps({"variants": variants}, indent=2) + "\n", encoding="utf-8")
+            count += 1
+            continue
+
+        geo_name = str(components.get("minecraft:geometry", ""))
+        geometry = geometry_by_id.get(geo_name)
+        if spec["egg_block"]:
+            stage_textures = spec.get("texture_stages", [fallback])
+            variants = {}
+            age_values = range(max(1, spec["age_stages"])) if spec["age_stages"] > 0 else [None]
+            for crack_stage, texture_path in enumerate(stage_textures[:max(1, spec["crack_stages"])]):
+                relative = texture_path.removeprefix("textures/").removesuffix(".png")
+                model_name = f"{block_id}_crack_{crack_stage}"
+                model = {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD_ID}:{relative}"}}
+                (model_root / (model_name + ".json")).write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
+                for age in age_values:
+                    key = f"crack_stage={crack_stage}"
+                    if age is not None:
+                        key += f",age={age}"
+                    variants[key] = {"model": f"{MOD_ID}:block/{model_name}"}
+            (blockstate_root / (block_id + ".json")).write_text(json.dumps({"variants": variants}, indent=2) + "\n", encoding="utf-8")
+            count += 1
+            continue
+
+        if spec["pebasiconchaEggs"] or spec["slimeTrail"]:
+            height = 0.6 if spec["slimeTrail"] else 2.0
             model = {
                 "parent": "minecraft:block/block",
-                "textures": {"all": texture, "particle": texture},
+                "textures": {"all": f"{MOD_ID}:{fallback.removeprefix('textures/').removesuffix('.png')}", "particle": f"{MOD_ID}:{fallback.removeprefix('textures/').removesuffix('.png')}"},
                 "elements": [{
                     "from": [0, 0, 0],
                     "to": [16, height, 16],
@@ -707,13 +871,17 @@ def generate_block_models(blocks: list[dict[str, Any]]) -> int:
                     },
                 }],
             }
+        elif "cross" in geo_name or spec["model_parent"] == "minecraft:block/cross":
+            texture = f"{MOD_ID}:{fallback.removeprefix('textures/').removesuffix('.png')}"
+            model = {"parent": "minecraft:block/cross", "textures": {"cross": texture, "particle": texture}}
+        elif geometry:
+            model = convert_geo_geometry(geometry, material_textures, default_texture)
         else:
+            texture = f"{MOD_ID}:{fallback.removeprefix('textures/').removesuffix('.png')}"
             model = {"parent": "minecraft:block/cube_all", "textures": {"all": texture}}
-        (model_root / (block_id + ".json")).write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
 
-        if spec["giant_puya"]:
-            variants = {f"part={index}": {"model": f"{MOD_ID}:block/{block_id}"} for index in range(7)}
-        elif spec["pebasiconcha_eggs"]:
+        (model_root / (block_id + ".json")).write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
+        if spec["pebasiconchaEggs"]:
             variants = {f"age={index}": {"model": f"{MOD_ID}:block/{block_id}"} for index in range(6)}
         else:
             variants = {"": {"model": f"{MOD_ID}:block/{block_id}"}}

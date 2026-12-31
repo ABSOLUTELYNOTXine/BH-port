@@ -993,11 +993,16 @@ public final class BHGameplayEvents {
 
 
     private static void tickHutaraptorGlide(BHCreatureEntity raptor) {
-        if (!raptor.isPassenger() || raptor.isInWater()) {
+        if (raptor.isInWater()) {
             raptor.setHutaraptorGliding(false);
             return;
         }
-        if (!(raptor.getVehicle() instanceof Player rider)) {
+        Player rider = raptor.getPassengers().stream()
+                .filter(Player.class::isInstance)
+                .map(Player.class::cast)
+                .findFirst()
+                .orElse(null);
+        if (rider == null) {
             raptor.setHutaraptorGliding(false);
             return;
         }
@@ -1031,7 +1036,7 @@ public final class BHGameplayEvents {
         boolean busy = false;
         AABB nearby = salmon.getBoundingBox().inflate(10.0D);
         for (Player player : salmon.level().getEntitiesOfClass(Player.class, nearby)) {
-            if (player.isSpectator()) {
+            if (player.isSpectator() || player.distanceToSqr(salmon) > 100.0D) {
                 continue;
             }
             ItemStack main = player.getMainHandItem();

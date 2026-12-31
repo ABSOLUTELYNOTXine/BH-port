@@ -120,6 +120,12 @@ public final class BHGameplayEvents {
             return;
         }
 
+        if (victim instanceof BHCreatureEntity alca
+                && "gran_alca".equals(alca.getSpeciesId())) {
+            BHGranAlcaAI.onDamaged(alca, event.getSource().getEntity() instanceof LivingEntity attacker
+                    ? attacker : null);
+        }
+
         if (victim instanceof BHCreatureEntity anuro
                 && "anurognathus".equals(anuro.getSpeciesId())) {
             BHAnurognathusAI.onDamaged(anuro);
@@ -210,7 +216,9 @@ public final class BHGameplayEvents {
         }
 
         if (living instanceof BHCreatureEntity creature) {
-            if ("dunkleosteus".equals(creature.getSpeciesId())) {
+            if ("gran_alca".equals(creature.getSpeciesId())) {
+                BHGranAlcaAI.tick(creature);
+            } else if ("dunkleosteus".equals(creature.getSpeciesId())) {
                 tickDunkleoFood(creature);
             } else if ("dodo".equals(creature.getSpeciesId())) {
                 tickDodoFood(creature);
@@ -600,7 +608,8 @@ public final class BHGameplayEvents {
     public static void cancelSmallCreatureFallDamage(LivingFallEvent event) {
         if (event.getEntity() instanceof BHCreatureEntity creature
                 && ("gallimimus".equals(creature.getSpeciesId())
-                || "microraptor".equals(creature.getSpeciesId()))) {
+                || "microraptor".equals(creature.getSpeciesId())
+                || "gran_alca".equals(creature.getSpeciesId()))) {
             event.setCanceled(true);
         }
     }

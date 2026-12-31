@@ -91,6 +91,24 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_DODO_ACTION =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_ALCA_WET =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ALCA_JUMP =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ALCA_DIVE =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ALCA_SLIDE =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ALCA_SLEEP =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ALCA_EATING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ALCA_ROAR =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ALCA_SIT =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ALCA_FLEE =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -124,6 +142,15 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_MICRO_GLIDING, false);
         entityData.define(DATA_DODO_WET, false);
         entityData.define(DATA_DODO_ACTION, 0);
+        entityData.define(DATA_ALCA_WET, false);
+        entityData.define(DATA_ALCA_JUMP, false);
+        entityData.define(DATA_ALCA_DIVE, false);
+        entityData.define(DATA_ALCA_SLIDE, false);
+        entityData.define(DATA_ALCA_SLEEP, false);
+        entityData.define(DATA_ALCA_EATING, false);
+        entityData.define(DATA_ALCA_ROAR, false);
+        entityData.define(DATA_ALCA_SIT, false);
+        entityData.define(DATA_ALCA_FLEE, false);
     }
 
     public int getVariant() {
@@ -176,6 +203,25 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setDodoWet(boolean value) { entityData.set(DATA_DODO_WET, value); }
     public int getDodoAction() { return entityData.get(DATA_DODO_ACTION); }
     public void setDodoAction(int value) { entityData.set(DATA_DODO_ACTION, Math.max(0, Math.min(2, value))); }
+
+    public boolean isAlcaWet() { return entityData.get(DATA_ALCA_WET); }
+    public void setAlcaWet(boolean value) { entityData.set(DATA_ALCA_WET, value); }
+    public boolean isAlcaJumping() { return entityData.get(DATA_ALCA_JUMP); }
+    public void setAlcaJumping(boolean value) { entityData.set(DATA_ALCA_JUMP, value); }
+    public boolean isAlcaDiving() { return entityData.get(DATA_ALCA_DIVE); }
+    public void setAlcaDiving(boolean value) { entityData.set(DATA_ALCA_DIVE, value); }
+    public boolean isAlcaSliding() { return entityData.get(DATA_ALCA_SLIDE); }
+    public void setAlcaSliding(boolean value) { entityData.set(DATA_ALCA_SLIDE, value); }
+    public boolean isAlcaSleeping() { return entityData.get(DATA_ALCA_SLEEP); }
+    public void setAlcaSleeping(boolean value) { entityData.set(DATA_ALCA_SLEEP, value); }
+    public boolean isAlcaEating() { return entityData.get(DATA_ALCA_EATING); }
+    public void setAlcaEating(boolean value) { entityData.set(DATA_ALCA_EATING, value); }
+    public boolean isAlcaRoaring() { return entityData.get(DATA_ALCA_ROAR); }
+    public void setAlcaRoaring(boolean value) { entityData.set(DATA_ALCA_ROAR, value); }
+    public boolean isAlcaSitting() { return entityData.get(DATA_ALCA_SIT); }
+    public void setAlcaSitting(boolean value) { entityData.set(DATA_ALCA_SIT, value); }
+    public boolean isAlcaFleeing() { return entityData.get(DATA_ALCA_FLEE); }
+    public void setAlcaFleeing(boolean value) { entityData.set(DATA_ALCA_FLEE, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -548,6 +594,44 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, 5, state -> {
+            if ("gran_alca".equals(getSpeciesId())) {
+                if (isAlcaSleeping()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.gran_alca.baby_sleep" : "animation.gran_alca.sleep"));
+                }
+                if (isAlcaSitting()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.gran_alca.baby_sit" : "animation.gran_alca.sit"));
+                }
+                if (isAlcaRoaring()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.gran_alca.roar"));
+                }
+                if (isAlcaJumping()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.gran_alca.jump"));
+                }
+                if (isAlcaDiving()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.gran_alca.dive"));
+                }
+                if (isAlcaSliding()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.gran_alca.baby_slide" : "animation.gran_alca.slide"));
+                }
+                if (isAlcaWet() || isInWater()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.gran_alca.baby_swim" : "animation.gran_alca.swim"));
+                }
+                if (isAlcaEating()) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay(isBaby()
+                            ? "animation.gran_alca.baby_eat" : "animation.gran_alca.eat"));
+                }
+                if (state.isMoving()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                            ? "animation.gran_alca.baby_walk" : "animation.gran_alca.walk"));
+                }
+                return state.setAndContinue(RawAnimation.begin().thenLoop(isBaby()
+                        ? "animation.gran_alca.baby_idle" : "animation.gran_alca.idle"));
+            }
+
             if ("dodo".equals(getSpeciesId())) {
                 if (getDodoAction() == 1 && !isDodoWet() && !isBaby()) {
                     return state.setAndContinue(RawAnimation.begin().thenPlay("animation.dodo.escarbar"));

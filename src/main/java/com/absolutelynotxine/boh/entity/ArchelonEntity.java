@@ -47,7 +47,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 
 public final class ArchelonEntity extends Turtle {
-    private static final int BABY_GROWTH_TICKS = 1200;
+    private static final int BABY_GROWTH_TICKS = 24_000;
     private static final EntityDataAccessor<Integer> COLOR_VARIANT =
             SynchedEntityData.defineId(ArchelonEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> PREGNANT =

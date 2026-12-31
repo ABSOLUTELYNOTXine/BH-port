@@ -149,7 +149,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<ArchelonEntity>> ARCHELON = ENTITY_TYPES.register(
             "archelon",
             () -> EntityType.Builder.of(ArchelonEntity::new, MobCategory.CREATURE)
-                    .sized(2.80F, 1.35F)
+                    .sized(2.60F, 1.60F)
                     .clientTrackingRange(10)
                     .build("archelon")
     );

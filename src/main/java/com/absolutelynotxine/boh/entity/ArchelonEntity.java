@@ -3,6 +3,16 @@ package com.absolutelynotxine.boh.entity;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.entity.ai.goal.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import com.absolutelynotxine.boh.registry.ModBlocks;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,7 +33,6 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.player.Player;
@@ -35,10 +44,16 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 
 public final class ArchelonEntity extends Turtle {
+    private static final int BABY_GROWTH_TICKS = 1200;
     private static final EntityDataAccessor<Integer> COLOR_VARIANT =
             SynchedEntityData.defineId(ArchelonEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> PREGNANT =
+            SynchedEntityData.defineId(ArchelonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> LAYING_EGG =
+            SynchedEntityData.defineId(ArchelonEntity.class, EntityDataSerializers.BOOLEAN);
     private boolean babyStateInitialized;
     private boolean wasBaby;
+    private Boolean lastBabyCombatState;
 
     public ArchelonEntity(EntityType<? extends Turtle> type, Level level) {
         super(type, level);
@@ -49,6 +64,8 @@ public final class ArchelonEntity extends Turtle {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(COLOR_VARIANT, 0);
+        this.entityData.define(PREGNANT, false);
+        this.entityData.define(LAYING_EGG, false);
     }
 
     public int getColorVariant() {
@@ -57,6 +74,60 @@ public final class ArchelonEntity extends Turtle {
 
     public void setColorVariant(int variant) {
         this.entityData.set(COLOR_VARIANT, Math.max(0, Math.min(1, variant)));
+    }
+
+    public boolean isPregnant() {
+        return this.entityData.get(PREGNANT);
+    }
+
+    public void setPregnant(boolean pregnant) {
+        this.entityData.set(PREGNANT, pregnant);
+        if (!pregnant) {
+            this.setLayingEgg(false);
+        }
+    }
+
+    public boolean isLayingEggNow() {
+        return this.entityData.get(LAYING_EGG);
+    }
+
+    private void setLayingEgg(boolean laying) {
+        this.entityData.set(LAYING_EGG, laying);
+    }
+
+    public void initializeHatchling() {
+        this.setColorVariant(this.random.nextInt(2));
+        this.setAge(-BABY_GROWTH_TICKS);
+        this.refreshDimensions();
+        this.wasBaby = true;
+        this.babyStateInitialized = true;
+        this.lastBabyCombatState = null;
+        this.updateAgeCombatState();
+    }
+
+    private void updateAgeCombatState() {
+        boolean baby = this.isBaby();
+        if (this.lastBabyCombatState != null && this.lastBabyCombatState == baby) {
+            return;
+        }
+        var attack = this.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (attack == null) {
+            return;
+        }
+        this.lastBabyCombatState = baby;
+        attack.setBaseValue(baby ? 1.0D : 5.0D);
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.isBaby()
+                ? EntityDimensions.scalable(0.5F, 0.4F)
+                : EntityDimensions.scalable(2.6F, 1.6F);
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
     }
 
     @Override
@@ -74,13 +145,12 @@ public final class ArchelonEntity extends Turtle {
             return;
         }
 
+        this.updateAgeCombatState();
         if (!this.babyStateInitialized) {
             this.wasBaby = this.isBaby();
             this.babyStateInitialized = true;
-            return;
-        }
-
-        if (this.wasBaby && !this.isBaby()) {
+        } else if (this.wasBaby && !this.isBaby()) {
+            this.refreshDimensions();
             String scaleId = this.getColorVariant() == 1
                     ? "archelon_scale_red"
                     : "archelon_scale_blue";
@@ -93,17 +163,40 @@ public final class ArchelonEntity extends Turtle {
     }
 
     @Override
+    public SpawnGroupData finalizeSpawn(
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            MobSpawnType reason,
+            SpawnGroupData spawnData,
+            CompoundTag tag
+    ) {
+        SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, spawnData, tag);
+        this.setColorVariant(this.random.nextInt(2));
+        if (reason != MobSpawnType.BREEDING && this.random.nextFloat() < 0.05F) {
+            this.setAge(-BABY_GROWTH_TICKS);
+            this.refreshDimensions();
+            this.wasBaby = true;
+            this.babyStateInitialized = true;
+        }
+        this.updateAgeCombatState();
+        return data;
+    }
+
+    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new PanicGoal(this, 1.1D));
-        this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.1D, Ingredient.of(Items.KELP), false));
-        this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.0D));
+        this.goalSelector.addGoal(0, new ArchelonLayEggGoal(this));
+        this.goalSelector.addGoal(1, new BabyPanicGoal(this, 1.0D));
+        this.goalSelector.addGoal(2, new ArchelonMeleeAttackGoal(this));
+        this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2D, Ingredient.of(Items.KELP), false));
         this.goalSelector.addGoal(5, new ReturnToWaterGoal(this));
-        this.goalSelector.addGoal(6, new RandomSwimmingGoal(this, 0.9D, 40));
-        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8D));
-        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(6, new FollowParentGoal(this, 1.0D));
+        this.goalSelector.addGoal(7, new RandomSwimmingGoal(this, 1.0D, 60));
+        this.goalSelector.addGoal(8, new RandomStrollGoal(this, 1.0D));
+        this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 8.0F, 0.02F));
+        this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new AdultHurtByTargetGoal(this));
     }
 
     @Override
@@ -113,13 +206,19 @@ public final class ArchelonEntity extends Turtle {
 
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        return ModEntityTypes.ARCHELON.get().create(level);
+        ArchelonEntity child = ModEntityTypes.ARCHELON.get().create(level);
+        if (child != null) {
+            child.setAge(-BABY_GROWTH_TICKS);
+            child.refreshDimensions();
+        }
+        return child;
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("ColorVariant", this.getColorVariant());
+        tag.putBoolean("ArchelonPregnant", this.isPregnant());
         tag.putBoolean("ArchelonBabyStateInitialized", this.babyStateInitialized);
         tag.putBoolean("ArchelonWasBaby", this.wasBaby);
     }
@@ -128,12 +227,16 @@ public final class ArchelonEntity extends Turtle {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.setColorVariant(tag.getInt("ColorVariant"));
+        this.setPregnant(tag.getBoolean("ArchelonPregnant"));
         this.babyStateInitialized = tag.getBoolean("ArchelonBabyStateInitialized");
         this.wasBaby = tag.getBoolean("ArchelonWasBaby");
         if (!this.babyStateInitialized) {
             this.wasBaby = this.isBaby();
             this.babyStateInitialized = true;
         }
+        this.lastBabyCombatState = null;
+        this.updateAgeCombatState();
+        this.refreshDimensions();
     }
 
     public static boolean checkSpawnRules(
@@ -163,14 +266,144 @@ public final class ArchelonEntity extends Turtle {
                 .add(Attributes.MAX_HEALTH, 80.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.1D)
                 .add(Attributes.ATTACK_DAMAGE, 5.0D)
-                .add(Attributes.FOLLOW_RANGE, 32.0D);
+                .add(Attributes.FOLLOW_RANGE, 16.0D);
+    }
+
+    private static final class AdultHurtByTargetGoal extends HurtByTargetGoal {
+        private final ArchelonEntity archelon;
+
+        private AdultHurtByTargetGoal(ArchelonEntity archelon) {
+            super(archelon);
+            this.archelon = archelon;
+        }
+
+        @Override
+        public boolean canUse() {
+            return !this.archelon.isBaby() && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !this.archelon.isBaby() && super.canContinueToUse();
+        }
+    }
+
+    private static final class ArchelonMeleeAttackGoal extends MeleeAttackGoal {
+        private final ArchelonEntity archelon;
+
+        private ArchelonMeleeAttackGoal(ArchelonEntity archelon) {
+            super(archelon, 1.0D, true);
+            this.archelon = archelon;
+        }
+
+        @Override
+        public boolean canUse() {
+            return !this.archelon.isBaby() && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !this.archelon.isBaby() && super.canContinueToUse();
+        }
+    }
+
+    private static final class BabyPanicGoal extends PanicGoal {
+        private final ArchelonEntity archelon;
+
+        private BabyPanicGoal(ArchelonEntity archelon, double speed) {
+            super(archelon, speed);
+            this.archelon = archelon;
+        }
+
+        @Override
+        public boolean canUse() {
+            return this.archelon.isBaby() && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.archelon.isBaby() && super.canContinueToUse();
+        }
+    }
+
+    private static final class ArchelonLayEggGoal extends MoveToBlockGoal {
+        private final ArchelonEntity archelon;
+        private int layingTicks;
+
+        private ArchelonLayEggGoal(ArchelonEntity archelon) {
+            super(archelon, 1.0D, 32, 8);
+            this.archelon = archelon;
+        }
+
+        @Override
+        public boolean canUse() {
+            return this.archelon.isPregnant() && !this.archelon.isBaby()
+                    && !this.archelon.isInWater() && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.archelon.isPregnant() && !this.archelon.isInWater()
+                    && super.canContinueToUse();
+        }
+
+        @Override
+        public void start() {
+            super.start();
+            this.layingTicks = 0;
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (!this.isReachedTarget()) {
+                this.archelon.setLayingEgg(false);
+                this.layingTicks = 0;
+                return;
+            }
+
+            this.archelon.getNavigation().stop();
+            this.archelon.setLayingEgg(true);
+            this.layingTicks++;
+            if (this.layingTicks < 100) {
+                return;
+            }
+
+            BlockPos eggPos = this.blockPos.above();
+            if (!this.archelon.level().isEmptyBlock(eggPos)) {
+                this.layingTicks = 0;
+                return;
+            }
+
+            this.archelon.level().setBlock(
+                    eggPos,
+                    ModBlocks.BLOCKS_BY_ID.get("archelon_egg").get().defaultBlockState(),
+                    3
+            );
+            this.archelon.setPregnant(false);
+            this.archelon.setLayingEgg(false);
+            this.archelon.getNavigation().stop();
+        }
+
+        @Override
+        public void stop() {
+            super.stop();
+            this.archelon.setLayingEgg(false);
+            this.layingTicks = 0;
+        }
+
+        @Override
+        protected boolean isValidTarget(LevelReader level, BlockPos pos) {
+            return level.getBlockState(pos).is(Blocks.SAND)
+                    && level.getBlockState(pos.above()).isAir();
+        }
     }
 
     private static final class ReturnToWaterGoal extends MoveToBlockGoal {
         private final ArchelonEntity archelon;
 
         private ReturnToWaterGoal(ArchelonEntity archelon) {
-            super(archelon, 1.0D, 24, 8);
+            super(archelon, 1.0D, 32, 16);
             this.archelon = archelon;
         }
 

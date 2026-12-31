@@ -12,13 +12,19 @@ repositories.all { repository ->
             includeGroup "net.minecraftforge"
             includeGroup "de.oceanlabs.mcp"
             includeGroup "cpw.mods"
-            includeGroup "org.spongepowered"
         }
     }
 }
 
 repositories {
     mavenCentral()
+    maven {
+        name = 'SpongePowered'
+        url = 'https://repo.spongepowered.org/maven'
+        content {
+            includeGroup "org.spongepowered"
+        }
+    }
 }
 
 version = mod_version

@@ -3,10 +3,12 @@ package com.absolutelynotxine.boh.entity;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,6 +19,8 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -32,6 +36,9 @@ import java.util.Comparator;
 import java.util.Set;
 
 public final class GallimimusEntity extends GroundCreatureEntity {
+    private static final EntityDataAccessor<Integer> BURROW_PHASE =
+            SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.INT);
+
     private static final Set<String> SOFT_GROUND = Set.of(
             "grass_block",
             "dirt",
@@ -78,6 +85,24 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     private int counterHitAt = -1;
     private int counterEndsAt = -1;
     private boolean counterHitDone;
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(BURROW_PHASE, 0);
+    }
+
+    public int getBurrowPhase() {
+        return this.entityData.get(BURROW_PHASE);
+    }
+
+    public boolean isBurrowed() {
+        return this.getBurrowPhase() != 0;
+    }
+
+    private void setBurrowPhase(int phase) {
+        this.entityData.set(BURROW_PHASE, phase);
+    }
 
     public GallimimusEntity(EntityType<? extends GallimimusEntity> type, Level level) {
         super(type, level);
@@ -209,7 +234,10 @@ public final class GallimimusEntity extends GroundCreatureEntity {
 
     private boolean isPredator(LivingEntity entity) {
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
-        return MOD_PREDATORS.contains(id);
+        if (entity instanceof TamableAnimal tameable && tameable.isTame()) {
+            return false;
+        }
+        return entity instanceof Monster || MOD_PREDATORS.contains(id) || id.equals("wolf");
     }
 
     private void reactToPredator(LivingEntity predator) {
@@ -348,6 +376,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         this.setDeltaMovement(Vec3.ZERO);
         this.setNoAi(true);
         this.burrowPhase = 1;
+        this.setBurrowPhase(1);
         this.burrowPhaseEndsAt = this.tickCount + 13;
         this.burrowEscapeDirection = threat == null
                 ? new Vec3(this.random.nextDouble() - 0.5D, 0.0D, this.random.nextDouble() - 0.5D)
@@ -375,16 +404,19 @@ public final class GallimimusEntity extends GroundCreatureEntity {
 
         if (this.burrowPhase == 1) {
             this.burrowPhase = 2;
+            this.setBurrowPhase(2);
             this.burrowPhaseEndsAt = this.tickCount + 200;
             return;
         }
         if (this.burrowPhase == 2) {
             this.burrowPhase = 3;
+            this.setBurrowPhase(3);
             this.burrowPhaseEndsAt = this.tickCount + 23;
             return;
         }
 
         this.burrowPhase = 0;
+        this.setBurrowPhase(0);
         this.burrowPhaseEndsAt = 0;
         this.setNoAi(false);
         this.nextBurrowTick = this.tickCount + 120;
@@ -434,6 +466,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.burrowPhase = Math.max(0, Math.min(3, tag.getInt("BurrowPhase")));
+        this.setBurrowPhase(this.burrowPhase);
         this.burrowPhaseEndsAt = this.tickCount + Math.max(0, tag.getInt("BurrowPhaseRemainingTicks"));
         this.nextBurrowTick = this.tickCount + Math.max(0, tag.getInt("NextBurrowDelayTicks"));
         this.burrowEscapeDirection = new Vec3(

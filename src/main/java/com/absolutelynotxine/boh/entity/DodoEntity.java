@@ -19,6 +19,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.EntityType;
@@ -79,6 +81,7 @@ public final class DodoEntity extends TamableAnimal {
     private boolean flowerDig;
     private boolean digConsumed;
     private int eggLayTicks = -1;
+    private Boolean lastBabyMovementState;
 
     public DodoEntity(EntityType<? extends TamableAnimal> type, Level level) {
         super(type, level);
@@ -93,6 +96,26 @@ public final class DodoEntity extends TamableAnimal {
 
     public boolean isSleeping() {
         return this.entityData.get(SLEEPING);
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.isBaby()
+                ? EntityDimensions.scalable(0.3F, 0.35F)
+                : EntityDimensions.scalable(0.65F, 0.6F);
+    }
+
+    private void updateMovementMode() {
+        boolean baby = this.isBaby();
+        if (this.lastBabyMovementState != null && this.lastBabyMovementState == baby) {
+            return;
+        }
+        var movement = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (movement == null) {
+            return;
+        }
+        this.lastBabyMovementState = baby;
+        movement.setBaseValue(baby ? 0.12D : 0.2D);
     }
 
     private void setSleeping(boolean sleeping) {
@@ -146,7 +169,7 @@ public final class DodoEntity extends TamableAnimal {
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 10.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.24D)
+                .add(Attributes.MOVEMENT_SPEED, 0.2D)
                 .add(Attributes.FOLLOW_RANGE, 16.0D);
     }
 
@@ -156,6 +179,8 @@ public final class DodoEntity extends TamableAnimal {
         if (this.level().isClientSide) {
             return;
         }
+
+        this.updateMovementMode();
 
         if (this.eggLayTicks >= 0) {
             this.getNavigation().stop();

@@ -144,6 +144,10 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         return this.entityData.get(VARIANT);
     }
 
+    public void initializeHatchVariant() {
+        this.setVariant(this.random.nextInt(2));
+    }
+
     private void setVariant(int variant) {
         this.entityData.set(VARIANT, Math.floorMod(variant, 2));
     }
@@ -318,6 +322,10 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
 
     public float getLandAnimationSeconds(float partialTick) {
         return Math.max(0.0F, (this.tickCount - this.landStartedTick + partialTick) / 20.0F);
+    }
+
+    public float getJumpAnimationSeconds(float partialTick) {
+        return Math.max(0.0F, (this.tickCount - this.jumpAnimationStartedTick + partialTick) / 20.0F);
     }
 
     public float getEatingAnimationSeconds(float partialTick) {
@@ -885,6 +893,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         }
         this.jumpTarget = target.immutable();
         this.jumpTicks = 0;
+        this.jumpAnimationStartedTick = this.tickCount;
         this.jumpWetTicks = -1;
         this.noAiBeforeJump = this.isNoAi();
         this.setNoAi(true);
@@ -964,6 +973,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
             this.landStartedTick = this.tickCount;
         }
         this.jumpTicks = -1;
+        this.jumpAnimationStartedTick = -1;
         this.jumpWetTicks = -1;
         this.jumpTarget = null;
         this.setGliding(false);
@@ -1072,7 +1082,8 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     public net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
-        if (!this.isBaby() && !this.isChested() && stack.is(Items.CHEST)) {
+        if (this.isTame() && this.isOwnedBy(player) && !this.isBaby()
+                && !this.isChested() && stack.is(Items.CHEST)) {
             if (!this.level().isClientSide) {
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);

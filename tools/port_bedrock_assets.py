@@ -193,7 +193,7 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             "tame_items": tame_items,
             "tame_group": tame_group,
             "tame_requires_knockout": "knockout" in tame_group.lower() or "stun" in tame_group.lower(),
-            "tame_requires_baby": "baby" in tame_group.lower() and not any(token in tame_group.lower() for token in ("wild_baby",)),
+            "tame_requires_baby": "baby" in tame_group.lower(),
             "breed_items": breed_items,
             "breed_group": breed_group,
             "rideable": ride_data is not None,

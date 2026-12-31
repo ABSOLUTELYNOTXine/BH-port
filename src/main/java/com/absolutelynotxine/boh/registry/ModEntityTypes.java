@@ -269,7 +269,22 @@ public final class ModEntityTypes {
 
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
         registerGround(event, DODO);
-        registerGround(event, BALUAR);
+        event.register(
+                BALUAR.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason == MobSpawnType.NATURAL) {
+                        int brightness = level.getLevel().getMaxLocalRawBrightness(pos);
+                        return brightness >= 8 && brightness <= 15;
+                    }
+                    return true;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, CRAB);
         registerGround(event, GALLIMIMUS);
         registerGround(event, GRAN_ALCA);

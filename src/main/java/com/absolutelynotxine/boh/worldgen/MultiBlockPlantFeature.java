@@ -28,7 +28,7 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
 
     @Override
     public boolean place(FeaturePlaceContext<SimpleBlockConfiguration> context) {
-        BlockState sampleState = context.config().toPlace.getState(context.random(), context.origin());
+        BlockState sampleState = context.config().toPlace().getState(context.random(), context.origin());
         Block sampleBlock = sampleState.getBlock();
 
         if (sampleBlock instanceof LeefructusBlock) {
@@ -53,7 +53,7 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
         BlockPos scatterOrigin = featureRuleOrigin(level, context.origin(), random);
         for (int i = 0; i < 64; i++) {
             BlockPos pos = offsetGaussian(scatterOrigin, random, 1.0D, 2.0D, 2, 4);
-            BlockState state = context.config().toPlace.getState(random, pos);
+            BlockState state = context.config().toPlace().getState(random, pos);
             if (!(state.getBlock() instanceof LeefructusBlock)
                     || !level.getBlockState(pos).isAir()
                     || !state.canSurvive(level, pos)) {
@@ -71,7 +71,7 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
         boolean placedAny = false;
         for (int i = 0; i < attempts; i++) {
             BlockPos pos = offsetGaussian(scatterOrigin, random, 2.5D, 0.5D, 5, 1);
-            BlockState state = context.config().toPlace.getState(random, pos);
+            BlockState state = context.config().toPlace().getState(random, pos);
             placedAny |= this.placeCattail(context.level(), pos, state);
         }
         return placedAny;
@@ -84,7 +84,7 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
         boolean placedAny = false;
         for (int i = 0; i < attempts; i++) {
             BlockPos pos = offsetGaussian(scatterOrigin, random, 2.5D, 0.5D, 5, 1);
-            BlockState state = context.config().toPlace.getState(random, pos);
+            BlockState state = context.config().toPlace().getState(random, pos);
             String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
             placedAny |= this.placePuya(context.level(), pos, state, id.equals("golden_puya_base"));
         }
@@ -322,7 +322,7 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
 
     private static boolean isGiantReplaceable(BlockState state) {
         return state.isAir()
-                || state.is(Blocks.SHORT_GRASS)
+                || state.is(Blocks.GRASS)
                 || state.is(Blocks.TALL_GRASS)
                 || state.is(Blocks.FERN)
                 || state.is(Blocks.LARGE_FERN)

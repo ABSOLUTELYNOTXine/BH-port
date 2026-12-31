@@ -141,6 +141,9 @@ public final class GallimimusEntity extends GroundCreatureEntity {
 
         this.tickWaterState();
         this.tickFallGlide();
+        if (this.getControllingPassenger() instanceof Player rider && rider.getDeltaMovement().y < -0.2D) {
+            rider.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 10, 0, false, false));
+        }
 
         if (this.buriedUntil > this.tickCount) {
             this.getNavigation().stop();
@@ -152,7 +155,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
             this.setNoAi(false);
             this.setBuried(false);
             this.buriedUntil = 0;
-            this.nextBurrowTick = this.tickCount + 200;
+            this.nextBurrowTick = this.tickCount + 120;
         }
         if (this.counterTarget != null) {
             this.getNavigation().stop();
@@ -162,6 +165,9 @@ public final class GallimimusEntity extends GroundCreatureEntity {
                 this.counterTarget = null;
                 if (target.isAlive() && this.distanceToSqr(target) <= 16.0D) {
                     target.hurt(this.damageSources().mobAttack(this), 6.0F);
+                }
+                if (target.isAlive() && target.level() == this.level()) {
+                    this.fleeFromThreat(target);
                 }
                 this.fleeingUntil = this.tickCount + 120;
                 this.nextFleeTick = 0;
@@ -321,6 +327,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
             this.setNoAi(false);
             this.fleeingUntil = this.tickCount + 120;
             this.nextFleeTick = 0;
+            this.fleeFromThreat(attacker);
         }
 
         boolean hurt = super.hurt(source, amount);
@@ -342,6 +349,17 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         return true;
     }
 
+    private void fleeFromThreat(LivingEntity threat) {
+        Vec3 away = this.position().subtract(threat.position());
+        away = new Vec3(away.x, 0.0D, away.z);
+        if (away.lengthSqr() < 1.0E-6D) {
+            away = new Vec3(this.random.nextDouble() - 0.5D, 0.0D, this.random.nextDouble() - 0.5D);
+        }
+        away = away.normalize();
+        Vec3 destination = this.position().add(away.scale(10.0D));
+        this.getNavigation().moveTo(destination.x, this.getY(), destination.z, 1.7D);
+    }
+
     private void beginBurrowing() {
         if (this.isTame() || this.isBaby() || this.isInWater() || !this.onGround()
                 || !this.isSoftGround(this.blockPosition().below())) {
@@ -353,7 +371,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         this.setNoAi(true);
         this.buriedUntil = this.tickCount + 13 + 200 + 23;
         this.setBuried(true);
-        this.nextBurrowTick = this.tickCount + 200;
+        this.nextBurrowTick = this.buriedUntil + 120;
         this.level().playSound(
                 null,
                 this.blockPosition(),
@@ -385,15 +403,15 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("BuriedUntil", this.buriedUntil);
-        tag.putInt("NextBurrowTick", this.nextBurrowTick);
+        tag.putInt("BuriedRemainingTicks", Math.max(0, this.buriedUntil - this.tickCount));
+        tag.putInt("NextBurrowDelayTicks", Math.max(0, this.nextBurrowTick - this.tickCount));
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.buriedUntil = tag.getInt("BuriedUntil");
-        this.nextBurrowTick = tag.getInt("NextBurrowTick");
+        this.buriedUntil = this.tickCount + Math.max(0, tag.getInt("BuriedRemainingTicks"));
+        this.nextBurrowTick = this.tickCount + Math.max(0, tag.getInt("NextBurrowDelayTicks"));
         if (this.buriedUntil > this.tickCount) {
             this.setNoAi(true);
             this.setBuried(true);

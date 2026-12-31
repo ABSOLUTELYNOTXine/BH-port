@@ -106,6 +106,10 @@ public final class BHRegistries {
                     return new BHTossableEggItem(properties, spec.projectileEntity());
                 }
 
+                if (!spec.entityTarget().isEmpty()) {
+                    return new BHEntityPlacerItem(properties, spec.entityTarget());
+                }
+
                 if (!spec.blockTarget().isEmpty()) {
                     RegistryObject<Block> target = REGISTERED_BLOCKS.get(spec.blockTarget());
                     if (target != null) {

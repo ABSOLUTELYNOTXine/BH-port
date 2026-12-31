@@ -18,6 +18,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 
@@ -178,6 +179,7 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
         this.goalSelector.addGoal(0, new MoveToWaterGoal(this));
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 6.0F, 1.5D, 2.0D));
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Axolotl.class, 6.0F, 1.5D, 2.0D));
+        this.goalSelector.addGoal(3, new LandRandomStrollGoal(this));
     }
 
     @Override
@@ -216,6 +218,9 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
             }
         }
 
+        if (!this.isInWater() && this.waterTarget != null) {
+            return;
+        }
         if (this.diggingTarget != null) {
             this.updateDigging();
             return;
@@ -332,6 +337,25 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
         public void stop() {
             this.fish.waterTarget = null;
             this.fish.getNavigation().stop();
+        }
+    }
+
+    private static final class LandRandomStrollGoal extends RandomStrollGoal {
+        private final SlovenicusEntity fish;
+
+        private LandRandomStrollGoal(SlovenicusEntity fish) {
+            super(fish, 1.0D);
+            this.fish = fish;
+        }
+
+        @Override
+        public boolean canUse() {
+            return !this.fish.isInWater() && this.fish.waterTarget == null && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !this.fish.isInWater() && this.fish.waterTarget == null && super.canContinueToUse();
         }
     }
 

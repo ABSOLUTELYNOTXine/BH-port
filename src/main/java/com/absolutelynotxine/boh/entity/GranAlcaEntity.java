@@ -253,6 +253,19 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
             return;
         }
 
+        this.applyAgeAttributes();
+        if (this.isEating() && this.tickCount >= this.eatingUntilTick) {
+            this.setEating(false);
+        }
+        if (this.isRoaring()) {
+            this.tickRoar();
+            if (this.isRoaring()) {
+                this.getNavigation().stop();
+                this.setDeltaMovement(Vec3.ZERO);
+                return;
+            }
+        }
+
         if (this.isSleeping()) {
             if (!this.isNight() || this.isInWater() || !this.onGround()
                     || this.tickCount - this.lastHurtTick < 300
@@ -351,8 +364,8 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     }
 
     private void checkForThreats() {
-        if (this.isTame() || this.isOrderedToSit() || this.tickCount < this.nextThreatCheck
-                || this.fleeUntilTick > this.tickCount) {
+        if (this.isTame() || this.isOrderedToSit() || this.isRoaring()
+                || this.tickCount < this.nextThreatCheck || this.fleeUntilTick > this.tickCount) {
             return;
         }
         this.nextThreatCheck = this.tickCount + 10;
@@ -398,6 +411,51 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     }
 
     private void beginAlarm(Vec3 source, boolean alertNearby) {
+        if (this.isTame() || this.isOrderedToSit() || !this.isAlive() || this.isRoaring()
+                || this.fleeUntilTick > this.tickCount) {
+            return;
+        }
+        this.wakeFromSleep();
+        this.pendingAlarmSource = source;
+        this.roarUntilTick = this.tickCount + 25;
+        this.roarAlertAt = alertNearby ? this.tickCount + 10 : Integer.MAX_VALUE;
+        this.noAiBeforeRoar = this.isNoAi();
+        this.setRoaring(true);
+        this.setNoAi(true);
+        this.getNavigation().stop();
+        this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private void tickRoar() {
+        if (this.pendingAlarmSource == null) {
+            this.setRoaring(false);
+            this.setNoAi(this.noAiBeforeRoar);
+            return;
+        }
+
+        if (this.tickCount >= this.roarAlertAt) {
+            Vec3 source = this.pendingAlarmSource;
+            this.roarAlertAt = Integer.MAX_VALUE;
+            for (GranAlcaEntity other : this.level().getEntitiesOfClass(
+                    GranAlcaEntity.class,
+                    this.getBoundingBox().inflate(24.0D),
+                    entity -> entity != this && entity.isAlive()
+                            && !entity.isTame() && !entity.isOrderedToSit()
+            )) {
+                other.beginFlee(source);
+            }
+        }
+
+        if (this.tickCount >= this.roarUntilTick) {
+            Vec3 source = this.pendingAlarmSource;
+            this.pendingAlarmSource = null;
+            this.setRoaring(false);
+            this.setNoAi(this.noAiBeforeRoar);
+            this.beginFlee(source);
+        }
+    }
+
+    private void beginFlee(Vec3 source) {
         if (this.isTame() || this.isOrderedToSit() || !this.isAlive()) {
             return;
         }
@@ -406,16 +464,6 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         this.threatPosition = source;
         this.nextFleePath = 0;
         this.getNavigation().stop();
-        if (alertNearby) {
-            for (GranAlcaEntity other : this.level().getEntitiesOfClass(
-                    GranAlcaEntity.class,
-                    this.getBoundingBox().inflate(24.0D),
-                    entity -> entity != this && entity.isAlive()
-                            && !entity.isTame() && !entity.isOrderedToSit()
-            )) {
-                other.beginAlarm(source, false);
-            }
-        }
     }
 
     private void tickFlee() {
@@ -723,9 +771,12 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         if (hurt && !this.level().isClientSide && this.isAlive()) {
             this.lastHurtTick = this.tickCount;
             LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
-            if (!this.isTame() && !this.isOrderedToSit() && attacker != null
-                    && (attacker.getMaxHealth() > 20.0F || this.getHealth() < 10.0F || this.isBaby())) {
-                this.beginAlarm(attacker.position(), true);
+            if (!this.isTame() && !this.isOrderedToSit() && attacker != null) {
+                if (attacker.getMaxHealth() > 20.0F || this.getHealth() < 10.0F || this.isBaby()) {
+                    this.beginAlarm(attacker.position(), true);
+                } else if (attacker != this && attacker.isAlive()) {
+                    this.setTarget(attacker);
+                }
             }
         }
         return hurt;
@@ -734,12 +785,16 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putInt("GranAlcaVariant", this.getVariant());
         tag.putBoolean("GranAlcaSleeping", this.isSleeping());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        this.setVariant(tag.getInt("GranAlcaVariant"));
+        this.lastBabyState = null;
+        this.applyAgeAttributes();
         this.setSleeping(tag.getBoolean("GranAlcaSleeping"));
         if (this.isSleeping()) {
             this.noAiBeforeSleep = false;

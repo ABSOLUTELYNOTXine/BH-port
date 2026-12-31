@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -95,19 +96,20 @@ public final class BHEggBlock extends Block {
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.Entity entity) {
-        super.entityInside(state, level, pos, entity);
-        if (level.isClientSide || !"archelon_egg".equals(species)) {
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        super.stepOn(level, pos, state, entity);
+        if (level.isClientSide || !"archelon_egg".equals(species) || !entity.isAlive()) {
             return;
         }
-        if (!entity.isAlive() || entity instanceof Player player && player.isShiftKeyDown()) {
+        if (entity instanceof Player player && player.isShiftKeyDown()) {
             return;
         }
         if (entity instanceof BHCreatureEntity creature && "archelon".equals(creature.getSpeciesId())) {
             return;
         }
         if (level.random.nextFloat() < 0.2F) {
-            level.playSound(null, pos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.8F, 0.9F + level.random.nextFloat() * 0.2F);
+            level.playSound(null, pos, SoundEvents.TURTLE_EGG_BREAK,
+                    SoundSource.BLOCKS, 0.8F, 0.9F + level.random.nextFloat() * 0.2F);
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
             if (level instanceof ServerLevel server) {
                 server.sendParticles(ParticleTypes.HAPPY_VILLAGER,

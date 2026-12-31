@@ -182,7 +182,9 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
         spawn_target = identifier_path(spawn_definition.split("<", 1)[0]) if spawn_definition else ""
         tame_data, tame_group = find_component_entry(document, "minecraft:tameable")
         breed_data, breed_group = find_component_entry(document, "minecraft:breedable")
-        ageable_data, ageable_group = find_component_entry(document, "minecraft:ageable")
+        ageable_data = find_component_in_group(document, "minecraft:ageable", "baby")
+        if not isinstance(ageable_data, dict):
+            ageable_data, _ageable_group = find_component_entry(document, "minecraft:ageable")
         baby_scale_data = find_component_in_group(document, "minecraft:scale", "baby")
         baby_box_data = find_component_in_group(document, "minecraft:collision_box", "baby")
         ride_data, ride_group = find_component_entry(document, "minecraft:rideable")

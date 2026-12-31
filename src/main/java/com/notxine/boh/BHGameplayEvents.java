@@ -12,6 +12,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -39,6 +40,57 @@ public final class BHGameplayEvents {
     private static final Map<UUID, Long> GRAB_COOLDOWNS = new HashMap<>();
 
     private BHGameplayEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onPeabasiconchaBreed(BabyEntitySpawnEvent event) {
+        if (!(event.getParentA() instanceof BHCreatureEntity parentA)
+                || !(event.getParentB() instanceof BHCreatureEntity parentB)
+                || !"pebasiconcha".equals(parentA.getSpeciesId())
+                || !"pebasiconcha".equals(parentB.getSpeciesId())) {
+            return;
+        }
+        if (!(parentA.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        Vec3 midpoint = parentA.position().add(parentB.position()).scale(0.5D);
+        BlockPos origin = BlockPos.containing(midpoint);
+        BlockPos eggPos = findPeabasiconchaEggSpot(level, origin);
+        if (eggPos == null) {
+            return;
+        }
+
+        var eggBlock = BHRegistries.REGISTERED_BLOCKS.get("pebasiconcha_eggs");
+        if (eggBlock == null) {
+            return;
+        }
+        if (level.setBlock(eggPos, eggBlock.get().defaultBlockState(), 3)) {
+            level.playSound(null, eggPos, net.minecraft.sounds.SoundEvents.TURTLE_EGG_CRACK,
+                    net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.0F);
+            event.setCanceled(true);
+        }
+    }
+
+    private static BlockPos findPeabasiconchaEggSpot(ServerLevel level, BlockPos origin) {
+        for (int radius = 0; radius <= 2; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (dx * dx + dz * dz > radius * radius + 1) {
+                        continue;
+                    }
+                    for (int dy : new int[] {0, 1, -1, 2, -2}) {
+                        BlockPos candidate = origin.offset(dx, dy, dz);
+                        if (!level.getBlockState(candidate).isAir()
+                                || !BHPebasiconchaEggBlock.isValidEggBase(level, candidate.below())) {
+                            continue;
+                        }
+                        return candidate;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     @SubscribeEvent

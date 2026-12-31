@@ -34,6 +34,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
@@ -91,6 +93,32 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
                         false, 0.0F, "", 0, 0, 0, 0, "",
                         false, 0, 0, 0, 0, "")
                 : spec;
+    }
+
+    @Override
+    public void setBaby(boolean baby) {
+        super.setBaby(baby);
+        int duration = Math.max(1, getSpec().ageDurationTicks());
+        setAge(baby ? -duration : 0);
+    }
+
+    @Override
+    public float getScale() {
+        if (isBaby()) {
+            return Math.max(0.05F, getSpec().babyScale());
+        }
+        return 1.0F;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        if (isBaby()) {
+            BHGeneratedCatalog.EntitySpec spec = getSpec();
+            if (spec.babyWidth() > 0.0F && spec.babyHeight() > 0.0F) {
+                return EntityDimensions.scalable(spec.babyWidth(), spec.babyHeight());
+            }
+        }
+        return super.getDimensions(pose);
     }
 
     @Override

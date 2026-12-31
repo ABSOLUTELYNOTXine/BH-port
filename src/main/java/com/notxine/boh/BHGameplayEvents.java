@@ -23,6 +23,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -199,6 +200,10 @@ public final class BHGameplayEvents {
         tickBleeding(living);
         tickGrab(living);
 
+        if (living instanceof Player player) {
+            tickMicroraptorPlayerPassenger(player);
+        }
+
         if (living instanceof BHCreatureEntity creature) {
             if ("dunkleosteus".equals(creature.getSpeciesId())) {
                 tickDunkleoFood(creature);
@@ -214,6 +219,8 @@ public final class BHGameplayEvents {
                 tickGallimimus(creature);
             } else if ("anurognathus".equals(creature.getSpeciesId())) {
                 BHAnurognathusAI.tick(creature);
+            } else if ("microraptor".equals(creature.getSpeciesId())) {
+                tickMicroraptor(creature);
             }
         }
     }
@@ -583,6 +590,15 @@ public final class BHGameplayEvents {
 
 
     @SubscribeEvent
+    public static void cancelSmallCreatureFallDamage(LivingFallEvent event) {
+        if (event.getEntity() instanceof BHCreatureEntity creature
+                && ("gallimimus".equals(creature.getSpeciesId())
+                || "microraptor".equals(creature.getSpeciesId()))) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
     public static void cancelGallimimusFallDamage(LivingFallEvent event) {
         if (event.getEntity() instanceof BHCreatureEntity creature
                 && "gallimimus".equals(creature.getSpeciesId())) {
@@ -783,6 +799,84 @@ public final class BHGameplayEvents {
         private long buriedUntil;
         private long panicUntil;
         private long nextScareCheck;
+    }
+
+
+    private static void tickMicroraptorPlayerPassenger(Player player) {
+        if (!player.isShiftKeyDown() && !player.isInWater()) {
+            return;
+        }
+        List<Entity> passengers = List.copyOf(player.getPassengers());
+        for (Entity passenger : passengers) {
+            if (!(passenger instanceof BHCreatureEntity micro)
+                    || !"microraptor".equals(micro.getSpeciesId())) {
+                continue;
+            }
+            player.ejectPassengers();
+            Vec3 look = player.getLookAngle();
+            micro.stopRiding();
+            micro.moveTo(player.getX() - look.x * 1.5D,
+                    player.getY(), player.getZ() - look.z * 1.5D,
+                    player.getYRot(), 0.0F);
+            micro.setDeltaMovement(Vec3.ZERO);
+            micro.setMicroraptorGliding(false);
+            micro.hurtMarked = true;
+        }
+    }
+
+    private static void tickMicroraptor(BHCreatureEntity micro) {
+        if (micro.isBaby() || micro.isPassenger()) {
+            micro.setMicroraptorGliding(false);
+            return;
+        }
+
+        if (!micro.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)) {
+            micro.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SLOW_FALLING,
+                    9999999, 0, false, false, false));
+        }
+
+        BlockPos position = micro.blockPosition();
+        boolean inLiquid = micro.isInWater()
+                || !micro.level().getFluidState(position).isEmpty()
+                && !micro.level().getFluidState(position).is(net.minecraft.tags.FluidTags.WATER);
+        boolean midAir = !micro.onGround();
+        Vec3 velocity = micro.getDeltaMovement();
+
+        if (!inLiquid && midAir && velocity.y < -0.01D) {
+            micro.setMicroraptorGliding(true);
+            double horizontalSpeed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+            if (horizontalSpeed < 0.35D) {
+                Vec3 view = micro.getLookAngle();
+                micro.setDeltaMovement(velocity.add(view.x * 0.04D, 0.0D, view.z * 0.04D));
+                micro.hurtMarked = true;
+            }
+        } else {
+            micro.setMicroraptorGliding(false);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onMicroraptorBreed(BabyEntitySpawnEvent event) {
+        if (!(event.getParentA() instanceof BHCreatureEntity parentA)
+                || !(event.getParentB() instanceof BHCreatureEntity parentB)
+                || !"microraptor".equals(parentA.getSpeciesId())
+                || !"microraptor".equals(parentB.getSpeciesId())
+                || !(parentA.level() instanceof ServerLevel level)) {
+            return;
+        }
+        var eggItem = BHRegistries.REGISTERED_ITEMS.get("microraptor_egg");
+        if (eggItem == null) {
+            return;
+        }
+        Vec3 midpoint = parentA.position().add(parentB.position()).scale(0.5D);
+        net.minecraft.world.entity.item.ItemEntity egg = new net.minecraft.world.entity.item.ItemEntity(
+                level, midpoint.x, midpoint.y + 0.25D, midpoint.z,
+                new ItemStack(eggItem.get()));
+        level.addFreshEntity(egg);
+        level.playSound(null, BlockPos.containing(midpoint), SoundEvents.CHICKEN_EGG,
+                SoundSource.NEUTRAL, 0.7F, 1.0F);
+        event.setCanceled(true);
     }
 
     private static void tickBleeding(LivingEntity victim) {

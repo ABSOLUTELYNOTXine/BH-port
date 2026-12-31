@@ -10,6 +10,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -21,6 +24,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -43,9 +47,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
+import java.util.Set;
 
 public final class DodoEntity extends TamableAnimal {
     private static final Ingredient BREEDING_FOOD = Ingredient.of(Items.MELON_SLICE);
+    private static final Set<String> CARNIVORE_SPECIES = Set.of(
+            "maip", "majungasaurus", "postosuchus", "hutaraptor", "stenonichus", "thylacine"
+    );
     private static final float ADULT_TAME_CHANCE = 0.15F;
     private static final float BABY_TAME_CHANCE = 0.30F;
     private static final int PASSIVE_FOOD_INTERVAL = 20;
@@ -92,7 +100,16 @@ public final class DodoEntity extends TamableAnimal {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
-        this.goalSelector.addGoal(2, new PanicGoal(this, 1.45D));
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(
+                this, Wolf.class, 6.0F, 1.6D, 1.6D
+        ));
+        this.goalSelector.addGoal(2, new AvoidEntityGoal<>(
+                this, Player.class, this::shouldAvoidPlayer, 2.0F, 1.4D, 1.4D
+        ));
+        this.goalSelector.addGoal(2, new AvoidEntityGoal<>(
+                this, LivingEntity.class, this::isCarnivore, 12.0F, 1.6D, 1.6D
+        ));
+        this.goalSelector.addGoal(3, new PanicGoal(this, 2.0D));
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.1D, BREEDING_FOOD, false));
         this.goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.1D, 10.0F, 2.0F, false));
@@ -100,6 +117,27 @@ public final class DodoEntity extends TamableAnimal {
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.9D));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+    }
+
+    private boolean shouldAvoidPlayer(LivingEntity entity) {
+        if (!(entity instanceof Player player)) {
+            return false;
+        }
+        ItemStack mainHand = player.getMainHandItem();
+        ItemStack offHand = player.getOffhandItem();
+        return !this.isTamingFood(mainHand) && !this.isTamingFood(offHand);
+    }
+
+    private boolean isTamingFood(ItemStack stack) {
+        return stack.is(Items.MELON_SLICE) || stack.is(Items.GLISTERING_MELON_SLICE);
+    }
+
+    private boolean isCarnivore(LivingEntity entity) {
+        if (entity == this || !entity.isAlive() || entity instanceof Player) {
+            return false;
+        }
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        return id != null && CARNIVORE_SPECIES.contains(id.getPath());
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -418,6 +456,11 @@ public final class DodoEntity extends TamableAnimal {
         this.nextNapCheck = this.tickCount + NAP_CHECK_INTERVAL;
         this.getNavigation().stop();
         this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    @Override
+    protected boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
     }
 
     @Override

@@ -172,8 +172,8 @@ public final class ModEntityTypes {
     );
     public static final RegistryObject<EntityType<SlovenicusEntity>> SLOVENICUS = ENTITY_TYPES.register(
             "slovenicus",
-            () -> EntityType.Builder.of(SlovenicusEntity::new, MobCategory.WATER_CREATURE)
-                    .sized(0.55F, 0.40F)
+            () -> EntityType.Builder.of(SlovenicusEntity::new, MobCategory.WATER_AMBIENT)
+                    .sized(0.40F, 0.80F)
                     .clientTrackingRange(10)
                     .build("slovenicus")
     );

@@ -30,25 +30,7 @@
               "function": "minecraft:set_count",
               "count": {
                 "min": 1,
-                "max": 2
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "boh:archelon_scale_red",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "min": 1,
-                "max": 2
+                "max": 3
               }
             }
           ]

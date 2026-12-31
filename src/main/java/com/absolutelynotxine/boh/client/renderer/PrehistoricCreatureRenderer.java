@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import com.absolutelynotxine.boh.entity.SlovenicusEntity;
+import com.absolutelynotxine.boh.entity.ArchelonEntity;
 
 public final class PrehistoricCreatureRenderer<T extends Mob>
         extends MobRenderer<T, PrehistoricCreatureModel<T>> {
@@ -37,6 +38,14 @@ public final class PrehistoricCreatureRenderer<T extends Mob>
             return ResourceLocation.fromNamespaceAndPath(
                     "boh",
                     "textures/entity/slovenicus_" + variants[slovenicus.getVariant()] + ".png"
+            );
+        }
+        if (entity instanceof ArchelonEntity archelon) {
+            String stage = archelon.isBaby() ? "baby_archelon_" : "archelon_";
+            String color = archelon.getColorVariant() == 1 ? "red" : "blue";
+            return ResourceLocation.fromNamespaceAndPath(
+                    "boh",
+                    "textures/entity/archelon/" + stage + color + ".png"
             );
         }
         return this.texture;

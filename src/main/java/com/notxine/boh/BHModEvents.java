@@ -21,6 +21,9 @@ public final class BHModEvents {
     @SubscribeEvent
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
         for (BHGeneratedCatalog.EntitySpec spec : BHGeneratedCatalog.ENTITIES) {
+            if (!spec.spawnable() || spec.projectile() || spec.incubatingEgg()) {
+                continue;
+            }
             var registryEntry = BHRegistries.ENTITIES.get(spec.id());
             if (registryEntry == null) {
                 continue;
@@ -54,6 +57,10 @@ public final class BHModEvents {
             RegistryObject<EntityType<BHCreatureEntity>> entity = BHRegistries.ENTITIES.get(spec.id());
             if (entity != null) {
                 event.put(entity.get(), BHCreatureEntity.createAttributes(spec).build());
+            }
+            var eggEntity = BHRegistries.INCUBATING_EGGS.get(spec.id());
+            if (eggEntity != null) {
+                event.put(eggEntity.get(), BHCreatureEntity.createAttributes(spec).build());
             }
         }
     }

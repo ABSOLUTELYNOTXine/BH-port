@@ -30,6 +30,7 @@ public final class BHRegistries {
 
     public static final Map<String, RegistryObject<EntityType<BHCreatureEntity>>> ENTITIES = new LinkedHashMap<>();
     public static final Map<String, RegistryObject<EntityType<BHThrownEggEntity>>> PROJECTILES = new LinkedHashMap<>();
+    public static final Map<String, RegistryObject<EntityType<BHIncubatingEggEntity>>> INCUBATING_EGGS = new LinkedHashMap<>();
     public static final Map<String, RegistryObject<Item>> REGISTERED_ITEMS = new LinkedHashMap<>();
     public static final Map<String, RegistryObject<Block>> REGISTERED_BLOCKS = new LinkedHashMap<>();
 
@@ -41,6 +42,12 @@ public final class BHRegistries {
                                 .sized(Math.max(0.125F, spec.width()), Math.max(0.125F, spec.height()))
                                 .clientTrackingRange(4)
                                 .updateInterval(10)
+                                .build(spec.id())));
+            } else if (spec.incubatingEgg()) {
+                INCUBATING_EGGS.put(spec.id(), ENTITY_TYPES.register(spec.id(), () ->
+                        EntityType.Builder.<BHIncubatingEggEntity>of(BHIncubatingEggEntity::new, MobCategory.MISC)
+                                .sized(Math.max(0.25F, spec.width()), Math.max(0.25F, spec.height()))
+                                .clientTrackingRange(8)
                                 .build(spec.id())));
             } else {
                 ENTITIES.put(spec.id(), ENTITY_TYPES.register(spec.id(), () ->

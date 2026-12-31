@@ -159,8 +159,8 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<AquaticCreatureEntity>> DIPLOCAULUS = aquatic("diplocaulus", 0.90F, 0.45F);
     public static final RegistryObject<EntityType<PalaeoniscumEntity>> PALA_EONISCUM = ENTITY_TYPES.register(
             "palaeoniscum",
-            () -> EntityType.Builder.of(PalaeoniscumEntity::new, MobCategory.WATER_CREATURE)
-                    .sized(0.45F, 0.30F)
+            () -> EntityType.Builder.of(PalaeoniscumEntity::new, MobCategory.WATER_AMBIENT)
+                    .sized(0.60F, 0.72F)
                     .clientTrackingRange(10)
                     .build("palaeoniscum")
     );

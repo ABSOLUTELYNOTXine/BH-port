@@ -48,9 +48,18 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
             SynchedEntityData.defineId(PalaeoniscumEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FROM_BUCKET =
             SynchedEntityData.defineId(PalaeoniscumEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SPECIAL_IDLE =
+            SynchedEntityData.defineId(PalaeoniscumEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> SPECIAL_IDLE_START =
+            SynchedEntityData.defineId(PalaeoniscumEntity.class, EntityDataSerializers.INT);
 
     private int nextSchoolCheck;
     private int nextLandSkip;
+    private int nextSpecialIdleAt;
+    private boolean yawSmoothingInitialized;
+    private float smoothedYaw0;
+    private float smoothedYaw1;
+    private float smoothedYaw2;
 
     public PalaeoniscumEntity(EntityType<? extends PalaeoniscumEntity> type, Level level) {
         super(type, level);
@@ -68,6 +77,8 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
         super.defineSynchedData();
         this.entityData.define(COLOR_VARIANT, 0);
         this.entityData.define(FROM_BUCKET, false);
+        this.entityData.define(SPECIAL_IDLE, false);
+        this.entityData.define(SPECIAL_IDLE_START, 0);
     }
 
     public int getVariant() {
@@ -76,6 +87,68 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
 
     public void setVariant(int variant) {
         this.entityData.set(COLOR_VARIANT, Math.max(0, Math.min(4, variant)));
+    }
+
+    public boolean isSpecialIdling() {
+        return this.entityData.get(SPECIAL_IDLE);
+    }
+
+    public float getSpecialIdleSeconds(float partialTick) {
+        return Mth.clamp(
+                (this.tickCount + partialTick - this.entityData.get(SPECIAL_IDLE_START)) / 20.0F,
+                0.0F,
+                2.0F
+        );
+    }
+
+    public float getRootYawLag() {
+        return Mth.wrapDegrees(this.smoothedYaw0 - this.yBodyRot);
+    }
+
+    public float getTail1YawLag() {
+        return -Mth.wrapDegrees(this.smoothedYaw0 - this.smoothedYaw1);
+    }
+
+    public float getTail2YawLag() {
+        return -1.2F * Mth.wrapDegrees(this.smoothedYaw1 - this.smoothedYaw2);
+    }
+
+    private void updateYawSmoothing() {
+        if (!this.yawSmoothingInitialized) {
+            this.smoothedYaw0 = this.yBodyRot;
+            this.smoothedYaw1 = this.yBodyRot;
+            this.smoothedYaw2 = this.yBodyRot;
+            this.yawSmoothingInitialized = true;
+            return;
+        }
+
+        float firstBlend = 1.0F - (float) Math.exp(-9.0D * 0.05D);
+        float secondBlend = 1.0F - (float) Math.exp(-6.0D * 0.05D);
+        this.smoothedYaw0 = Mth.rotLerp(firstBlend, this.smoothedYaw0, this.yBodyRot);
+        this.smoothedYaw1 = Mth.rotLerp(secondBlend, this.smoothedYaw1, this.smoothedYaw0);
+        this.smoothedYaw2 = Mth.rotLerp(secondBlend, this.smoothedYaw2, this.smoothedYaw1);
+    }
+
+    private void updateSpecialIdle() {
+        if (this.isSpecialIdling()) {
+            int elapsed = this.tickCount - this.entityData.get(SPECIAL_IDLE_START);
+            if (!this.isInWater() || this.getTarget() != null || elapsed >= 40) {
+                this.entityData.set(SPECIAL_IDLE, false);
+                this.nextSpecialIdleAt = this.tickCount + 1200;
+            } else {
+                this.getNavigation().stop();
+                this.setDeltaMovement(Vec3.ZERO);
+            }
+            return;
+        }
+
+        if (this.isInWater() && this.getTarget() == null && this.getNavigation().isDone()
+                && this.tickCount >= this.nextSpecialIdleAt && this.random.nextFloat() < 0.002F) {
+            this.entityData.set(SPECIAL_IDLE_START, this.tickCount);
+            this.entityData.set(SPECIAL_IDLE, true);
+            this.getNavigation().stop();
+            this.setDeltaMovement(Vec3.ZERO);
+        }
     }
 
     @Override
@@ -109,7 +182,13 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
     @Override
     public void tick() {
         super.tick();
+        this.updateYawSmoothing();
         if (this.level().isClientSide) {
+            return;
+        }
+
+        this.updateSpecialIdle();
+        if (this.isSpecialIdling()) {
             return;
         }
 
@@ -133,7 +212,7 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
                 PalaeoniscumEntity.class,
                 this.getBoundingBox().inflate(3.0D, 2.0D, 3.0D),
                 fish -> fish != this && fish.isAlive() && fish.isInWater()
-        ).stream().limit(10).toList();
+        ).stream().limit(9).toList();
 
         if (school.size() < 3) {
             return;

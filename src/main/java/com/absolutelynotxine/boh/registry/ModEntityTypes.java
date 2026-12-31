@@ -320,7 +320,29 @@ public final class ModEntityTypes {
                         && (reason != MobSpawnType.NATURAL || hasNearbyLivingCoral(level, pos)),
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
-        registerWater(event, SLOVENICUS);
+        event.register(
+                SLOVENICUS.get(),
+                SpawnPlacements.Type.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Mob.checkMobSpawnRules(type, level, reason, pos, random)
+                            || !level.getFluidState(pos).is(FluidTags.WATER)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    if (pos.getY() < 0 || pos.getY() > 64) {
+                        return false;
+                    }
+                    AABB populationArea = new AABB(pos).inflate(20.0D, 8.0D, 20.0D);
+                    return level.getLevel().getEntitiesOfClass(
+                            SlovenicusEntity.class,
+                            populationArea
+                    ).size() < 20;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerWater(event, THORACOPTERUS);
     }
 

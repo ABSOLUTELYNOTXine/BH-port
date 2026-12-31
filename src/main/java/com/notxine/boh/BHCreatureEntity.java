@@ -73,6 +73,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_GALLI_ACTION =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_GALLI_BURY =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -97,6 +99,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_GALLI_WET, false);
         entityData.define(DATA_GALLI_FLAPPING, false);
         entityData.define(DATA_GALLI_ACTION, 0);
+        entityData.define(DATA_GALLI_BURY, 0);
     }
 
     public int getVariant() {
@@ -130,6 +133,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setGallimimusFlapping(boolean value) { entityData.set(DATA_GALLI_FLAPPING, value); }
     public int getGallimimusAction() { return entityData.get(DATA_GALLI_ACTION); }
     public void setGallimimusAction(int value) { entityData.set(DATA_GALLI_ACTION, Math.max(0, Math.min(3, value))); }
+    public int getGallimimusBuryState() { return entityData.get(DATA_GALLI_BURY); }
+    public void setGallimimusBuryState(int value) { entityData.set(DATA_GALLI_BURY, Math.max(0, Math.min(4, value))); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -480,6 +485,18 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, 5, state -> {
             if ("gallimimus".equals(getSpeciesId())) {
+                if (getGallimimusBuryState() == 1) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.gallimimus.abajo"));
+                }
+                if (getGallimimusBuryState() == 2) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.gallimimus.abajo_idel"));
+                }
+                if (getGallimimusBuryState() == 3) {
+                    return state.setAndContinue(RawAnimation.begin().thenPlay("animation.gallimimus.arriba"));
+                }
+                if (getGallimimusBuryState() == 4) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.gallimimus.run"));
+                }
                 if (getGallimimusAction() == 1) {
                     return state.setAndContinue(RawAnimation.begin().thenPlay("animation.gallimimus.shake_once"));
                 }

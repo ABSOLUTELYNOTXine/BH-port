@@ -46,6 +46,11 @@ public final class BHGameplayEvents {
     private static final Map<UUID, ThoracopterusState> THORACOPTERUS = new HashMap<>();
     private static final Map<UUID, PebasiconchaState> PEBASICONCHA = new HashMap<>();
     private static final Map<UUID, GallimimusState> GALLIMIMUS = new HashMap<>();
+    private static final Set<String> GALLI_SOFT_GROUND = Set.of(
+            "grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
+            "dirt_path", "farmland", "sand", "red_sand", "gravel", "clay", "mud",
+            "moss_block", "soul_sand", "soul_soil", "snow", "snow_block"
+    );
 
     private BHGameplayEvents() {
     }
@@ -581,6 +586,10 @@ public final class BHGameplayEvents {
         GallimimusState state = GALLIMIMUS.computeIfAbsent(galli.getUUID(), ignored -> new GallimimusState());
         long now = galli.level().getGameTime();
 
+        if (tickGallimimusBuryState(galli, state, now)) {
+            return;
+        }
+
         if (galli.tickCount % 2 == 0) {
             boolean inWater = galli.isInWater()
                     || galli.level().getFluidState(BlockPos.containing(
@@ -661,6 +670,98 @@ public final class BHGameplayEvents {
         }
     }
 
+
+    private static boolean tickGallimimusBuryState(BHCreatureEntity galli, GallimimusState state, long now) {
+        int phase = galli.getGallimimusBuryState();
+        if (phase == 1) {
+            if (--state.buryPhaseTicks <= 0) {
+                galli.setGallimimusBuryState(2);
+                state.buriedUntil = now + 200L;
+            }
+            return true;
+        }
+        if (phase == 2) {
+            if (now >= state.buriedUntil) {
+                galli.setGallimimusBuryState(3);
+                state.buryPhaseTicks = 24;
+            }
+            return true;
+        }
+        if (phase == 3) {
+            if (--state.buryPhaseTicks <= 0) {
+                galli.setGallimimusBuryState(4);
+                galli.setNoAi(false);
+                galli.setSprinting(true);
+                state.panicUntil = now + 120L;
+                state.nextScareCheck = now + 320L;
+            }
+            return true;
+        }
+        if (phase == 4) {
+            if (now >= state.panicUntil) {
+                galli.setGallimimusBuryState(0);
+                galli.setSprinting(false);
+            }
+            return true;
+        }
+
+        if (galli.tickCount % 10 != 0 || now < state.nextScareCheck
+                || galli.isBaby() || galli.isPassenger() || galli.isGallimimusWet()
+                || !galli.onGround() || galli.isInWater()) {
+            return false;
+        }
+
+        if (!hasNearbyGallimimusPredator(galli)) {
+            return false;
+        }
+
+        state.nextScareCheck = now + 200L;
+        if (isSoftGroundBelow(galli)) {
+            galli.setGallimimusBuryState(1);
+            galli.setNoAi(true);
+            galli.setSprinting(false);
+            state.buryPhaseTicks = 13;
+        } else {
+            galli.setGallimimusBuryState(4);
+            galli.setNoAi(false);
+            galli.setSprinting(true);
+            state.panicUntil = now + 120L;
+        }
+        return true;
+    }
+
+    private static boolean isSoftGroundBelow(BHCreatureEntity galli) {
+        BlockPos below = BlockPos.containing(galli.getX(), galli.getBoundingBox().minY - 0.1D, galli.getZ());
+        String id = BuiltInRegistries.BLOCK.getKey(galli.level().getBlockState(below).getBlock()).getPath();
+        return GALLI_SOFT_GROUND.contains(id);
+    }
+
+    private static boolean hasNearbyGallimimusPredator(BHCreatureEntity galli) {
+        return !galli.level().getEntitiesOfClass(LivingEntity.class, galli.getBoundingBox().inflate(9.0D),
+                candidate -> candidate != galli && candidate.isAlive() && isGallimimusPredator(candidate)).isEmpty();
+    }
+
+    private static boolean isGallimimusPredator(LivingEntity candidate) {
+        if (candidate instanceof Player) {
+            return false;
+        }
+        if (candidate instanceof net.minecraft.world.entity.monster.Monster) {
+            return true;
+        }
+        if (candidate instanceof BHCreatureEntity creature) {
+            if (creature.isTame()) {
+                return false;
+            }
+            for (String family : creature.getSpec().families()) {
+                if ("carnivore".equals(family) || "giganotosaurus".equals(family)
+                        || "tyrannosaurus".equals(family) || "predator".equals(family)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static final class GallimimusState {
         private int wetTicks;
         private int dryTicks;
@@ -670,6 +771,10 @@ public final class BHGameplayEvents {
         private long shakeExpires;
         private double fallPeak = Double.NaN;
         private boolean flapping;
+        private int buryPhaseTicks;
+        private long buriedUntil;
+        private long panicUntil;
+        private long nextScareCheck;
     }
 
     private static void tickBleeding(LivingEntity victim) {

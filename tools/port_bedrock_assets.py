@@ -853,7 +853,7 @@ def generate_block_models(blocks: list[dict[str, Any]]) -> int:
             count += 1
             continue
 
-        if spec["pebasiconchaEggs"] or spec["slimeTrail"]:
+        if spec["pebasiconcha_eggs"] or spec["slime_trail"]:
             height = 0.6 if spec["slimeTrail"] else 2.0
             model = {
                 "parent": "minecraft:block/block",

@@ -296,16 +296,32 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             this.rightBack.xRot = -0.85F;
         }
 
-        if (entity instanceof GallimimusEntity gallimimus && gallimimus.isBurrowed()) {
-            this.body.xRot = 0.28F;
-            this.body.yRot = 0.0F;
-            this.neck.xRot = 1.15F;
-            this.head.xRot = 1.0F;
+        if (entity instanceof GallimimusEntity gallimimus && gallimimus.getBurrowPhase() != 0) {
+            int phase = gallimimus.getBurrowPhase();
             this.tail.yRot = 0.0F;
-            this.leftFront.xRot = 0.7F;
-            this.rightFront.xRot = 0.7F;
-            this.leftBack.xRot = -0.15F;
-            this.rightBack.xRot = -0.15F;
+            if (phase == 1) {
+                this.body.xRot = 0.18F;
+                this.neck.xRot = 0.9F;
+                this.head.xRot = 0.75F;
+                this.leftFront.xRot = 0.55F;
+                this.rightFront.xRot = 0.55F;
+            } else if (phase == 2) {
+                this.root.y = 28.0F;
+                this.body.xRot = 0.08F;
+                this.neck.xRot = 1.2F;
+                this.head.xRot = 0.95F;
+                this.leftFront.xRot = 0.0F;
+                this.rightFront.xRot = 0.0F;
+                this.leftBack.xRot = 0.0F;
+                this.rightBack.xRot = 0.0F;
+            } else if (phase == 3) {
+                this.root.y = 26.0F;
+                this.body.xRot = 0.12F;
+                this.neck.xRot = 0.25F;
+                this.head.xRot = 0.1F;
+                this.leftFront.xRot = 0.45F;
+                this.rightFront.xRot = 0.45F;
+            }
         }
     }
 

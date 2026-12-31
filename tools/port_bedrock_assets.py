@@ -22,19 +22,35 @@ def load_json(path: Path) -> dict[str, Any]:
         return {}
 
 
-def component_value(entity: dict[str, Any], component: str, field: str, fallback: Any) -> Any:
+def find_component_entry(entity: dict[str, Any], component: str) -> tuple[dict[str, Any] | None, str]:
     root = entity.get("minecraft:entity", entity)
-    components = root.get("components", {})
-    if component in components and field in components[component]:
-        return components[component][field]
+    direct = root.get("components", {}).get(component)
+    if isinstance(direct, dict):
+        return direct, "root"
+
     groups = root.get("component_groups", {})
-    for group_name in ("adult", "both:base", "base", "default"):
-        group = groups.get(group_name, {})
-        if component in group and field in group[component]:
-            return group[component][field]
-    for group in groups.values():
-        if component in group and field in group[component]:
-            return group[component][field]
+    prioritized = sorted(
+        groups.items(),
+        key=lambda entry: (
+            0 if "adult" in entry[0].lower() else
+            1 if "base" in entry[0].lower() else
+            2 if "normal" in entry[0].lower() else
+            3 if "wild" in entry[0].lower() else
+            4 if "baby" in entry[0].lower() else 5,
+            entry[0].lower(),
+        ),
+    )
+    for group_name, group in prioritized:
+        candidate = group.get(component)
+        if isinstance(candidate, dict):
+            return candidate, group_name
+    return None, ""
+
+
+def component_value(entity: dict[str, Any], component: str, field: str, fallback: Any) -> Any:
+    value, _group = find_component_entry(entity, component)
+    if isinstance(value, dict):
+        return value.get(field, fallback)
     return fallback
 
 
@@ -43,15 +59,8 @@ def identifier_path(identifier: str) -> str:
 
 
 def find_component(entity: dict[str, Any], component: str) -> dict[str, Any] | None:
-    root = entity.get("minecraft:entity", entity)
-    direct = root.get("components", {}).get(component)
-    if isinstance(direct, dict):
-        return direct
-    for group in root.get("component_groups", {}).values():
-        candidate = group.get(component)
-        if isinstance(candidate, dict):
-            return candidate
-    return None
+    value, _group = find_component_entry(entity, component)
+    return value
 
 
 def java_string(value: str) -> str:
@@ -151,8 +160,18 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
         spawn_chance = projectile_hit.get("spawn_chance", {}) if isinstance(projectile_hit, dict) else {}
         spawn_definition = str(spawn_chance.get("spawn_definition", "")) if isinstance(spawn_chance, dict) else ""
         spawn_target = identifier_path(spawn_definition.split("<", 1)[0]) if spawn_definition else ""
-        tame_data = find_component(document, "minecraft:tameable")
-        breed_data = find_component(document, "minecraft:breedable")
+        tame_data, tame_group = find_component_entry(document, "minecraft:tameable")
+        breed_data, breed_group = find_component_entry(document, "minecraft:breedable")
+        ride_data, ride_group = find_component_entry(document, "minecraft:rideable")
+        ride_seats = ride_data.get("seats", {}) if isinstance(ride_data, dict) else {}
+        if isinstance(ride_seats, list):
+            seat_pos = ride_seats[0].get("position", [0.0, 1.0, 0.0]) if ride_seats else [0.0, 1.0, 0.0]
+        elif isinstance(ride_seats, dict):
+            seat_pos = ride_seats.get("position", [0.0, 1.0, 0.0])
+        else:
+            seat_pos = [0.0, 1.0, 0.0]
+        if not isinstance(seat_pos, list) or len(seat_pos) < 3:
+            seat_pos = [0.0, 1.0, 0.0]
         tame_items = [identifier_path(value) for value in (tame_data or {}).get("tame_items", []) if isinstance(value, str)]
         breed_items = [identifier_path(value) for value in (breed_data or {}).get("breed_items", []) if isinstance(value, str)]
         incubating_egg_targets = {
@@ -172,7 +191,18 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             "tameable": tame_data is not None,
             "tame_chance": float((tame_data or {}).get("probability", 1.0)),
             "tame_items": tame_items,
+            "tame_group": tame_group,
+            "tame_requires_knockout": "knockout" in tame_group.lower() or "stun" in tame_group.lower(),
+            "tame_requires_baby": "baby" in tame_group.lower() and not any(token in tame_group.lower() for token in ("wild_baby",)),
             "breed_items": breed_items,
+            "breed_group": breed_group,
+            "rideable": ride_data is not None,
+            "ride_group": ride_group,
+            "ride_seat_count": int(ride_data.get("seat_count", 1)) if isinstance(ride_data, dict) else 0,
+            "ride_seat_x": float(seat_pos[0]) if isinstance(seat_pos[0], (int, float)) else 0.0,
+            "ride_seat_y": float(seat_pos[1]) if isinstance(seat_pos[1], (int, float)) else 1.0,
+            "ride_seat_z": float(seat_pos[2]) if isinstance(seat_pos[2], (int, float)) else 0.0,
+            "ride_requires_saddle": "saddled" in ride_group.lower(),
             "projectile": bool(projectile_data),
             "impact_damage": float(projectile_hit.get("impact_damage", {}).get("damage", 0)) if isinstance(projectile_hit.get("impact_damage", {}), dict) else 0.0,
             "spawn_target": spawn_target,
@@ -431,7 +461,7 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
         "",
         "public final class BHGeneratedCatalog {",
         "    private BHGeneratedCatalog() {}",
-        "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, String[] breedItems, boolean projectile, float impactDamage, String spawnTarget, int firstSpawnChance, int secondSpawnChance, int firstSpawnCount, int secondSpawnCount, String projectileItem, boolean incubatingEgg, int hatchTicks, int hatchChance, int hatchChanceOnMoss, int hatchStages, String hatchTarget) {}",
+        "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, boolean tameRequiresKnockout, boolean tameRequiresBaby, String[] breedItems, boolean rideable, int rideSeatCount, float rideSeatX, float rideSeatY, float rideSeatZ, boolean rideRequiresSaddle, boolean projectile, float impactDamage, String spawnTarget, int firstSpawnChance, int secondSpawnChance, int firstSpawnCount, int secondSpawnCount, String projectileItem, boolean incubatingEgg, int hatchTicks, int hatchChance, int hatchChanceOnMoss, int hatchStages, String hatchTarget) {}",
         "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon, String blockTarget, String projectileEntity, float attackDamage, boolean handEquipped, int enchantability) {}",
         "    public record ModelSpec(String model, String babyModel, String texture, String animation, String idleAnimation, String walkAnimation, String[] textures, String[] babyTextures) {}",
         "    public record BlockSpec(String id, String texture, String modelParent, boolean noCollision, float hardness, float resistance, float friction, boolean placeable, int segmentIndex, int segmentCount, int tickMin, int tickMax, boolean giantPuya, boolean pebasiconchaEggs, boolean slimeTrail, boolean eggBlock, int crackStages, int ageStages, String[] textureStages) {}",
@@ -440,8 +470,8 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
     ]
     for spec in entities:
         lines.append(
-            "        new EntitySpec(%s, %s, %.5ff, %.5ff, %.5ff, %.5ff, %.5ff, %s, %s, %.5ff, %s, %s, %s, %.5ff, %s, %d, %d, %d, %d, %s, %s, %d, %d, %d, %d, %s),"
-            % (java_string(spec["id"]), java_string(spec["category"]), spec["width"], spec["height"], spec["health"], spec["speed"], spec["damage"], str(spec["spawnable"]).lower(), str(spec["tameable"]).lower(), spec["tame_chance"], java_string_array(spec["tame_items"]), java_string_array(spec["breed_items"]), str(spec["projectile"]).lower(), spec["impact_damage"], java_string(spec["spawn_target"]), spec["first_spawn_chance"], spec["second_spawn_chance"], spec["first_spawn_count"], spec["second_spawn_count"], java_string(spec["projectile_item"]), str(spec["incubating_egg"]).lower(), spec["hatch_ticks"], spec["hatch_chance"], spec["hatch_chance_on_moss"], spec["hatch_stages"], java_string(spec["hatch_target"]))
+            "        new EntitySpec(%s, %s, %.5ff, %.5ff, %.5ff, %.5ff, %.5ff, %s, %s, %.5ff, %s, %s, %s, %s, %s, %d, %.5ff, %.5ff, %.5ff, %s, %s, %.5ff, %s, %d, %d, %d, %d, %s, %s, %d, %d, %d, %d, %s),"
+            % (java_string(spec["id"]), java_string(spec["category"]), spec["width"], spec["height"], spec["health"], spec["speed"], spec["damage"], str(spec["spawnable"]).lower(), str(spec["tameable"]).lower(), spec["tame_chance"], java_string_array(spec["tame_items"]), str(spec["tame_requires_knockout"]).lower(), str(spec["tame_requires_baby"]).lower(), java_string_array(spec["breed_items"]), str(spec["rideable"]).lower(), spec["ride_seat_count"], spec["ride_seat_x"], spec["ride_seat_y"], spec["ride_seat_z"], str(spec["ride_requires_saddle"]).lower(), str(spec["projectile"]).lower(), spec["impact_damage"], java_string(spec["spawn_target"]), spec["first_spawn_chance"], spec["second_spawn_chance"], spec["first_spawn_count"], spec["second_spawn_count"], java_string(spec["projectile_item"]), str(spec["incubating_egg"]).lower(), spec["hatch_ticks"], spec["hatch_chance"], spec["hatch_chance_on_moss"], spec["hatch_stages"], java_string(spec["hatch_target"]))
         )
     lines += ["    };", "", "    public static final ItemSpec[] ITEMS = new ItemSpec[] {"]
     for spec in items:

@@ -54,6 +54,26 @@ def component_value(entity: dict[str, Any], component: str, field: str, fallback
     return fallback
 
 
+def find_component_in_group(entity: dict[str, Any], component: str, group_token: str) -> dict[str, Any] | None:
+    root = entity.get("minecraft:entity", entity)
+    token = group_token.lower()
+    for group_name, group in root.get("component_groups", {}).items():
+        if token in group_name.lower():
+            value = group.get(component)
+            if isinstance(value, dict):
+                return value
+    return None
+
+
+def source_family_values(entity: dict[str, Any]) -> list[str]:
+    value = component_value(entity, "minecraft:type_family", "family", [])
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return [str(entry).lower() for entry in value if isinstance(entry, str)]
+    return []
+
+
 def identifier_path(identifier: str) -> str:
     return identifier.split(":", 1)[-1].lower().replace(".", "_")
 
@@ -162,7 +182,21 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
         spawn_target = identifier_path(spawn_definition.split("<", 1)[0]) if spawn_definition else ""
         tame_data, tame_group = find_component_entry(document, "minecraft:tameable")
         breed_data, breed_group = find_component_entry(document, "minecraft:breedable")
+        ageable_data, ageable_group = find_component_entry(document, "minecraft:ageable")
+        baby_scale_data = find_component_in_group(document, "minecraft:scale", "baby")
+        baby_box_data = find_component_in_group(document, "minecraft:collision_box", "baby")
         ride_data, ride_group = find_component_entry(document, "minecraft:rideable")
+        breeds_with = (breed_data or {}).get("breeds_with", []) if isinstance(breed_data, dict) else []
+        breed_pair = breeds_with[0] if isinstance(breeds_with, list) and breeds_with else breeds_with
+        if not isinstance(breed_pair, dict):
+            breed_pair = {}
+        breed_baby_type = breed_pair.get("baby_type", "")
+        if isinstance(breed_baby_type, str) and breed_baby_type:
+            breed_baby_type = identifier_path(breed_baby_type)
+        else:
+            breed_baby_type = ""
+        breathable_data = find_component(document, "minecraft:breathable") or {}
+        families = source_family_values(document)
         ride_seats = ride_data.get("seats", {}) if isinstance(ride_data, dict) else {}
         if isinstance(ride_seats, list):
             seat_pos = ride_seats[0].get("position", [0.0, 1.0, 0.0]) if ride_seats else [0.0, 1.0, 0.0]
@@ -194,8 +228,18 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             "tame_group": tame_group,
             "tame_requires_knockout": "knockout" in tame_group.lower() or "stun" in tame_group.lower(),
             "tame_requires_baby": "baby" in tame_group.lower(),
+            "age_duration_ticks": int(ageable_data.get("duration", 0) * 20) if isinstance(ageable_data, dict) and isinstance(ageable_data.get("duration", 0), (int, float)) else 0,
+            "baby_scale": float(baby_scale_data.get("value", 0.5)) if isinstance(baby_scale_data, dict) else 0.5,
+            "baby_width": float(baby_box_data.get("width", width * 0.5)) if isinstance(baby_box_data, dict) else float(width) * 0.5,
+            "baby_height": float(baby_box_data.get("height", height * 0.5)) if isinstance(baby_box_data, dict) else float(height) * 0.5,
             "breed_items": breed_items,
             "breed_group": breed_group,
+            "breed_requires_tame": bool(breed_data.get("require_tame", False)) if isinstance(breed_data, dict) else False,
+            "breed_baby_type": breed_baby_type,
+            "families": families,
+            "can_fly": find_component(document, "minecraft:can_fly") is not None,
+            "can_climb": find_component(document, "minecraft:can_climb") is not None,
+            "breathes_water": bool(breathable_data.get("breathes_water", False)) if isinstance(breathable_data, dict) else False,
             "rideable": ride_data is not None,
             "ride_group": ride_group,
             "ride_seat_count": int(ride_data.get("seat_count", 1)) if isinstance(ride_data, dict) else 0,
@@ -461,7 +505,7 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
         "",
         "public final class BHGeneratedCatalog {",
         "    private BHGeneratedCatalog() {}",
-        "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, boolean tameRequiresKnockout, boolean tameRequiresBaby, String[] breedItems, boolean rideable, int rideSeatCount, float rideSeatX, float rideSeatY, float rideSeatZ, boolean rideRequiresSaddle, boolean projectile, float impactDamage, String spawnTarget, int firstSpawnChance, int secondSpawnChance, int firstSpawnCount, int secondSpawnCount, String projectileItem, boolean incubatingEgg, int hatchTicks, int hatchChance, int hatchChanceOnMoss, int hatchStages, String hatchTarget) {}",
+        "    public record EntitySpec(String id, String category, float width, float height, float health, float speed, float damage, boolean spawnable, boolean tameable, float tameChance, String[] tameItems, boolean tameRequiresKnockout, boolean tameRequiresBaby, int ageDurationTicks, float babyScale, float babyWidth, float babyHeight, String[] breedItems, boolean breedRequiresTame, String breedBabyType, String[] families, boolean canFly, boolean canClimb, boolean breathesWater, boolean rideable, int rideSeatCount, float rideSeatX, float rideSeatY, float rideSeatZ, boolean rideRequiresSaddle, boolean projectile, float impactDamage, String spawnTarget, int firstSpawnChance, int secondSpawnChance, int firstSpawnCount, int secondSpawnCount, String projectileItem, boolean incubatingEgg, int hatchTicks, int hatchChance, int hatchChanceOnMoss, int hatchStages, String hatchTarget) {}",
         "    public record ItemSpec(String id, int stack, int durability, int nutrition, float saturation, String icon, String blockTarget, String projectileEntity, float attackDamage, boolean handEquipped, int enchantability) {}",
         "    public record ModelSpec(String model, String babyModel, String texture, String animation, String idleAnimation, String walkAnimation, String[] textures, String[] babyTextures) {}",
         "    public record BlockSpec(String id, String texture, String modelParent, boolean noCollision, float hardness, float resistance, float friction, boolean placeable, int segmentIndex, int segmentCount, int tickMin, int tickMax, boolean giantPuya, boolean pebasiconchaEggs, boolean slimeTrail, boolean eggBlock, int crackStages, int ageStages, String[] textureStages) {}",
@@ -470,8 +514,8 @@ def write_generated_catalog(entities: list[dict[str, Any]], items: list[dict[str
     ]
     for spec in entities:
         lines.append(
-            "        new EntitySpec(%s, %s, %.5ff, %.5ff, %.5ff, %.5ff, %.5ff, %s, %s, %.5ff, %s, %s, %s, %s, %s, %d, %.5ff, %.5ff, %.5ff, %s, %s, %.5ff, %s, %d, %d, %d, %d, %s, %s, %d, %d, %d, %d, %s),"
-            % (java_string(spec["id"]), java_string(spec["category"]), spec["width"], spec["height"], spec["health"], spec["speed"], spec["damage"], str(spec["spawnable"]).lower(), str(spec["tameable"]).lower(), spec["tame_chance"], java_string_array(spec["tame_items"]), str(spec["tame_requires_knockout"]).lower(), str(spec["tame_requires_baby"]).lower(), java_string_array(spec["breed_items"]), str(spec["rideable"]).lower(), spec["ride_seat_count"], spec["ride_seat_x"], spec["ride_seat_y"], spec["ride_seat_z"], str(spec["ride_requires_saddle"]).lower(), str(spec["projectile"]).lower(), spec["impact_damage"], java_string(spec["spawn_target"]), spec["first_spawn_chance"], spec["second_spawn_chance"], spec["first_spawn_count"], spec["second_spawn_count"], java_string(spec["projectile_item"]), str(spec["incubating_egg"]).lower(), spec["hatch_ticks"], spec["hatch_chance"], spec["hatch_chance_on_moss"], spec["hatch_stages"], java_string(spec["hatch_target"]))
+            "        new EntitySpec(%s, %s, %.5ff, %.5ff, %.5ff, %.5ff, %.5ff, %s, %s, %.5ff, %s, %s, %s, %d, %.5ff, %.5ff, %.5ff, %s, %s, %s, %s, %s, %s, %s, %s, %d, %.5ff, %.5ff, %.5ff, %s, %s, %.5ff, %s, %d, %d, %d, %d, %s, %s, %d, %d, %d, %d, %s),"
+            % (java_string(spec["id"]), java_string(spec["category"]), spec["width"], spec["height"], spec["health"], spec["speed"], spec["damage"], str(spec["spawnable"]).lower(), str(spec["tameable"]).lower(), spec["tame_chance"], java_string_array(spec["tame_items"]), str(spec["tame_requires_knockout"]).lower(), str(spec["tame_requires_baby"]).lower(), spec["age_duration_ticks"], spec["baby_scale"], spec["baby_width"], spec["baby_height"], java_string_array(spec["breed_items"]), str(spec["breed_requires_tame"]).lower(), java_string(spec["breed_baby_type"]), java_string_array(spec["families"]), str(spec["can_fly"]).lower(), str(spec["can_climb"]).lower(), str(spec["breathes_water"]).lower(), str(spec["rideable"]).lower(), spec["ride_seat_count"], spec["ride_seat_x"], spec["ride_seat_y"], spec["ride_seat_z"], str(spec["ride_requires_saddle"]).lower(), str(spec["projectile"]).lower(), spec["impact_damage"], java_string(spec["spawn_target"]), spec["first_spawn_chance"], spec["second_spawn_chance"], spec["first_spawn_count"], spec["second_spawn_count"], java_string(spec["projectile_item"]), str(spec["incubating_egg"]).lower(), spec["hatch_ticks"], spec["hatch_chance"], spec["hatch_chance_on_moss"], spec["hatch_stages"], java_string(spec["hatch_target"]))
         )
     lines += ["    };", "", "    public static final ItemSpec[] ITEMS = new ItemSpec[] {"]
     for spec in items:

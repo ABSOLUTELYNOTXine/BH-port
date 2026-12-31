@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import com.absolutelynotxine.boh.entity.DodoEntity;
+import com.absolutelynotxine.boh.entity.BaluarEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
@@ -253,6 +254,23 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         boolean baluarGliding = this.species.equals("baluar")
                 && entity.getVehicle() instanceof net.minecraft.world.entity.player.Player rider
                 && rider.getDeltaMovement().y < -0.2D;
+
+        if (entity instanceof BaluarEntity baluar) {
+            if (baluar.isNapping()) {
+                this.body.xRot = 0.16F;
+                this.head.xRot = 0.42F;
+                this.neck.xRot = 0.28F;
+                this.tail.yRot = 0.0F;
+                this.leftWing.zRot = -0.12F;
+                this.rightWing.zRot = 0.12F;
+            } else if (baluar.isHiding()) {
+                this.body.xRot = 0.12F;
+                this.head.xRot = 0.25F;
+                this.neck.xRot = 0.18F;
+                this.leftWing.zRot = -0.18F;
+                this.rightWing.zRot = 0.18F;
+            }
+        }
         boolean hutaraptorGliding = entity instanceof HutaraptorEntity hutaraptor && hutaraptor.isGliding();
         if (this.flying || baluarGliding || hutaraptorGliding) {
             float flapRate = hutaraptorGliding ? 0.52F : 0.72F;

@@ -542,7 +542,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
                 if (!isBaby() && isMicroraptorGliding()) {
                     return state.setAndContinue(RawAnimation.begin().thenLoop("animation.microraptor.fall"));
                 }
-                if (!isBaby() && isClimbing()) {
+                if (!isBaby() && onClimbable()) {
                     return state.setAndContinue(RawAnimation.begin().thenLoop("animation.microraptor.climb"));
                 }
                 if (isSprinting()) {

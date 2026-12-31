@@ -1,8 +1,12 @@
 package com.notxine.boh;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -38,6 +42,7 @@ public final class BHGameplayEvents {
     private static final Map<UUID, BleedState> BLEEDING = new HashMap<>();
     private static final Map<UUID, GrabState> GRABS = new HashMap<>();
     private static final Map<UUID, Long> GRAB_COOLDOWNS = new HashMap<>();
+    private static final Map<UUID, ThoracopterusState> THORACOPTERUS = new HashMap<>();
 
     private BHGameplayEvents() {
     }
@@ -177,9 +182,252 @@ public final class BHGameplayEvents {
                 tickDunkleoFood(creature);
             } else if ("dodo".equals(creature.getSpeciesId())) {
                 tickDodoFood(creature);
+            } else if ("sacabambaspis".equals(creature.getSpeciesId())) {
+                tickSacabambaspis(creature);
+            } else if ("thoracopterus".equals(creature.getSpeciesId())) {
+                tickThoracopterus(creature);
             }
         }
     }
+
+
+    private static void tickSacabambaspis(BHCreatureEntity fish) {
+        if (fish.isInWater() || !fish.onGround() || fish.tickCount % 10 != 0) {
+            return;
+        }
+        BlockPos target = findWaterSpoke(fish.level(), fish.blockPosition(), 16, 8);
+        double impulseX = (fish.getRandom().nextDouble() - 0.5D) * 0.12D;
+        double impulseZ = (fish.getRandom().nextDouble() - 0.5D) * 0.12D;
+        if (target != null) {
+            double dx = target.getX() + 0.5D - fish.getX();
+            double dz = target.getZ() + 0.5D - fish.getZ();
+            double length = Math.max(0.001D, Math.hypot(dx, dz));
+            impulseX = dx / length * 0.17D;
+            impulseZ = dz / length * 0.17D;
+            fish.setYRot((float) (Math.atan2(-impulseX, impulseZ) * 180.0D / Math.PI));
+        }
+        fish.setDeltaMovement(fish.getDeltaMovement().scale(0.25D).add(impulseX, 0.28D, impulseZ));
+        fish.hurtMarked = true;
+        fish.level().playSound(null, fish.blockPosition(), SoundEvents.PLAYER_SPLASH,
+                SoundSource.NEUTRAL, 0.7F, 1.1F);
+    }
+
+    private static BlockPos findWaterSpoke(net.minecraft.world.level.Level level,
+                                           BlockPos origin, int radius, int verticalRange) {
+        for (int r = 1; r <= radius; r++) {
+            for (int i = 0; i < 16; i++) {
+                double angle = i / 16.0D * Math.PI * 2.0D;
+                int x = origin.getX() + (int) Math.floor(Math.cos(angle) * r);
+                int z = origin.getZ() + (int) Math.floor(Math.sin(angle) * r);
+                for (int dy = 2; dy >= -verticalRange; dy--) {
+                    BlockPos candidate = new BlockPos(x, origin.getY() + dy, z);
+                    if (level.getFluidState(candidate).is(FluidTags.WATER)) {
+                        return candidate;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean waterAt(net.minecraft.world.level.Level level, BlockPos pos) {
+        return level.getFluidState(pos).is(FluidTags.WATER);
+    }
+
+    private static void tickThoracopterus(BHCreatureEntity fish) {
+        ThoracopterusState state = THORACOPTERUS.computeIfAbsent(fish.getUUID(), ignored -> {
+            ThoracopterusState created = new ThoracopterusState();
+            created.nextLeap = fish.level().getGameTime() + 40L + fish.getRandom().nextInt(81);
+            return created;
+        });
+        long now = fish.level().getGameTime();
+        BlockPos pos = fish.blockPosition();
+        boolean wet = waterAt(fish.level(), pos);
+
+        if (state.airborne) {
+            state.airTicks++;
+            if (wet && state.airTicks > 6) {
+                state.airborne = false;
+                fish.level().playSound(null, pos, SoundEvents.PLAYER_SPLASH,
+                        SoundSource.NEUTRAL, 0.5F, 1.3F);
+                return;
+            }
+            if (!wet) {
+                Vec3 velocity = fish.getDeltaMovement();
+                double travelled = Math.hypot(fish.getX() - state.startX, fish.getZ() - state.startZ);
+                double remaining = state.distance - travelled;
+                double speed = Math.max(0.0D, Math.min(0.5D, remaining * 0.2D));
+                double vertical = velocity.y;
+                if (vertical < 0.0D && remaining > 0.5D && state.airTicks < 60) {
+                    vertical = -0.1D;
+                } else if (vertical > 0.0D) {
+                    vertical = Math.min(vertical, Math.max(0.0D, (state.startY + 5.0D - fish.getY()) * 0.2D));
+                }
+                fish.setDeltaMovement(state.dx * speed, vertical, state.dz * speed);
+                fish.hurtMarked = true;
+                BlockPos below = BlockPos.containing(fish.getX(), fish.getY() - 0.2D, fish.getZ());
+                if (state.airTicks > 6 && !fish.level().getBlockState(below).isAir() && !waterAt(fish.level(), below)) {
+                    state.airborne = false;
+                }
+            }
+            return;
+        }
+
+        if (!wet) {
+            if (!fish.onGround() || now < state.nextHop) {
+                return;
+            }
+            state.nextHop = now + 12L;
+            BlockPos water = findNearestWater(fish.level(), pos, 10, 5);
+            double dx = fish.getRandom().nextDouble() - 0.5D;
+            double dz = fish.getRandom().nextDouble() - 0.5D;
+            double power = 0.15D;
+            if (water != null) {
+                dx = water.getX() + 0.5D - fish.getX();
+                dz = water.getZ() + 0.5D - fish.getZ();
+                power = Math.min(0.32D, 0.1D + Math.hypot(dx, dz) * 0.08D);
+            }
+            double length = Math.max(0.001D, Math.hypot(dx, dz));
+            fish.setDeltaMovement(dx / length * power, 0.45D, dz / length * power);
+            fish.hurtMarked = true;
+            fish.level().playSound(null, pos, SoundEvents.PLAYER_SPLASH,
+                    SoundSource.NEUTRAL, 0.7F, 1.1F);
+            return;
+        }
+
+        if (now >= state.nextDepthCheck) {
+            state.nextDepthCheck = now + 5L;
+            int depth = 0;
+            while (depth <= 5 && waterAt(fish.level(), pos.above(depth + 1))) {
+                depth++;
+            }
+            state.deep = depth > 5;
+        }
+        if (state.deep) {
+            fish.setDeltaMovement(fish.getDeltaMovement().add(0.0D, 0.12D, 0.0D));
+            fish.hurtMarked = true;
+        }
+        if (now < state.nextLeap) {
+            return;
+        }
+
+        if (fish.level().getBlockState(pos.above()).isAir()) {
+            LeapChoice choice = chooseSafeLeap(fish);
+            if (choice == null) {
+                state.nextLeap = now + 10L;
+                return;
+            }
+            state.airborne = true;
+            state.airTicks = 0;
+            state.startX = fish.getX();
+            state.startY = fish.getY();
+            state.startZ = fish.getZ();
+            state.dx = choice.dx;
+            state.dz = choice.dz;
+            state.distance = choice.distance;
+            state.nextLeap = now + 100L + fish.getRandom().nextInt(101);
+            fish.setDeltaMovement(state.dx * 0.4D, 0.75D, state.dz * 0.4D);
+            fish.hurtMarked = true;
+            fish.level().playSound(null, pos, SoundEvents.PLAYER_SPLASH,
+                    SoundSource.NEUTRAL, 0.7F, 1.5F);
+        } else if (hasOpenBlockAbove(fish, 2, 6)) {
+            fish.setDeltaMovement(fish.getDeltaMovement().add(0.0D, 0.2D, 0.0D));
+            fish.hurtMarked = true;
+        } else {
+            state.nextLeap = now + 25L;
+        }
+    }
+
+    private static BlockPos findNearestWater(net.minecraft.world.level.Level level,
+                                             BlockPos origin, int radius, int maxDepth) {
+        BlockPos best = null;
+        int bestDistance = Integer.MAX_VALUE;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                int distance = dx * dx + dz * dz;
+                if (distance >= bestDistance) {
+                    continue;
+                }
+                for (int dy = 1; dy >= -maxDepth; dy--) {
+                    BlockPos candidate = origin.offset(dx, dy, dz);
+                    if (waterAt(level, candidate)) {
+                        best = candidate;
+                        bestDistance = distance;
+                        break;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean hasOpenBlockAbove(BHCreatureEntity fish, int minY, int maxY) {
+        BlockPos origin = fish.blockPosition();
+        for (int dy = minY; dy <= maxY; dy++) {
+            if (fish.level().getBlockState(origin.above(dy)).isAir()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static LeapChoice chooseSafeLeap(BHCreatureEntity fish) {
+        Vec3 view = fish.getLookAngle();
+        double start = Math.atan2(view.z, view.x);
+        double[] turns = {0.0D, 0.8D, -0.8D, 1.6D, -1.6D, 2.4D, -2.4D, Math.PI};
+        int firstDistance = 8 + fish.getRandom().nextInt(7);
+        for (int distance = firstDistance; distance >= 8; distance--) {
+            for (double turn : turns) {
+                double angle = start + turn;
+                double dx = Math.cos(angle);
+                double dz = Math.sin(angle);
+                if (isWaterAlongLeap(fish, dx, dz, distance * 0.5D)
+                        && isWaterAlongLeap(fish, dx, dz, distance)) {
+                    return new LeapChoice(dx, dz, distance);
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean isWaterAlongLeap(BHCreatureEntity fish, double dx, double dz, double distance) {
+        int x = (int) Math.floor(fish.getX() + dx * distance);
+        int z = (int) Math.floor(fish.getZ() + dz * distance);
+        int y = fish.blockPosition().getY();
+        for (int dy : new int[] {0, -1, -2}) {
+            if (waterAt(fish.level(), new BlockPos(x, y + dy, z))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static final class LeapChoice {
+        private final double dx;
+        private final double dz;
+        private final int distance;
+        private LeapChoice(double dx, double dz, int distance) {
+            this.dx = dx;
+            this.dz = dz;
+            this.distance = distance;
+        }
+    }
+
+    private static final class ThoracopterusState {
+        private long nextLeap;
+        private long nextHop;
+        private long nextDepthCheck;
+        private boolean airborne;
+        private boolean deep;
+        private int airTicks;
+        private double startX;
+        private double startY;
+        private double startZ;
+        private double dx;
+        private double dz;
+        private double distance;
+    }
+
 
     private static void tickBleeding(LivingEntity victim) {
         BleedState state = BLEEDING.get(victim.getUUID());

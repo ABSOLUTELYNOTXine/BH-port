@@ -35,8 +35,8 @@ import java.util.Comparator;
 import java.util.Set;
 
 public final class GallimimusEntity extends GroundCreatureEntity {
-    private static final EntityDataAccessor<Boolean> BURIED =
-            SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> BURROW_PHASE =
+            SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.INT);
     private static final Set<String> SOFT_GROUND = Set.of(
             "grass_block",
             "dirt",
@@ -68,8 +68,10 @@ public final class GallimimusEntity extends GroundCreatureEntity {
             "thylacine"
     );
 
-    private int buriedUntil;
+    private int burrowPhase;
+    private int burrowPhaseEndsAt;
     private int nextBurrowTick;
+    private Vec3 burrowEscapeDirection = Vec3.ZERO;
     private int fleeingUntil;
     private int nextFleeTick;
     private int wetTicks;
@@ -83,15 +85,19 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(BURIED, false);
+        this.entityData.define(BURROW_PHASE, 0);
+    }
+
+    public int getBurrowPhase() {
+        return this.entityData.get(BURROW_PHASE);
     }
 
     public boolean isBurrowed() {
-        return this.entityData.get(BURIED);
+        return this.getBurrowPhase() != 0;
     }
 
-    private void setBuried(boolean buried) {
-        this.entityData.set(BURIED, buried);
+    private void setBurrowPhase(int phase) {
+        this.entityData.set(BURROW_PHASE, phase);
     }
 
     public GallimimusEntity(EntityType<? extends GallimimusEntity> type, Level level) {
@@ -145,17 +151,9 @@ public final class GallimimusEntity extends GroundCreatureEntity {
             rider.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 10, 0, false, false));
         }
 
-        if (this.buriedUntil > this.tickCount) {
-            this.getNavigation().stop();
-            this.setDeltaMovement(Vec3.ZERO);
+        if (this.burrowPhase != 0) {
+            this.tickBurrowing();
             return;
-        }
-
-        if (this.isNoAi() && this.buriedUntil != 0) {
-            this.setNoAi(false);
-            this.setBuried(false);
-            this.buriedUntil = 0;
-            this.nextBurrowTick = this.tickCount + 120;
         }
         if (this.counterTarget != null) {
             this.getNavigation().stop();
@@ -195,7 +193,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
                 && this.isSoftGround(this.blockPosition().below())
                 && this.getTarget() == null
                 && this.random.nextInt(100) < 8) {
-            this.beginBurrowing();
+            this.beginBurrowing(null);
         }
     }
 
@@ -296,7 +294,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         if (this.onGround()
                 && this.isSoftGround(this.blockPosition().below())
                 && this.tickCount >= this.nextBurrowTick) {
-            this.beginBurrowing();
+            this.beginBurrowing(predator);
             return;
         }
 
@@ -322,12 +320,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
             if (!(attacker instanceof Player)) {
                 return false;
             }
-            this.buriedUntil = 0;
-            this.setBuried(false);
-            this.setNoAi(false);
-            this.fleeingUntil = this.tickCount + 120;
-            this.nextFleeTick = 0;
-            this.fleeFromThreat(attacker);
+            this.finishBurrowEarly();
         }
 
         boolean hurt = super.hurt(source, amount);
@@ -360,18 +353,25 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         this.getNavigation().moveTo(destination.x, this.getY(), destination.z, 1.7D);
     }
 
-    private void beginBurrowing() {
+    private void beginBurrowing(LivingEntity threat) {
         if (this.isTame() || this.isBaby() || this.isInWater() || !this.onGround()
-                || !this.isSoftGround(this.blockPosition().below())) {
+                || !this.isSoftGround(this.blockPosition().below()) || this.burrowPhase != 0) {
             return;
         }
 
         this.getNavigation().stop();
         this.setDeltaMovement(Vec3.ZERO);
         this.setNoAi(true);
-        this.buriedUntil = this.tickCount + 13 + 200 + 23;
-        this.setBuried(true);
-        this.nextBurrowTick = this.buriedUntil + 120;
+        this.burrowPhase = 1;
+        this.setBurrowPhase(1);
+        this.burrowPhaseEndsAt = this.tickCount + 13;
+        this.burrowEscapeDirection = threat == null
+                ? new Vec3(this.random.nextDouble() - 0.5D, 0.0D, this.random.nextDouble() - 0.5D)
+                : this.position().subtract(threat.position()).multiply(1.0D, 0.0D, 1.0D);
+        if (this.burrowEscapeDirection.lengthSqr() < 1.0E-6D) {
+            this.burrowEscapeDirection = new Vec3(1.0D, 0.0D, 0.0D);
+        }
+        this.burrowEscapeDirection = this.burrowEscapeDirection.normalize();
         this.level().playSound(
                 null,
                 this.blockPosition(),
@@ -380,6 +380,46 @@ public final class GallimimusEntity extends GroundCreatureEntity {
                 0.6F,
                 0.8F + this.random.nextFloat() * 0.3F
         );
+    }
+
+    private void tickBurrowing() {
+        this.getNavigation().stop();
+        this.setDeltaMovement(Vec3.ZERO);
+        if (this.tickCount < this.burrowPhaseEndsAt) {
+            return;
+        }
+
+        if (this.burrowPhase == 1) {
+            this.burrowPhase = 2;
+            this.setBurrowPhase(2);
+            this.burrowPhaseEndsAt = this.tickCount + 200;
+            return;
+        }
+        if (this.burrowPhase == 2) {
+            this.burrowPhase = 3;
+            this.setBurrowPhase(3);
+            this.burrowPhaseEndsAt = this.tickCount + 23;
+            return;
+        }
+
+        this.burrowPhase = 0;
+        this.setBurrowPhase(0);
+        this.burrowPhaseEndsAt = 0;
+        this.setNoAi(false);
+        this.nextBurrowTick = this.tickCount + 120;
+        Vec3 destination = this.position().add(this.burrowEscapeDirection.scale(10.0D));
+        this.getNavigation().moveTo(destination.x, this.getY(), destination.z, 1.7D);
+        this.fleeingUntil = this.tickCount + 120;
+        this.burrowEscapeDirection = Vec3.ZERO;
+    }
+
+    private void finishBurrowEarly() {
+        this.burrowPhase = 0;
+        this.setBurrowPhase(0);
+        this.burrowPhaseEndsAt = 0;
+        this.setNoAi(false);
+        this.nextBurrowTick = this.tickCount + 120;
+        this.burrowEscapeDirection = Vec3.ZERO;
     }
 
     private boolean isSoftGround(BlockPos pos) {
@@ -403,21 +443,24 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("BuriedRemainingTicks", Math.max(0, this.buriedUntil - this.tickCount));
+        tag.putInt("BurrowPhase", this.burrowPhase);
+        tag.putInt("BurrowPhaseRemainingTicks", Math.max(0, this.burrowPhaseEndsAt - this.tickCount));
         tag.putInt("NextBurrowDelayTicks", Math.max(0, this.nextBurrowTick - this.tickCount));
+        tag.putDouble("BurrowEscapeX", this.burrowEscapeDirection.x);
+        tag.putDouble("BurrowEscapeZ", this.burrowEscapeDirection.z);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.buriedUntil = this.tickCount + Math.max(0, tag.getInt("BuriedRemainingTicks"));
+        this.burrowPhase = Math.max(0, Math.min(3, tag.getInt("BurrowPhase")));
+        this.setBurrowPhase(this.burrowPhase);
+        this.burrowPhaseEndsAt = this.tickCount + Math.max(0, tag.getInt("BurrowPhaseRemainingTicks"));
         this.nextBurrowTick = this.tickCount + Math.max(0, tag.getInt("NextBurrowDelayTicks"));
-        if (this.buriedUntil > this.tickCount) {
-            this.setNoAi(true);
-            this.setBuried(true);
-        } else {
-            this.setBuried(false);
-        }
+        this.burrowEscapeDirection = new Vec3(
+                tag.getDouble("BurrowEscapeX"), 0.0D, tag.getDouble("BurrowEscapeZ")
+        );
+        this.setNoAi(this.burrowPhase != 0);
     }
 
 }

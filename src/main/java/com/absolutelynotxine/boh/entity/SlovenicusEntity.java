@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 public final class SlovenicusEntity extends AquaticCreatureEntity {
+    private static final int BABY_GROWTH_DURATION_TICKS = 24_000;
     private static final EntityDataAccessor<Integer> COLOR_VARIANT =
             SynchedEntityData.defineId(SlovenicusEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> BABY_FORM =
@@ -37,6 +38,7 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
     private int diggingCooldown;
     private int nextSearch;
     private int nextParentSearch;
+    private int babyAgeTicks;
 
     public SlovenicusEntity(EntityType<? extends SlovenicusEntity> type, Level level) {
         super(type, level);
@@ -47,7 +49,7 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
                     : roll < 45 ? 2
                     : roll < 59 ? 3
                     : roll < 72 ? 4
-                    : roll < 85 ? 5 : 6);
+                    : roll < 86 ? 5 : 6);
             this.setBabyForm(this.random.nextInt(10) == 0);
         }
     }
@@ -114,6 +116,7 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
         super.addAdditionalSaveData(tag);
         tag.putInt("ColorVariant", this.getVariant());
         tag.putBoolean("BabyForm", this.isBabyForm());
+        tag.putInt("BabyAgeTicks", this.babyAgeTicks);
     }
 
     @Override
@@ -121,6 +124,9 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
         super.readAdditionalSaveData(tag);
         this.setVariant(tag.getInt("ColorVariant"));
         this.setBabyForm(tag.getBoolean("BabyForm"));
+        this.babyAgeTicks = this.isBabyForm()
+                ? Math.max(0, Math.min(BABY_GROWTH_DURATION_TICKS, tag.getInt("BabyAgeTicks")))
+                : 0;
     }
 
     @Override
@@ -138,21 +144,29 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
         }
 
         if (this.isBabyForm()) {
-            if (this.tickCount >= this.nextParentSearch) {
-                this.nextParentSearch = this.tickCount + 40;
-                SlovenicusEntity parent = this.level().getEntitiesOfClass(
-                        SlovenicusEntity.class,
-                        this.getBoundingBox().inflate(16.0D),
-                        other -> other != this && other.isAlive() && !other.isBabyForm()
-                ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+            this.babyAgeTicks++;
+            if (this.babyAgeTicks >= BABY_GROWTH_DURATION_TICKS) {
+                this.setBabyForm(false);
+                this.babyAgeTicks = 0;
+                this.nextParentSearch = 0;
+                this.getNavigation().stop();
+            } else {
+                if (this.tickCount >= this.nextParentSearch) {
+                    this.nextParentSearch = this.tickCount + 40;
+                    SlovenicusEntity parent = this.level().getEntitiesOfClass(
+                            SlovenicusEntity.class,
+                            this.getBoundingBox().inflate(16.0D),
+                            other -> other != this && other.isAlive() && !other.isBabyForm()
+                    ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
 
-                if (parent != null && this.distanceToSqr(parent) > 4.0D) {
-                    this.getNavigation().moveTo(parent, 1.1D);
-                } else {
-                    this.getNavigation().stop();
+                    if (parent != null && this.distanceToSqr(parent) > 4.0D) {
+                        this.getNavigation().moveTo(parent, 1.1D);
+                    } else {
+                        this.getNavigation().stop();
+                    }
                 }
+                return;
             }
-            return;
         }
 
         if (this.diggingTarget != null) {

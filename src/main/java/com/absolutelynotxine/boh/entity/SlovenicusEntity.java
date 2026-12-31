@@ -14,7 +14,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;import net.minecraft.world.entity.ai.navigation.PathNavigation;
+
+
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -130,6 +132,13 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
     }
 
     @Override
+    protected PathNavigation createNavigation(Level level) {
+        AmphibiousPathNavigation navigation = new AmphibiousPathNavigation(this, level);
+        navigation.setCanFloat(true);
+        return navigation;
+    }
+
+    @Override
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 6.0F, 1.5D, 2.0D));
@@ -195,10 +204,10 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
 
     private BlockPos findDiggingTarget() {
         BlockPos origin = this.blockPosition();
-        for (int radius = 2; radius <= 8; radius += 2) {
+        for (int radius = 2; radius <= 10; radius += 2) {
             for (int x = -radius; x <= radius; x += 2) {
                 for (int z = -radius; z <= radius; z += 2) {
-                    for (int y = -3; y <= 2; y++) {
+                    for (int y = -3; y <= 3; y++) {
                         BlockPos pos = origin.offset(x, y, z);
                         if (!this.isDiggable(pos)) {
                             continue;
@@ -215,7 +224,8 @@ public final class SlovenicusEntity extends AquaticCreatureEntity {
         boolean block = this.level().getBlockState(pos).is(Blocks.SAND)
                 || this.level().getBlockState(pos).is(Blocks.GRAVEL)
                 || this.level().getBlockState(pos).is(Blocks.CLAY);
-        return block && this.level().getFluidState(pos.above()).is(net.minecraft.tags.FluidTags.WATER);
+        var above = this.level().getBlockState(pos.above());
+        return block && (above.isAir() || above.getFluidState().is(net.minecraft.tags.FluidTags.WATER));
     }
 
     private void updateDigging() {

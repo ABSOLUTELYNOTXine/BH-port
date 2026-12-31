@@ -47,6 +47,8 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
             SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> CHESTED =
             SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> EATING =
+            SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
     private final SimpleContainer chestInventory = new SimpleContainer(5) {
         @Override
         public boolean stillValid(Player player) {
@@ -86,6 +88,8 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
     private boolean huntFromLand;
     private boolean noAiBeforeHunt;
     private boolean noAiBeforeEating;
+    private boolean healAfterEating;
+    private boolean tameAfterEating;
     private int nextSleepCheck;
     private int lastHurtTick = -10_000;
     private int fleeUntilTick;
@@ -118,6 +122,15 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
         this.entityData.define(SLEEPING, false);
         this.entityData.define(GLIDING, false);
         this.entityData.define(CHESTED, false);
+        this.entityData.define(EATING, false);
+    }
+
+    public boolean isEating() {
+        return this.entityData.get(EATING);
+    }
+
+    private void setEating(boolean eating) {
+        this.entityData.set(EATING, eating);
     }
 
     public boolean isChested() {
@@ -217,11 +230,22 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
         }
         if (this.eatingUntilTick > this.tickCount) {
             this.getNavigation().stop();
+            this.setDeltaMovement(Vec3.ZERO);
             return;
         }
         if (this.eatingUntilTick != 0) {
             this.eatingUntilTick = 0;
+            this.setEating(false);
             this.setNoAi(this.noAiBeforeEating);
+            this.playSound(SoundEvents.GENERIC_EAT, 0.9F, 0.9F);
+            if (this.healAfterEating) {
+                this.heal(4.0F);
+            }
+            if (this.tameAfterEating && !this.isTame()) {
+                this.tryTameFromNearbyPlayer();
+            }
+            this.healAfterEating = false;
+            this.tameAfterEating = false;
         }
 
         this.updateWaterExit();
@@ -289,24 +313,34 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
             stack.shrink(1);
             food.setItem(stack);
         }
-        this.heal(4.0F);
-
-        if (!this.isTame()) {
-            Player owner = this.level().getEntitiesOfClass(
-                    Player.class,
-                    this.getBoundingBox().inflate(16.0D),
-                    player -> player.isAlive() && !player.isSpectator()
-                            && this.distanceToSqr(player) >= 25.0D
-                            && this.distanceToSqr(player) <= 256.0D
-            ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
-            if (owner != null && this.random.nextFloat() < (1.0F / 6.0F)) {
-                this.tame(owner);
-                this.setTarget(null);
-                this.setOrderedToSit(true);
-                this.level().broadcastEntityEvent(this, (byte) 7);
-            }
-        }
+        this.beginEating(true, !this.isTame());
         return true;
+    }
+
+    private void beginEating(boolean healWhenFinished, boolean tryTameWhenFinished) {
+        this.noAiBeforeEating = this.isNoAi();
+        this.setNoAi(true);
+        this.setEating(true);
+        this.eatingUntilTick = this.tickCount + 30;
+        this.healAfterEating = healWhenFinished;
+        this.tameAfterEating = tryTameWhenFinished && !this.isTame();
+        this.getNavigation().stop();
+    }
+
+    private void tryTameFromNearbyPlayer() {
+        Player owner = this.level().getEntitiesOfClass(
+                Player.class,
+                this.getBoundingBox().inflate(16.0D),
+                player -> player.isAlive() && !player.isSpectator()
+                        && this.distanceToSqr(player) >= 25.0D
+                        && this.distanceToSqr(player) <= 256.0D
+        ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        if (owner != null && this.random.nextFloat() < (1.0F / 6.0F)) {
+            this.tame(owner);
+            this.setTarget(null);
+            this.setOrderedToSit(true);
+            this.level().broadcastEntityEvent(this, (byte) 7);
+        }
     }
 
     private boolean isFishFood(ItemStack stack) {
@@ -426,12 +460,9 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
 
         if (distance < 1.4D) {
             prey.discard();
-            this.heal(4.0F);
             this.playSound(SoundEvents.GENERIC_EAT, 0.9F, 1.1F);
             this.cancelHunt();
-            this.noAiBeforeEating = this.isNoAi();
-            this.setNoAi(true);
-            this.eatingUntilTick = this.tickCount + 30;
+            this.beginEating(true, false);
         }
     }
 

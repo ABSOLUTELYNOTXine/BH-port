@@ -217,7 +217,7 @@ public final class BHGameplayEvents {
                 snail.getUUID(), ignored -> new PebasiconchaState());
         long now = snail.level().getGameTime();
         int shell = snail.getPebasiconchaShellState();
-        boolean climbing = snail.onClimbable() || (snail.getSpec().canClimb() && snail.horizontalCollision);
+        boolean climbing = snail.onClimbable();
         snail.setPebasiconchaClimbing(climbing);
 
         if (snail.isBaby()) {

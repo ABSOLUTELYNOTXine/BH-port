@@ -689,3 +689,4 @@ public final class BHAnurognathusAI {
 
     private record TreeTarget(Vec3 basePosition, double restX, double restY, double restZ) {}
     private record FlowerTarget(Vec3 position, String blockId) {}
+}

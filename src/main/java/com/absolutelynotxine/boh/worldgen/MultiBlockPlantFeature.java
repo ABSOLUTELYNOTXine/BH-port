@@ -36,7 +36,7 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
             return this.scatterPuya(context);
         }
         if (sampleBlock instanceof GiantPuyaBlock giant) {
-            return this.placeGiantPuya(context.level(), context.origin(), sampleState, giant);
+            return this.placeGiantPuyaCluster(context, sampleState, giant);
         }
         return false;
     }
@@ -118,19 +118,99 @@ public final class MultiBlockPlantFeature extends Feature<SimpleBlockConfigurati
         return true;
     }
 
-    private boolean placeGiantPuya(
-            WorldGenLevel level,
-            BlockPos origin,
+    private boolean placeGiantPuyaCluster(
+            FeaturePlaceContext<SimpleBlockConfiguration> context,
             BlockState rootState,
             GiantPuyaBlock giant
     ) {
-        if (!rootState.canSurvive(level, origin) || !isGiantReplaceable(level.getBlockState(origin))) {
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        BlockPos origin = context.origin();
+        BlockPos center = findGiantPuyaSurface(level, origin, rootState);
+        if (center == null || !placeGiantPuya(level, center, rootState, giant)) {
+            return false;
+        }
+
+        int totalStalks = Mth.nextInt(random, 3, 5);
+        for (int i = 1; i < totalStalks; i++) {
+            int distance = Mth.nextInt(random, 2, 4);
+            int crossOffset = Mth.nextInt(random, -2, 2);
+            int verticalOffset = random.nextInt(2);
+            int dx;
+            int dz;
+            switch (random.nextInt(4)) {
+                case 0 -> {
+                    dx = distance;
+                    dz = crossOffset;
+                }
+                case 1 -> {
+                    dx = -distance;
+                    dz = crossOffset;
+                }
+                case 2 -> {
+                    dx = crossOffset;
+                    dz = distance;
+                }
+                default -> {
+                    dx = crossOffset;
+                    dz = -distance;
+                }
+            }
+
+            BlockPos target = origin.offset(dx, verticalOffset, dz);
+            BlockPos side = findGiantPuyaSurface(level, target, rootState);
+            if (side != null) {
+                placeGiantPuya(level, side, rootState, giant);
+            }
+        }
+        return true;
+    }
+
+    private static BlockPos findGiantPuyaSurface(
+            WorldGenLevel level,
+            BlockPos target,
+            BlockState rootState
+    ) {
+        for (int distance = 0; distance <= 3; distance++) {
+            BlockPos below = target.below(distance);
+            if (canPlaceGiantPuyaAt(level, below, rootState)) {
+                return below;
+            }
+            if (distance > 0) {
+                BlockPos above = target.above(distance);
+                if (canPlaceGiantPuyaAt(level, above, rootState)) {
+                    return above;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean canPlaceGiantPuyaAt(
+            WorldGenLevel level,
+            BlockPos origin,
+            BlockState rootState
+    ) {
+        if (!isGiantReplaceable(level.getBlockState(origin))
+                || !rootState.canSurvive(level, origin)) {
             return false;
         }
         for (int part = 1; part <= 6; part++) {
             if (!isGiantReplaceable(level.getBlockState(origin.above(part)))) {
                 return false;
             }
+        }
+        return true;
+    }
+
+    private boolean placeGiantPuya(
+            WorldGenLevel level,
+            BlockPos origin,
+            BlockState rootState,
+            GiantPuyaBlock giant
+    ) {
+        if (!canPlaceGiantPuyaAt(level, origin, rootState)) {
+            return false;
         }
 
         level.setBlock(origin, rootState.setValue(GiantPuyaBlock.PART, 0), 2);

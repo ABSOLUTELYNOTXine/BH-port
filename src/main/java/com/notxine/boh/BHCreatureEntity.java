@@ -67,7 +67,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         BHGeneratedCatalog.EntitySpec spec = BHGeneratedCatalog.entity(getSpeciesId());
         return spec == null
                 ? new BHGeneratedCatalog.EntitySpec(getSpeciesId(), "CREATURE", 0.9F, 1.2F,
-                        20.0F, 0.22F, 0.0F, false, false, 1.0F, new String[0], new String[0])
+                        20.0F, 0.22F, 0.0F, false, false, 1.0F,
+                        new String[0], new String[0], false, 0.0F, "", 0, 0, 0, 0, "")
                 : spec;
     }
 

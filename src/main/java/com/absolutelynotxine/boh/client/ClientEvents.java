@@ -2,7 +2,9 @@ package com.absolutelynotxine.boh.client;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.client.model.PrehistoricCreatureModel;
+import com.absolutelynotxine.boh.client.model.PalaeoniscumModel;
 import com.absolutelynotxine.boh.client.renderer.PrehistoricCreatureRenderer;
+import com.absolutelynotxine.boh.client.renderer.PalaeoniscumRenderer;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -24,7 +26,7 @@ public final class ClientEvents {
             "lambeosaurus", "maip", "majungasaurus", "microraptor", "pebasiconcha",
             "postosuchus", "hutaraptor", "stenonichus", "thylacine", "anurognathus",
             "ara", "huehuecanauhtlus", "ichtyornis", "archelon", "diplocaulus",
-            "palaeoniscum", "pleciosaurus", "sabertooth_salmon", "sacabambaspis",
+            "pleciosaurus", "sabertooth_salmon", "sacabambaspis",
             "slovenicus", "thoracopterus"
     };
 
@@ -33,6 +35,7 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(PalaeoniscumModel.LAYER_LOCATION, PalaeoniscumModel::createBodyLayer);
         for (String species : SPECIES) {
             event.registerLayerDefinition(
                     PrehistoricCreatureModel.layerLocation(species),
@@ -67,7 +70,7 @@ public final class ClientEvents {
         register(event, ModEntityTypes.ICHTYORNIS.get(), "ichtyornis", 0.3F);
         register(event, ModEntityTypes.ARCHELON.get(), "archelon", 0.8F);
         register(event, ModEntityTypes.DIPLOCAULUS.get(), "diplocaulus", 0.3F);
-        register(event, ModEntityTypes.PALA_EONISCUM.get(), "palaeoniscum", 0.2F);
+        event.registerEntityRenderer(ModEntityTypes.PALA_EONISCUM.get(), PalaeoniscumRenderer::new);
         register(event, ModEntityTypes.PLECIOSAURUS.get(), "pleciosaurus", 0.75F);
         register(event, ModEntityTypes.SABERTOOTH_SALMON.get(), "sabertooth_salmon", 0.4F);
         register(event, ModEntityTypes.SACABAMBASPIS.get(), "sacabambaspis", 0.2F);

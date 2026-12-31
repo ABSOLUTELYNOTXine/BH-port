@@ -886,7 +886,7 @@ def generate_block_models(blocks: list[dict[str, Any]]) -> int:
             continue
 
         if spec["pebasiconcha_eggs"] or spec["slime_trail"]:
-            height = 0.6 if spec["slimeTrail"] else 2.0
+            height = 0.6 if spec["slime_trail"] else 2.0
             model = {
                 "parent": "minecraft:block/block",
                 "textures": {"all": f"{MOD_ID}:{fallback.removeprefix('textures/').removesuffix('.png')}", "particle": f"{MOD_ID}:{fallback.removeprefix('textures/').removesuffix('.png')}"},
@@ -913,7 +913,7 @@ def generate_block_models(blocks: list[dict[str, Any]]) -> int:
             model = {"parent": "minecraft:block/cube_all", "textures": {"all": texture}}
 
         (model_root / (block_id + ".json")).write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
-        if spec["pebasiconchaEggs"]:
+        if spec["pebasiconcha_eggs"]:
             variants = {f"age={index}": {"model": f"{MOD_ID}:block/{block_id}"} for index in range(6)}
         else:
             variants = {"": {"model": f"{MOD_ID}:block/{block_id}"}}

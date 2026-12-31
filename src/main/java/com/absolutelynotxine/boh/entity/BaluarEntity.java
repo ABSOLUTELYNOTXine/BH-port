@@ -3,6 +3,10 @@ package com.absolutelynotxine.boh.entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -10,6 +14,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -30,6 +37,9 @@ import java.util.Comparator;
 import java.util.List;
 
 public final class BaluarEntity extends GroundCreatureEntity {
+    private static final EntityDataAccessor<Integer> VARIANT =
+            SynchedEntityData.defineId(BaluarEntity.class, EntityDataSerializers.INT);
+    private static final int BABY_GROWTH_TICKS = 24_000;
     private int nextShoulderSearch;
     private int nextFleePath;
     private int nextChestSearch;
@@ -46,6 +56,37 @@ public final class BaluarEntity extends GroundCreatureEntity {
     private int eggLayTicks;
     private int nextEggSearchTick;
     private BlockPos eggLayTarget;
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(VARIANT, 0);
+    }
+
+    public int getVariant() {
+        return this.entityData.get(VARIANT);
+    }
+
+    private void setVariant(int variant) {
+        this.entityData.set(VARIANT, Math.max(0, Math.min(2, variant)));
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            MobSpawnType spawnType,
+            SpawnGroupData spawnData,
+            CompoundTag spawnTag
+    ) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnData, spawnTag);
+        int roll = this.random.nextInt(101);
+        this.setVariant(roll < 35 ? 0 : roll < 69 ? 1 : 2);
+        if (spawnType == MobSpawnType.NATURAL && this.random.nextFloat() < 0.05F) {
+            this.setAge(-BABY_GROWTH_TICKS);
+        }
+        return result;
+    }
 
     public BaluarEntity(EntityType<? extends BaluarEntity> type, Level level) {
         super(type, level);
@@ -256,6 +297,7 @@ public final class BaluarEntity extends GroundCreatureEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putInt("BaluarVariant", this.getVariant());
         tag.putBoolean("LayingEgg", this.layingEgg);
         tag.putInt("EggLayTicks", this.eggLayTicks);
         tag.putInt("NextEggSearchDelay", Math.max(0, this.nextEggSearchTick - this.tickCount));
@@ -267,6 +309,7 @@ public final class BaluarEntity extends GroundCreatureEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        this.setVariant(tag.contains("BaluarVariant") ? tag.getInt("BaluarVariant") : 0);
         this.layingEgg = tag.getBoolean("LayingEgg");
         this.eggLayTicks = Math.max(0, Math.min(40, tag.getInt("EggLayTicks")));
         this.nextEggSearchTick = this.tickCount + Math.max(0, tag.getInt("NextEggSearchDelay"));

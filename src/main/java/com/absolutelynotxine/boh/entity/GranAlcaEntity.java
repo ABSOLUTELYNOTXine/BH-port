@@ -3,6 +3,7 @@ package com.absolutelynotxine.boh.entity;
 import com.absolutelynotxine.boh.entity.control.CreatureSwimmingMoveControl;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.ContainerHelper;
@@ -14,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerLevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.MobSpawnType;
@@ -91,6 +92,11 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     private int huntTicks;
     private int huntDivingTicks;
     private int eatingUntilTick;
+    private int eatingStartedTick;
+    private int roarStartedTick;
+    private int landStartedTick = -1;
+    private boolean huntStartedOnLand;
+    private boolean tameAfterEating;
     private int jumpTicks = -1;
     private int jumpWetTicks = -1;
     private int slideTicks;
@@ -108,7 +114,8 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     private boolean noAiBeforeRoar;
     private boolean noAiBeforeHunt;
     private Boolean lastBabyState;
-    private final SimpleContainer cargo = new SimpleContainer(5);
+    private final NonNullList<ItemStack> cargoItems = NonNullList.withSize(5, ItemStack.EMPTY);
+    private final SimpleContainer cargo = new SimpleContainer(this.cargoItems);
 
     public GranAlcaEntity(EntityType<? extends GranAlcaEntity> type, Level level) {
         super(type, level);
@@ -185,12 +192,16 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         double maxHealth = baby ? 8.0D : 24.0D;
         var health = this.getAttribute(Attributes.MAX_HEALTH);
         var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        var attackDamage = this.getAttribute(Attributes.ATTACK_DAMAGE);
         if (health != null) {
             health.setBaseValue(maxHealth);
             this.setHealth((float) Math.min(this.getHealth(), maxHealth));
         }
         if (speed != null) {
             speed.setBaseValue(baby ? 0.18D : 0.17D);
+        }
+        if (attackDamage != null) {
+            attackDamage.setBaseValue(baby ? 0.0D : 3.0D);
         }
     }
 
@@ -267,6 +278,26 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         return this.entityData.get(SLEEPING);
     }
 
+    public boolean isWaterJumping() {
+        return this.jumpTicks >= 0;
+    }
+
+    public boolean isLanding() {
+        return this.landStartedTick >= 0 && this.tickCount - this.landStartedTick < 12;
+    }
+
+    public float getRoarAnimationSeconds(float partialTick) {
+        return Math.max(0.0F, (this.tickCount - this.roarStartedTick + partialTick) / 20.0F);
+    }
+
+    public float getLandAnimationSeconds(float partialTick) {
+        return Math.max(0.0F, (this.tickCount - this.landStartedTick + partialTick) / 20.0F);
+    }
+
+    public float getEatingAnimationSeconds(float partialTick) {
+        return Math.max(0.0F, (this.tickCount - this.eatingStartedTick + partialTick) / 20.0F);
+    }
+
     private void setSleeping(boolean sleeping) {
         this.entityData.set(SLEEPING, sleeping);
     }
@@ -289,6 +320,13 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         this.applyAgeAttributes();
         if (this.isEating() && this.tickCount >= this.eatingUntilTick) {
             this.setEating(false);
+            if (this.tameAfterEating && !this.isTame()) {
+                this.tryTameFromNearbyPlayer();
+            }
+            this.tameAfterEating = false;
+        }
+        if (this.landStartedTick >= 0 && this.tickCount - this.landStartedTick >= 12) {
+            this.landStartedTick = -1;
         }
         if (this.isRoaring()) {
             this.tickRoar();
@@ -379,21 +417,25 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
             food.setItem(stack);
         }
         this.heal(4.0F);
+        this.setEating(true);
+        this.eatingStartedTick = this.tickCount;
+        this.eatingUntilTick = this.tickCount + 31;
+        this.tameAfterEating = !this.isTame();
+    }
 
-        if (!this.isTame()) {
-            Player owner = this.level().getEntitiesOfClass(
-                    Player.class,
-                    this.getBoundingBox().inflate(16.0D),
-                    player -> player.isAlive() && !player.isSpectator()
-                            && this.distanceToSqr(player) >= 25.0D
-                            && this.distanceToSqr(player) <= 256.0D
-            ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
-            if (owner != null && this.random.nextFloat() < (1.0F / 6.0F)) {
-                this.tame(owner);
-                this.setTarget(null);
-                this.setOrderedToSit(true);
-                this.level().broadcastEntityEvent(this, (byte) 7);
-            }
+    private void tryTameFromNearbyPlayer() {
+        Player owner = this.level().getEntitiesOfClass(
+                Player.class,
+                this.getBoundingBox().inflate(16.0D),
+                player -> player.isAlive() && !player.isSpectator()
+                        && this.distanceToSqr(player) >= 25.0D
+                        && this.distanceToSqr(player) <= 256.0D
+        ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        if (owner != null && this.random.nextFloat() < (1.0F / 6.0F)) {
+            this.tame(owner);
+            this.setTarget(null);
+            this.setOrderedToSit(true);
+            this.level().broadcastEntityEvent(this, (byte) 7);
         }
     }
 
@@ -506,7 +548,9 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         this.getNavigation().stop();
         if (ate) {
             this.setEating(true);
-            this.eatingUntilTick = this.tickCount + 30;
+            this.eatingStartedTick = this.tickCount;
+            this.eatingUntilTick = this.tickCount + 31;
+            this.tameAfterEating = false;
         }
     }
 
@@ -580,6 +624,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
             this.endHunt(false);
         }
         this.pendingAlarmSource = source;
+        this.roarStartedTick = this.tickCount;
         this.roarUntilTick = this.tickCount + 25;
         this.roarAlertAt = alertNearby ? this.tickCount + 10 : Integer.MAX_VALUE;
         this.noAiBeforeRoar = this.isNoAi();
@@ -843,6 +888,9 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     }
 
     private void endWaterJump() {
+        if (!this.isInWater() && this.onGround()) {
+            this.landStartedTick = this.tickCount;
+        }
         this.jumpTicks = -1;
         this.jumpWetTicks = -1;
         this.jumpTarget = null;
@@ -996,7 +1044,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         tag.putInt("GranAlcaVariant", this.getVariant());
         tag.putBoolean("GranAlcaSleeping", this.isSleeping());
         tag.putBoolean("GranAlcaChested", this.isChested());
-        ContainerHelper.saveAllItems(tag, this.cargo.getItems());
+        ContainerHelper.saveAllItems(tag, this.cargoItems);
     }
 
     @Override
@@ -1006,7 +1054,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         this.lastBabyState = null;
         this.applyAgeAttributes();
         this.setChested(tag.getBoolean("GranAlcaChested"));
-        ContainerHelper.loadAllItems(tag, this.cargo.getItems());
+        ContainerHelper.loadAllItems(tag, this.cargoItems);
         this.setSleeping(tag.getBoolean("GranAlcaSleeping"));
         if (this.isSleeping()) {
             this.noAiBeforeSleep = false;

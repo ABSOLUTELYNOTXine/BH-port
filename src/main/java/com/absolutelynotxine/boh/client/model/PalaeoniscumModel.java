@@ -267,7 +267,7 @@ public final class PalaeoniscumModel extends HierarchicalModel<PalaeoniscumEntit
         this.head.yRot += radians(-targetYaw * 0.2F);
         this.tail1.yRot += radians(targetYaw * 0.4F);
         this.tail2.yRot += radians(targetYaw * 0.2F);
-        float targetPitch = Mth.clamp(-entity.getDeltaMovement().y * 25.0F, -45.0F, 45.0F);
+        float targetPitch = Mth.clamp((float) (-entity.getDeltaMovement().y * 25.0F), -45.0F, 45.0F);
         this.body.xRot = Mth.lerp(0.25F, this.body.xRot, radians(targetPitch));
     }
 

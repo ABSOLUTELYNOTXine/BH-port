@@ -75,6 +75,16 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_GALLI_BURY =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_ANURO_SLEEPING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ANURO_HANGING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ANURO_AIR =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ANURO_CLIMBING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ANURO_EATING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -100,6 +110,11 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_GALLI_FLAPPING, false);
         entityData.define(DATA_GALLI_ACTION, 0);
         entityData.define(DATA_GALLI_BURY, 0);
+        entityData.define(DATA_ANURO_SLEEPING, false);
+        entityData.define(DATA_ANURO_HANGING, false);
+        entityData.define(DATA_ANURO_AIR, false);
+        entityData.define(DATA_ANURO_CLIMBING, false);
+        entityData.define(DATA_ANURO_EATING, false);
     }
 
     public int getVariant() {
@@ -135,6 +150,17 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setGallimimusAction(int value) { entityData.set(DATA_GALLI_ACTION, Math.max(0, Math.min(3, value))); }
     public int getGallimimusBuryState() { return entityData.get(DATA_GALLI_BURY); }
     public void setGallimimusBuryState(int value) { entityData.set(DATA_GALLI_BURY, Math.max(0, Math.min(4, value))); }
+
+    public boolean isAnuroSleeping() { return entityData.get(DATA_ANURO_SLEEPING); }
+    public boolean isAnuroHanging() { return entityData.get(DATA_ANURO_HANGING); }
+    public boolean isAnuroAir() { return entityData.get(DATA_ANURO_AIR); }
+    public boolean isAnuroClimbing() { return entityData.get(DATA_ANURO_CLIMBING); }
+    public boolean isAnuroEating() { return entityData.get(DATA_ANURO_EATING); }
+    public void setAnuroSleeping(boolean value) { entityData.set(DATA_ANURO_SLEEPING, value); }
+    public void setAnuroHanging(boolean value) { entityData.set(DATA_ANURO_HANGING, value); }
+    public void setAnuroAir(boolean value) { entityData.set(DATA_ANURO_AIR, value); }
+    public void setAnuroClimbing(boolean value) { entityData.set(DATA_ANURO_CLIMBING, value); }
+    public void setAnuroEating(boolean value) { entityData.set(DATA_ANURO_EATING, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -205,6 +231,11 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             int sizeRoll = random.nextInt(100);
             setThoracopterusSize(sizeRoll < 30 ? 0 : sizeRoll < 80 ? 1 : 2);
         }
+        if ("anurognathus".equals(getSpeciesId()) && !isBaby()) {
+            setAnuroAir(true);
+            setNoAi(true);
+            setNoGravity(true);
+        }
         return result;
     }
 
@@ -217,6 +248,11 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         tag.putInt("BHThoraFins", getThoracopterusFins());
         tag.putInt("BHThoraTail", getThoracopterusTail());
         tag.putInt("BHThoraSize", getThoracopterusSize());
+        tag.putBoolean("BHAnuroSleeping", isAnuroSleeping());
+        tag.putBoolean("BHAnuroHanging", isAnuroHanging());
+        tag.putBoolean("BHAnuroAir", isAnuroAir());
+        tag.putBoolean("BHAnuroClimbing", isAnuroClimbing());
+        tag.putBoolean("BHAnuroEating", isAnuroEating());
         tag.putInt("BHPebaShell", getPebasiconchaShellState());
         tag.putBoolean("BHPebaClimbing", isPebasiconchaClimbing());
         tag.putBoolean("BHSaddled", bhSaddled);
@@ -233,6 +269,11 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         setThoracopterusFins(tag.getInt("BHThoraFins"));
         setThoracopterusTail(tag.getInt("BHThoraTail"));
         setThoracopterusSize(tag.contains("BHThoraSize") ? tag.getInt("BHThoraSize") : 1);
+        setAnuroSleeping(tag.getBoolean("BHAnuroSleeping"));
+        setAnuroHanging(tag.getBoolean("BHAnuroHanging"));
+        setAnuroAir(tag.getBoolean("BHAnuroAir"));
+        setAnuroClimbing(tag.getBoolean("BHAnuroClimbing"));
+        setAnuroEating(tag.getBoolean("BHAnuroEating"));
         setPebasiconchaShellState(tag.getInt("BHPebaShell"));
         setPebasiconchaClimbing(tag.getBoolean("BHPebaClimbing"));
         bhSaddled = tag.getBoolean("BHSaddled");
@@ -484,6 +525,27 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, 5, state -> {
+            if ("anurognathus".equals(getSpeciesId())) {
+                if (isAnuroSleeping()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.anurognathus.sleep"));
+                }
+                if (isAnuroHanging()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.anurognathus.hang"));
+                }
+                if (isAnuroEating()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.anurognathus.eat"));
+                }
+                if (isAnuroClimbing()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.anurognathus.climb"));
+                }
+                if (isAnuroAir() || !onGround()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.anurognathus.fly"));
+                }
+                String anuroMovement = isSprinting() ? "animation.anurognathus.run"
+                        : state.isMoving() ? "animation.anurognathus.walk" : "animation.anurognathus.idle";
+                return state.setAndContinue(RawAnimation.begin().thenLoop(anuroMovement));
+            }
+
             if ("gallimimus".equals(getSpeciesId())) {
                 if (getGallimimusBuryState() == 1) {
                     return state.setAndContinue(RawAnimation.begin().thenPlay("animation.gallimimus.abajo"));

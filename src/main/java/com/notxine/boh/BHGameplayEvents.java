@@ -114,6 +114,11 @@ public final class BHGameplayEvents {
             return;
         }
 
+        if (victim instanceof BHCreatureEntity anuro
+                && "anurognathus".equals(anuro.getSpeciesId())) {
+            BHAnurognathusAI.onDamaged(anuro);
+        }
+
         if (victim instanceof BHCreatureEntity creature
                 && "pebasiconcha".equals(creature.getSpeciesId())) {
             creature.addTag("pebasiconcha_hurt");
@@ -207,6 +212,8 @@ public final class BHGameplayEvents {
                 tickPebasiconcha(creature);
             } else if ("gallimimus".equals(creature.getSpeciesId())) {
                 tickGallimimus(creature);
+            } else if ("anurognathus".equals(creature.getSpeciesId())) {
+                BHAnurognathusAI.tick(creature);
             }
         }
     }

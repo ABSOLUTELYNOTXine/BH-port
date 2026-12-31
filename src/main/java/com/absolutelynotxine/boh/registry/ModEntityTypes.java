@@ -126,7 +126,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<AnurognathusEntity>> ANUROGNATHUS = ENTITY_TYPES.register(
             "anurognathus",
             () -> EntityType.Builder.of(AnurognathusEntity::new, MobCategory.CREATURE)
-                    .sized(0.55F, 0.45F)
+                    .sized(0.5F, 0.5F)
                     .clientTrackingRange(10)
                     .build("anurognathus")
     );

@@ -64,7 +64,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<BaluarEntity>> BALUAR = ENTITY_TYPES.register(
             "baluar",
             () -> EntityType.Builder.of(BaluarEntity::new, MobCategory.CREATURE)
-                    .sized(0.95F, 1.15F)
+                    .sized(0.6F, 1.0F)
                     .clientTrackingRange(8)
                     .build("baluar")
     );

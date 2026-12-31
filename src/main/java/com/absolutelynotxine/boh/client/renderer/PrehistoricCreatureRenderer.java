@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import com.absolutelynotxine.boh.entity.SlovenicusEntity;
+import com.absolutelynotxine.boh.entity.DodoEntity;
 
 public final class PrehistoricCreatureRenderer<T extends Mob>
         extends MobRenderer<T, PrehistoricCreatureModel<T>> {
@@ -24,6 +25,8 @@ public final class PrehistoricCreatureRenderer<T extends Mob>
     @Override
     protected void scale(T entity, PoseStack poseStack, float partialTick) {
         if (entity instanceof SlovenicusEntity slovenicus && slovenicus.isBabyForm()) {
+            poseStack.scale(0.5F, 0.5F, 0.5F);
+        } else if (entity instanceof DodoEntity dodo && dodo.isBaby()) {
             poseStack.scale(0.5F, 0.5F, 0.5F);
         } else if (entity instanceof AgeableMob ageable && ageable.isBaby()) {
             poseStack.scale(0.55F, 0.55F, 0.55F);

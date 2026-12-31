@@ -554,6 +554,7 @@ public final class BHGranAlcaAI {
             bird.setNoAi(false);
         } else if (!bird.isAlcaSleeping() && sleepAllowed && !bird.isSprinting()) {
             bird.setAlcaSleeping(true);
+            bird.setNoAi(true);
             bird.getNavigation().stop();
             bird.setDeltaMovement(Vec3.ZERO);
         }
@@ -603,9 +604,7 @@ public final class BHGranAlcaAI {
     }
 
     private static void clearActions(BHCreatureEntity bird, State state) {
-        if (state.jumpTicks > 0 || state.slideTicks > 0 || state.prey != null) {
-            bird.setNoAi(false);
-        }
+        bird.setNoAi(false);
         state.jumpTicks = 0;
         state.slideTicks = 0;
         state.prey = null;

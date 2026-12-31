@@ -2,6 +2,7 @@ package com.absolutelynotxine.boh.registry;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.entity.AquaticCreatureEntity;
+import com.absolutelynotxine.boh.entity.PalaeoniscumEntity;
 import com.absolutelynotxine.boh.entity.ArchelonEntity;
 import com.absolutelynotxine.boh.entity.AnurognathusEntity;
 import com.absolutelynotxine.boh.entity.IchtyornisEntity;
@@ -28,6 +29,8 @@ import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
@@ -154,7 +157,13 @@ public final class ModEntityTypes {
                     .build("archelon")
     );
     public static final RegistryObject<EntityType<AquaticCreatureEntity>> DIPLOCAULUS = aquatic("diplocaulus", 0.90F, 0.45F);
-    public static final RegistryObject<EntityType<AquaticCreatureEntity>> PALA_EONISCUM = aquatic("palaeoniscum", 0.45F, 0.30F);
+    public static final RegistryObject<EntityType<PalaeoniscumEntity>> PALA_EONISCUM = ENTITY_TYPES.register(
+            "palaeoniscum",
+            () -> EntityType.Builder.of(PalaeoniscumEntity::new, MobCategory.WATER_CREATURE)
+                    .sized(0.45F, 0.30F)
+                    .clientTrackingRange(10)
+                    .build("palaeoniscum")
+    );
     public static final RegistryObject<EntityType<PlesiosaurusEntity>> PLECIOSAURUS = ENTITY_TYPES.register(
             "pleciosaurus",
             () -> EntityType.Builder.of(PlesiosaurusEntity::new, MobCategory.WATER_CREATURE)
@@ -259,7 +268,7 @@ public final class ModEntityTypes {
         event.put(ICHTYORNIS.get(), IchtyornisEntity.createAttributes().build());
         event.put(ARCHELON.get(), ArchelonEntity.createAttributes().build());
         event.put(DIPLOCAULUS.get(), AquaticCreatureEntity.createAttributes(14.0D).build());
-        event.put(PALA_EONISCUM.get(), AquaticCreatureEntity.createAttributes(8.0D).build());
+        event.put(PALA_EONISCUM.get(), PalaeoniscumEntity.createAttributes().build());
         event.put(PLECIOSAURUS.get(), PlesiosaurusEntity.createAttributes().build());
         event.put(SABERTOOTH_SALMON.get(), AquaticCreatureEntity.createAttributes().build());
         event.put(SACABAMBASPIS.get(), SacabambaspisEntity.createAttributes(8.0D).build());
@@ -309,7 +318,18 @@ public final class ModEntityTypes {
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
         registerWater(event, DIPLOCAULUS);
-        registerWater(event, PALA_EONISCUM);
+        event.register(
+                PALA_EONISCUM.get(),
+                SpawnPlacements.Type.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) ->
+                        net.minecraft.world.entity.Mob.checkMobSpawnRules(type, level, reason, pos, random)
+                                && level.getFluidState(pos).is(FluidTags.WATER)
+                                && (reason != MobSpawnType.NATURAL
+                                || (pos.getY() >= 50 && pos.getY() <= 64
+                                && level.getBiome(pos).is(BiomeTags.IS_OCEAN))),
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerWater(event, PLECIOSAURUS);
         registerWater(event, SABERTOOTH_SALMON);
         event.register(

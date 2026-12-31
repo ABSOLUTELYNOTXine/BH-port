@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  H",
+    " F ",
+    "S  "
+  ],
+  "key": {
+    "H": { "item": "boh:sabertooth_salmon_head" },
+    "F": { "item": "boh:thylacine_fur" },
+    "S": { "item": "minecraft:stick" }
+  },
+  "result": {
+    "item": "boh:sabertooth_harpoon"
+  }
+}

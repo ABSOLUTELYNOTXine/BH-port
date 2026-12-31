@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    " S ",
+    " T "
+  ],
+  "key": {
+    "C": { "item": "boh:hutaraptor_claw" },
+    "S": { "item": "minecraft:string" },
+    "T": { "item": "minecraft:stick" }
+  },
+  "result": {
+    "item": "boh:hutaraptor_dagger"
+  }
+}

@@ -20,6 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -30,6 +31,7 @@ import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -86,6 +88,7 @@ public final class BHGameplayEvents {
     private static final Map<UUID, Long> RIDER_ATTACK_UNTIL = new HashMap<>();
     private static final Map<UUID, Long> RIDER_ROAR_UNTIL = new HashMap<>();
     private static final Map<UUID, LambeGrazingState> LAMBE_GRAZING = new HashMap<>();
+    private static final Map<ServerLevel, Map<BlockPos, Map<UUID, BHCreatureEntity>>> ACTIVE_JUKEBOXES = new HashMap<>();
     private static final Set<String> GALLI_SOFT_GROUND = Set.of(
             "grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
             "dirt_path", "farmland", "sand", "red_sand", "gravel", "clay", "mud",
@@ -1534,6 +1537,81 @@ public final class BHGameplayEvents {
         THYLACINE_ROAR_UNTIL.remove(dead.getUUID());
     }
 
+
+
+    @SubscribeEvent
+    public static void onJukeboxInteract(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || !level.getBlockState(event.getPos()).is(Blocks.JUKEBOX)) {
+            return;
+        }
+        ACTIVE_JUKEBOXES.computeIfAbsent(level, ignored -> new HashMap<>())
+                .computeIfAbsent(event.getPos().immutable(), ignored -> new HashMap<>());
+    }
+
+    @SubscribeEvent
+    public static void onJukeboxLevelTick(TickEvent.LevelTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)
+                || level.getGameTime() % 10L != 0L) {
+            return;
+        }
+        Map<BlockPos, Map<UUID, BHCreatureEntity>> jukeboxes = ACTIVE_JUKEBOXES.get(level);
+        if (jukeboxes == null || jukeboxes.isEmpty()) {
+            return;
+        }
+
+        var iterator = jukeboxes.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var entry = iterator.next();
+            BlockPos pos = entry.getKey();
+            Map<UUID, BHCreatureEntity> tracked = entry.getValue();
+            if (!level.getBlockState(pos).is(Blocks.JUKEBOX)
+                    || !(level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukebox)
+                    || !jukebox.isRecordPlaying()) {
+                tracked.values().forEach(entity -> {
+                    if (entity.isAlive()) entity.setCanDance(false);
+                });
+                iterator.remove();
+                continue;
+            }
+
+            AABB area = new AABB(pos).inflate(7.0D);
+            Set<UUID> seen = new HashSet<>();
+            for (BHCreatureEntity entity : level.getEntitiesOfClass(BHCreatureEntity.class, area,
+                    candidate -> canUseJukeboxDance(candidate))) {
+                if (entity.position().distanceToSqr(Vec3.atCenterOf(pos)) > 49.0D) {
+                    continue;
+                }
+                seen.add(entity.getUUID());
+                tracked.put(entity.getUUID(), entity);
+                entity.setCanDance(true);
+            }
+
+            var oldEntities = tracked.entrySet().iterator();
+            while (oldEntities.hasNext()) {
+                var trackedEntry = oldEntities.next();
+                if (!seen.contains(trackedEntry.getKey())) {
+                    BHCreatureEntity entity = trackedEntry.getValue();
+                    if (entity.isAlive()) entity.setCanDance(false);
+                    oldEntities.remove();
+                }
+            }
+        }
+
+        if (jukeboxes.isEmpty()) {
+            ACTIVE_JUKEBOXES.remove(level);
+        }
+    }
+
+    private static boolean canUseJukeboxDance(BHCreatureEntity entity) {
+        if (entity.isBaby() || entity.isPassenger() || entity.isOrderedToSit()
+                || entity.isSleeping() || entity.getTarget() != null || entity.isInWater()
+                || entity.isSprinting() || !entity.onGround()
+                || entity.getDeltaMovement().horizontalDistanceSqr() > 0.0009D) {
+            return false;
+        }
+        return "dodo".equals(entity.getSpeciesId()) || "hutaraptor".equals(entity.getSpeciesId());
+    }
 
     private static void tickLambeGrazing(BHCreatureEntity lambeo) {
         LambeGrazingState state = LAMBE_GRAZING.computeIfAbsent(

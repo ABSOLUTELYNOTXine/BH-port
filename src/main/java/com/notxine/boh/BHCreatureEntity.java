@@ -145,6 +145,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_LAMBE_GRAZING =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_CAN_DANCE =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -204,6 +206,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_RIDER_ATTACKING, false);
         entityData.define(DATA_RIDER_ROARING, false);
         entityData.define(DATA_LAMBE_GRAZING, false);
+        entityData.define(DATA_CAN_DANCE, false);
     }
 
     public int getVariant() {
@@ -309,6 +312,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setRiderRoaring(boolean value) { entityData.set(DATA_RIDER_ROARING, value); }
     public boolean isLambeGrazing() { return entityData.get(DATA_LAMBE_GRAZING); }
     public void setLambeGrazing(boolean value) { entityData.set(DATA_LAMBE_GRAZING, value); }
+    public boolean canDance() { return entityData.get(DATA_CAN_DANCE); }
+    public void setCanDance(boolean value) { entityData.set(DATA_CAN_DANCE, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -911,6 +916,11 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             }
 
             if ("hutaraptor".equals(getSpeciesId())) {
+                if (canDance() && !isBaby() && onGround() && !state.isMoving()
+                        && !isPassenger() && !isOrderedToSit() && getTarget() == null
+                        && !isSleeping() && !isInWater()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.hutaraptor.dance"));
+                }
                 if (isHutaraptorGliding()) {
                     return state.setAndContinue(RawAnimation.begin().thenLoop("animation.hutaraptor.pounce"));
                 }
@@ -1030,6 +1040,11 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             }
 
             if ("dodo".equals(getSpeciesId())) {
+                if (canDance() && !isBaby() && onGround() && !state.isMoving()
+                        && !isPassenger() && !isOrderedToSit() && getTarget() == null
+                        && !isSleeping() && !isInWater()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.dodo.dance"));
+                }
                 if (getDodoAction() == 1 && !isDodoWet() && !isBaby()) {
                     return state.setAndContinue(RawAnimation.begin().thenPlay("animation.dodo.escarbar"));
                 }

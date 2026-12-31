@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "waterlogged=false": {
+      "model": "boh:block/cattail_top"
+    },
+    "waterlogged=true": {
       "model": "boh:block/cattail_top"
     }
   }

@@ -56,6 +56,7 @@ public final class BHGameplayEvents {
     private static final Map<UUID, DodoWaterState> DODO_WATER = new HashMap<>();
     private static final Map<UUID, DodoDigState> DODO_DIG = new HashMap<>();
     private static final Map<UUID, AraMissileState> ARA_MISSILES = new HashMap<>();
+    private static final Map<UUID, Long> SABER_JUMP_COOLDOWNS = new HashMap<>();
     private static final Set<String> GALLI_SOFT_GROUND = Set.of(
             "grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
             "dirt_path", "farmland", "sand", "red_sand", "gravel", "clay", "mud",
@@ -235,6 +236,11 @@ public final class BHGameplayEvents {
             }
             if ("baluar".equals(creature.getSpeciesId())) {
                 BHBaluarAI.tick(creature);
+            }
+            if ("hutaraptor".equals(creature.getSpeciesId())) {
+                tickHutaraptorGlide(creature);
+            } else if ("sabertooth_salmon".equals(creature.getSpeciesId())) {
+                tickSabertoothSalmon(creature);
             }
             if ("gran_alca".equals(creature.getSpeciesId())) {
                 BHGranAlcaAI.tick(creature);
@@ -983,6 +989,89 @@ public final class BHGameplayEvents {
             this.rider = rider;
             this.damage = damage;
         }
+    }
+
+
+    private static void tickHutaraptorGlide(BHCreatureEntity raptor) {
+        if (!raptor.isPassenger() || raptor.isInWater()) {
+            raptor.setHutaraptorGliding(false);
+            return;
+        }
+        if (!(raptor.getVehicle() instanceof Player rider)) {
+            raptor.setHutaraptorGliding(false);
+            return;
+        }
+
+        Vec3 raptorVelocity = raptor.getDeltaMovement();
+        Vec3 riderVelocity = rider.getDeltaMovement();
+        if (raptorVelocity.y < -0.1D && riderVelocity.y > 0.05D) {
+            Vec3 view = rider.getLookAngle();
+            raptor.setDeltaMovement(view.x * 0.35D, -0.22D, view.z * 0.35D);
+            raptor.setHutaraptorGliding(true);
+            raptor.hurtMarked = true;
+            if (raptor.level() instanceof ServerLevel server && raptor.tickCount % 3 == 0) {
+                server.sendParticles(ParticleTypes.SNOWFLAKE,
+                        raptor.getX(), raptor.getY() + 0.1D, raptor.getZ(),
+                        1, 0.25D, 0.05D, 0.25D, 0.0D);
+            }
+        } else {
+            raptor.setHutaraptorGliding(false);
+        }
+    }
+
+    private static void tickSabertoothSalmon(BHCreatureEntity salmon) {
+        if (!salmon.isInWater() || salmon.getTarget() != null || salmon.tickCount % 20 != 0) {
+            return;
+        }
+        long now = salmon.level().getGameTime();
+        if (SABER_JUMP_COOLDOWNS.getOrDefault(salmon.getUUID(), 0L) > now) {
+            return;
+        }
+
+        boolean busy = false;
+        AABB nearby = salmon.getBoundingBox().inflate(10.0D);
+        for (Player player : salmon.level().getEntitiesOfClass(Player.class, nearby)) {
+            if (player.isSpectator()) {
+                continue;
+            }
+            ItemStack main = player.getMainHandItem();
+            ItemStack off = player.getOffhandItem();
+            if (main.is(Items.ROTTEN_FLESH) || main.is(Items.BONE)
+                    || off.is(Items.ROTTEN_FLESH) || off.is(Items.BONE)) {
+                busy = true;
+                break;
+            }
+        }
+        if (busy) {
+            return;
+        }
+
+        int nearbySalmons = salmon.level().getEntitiesOfClass(BHCreatureEntity.class,
+                salmon.getBoundingBox().inflate(2.5D),
+                candidate -> candidate != salmon && "sabertooth_salmon".equals(candidate.getSpeciesId())).size();
+        if (nearbySalmons > 0) {
+            return;
+        }
+
+        BlockPos origin = salmon.blockPosition();
+        boolean nearSurface = false;
+        for (int y = 1; y <= 4; y++) {
+            if (salmon.level().getBlockState(origin.above(y)).isAir()) {
+                nearSurface = true;
+                break;
+            }
+        }
+        if (!nearSurface || salmon.getDeltaMovement().y >= 0.3D) {
+            return;
+        }
+
+        Vec3 look = salmon.getLookAngle();
+        salmon.setDeltaMovement(salmon.getDeltaMovement().add(
+                look.x * 1.15D, 1.5D, look.z * 1.15D));
+        salmon.hurtMarked = true;
+        salmon.level().playSound(null, origin, SoundEvents.DOLPHIN_JUMP,
+                SoundSource.NEUTRAL, 0.8F, 0.9F + salmon.getRandom().nextFloat() * 0.2F);
+        SABER_JUMP_COOLDOWNS.put(salmon.getUUID(), now + 200L);
     }
 
     private static void tickMicroraptorPlayerPassenger(Player player) {

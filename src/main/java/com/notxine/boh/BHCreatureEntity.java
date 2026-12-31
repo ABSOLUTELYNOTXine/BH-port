@@ -119,6 +119,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_BALUAR_FLEEING =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_HUTARAPTOR_GLIDING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -166,6 +168,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_BALUAR_GLIDING, false);
         entityData.define(DATA_BALUAR_EATING, false);
         entityData.define(DATA_BALUAR_FLEEING, false);
+        entityData.define(DATA_HUTARAPTOR_GLIDING, false);
     }
 
     public int getVariant() {
@@ -247,6 +250,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setBaluarEating(boolean value) { entityData.set(DATA_BALUAR_EATING, value); }
     public boolean isBaluarFleeing() { return entityData.get(DATA_BALUAR_FLEEING); }
     public void setBaluarFleeing(boolean value) { entityData.set(DATA_BALUAR_FLEEING, value); }
+    public boolean isHutaraptorGliding() { return entityData.get(DATA_HUTARAPTOR_GLIDING); }
+    public void setHutaraptorGliding(boolean value) { entityData.set(DATA_HUTARAPTOR_GLIDING, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -674,6 +679,22 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, 5, state -> {
+            if ("hutaraptor".equals(getSpeciesId())) {
+                if (isHutaraptorGliding()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.hutaraptor.pounce"));
+                }
+                if (isSprinting() || getTarget() != null) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.hutaraptor.run"));
+                }
+                if (isInWater()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.hutaraptor.swim"));
+                }
+                if (state.isMoving()) {
+                    return state.setAndContinue(RawAnimation.begin().thenLoop("animation.hutaraptor.walk"));
+                }
+                return state.setAndContinue(RawAnimation.begin().thenLoop("animation.hutaraptor.idle"));
+            }
+
             if ("baluar".equals(getSpeciesId())) {
                 if (isBaluarEating()) {
                     return state.setAndContinue(RawAnimation.begin().thenPlay(isBaby()

@@ -625,6 +625,7 @@ public final class BHGranAlcaAI {
         private long huntStarted;
         private long jumpCooldown;
         private long jumpStarted;
+        private long diveStarted;
         private long slideCooldown;
         private long slideStarted;
         private long waterSince;

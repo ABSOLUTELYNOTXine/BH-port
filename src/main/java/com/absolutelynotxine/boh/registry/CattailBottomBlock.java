@@ -53,7 +53,7 @@ public final class CattailBottomBlock extends BushBlock implements SimpleWaterlo
                 || state.is(Blocks.MOSS_BLOCK)
                 || state.is(Blocks.MUD)
                 || state.is(Blocks.COARSE_DIRT)
-                || state.is(Blocks.DIRT_WITH_ROOTS)
+                || state.is(Blocks.ROOTED_DIRT)
                 || state.is(Blocks.MUDDY_MANGROVE_ROOTS);
     }
 

@@ -73,7 +73,7 @@ public final class BHAnurognathusAI {
         }
 
         if (mob.isAnuroClimbing()) {
-            tickClimb(mob, state, now, night);
+            tickClimbTree(mob, state, now, night);
             return;
         }
 
@@ -230,7 +230,7 @@ public final class BHAnurognathusAI {
             if (!night || now >= state.hangUntil) {
                 wake(mob);
             }
-        } else if (night && mob.getRandom().nextFloat() < 0.03F) {
+        } else if (night && mob.tickCount % 10 == 0 && mob.getRandom().nextFloat() < 0.3F) {
             wake(mob);
         }
     }
@@ -335,7 +335,7 @@ public final class BHAnurognathusAI {
                     finishTask(mob, state, now);
                     return;
                 }
-                steer(mob, state, state.target, Math.min(0.32D, 0.08D + mob.distanceToSqr(state.target) * 0.1D), 0.02D);
+                steer(mob, state, state.target, Math.min(0.32D, 0.08D + mob.position().distanceToSqr(state.target) * 0.1D), 0.02D);
                 if (mob.position().distanceToSqr(state.target) < 0.49D) {
                     state.restX = state.target.x;
                     state.restY = state.target.y;
@@ -550,7 +550,7 @@ public final class BHAnurognathusAI {
                 offsets.add(origin.offset(x, 0, z));
             }
         }
-        offsets.sort(Comparator.comparingInt(origin::distSqr));
+        offsets.sort(Comparator.comparingDouble(origin::distSqr));
         for (BlockPos around : offsets) {
             for (int oy : new int[] {0, 1, -1}) {
                 BlockPos trunkBase = around.offset(0, oy, 0);

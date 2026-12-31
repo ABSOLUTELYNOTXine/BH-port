@@ -293,7 +293,7 @@ def build_catalog() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[di
             "diplocaulus_bucket": ("diplocaulus", False),
             "sacabambaspis_bucket": ("sacabambaspis", False),
             "palaeoniscum_bucket": ("palaeoniscum", False),
-            "saber_bucket": ("sabertooth_salmon", False),
+            "sabertooth_salmon_bucket": ("sabertooth_salmon", False),
         }
         bucket_data = bucket_definitions.get(key, ("", False))
         item_specs[key] = {

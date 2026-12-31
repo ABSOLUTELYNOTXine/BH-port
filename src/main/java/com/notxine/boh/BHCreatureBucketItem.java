@@ -158,7 +158,7 @@ public final class BHCreatureBucketItem extends Item {
             case "diplocaulus" -> "diplocaulus_bucket";
             case "sacabambaspis" -> "sacabambaspis_bucket";
             case "palaeoniscum" -> "palaeoniscum_bucket";
-            case "sabertooth_salmon" -> "saber_bucket";
+            case "sabertooth_salmon" -> "sabertooth_salmon_bucket";
             default -> "";
         };
     }

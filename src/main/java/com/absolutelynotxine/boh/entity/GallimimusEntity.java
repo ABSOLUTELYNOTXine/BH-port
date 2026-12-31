@@ -298,7 +298,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         }
 
         if (this.tickCount >= this.fleeingUntil) {
-            this.fleeingUntil = this.tickCount + 80;
+            this.fleeingUntil = this.tickCount + 120;
         }
 
         Vec3 away = this.position().subtract(predator.position());
@@ -309,10 +309,6 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         away = away.normalize();
         Vec3 destination = this.position().add(away.scale(10.0D));
         this.getNavigation().moveTo(destination.x, this.getY(), destination.z, 1.7D);
-    }
-
-    public boolean isBurrowed() {
-        return this.entityData.get(BURIED);
     }
 
     @Override
@@ -414,10 +410,4 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         }
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 50.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.31D)
-                .add(Attributes.FOLLOW_RANGE, 24.0D);
-    }
 }

@@ -46,7 +46,7 @@ import java.util.EnumSet;
 import java.util.Optional;
 
 public final class PalaeoniscumEntity extends Animal implements Bucketable {
-    private static final int BABY_AGE_TICKS = 1200;
+    private static final int BABY_AGE_TICKS = 24_000;
     private static final EntityDataAccessor<Integer> COLOR_VARIANT =
             SynchedEntityData.defineId(PalaeoniscumEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FROM_BUCKET =
@@ -243,7 +243,7 @@ public final class PalaeoniscumEntity extends Animal implements Bucketable {
             return;
         }
         this.lastWaterMovementState = inWater;
-        movement.setBaseValue(inWater ? 0.10D : 0.20D);
+        movement.setBaseValue(inWater ? 0.10D : 0.11D);
     }
 
     @Override

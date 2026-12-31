@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -275,7 +276,7 @@ public final class BaluarEntity extends GroundCreatureEntity {
     }
 
     private void tickTheft() {
-        if (this.isTame() || this.isBaby() || this.isPassenger() || this.isInWater()) {
+        if (this.isTame() || this.isBaby() || this.isPassenger() || this.isInWater() || this.layingEgg) {
             this.targetChest = null;
             this.chestInspectionTicks = 0;
             this.fleeingFromTheft = false;

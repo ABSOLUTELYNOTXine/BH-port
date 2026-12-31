@@ -2,7 +2,6 @@ package com.absolutelynotxine.boh.entity;
 
 import com.absolutelynotxine.boh.entity.control.CreatureSwimmingMoveControl;
 import com.absolutelynotxine.boh.registry.ModItems;
-import com.absolutelynotxine.boh.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -62,6 +61,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 
 public final class GranAlcaEntity extends GroundCreatureEntity {
     private static final EntityDataAccessor<Integer> VARIANT =
@@ -349,7 +349,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSounds.GRAN_ALCA_IDLE.get();
+        return SoundEvents.PARROT_AMBIENT;
     }
 
     @Override
@@ -359,12 +359,12 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return ModSounds.GRAN_ALCA_HURT.get();
+        return SoundEvents.PARROT_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return ModSounds.GRAN_ALCA_DEATH.get();
+        return SoundEvents.PARROT_DEATH;
     }
 
     @Override
@@ -376,7 +376,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     public boolean doHurtTarget(Entity target) {
         boolean hit = super.doHurtTarget(target);
         if (hit) {
-            this.playSound(ModSounds.GRAN_ALCA_ATTACK.get(), 1.0F, this.getVoicePitch());
+            this.playSound(SoundEvents.PARROT_FLY, 1.0F, this.getVoicePitch());
         }
         return hit;
     }
@@ -711,7 +711,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
         this.roarAlertAt = alertNearby ? this.tickCount + 10 : Integer.MAX_VALUE;
         this.noAiBeforeRoar = this.isNoAi();
         this.setRoaring(true);
-        this.playSound(ModSounds.GRAN_ALCA_ROAR.get(), 2.0F, this.getVoicePitch());
+        this.playSound(SoundEvents.RAVAGER_ROAR, 2.0F, this.getVoicePitch());
         this.setNoAi(true);
         this.getNavigation().stop();
         this.setDeltaMovement(Vec3.ZERO);

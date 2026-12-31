@@ -19,6 +19,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -76,6 +78,7 @@ public final class DodoEntity extends TamableAnimal {
     private ItemStack diggingItem = ItemStack.EMPTY;
     private boolean flowerDig;
     private boolean digConsumed;
+    private int eggLayTicks = -1;
 
     public DodoEntity(EntityType<? extends TamableAnimal> type, Level level) {
         super(type, level);
@@ -152,6 +155,20 @@ public final class DodoEntity extends TamableAnimal {
         super.tick();
         if (this.level().isClientSide) {
             return;
+        }
+
+        if (this.eggLayTicks >= 0) {
+            this.getNavigation().stop();
+            if (this.eggLayTicks-- == 0) {
+                FertileDodoEggEntity egg = new FertileDodoEggEntity(
+                        ModEntityTypes.FERTILE_DODO_EGG.get(),
+                        this.level()
+                );
+                egg.moveTo(this.getX(), this.getY() + 0.1D, this.getZ(), this.getYRot(), 0.0F);
+                this.level().addFreshEntity(egg);
+                this.playSound(SoundEvents.CHICKEN_EGG, 0.8F, 1.0F);
+                this.eggLayTicks = -1;
+            }
         }
 
         if (this.isSleeping()) {
@@ -464,6 +481,11 @@ public final class DodoEntity extends TamableAnimal {
     }
 
     @Override
+    protected boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    @Override
     public boolean hurt(DamageSource source, float amount) {
         this.wakeFromNap();
         return super.hurt(source, amount);
@@ -474,6 +496,7 @@ public final class DodoEntity extends TamableAnimal {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Sleeping", this.isSleeping());
         tag.putInt("SleepUntilTick", this.sleepUntilTick);
+        tag.putInt("EggLayTicks", this.eggLayTicks);
         tag.putInt("NextNapCheck", this.nextNapCheck);
     }
 
@@ -482,6 +505,7 @@ public final class DodoEntity extends TamableAnimal {
         super.readAdditionalSaveData(tag);
         this.setSleeping(tag.getBoolean("Sleeping"));
         this.sleepUntilTick = tag.getInt("SleepUntilTick");
+        this.eggLayTicks = tag.contains("EggLayTicks") ? tag.getInt("EggLayTicks") : -1;
         this.nextNapCheck = tag.getInt("NextNapCheck");
         this.setNoAi(this.isSleeping());
     }
@@ -547,8 +571,20 @@ public final class DodoEntity extends TamableAnimal {
     }
 
     @Override
+    public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
+        if (!(partner instanceof DodoEntity) || this.eggLayTicks >= 0) {
+            return;
+        }
+        this.eggLayTicks = 40;
+        this.navigation.stop();
+        if (level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            ExperienceOrb.award(level, this.position(), this.random.nextInt(1, 7));
+        }
+    }
+
+    @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        return ModEntityTypes.DODO.get().create(level);
+        return null;
     }
 }
 

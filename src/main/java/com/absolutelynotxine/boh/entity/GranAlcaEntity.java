@@ -100,6 +100,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
     private int eatingStartedTick;
     private int roarStartedTick;
     private int landStartedTick = -1;
+    private int jumpAnimationStartedTick = -1;
     private boolean huntStartedOnLand;
     private boolean tameAfterEating;
     private boolean noAiBeforeEating;
@@ -146,6 +147,8 @@ public final class GranAlcaEntity extends GroundCreatureEntity {
 
     public void initializeHatchVariant() {
         this.setVariant(this.random.nextInt(2));
+        this.lastBabyState = null;
+        this.applyAgeAttributes();
     }
 
     private void setVariant(int variant) {

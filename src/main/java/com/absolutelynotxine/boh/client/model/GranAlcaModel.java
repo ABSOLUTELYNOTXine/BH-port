@@ -751,7 +751,7 @@ public final class GranAlcaModel extends HierarchicalModel<GranAlcaEntity> {
         this.alcaGroundSpeed = Mth.lerp(smoothing, this.alcaGroundSpeed, groundSpeed);
         float excessVertical = this.alcaVerticalSpeed
                 - Mth.clamp(this.alcaVerticalSpeed, -0.6F, 0.6F);
-        float targetTilt = -Mth.atan2(excessVertical, Math.max(this.alcaGroundSpeed, 2.0F))
+        float targetTilt = (float) (-Mth.atan2(excessVertical, Math.max(this.alcaGroundSpeed, 2.0F)))
                 * Mth.RAD_TO_DEG;
         this.alcaTilt = Mth.lerp(
                 Mth.clamp(deltaSeconds * 4.0F, 0.0F, 1.0F),

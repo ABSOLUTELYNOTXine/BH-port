@@ -21,13 +21,12 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.HopperMenu;
-import net.minecraft.world.inventory.MenuProvider;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.SimpleContainer;
 import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.world.entity.monster.Monster;
@@ -853,7 +852,12 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
         tag.putBoolean("GranAlcaSleeping", this.isSleeping());
         tag.putBoolean("GranAlcaChested", this.isChested());
         CompoundTag inventoryTag = new CompoundTag();
-        ContainerHelper.saveAllItems(inventoryTag, this.chestInventory.getItems());
+        for (int slot = 0; slot < this.chestInventory.getContainerSize(); slot++) {
+            ItemStack stack = this.chestInventory.getItem(slot);
+            if (!stack.isEmpty()) {
+                inventoryTag.put("Slot" + slot, stack.save(new CompoundTag()));
+            }
+        }
         tag.put("GranAlcaInventory", inventoryTag);
     }
 
@@ -863,7 +867,14 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
         this.setSleeping(tag.getBoolean("GranAlcaSleeping"));
         this.setChested(tag.getBoolean("GranAlcaChested"));
         if (tag.contains("GranAlcaInventory", 10)) {
-            ContainerHelper.loadAllItems(tag.getCompound("GranAlcaInventory"), this.chestInventory.getItems());
+            CompoundTag inventoryTag = tag.getCompound("GranAlcaInventory");
+            for (int slot = 0; slot < this.chestInventory.getContainerSize(); slot++) {
+                String slotKey = "Slot" + slot;
+                ItemStack stack = inventoryTag.contains(slotKey, 10)
+                        ? ItemStack.of(inventoryTag.getCompound(slotKey))
+                        : ItemStack.EMPTY;
+                this.chestInventory.setItem(slot, stack);
+            }
         }
         if (this.isSleeping()) {
             this.noAiBeforeSleep = false;

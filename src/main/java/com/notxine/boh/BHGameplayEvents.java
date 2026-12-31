@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -84,6 +85,7 @@ public final class BHGameplayEvents {
     private static final Map<UUID, Long> RIDER_ROAR_COOLDOWNS = new HashMap<>();
     private static final Map<UUID, Long> RIDER_ATTACK_UNTIL = new HashMap<>();
     private static final Map<UUID, Long> RIDER_ROAR_UNTIL = new HashMap<>();
+    private static final Map<UUID, LambeGrazingState> LAMBE_GRAZING = new HashMap<>();
     private static final Set<String> GALLI_SOFT_GROUND = Set.of(
             "grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
             "dirt_path", "farmland", "sand", "red_sand", "gravel", "clay", "mud",
@@ -190,6 +192,10 @@ public final class BHGameplayEvents {
         }
 
         Entity source = event.getSource().getEntity();
+        if (source instanceof Player player
+                && "lambeo_axe".equals(BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()).getPath())) {
+            applyLambeAxeCombo(player);
+        }
         if (source instanceof BHCreatureEntity attacker) {
             String species = attacker.getSpeciesId();
             if ("hutaraptor".equals(species) || "maip".equals(species)) {
@@ -274,6 +280,9 @@ public final class BHGameplayEvents {
         }
 
         if (living instanceof BHCreatureEntity creature) {
+            if ("lambeosaurus".equals(creature.getSpeciesId())) {
+                tickLambeGrazing(creature);
+            }
             tickRiderAnimationTimers(creature);
             if ("ara_erythrocephala".equals(creature.getSpeciesId())) {
                 tickAraMissile(creature);
@@ -1523,6 +1532,81 @@ public final class BHGameplayEvents {
         LivingEntity dead = event.getEntity();
         dead.removeTag("colera_tilacino");
         THYLACINE_ROAR_UNTIL.remove(dead.getUUID());
+    }
+
+
+    private static void tickLambeGrazing(BHCreatureEntity lambeo) {
+        LambeGrazingState state = LAMBE_GRAZING.computeIfAbsent(
+                lambeo.getUUID(), ignored -> new LambeGrazingState());
+
+        if (state.untilTick > 0L) {
+            if (lambeo.level().getGameTime() >= state.untilTick) {
+                if (state.blockToEat != null) {
+                    var grass = lambeo.level().getBlockState(state.blockToEat);
+                    String path = BuiltInRegistries.BLOCK.getKey(grass.getBlock()).getPath();
+                    if (path.equals("grass_block")) {
+                        lambeo.level().setBlock(state.blockToEat, Blocks.DIRT.defaultBlockState(), 3);
+                    } else if (path.equals("tall_grass") || path.equals("short_dry_grass")
+                            || path.equals("tall_dry_grass")) {
+                        lambeo.level().destroyBlock(state.blockToEat, false);
+                    }
+                }
+                state.untilTick = 0L;
+                state.blockToEat = null;
+                lambeo.setLambeGrazing(false);
+                lambeo.setNoAi(false);
+            } else {
+                lambeo.setLambeGrazing(true);
+                lambeo.setNoAi(true);
+                lambeo.setDeltaMovement(0.0D, lambeo.getDeltaMovement().y, 0.0D);
+            }
+            return;
+        }
+
+        boolean sampleTick = lambeo.isBaby() ? lambeo.tickCount % 20 == 0 : lambeo.tickCount % 40 == 0;
+        if (!sampleTick || !lambeo.onGround() || lambeo.isInWater() || lambeo.isPassenger()
+                || lambeo.isSleeping() || lambeo.getTarget() != null || lambeo.isSprinting()) {
+            return;
+        }
+
+        float chance = lambeo.isBaby() ? 0.02F : 0.001F;
+        if (lambeo.getRandom().nextFloat() >= chance) {
+            return;
+        }
+
+        BlockPos feet = lambeo.blockPosition();
+        BlockPos soilPos = feet.below();
+        BlockPos candidate = lambeo.level().getBlockState(feet).isAir() ? soilPos : feet;
+        String id = BuiltInRegistries.BLOCK.getKey(lambeo.level().getBlockState(candidate).getBlock()).getPath();
+        if (!id.equals("grass_block") && !id.equals("tall_grass")
+                && !id.equals("short_dry_grass") && !id.equals("tall_dry_grass")) {
+            return;
+        }
+
+        state.blockToEat = candidate.immutable();
+        state.untilTick = lambeo.level().getGameTime() + 40L;
+        lambeo.setLambeGrazing(true);
+        lambeo.setNoAi(true);
+        lambeo.getNavigation().stop();
+        lambeo.setDeltaMovement(0.0D, lambeo.getDeltaMovement().y, 0.0D);
+    }
+
+    private static void applyLambeAxeCombo(Player player) {
+        if (player.getTags().contains("axe_1")) {
+            player.removeTag("axe_1");
+            player.removeTag("axe_2");
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.BLINDNESS, 40, 0, false, true, true));
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 0, false, true, true));
+        } else {
+            player.addTag("axe_1");
+        }
+    }
+
+    private static final class LambeGrazingState {
+        private long untilTick;
+        private BlockPos blockToEat;
     }
 
     private static void tickMicroraptorPlayerPassenger(Player player) {

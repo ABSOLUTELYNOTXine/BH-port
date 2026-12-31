@@ -143,6 +143,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_RIDER_ROARING =
             SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_LAMBE_GRAZING =
+            SynchedEntityData.defineId(BHCreatureEntity.class, EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private boolean bhSaddled;
 
@@ -201,6 +203,7 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
         entityData.define(DATA_POSTO_WATER, false);
         entityData.define(DATA_RIDER_ATTACKING, false);
         entityData.define(DATA_RIDER_ROARING, false);
+        entityData.define(DATA_LAMBE_GRAZING, false);
     }
 
     public int getVariant() {
@@ -304,6 +307,8 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     public void setRiderAttacking(boolean value) { entityData.set(DATA_RIDER_ATTACKING, value); }
     public boolean isRiderRoaring() { return entityData.get(DATA_RIDER_ROARING); }
     public void setRiderRoaring(boolean value) { entityData.set(DATA_RIDER_ROARING, value); }
+    public boolean isLambeGrazing() { return entityData.get(DATA_LAMBE_GRAZING); }
+    public void setLambeGrazing(boolean value) { entityData.set(DATA_LAMBE_GRAZING, value); }
 
     public float getThoracopterusSizeScale() {
         return switch (getThoracopterusSize()) {
@@ -787,6 +792,10 @@ public class BHCreatureEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, 5, state -> {
+            if ("lambeosaurus".equals(getSpeciesId()) && isLambeGrazing()) {
+                return state.setAndContinue(RawAnimation.begin().thenPlay(isBaby()
+                        ? "animation.lambeosaurus.baby.grazing" : "animation.lambeosaurus.grazing"));
+            }
             if (isRiderAttacking()) {
                 String attack = switch (getSpeciesId()) {
                     case "gallimimus" -> "animation.gallimimus.attack";

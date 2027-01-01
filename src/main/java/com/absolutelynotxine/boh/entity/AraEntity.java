@@ -335,8 +335,8 @@ public final class AraEntity extends FlyingCreatureEntity {
 
     private int getHealingAmount(ItemStack stack) {
         if (stack.is(Items.PITCHER_POD) || stack.is(Items.TORCHFLOWER_SEEDS)) return 9;
-        if (stack.is(Items.MELON_SEEDS) || stack.is(Items.PUMPKIN_SEEDS)) return stack.is(Items.MELON_SEEDS) ? 4 : 4;
-        if (stack.is(Items.BEETROOT_SEEDS) || stack.is(Items.WHEAT_SEEDS)) return stack.is(Items.BEETROOT_SEEDS) ? 6 : 6;
+        if (stack.is(Items.MELON_SEEDS) || stack.is(Items.PUMPKIN_SEEDS)) return 4;
+        if (stack.is(Items.BEETROOT_SEEDS) || stack.is(Items.WHEAT_SEEDS)) return 6;
         return 0;
     }
 
@@ -345,6 +345,7 @@ public final class AraEntity extends FlyingCreatureEntity {
         player.getPersistentData().putUUID("boh_ara_shoulder", this.getUUID());
         this.entityData.set(ATTACHED, true);
         this.entityData.set(MISSILE, false);
+        this.missileReturning = false;
         this.setNoAi(true);
         this.setNoGravity(true);
         this.getNavigation().stop();
@@ -447,8 +448,15 @@ public final class AraEntity extends FlyingCreatureEntity {
         }
         Player owner = this.missileOwner == null ? null : serverLevel.getPlayerByUUID(this.missileOwner);
 
-        if (!this.missileReturning && (this.missileTicks > MISSILE_BOOST_TICKS
-                || this.missileTicks > MISSILE_MAX_TICKS)) {
+        if (this.missileTicks > MISSILE_MAX_TICKS) {
+            this.missileReturning = false;
+            this.entityData.set(MISSILE, false);
+            this.missileOwner = null;
+            this.setNoAi(false);
+            this.setNoGravity(this.isAirMode());
+            return;
+        }
+        if (!this.missileReturning && this.missileTicks > MISSILE_BOOST_TICKS) {
             this.missileReturning = true;
             this.entityData.set(MISSILE, false);
         }
@@ -493,6 +501,7 @@ public final class AraEntity extends FlyingCreatureEntity {
                 this.setNoAi(false);
                 this.setNoGravity(this.isAirMode());
                 this.missileOwner = null;
+                this.missileReturning = false;
                 return;
             }
             Vec3 difference = owner.position().add(0.0D, 0.8D, 0.0D).subtract(this.position());
@@ -515,7 +524,7 @@ public final class AraEntity extends FlyingCreatureEntity {
             return;
         }
 
-        if (this.isMissile()) {
+        if (this.isMissile() || this.missileReturning) {
             this.tickMissile();
             return;
         }
@@ -633,6 +642,7 @@ public final class AraEntity extends FlyingCreatureEntity {
         tag.putBoolean("AraSleeping", this.isSleeping());
         tag.putInt("AraNextModeChange", Math.max(0, this.nextModeChange - this.tickCount));
         tag.putInt("AraNapCooldown", this.napCooldown);
+        tag.putBoolean("AraWasAttached", this.isAttached());
         if (this.attachedOwner != null) {
             tag.putUUID("AraAttachedOwner", this.attachedOwner);
         }
@@ -648,12 +658,17 @@ public final class AraEntity extends FlyingCreatureEntity {
         this.nextModeChange = this.tickCount + Math.max(0, tag.getInt("AraNextModeChange"));
         this.napCooldown = Math.max(0, tag.getInt("AraNapCooldown"));
         this.switchFlightMode(tag.getBoolean("AraAirMode"));
-        if (tag.hasUUID("AraAttachedOwner")) {
+        if (tag.getBoolean("AraWasAttached") && tag.hasUUID("AraAttachedOwner")) {
             this.attachedOwner = tag.getUUID("AraAttachedOwner");
             this.entityData.set(ATTACHED, true);
             this.setNoAi(true);
             this.setNoGravity(true);
+        } else {
+            this.attachedOwner = null;
+            this.entityData.set(ATTACHED, false);
         }
+        this.entityData.set(MISSILE, false);
+        this.missileReturning = false;
         this.entityData.set(SLEEPING, tag.getBoolean("AraSleeping"));
         if (this.isSleeping()) {
             this.setNoAi(true);

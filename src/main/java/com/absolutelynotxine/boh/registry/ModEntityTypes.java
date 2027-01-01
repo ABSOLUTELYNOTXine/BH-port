@@ -28,6 +28,9 @@ import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
@@ -172,8 +175,8 @@ public final class ModEntityTypes {
     );
     public static final RegistryObject<EntityType<SlovenicusEntity>> SLOVENICUS = ENTITY_TYPES.register(
             "slovenicus",
-            () -> EntityType.Builder.of(SlovenicusEntity::new, MobCategory.WATER_CREATURE)
-                    .sized(0.55F, 0.40F)
+            () -> EntityType.Builder.of(SlovenicusEntity::new, MobCategory.WATER_AMBIENT)
+                    .sized(0.40F, 0.80F)
                     .clientTrackingRange(10)
                     .build("slovenicus")
     );
@@ -320,7 +323,29 @@ public final class ModEntityTypes {
                         && (reason != MobSpawnType.NATURAL || hasNearbyLivingCoral(level, pos)),
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
-        registerWater(event, SLOVENICUS);
+        event.register(
+                SLOVENICUS.get(),
+                SpawnPlacements.Type.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Mob.checkMobSpawnRules(type, level, reason, pos, random)
+                            || !level.getFluidState(pos).is(FluidTags.WATER)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    if (pos.getY() < 0 || pos.getY() > 64) {
+                        return false;
+                    }
+                    AABB populationArea = new AABB(pos).inflate(20.0D, 8.0D, 20.0D);
+                    return level.getLevel().getEntitiesOfClass(
+                            SlovenicusEntity.class,
+                            populationArea
+                    ).size() < 20;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerWater(event, THORACOPTERUS);
     }
 

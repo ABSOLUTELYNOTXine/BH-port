@@ -49,11 +49,15 @@ Implemented behavior currently includes:
 
 Some source behavior-controller timing, visual animation and interaction details are still approximations and require further parity work.
 
-## Asset policy
+## Original Bedrock assets and runtime integration
 
-The original Bedrock resource pack remains in `BOH_v1_2_release` as source/reference material. Its distribution rights have not been established, so original resource-pack textures, models and sounds are not copied into the Forge runtime resources.
+`BOH_v1_2_release/beaste horizon RP` is the source of truth for creature visuals.
 
-The Forge mod currently uses vanilla placeholders for several entity and item textures. Some entities persist their source color-variant state, but distinct original variant textures are not yet bundled. The Windows CI checks that no Forge texture is byte-identical to a texture in the source resource pack.
+The Forge build now imports the original resource-pack textures, entity and block geometry, animation definitions, animation controllers, render controllers and client-entity definitions into generated runtime resources. Geometry definitions are split by their original Bedrock geometry identifiers so adult and baby models can be addressed independently. Original source JSON files are retained under `assets/boh/bedrock`; the combined animation resource is generated for the animation runtime.
+
+The old CI rule that rejected byte-identical source textures has been removed. CI now verifies that source assets are imported and packaged in the reobfuscated mod JAR.
+
+Important: asset import and packaging are not the same as in-game rendering. The current entity renderer registrations still include procedural/placeholders. The next implementation step is to replace those renderers with the original Bedrock geometry, texture variants and animation state selection. Until that renderer migration is complete and tested in Minecraft, original asset parity must not be marked complete.
 
 ## Verification and remaining work
 

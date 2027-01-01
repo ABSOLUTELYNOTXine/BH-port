@@ -6,6 +6,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EntityDimensions;
@@ -25,6 +26,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.Animal;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.sounds.SoundEvent;
+import com.absolutelynotxine.boh.registry.ModSounds;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
@@ -104,7 +108,11 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     }
 
     private void setRoaring(boolean roaring) {
+        boolean wasRoaring = this.isRoaring();
         this.entityData.set(ROARING, roaring);
+        if (roaring && !wasRoaring && !this.level().isClientSide) {
+            this.playSound(ModSounds.STENONICHUS_ROAR.get(), 1.0F, 1.0F);
+        }
     }
 
     @Override
@@ -121,6 +129,39 @@ public final class StenonichusEntity extends GroundCreatureEntity {
                 .add(Attributes.MOVEMENT_SPEED, 0.2D)
                 .add(Attributes.ATTACK_DAMAGE, 16.0D)
                 .add(Attributes.FOLLOW_RANGE, 35.0D);
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return ModSounds.STENONICHUS_AMBIENT.get();
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return ModSounds.STENONICHUS_HURT.get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.STENONICHUS_DEATH.get();
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        this.playSound(
+                ModSounds.STENONICHUS_STEP.get(),
+                0.15F,
+                0.9F + this.random.nextFloat() * 0.2F
+        );
+    }
+
+    @Override
+    public boolean doHurtTarget(Entity target) {
+        boolean hit = super.doHurtTarget(target);
+        if (hit) {
+            this.playSound(ModSounds.STENONICHUS_ATTACK.get(), 1.0F, 1.0F);
+        }
+        return hit;
     }
 
     @Override

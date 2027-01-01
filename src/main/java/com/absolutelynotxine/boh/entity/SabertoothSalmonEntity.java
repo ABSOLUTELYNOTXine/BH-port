@@ -6,6 +6,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
+import com.absolutelynotxine.boh.registry.ModSounds;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.EntityType;
@@ -218,6 +219,9 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
 
         if (attack != null) {
             attack.setBaseValue(4.0D);
+        }
+        if (hit) {
+            this.playSound(ModSounds.SABERTOOTH_SALMON_ATTACK.get(), 1.0F, 1.0F);
         }
         if (hit && this.isCharged()) {
             this.setCharged(false);

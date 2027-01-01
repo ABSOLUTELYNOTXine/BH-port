@@ -60,7 +60,24 @@ jobs:
             'bedrock/controllers/sabertooth_salmon.animation_controllers.json',
             'bedrock/controllers/steno.render_controllers.json',
             'bedrock/controllers/diplo.render_controllers.json',
-            'bedrock/controllers/saber.render_controllers.json'
+            'bedrock/controllers/saber.render_controllers.json',
+            'sounds.json',
+            'sounds/mob/steno/attack.ogg',
+            'sounds/mob/steno/death.ogg',
+            'sounds/mob/steno/hurt1.ogg',
+            'sounds/mob/steno/hurt2.ogg',
+            'sounds/mob/steno/hurt3.ogg',
+            'sounds/mob/steno/hurt4.ogg',
+            'sounds/mob/steno/idle1.ogg',
+            'sounds/mob/steno/idle2.ogg',
+            'sounds/mob/steno/idle3.ogg',
+            'sounds/mob/steno/idle4.ogg',
+            'sounds/mob/steno/roar.ogg',
+            'sounds/mob/steno/step1.ogg',
+            'sounds/mob/steno/step2.ogg',
+            'sounds/mob/steno/step3.ogg',
+            'sounds/mob/steno/step4.ogg',
+            'sounds/mob/saber/attack.ogg'
           )
           $required += @(
             'textures/entity/steno/white.png','textures/entity/steno/gray.png','textures/entity/steno/dark.png',
@@ -78,6 +95,17 @@ jobs:
               throw "Missing required pilot source asset: $path"
             }
           }
+          $soundDefinitions = Get-Content -LiteralPath (Join-Path $resourceRoot 'sounds.json') -Raw | ConvertFrom-Json
+          $soundEvents = @(
+            'stenonichus_ambient','stenonichus_hurt','stenonichus_death',
+            'stenonichus_attack','stenonichus_roar','stenonichus_step',
+            'sabertooth_salmon_attack'
+          )
+          foreach ($event in $soundEvents) {
+            if ($soundDefinitions.PSObject.Properties.Name -notcontains $event) {
+              throw "Missing registered sound definition: $event"
+            }
+          }
           $geometryFiles = Get-ChildItem -LiteralPath (Join-Path $resourceRoot 'bedrock/geo') -Filter '*.geo.json'
           foreach ($file in $geometryFiles) {
             $json = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json
@@ -86,7 +114,7 @@ jobs:
               throw "Invalid source geometry: $($file.FullName)"
             }
           }
-          Write-Host "Verified $($required.Count) original pilot resources and parsed $($geometryFiles.Count) Bedrock geometries."
+          Write-Host "Verified $($required.Count) original pilot assets, $($soundEvents.Count) sound events and $($geometryFiles.Count) Bedrock geometries."
 
       - name: Build mod
         run: gradle --no-daemon build

@@ -4,6 +4,7 @@ import com.absolutelynotxine.boh.registry.ModBlocks;
 import com.absolutelynotxine.boh.registry.ModCreativeTabs;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import com.absolutelynotxine.boh.registry.ModItems;
+import com.absolutelynotxine.boh.registry.ModSounds;
 import com.absolutelynotxine.boh.registry.ModFeatures;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -20,6 +21,7 @@ public final class BeastsOfTheHorizon {
         ModFeatures.FEATURES.register(modEventBus);
         ModEntityTypes.ENTITY_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModSounds.SOUND_EVENTS.register(modEventBus);
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
 
         modEventBus.addListener(ModEntityTypes::registerAttributes);

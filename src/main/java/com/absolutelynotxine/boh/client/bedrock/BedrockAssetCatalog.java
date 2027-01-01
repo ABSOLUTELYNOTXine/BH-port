@@ -129,12 +129,7 @@ public final class BedrockAssetCatalog {
     }
 
     private static JsonObject entityDescription(String species) {
-        String key = normalize(species);
-        JsonObject result = index().entities.get(key);
-        if (result == null) {
-            throw new IllegalStateException("No original Bedrock client-entity definition found for " + species);
-        }
-        return result;
+        return findEntityDefinition(species);
     }
 
     private static Index index() {

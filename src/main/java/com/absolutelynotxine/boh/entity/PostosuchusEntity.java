@@ -90,7 +90,7 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
     private int actionTicks;
     private int roarCooldownTicks;
     private int nextSiestaCheckTick;
-    private int lastHurtTick = -1_000;
+    private long lastHurtGameTime = -1_000L;
     private boolean hadTarget;
     private boolean wasWet;
     private boolean noAiBeforeAction;
@@ -220,7 +220,7 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
         }
         boolean damaged = super.hurt(source, amount);
         if (damaged && !this.level().isClientSide) {
-            this.lastHurtTick = this.tickCount;
+            this.lastHurtGameTime = this.level().getGameTime();
         }
         return damaged;
     }
@@ -330,7 +330,7 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
             return this.isSleeping();
         }
 
-        boolean recentlyHurt = this.tickCount - this.lastHurtTick <= 400;
+        boolean recentlyHurt = this.level().getGameTime() - this.lastHurtGameTime <= 400L;
         if (siestaTime && !recentlyHurt && !this.isBusy()
                 && this.onGround() && !this.isInWater() && !this.isUnderWater()) {
             this.beginAction(ACTION_SLEEPING, 0);
@@ -513,7 +513,7 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
         tag.putInt("PostosuchusAction", this.entityData.get(ACTION));
         tag.putInt("PostosuchusActionTicks", this.actionTicks);
         tag.putInt("PostosuchusRoarCooldown", this.roarCooldownTicks);
-        tag.putInt("PostosuchusLastHurtTick", this.lastHurtTick);
+        tag.putLong("PostosuchusLastHurtGameTime", this.lastHurtGameTime);
         tag.putBoolean("PostosuchusWasWet", this.wasWet);
         tag.putBoolean("PostosuchusNoAiBeforeAction", this.noAiBeforeAction);
     }
@@ -528,7 +528,7 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
         this.entityData.set(ACTION, Math.max(ACTION_NONE, Math.min(ACTION_SHAKING, action)));
         this.actionTicks = Math.max(0, tag.getInt("PostosuchusActionTicks"));
         this.roarCooldownTicks = Math.max(0, tag.getInt("PostosuchusRoarCooldown"));
-        this.lastHurtTick = tag.getInt("PostosuchusLastHurtTick");
+        this.lastHurtGameTime = tag.getLong("PostosuchusLastHurtGameTime");
         this.wasWet = tag.getBoolean("PostosuchusWasWet");
         this.noAiBeforeAction = tag.getBoolean("PostosuchusNoAiBeforeAction");
         this.lastBabyState = this.isBaby();

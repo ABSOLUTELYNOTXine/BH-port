@@ -8,6 +8,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.Minecraft;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import com.absolutelynotxine.boh.registry.ModSounds;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LivingEntity;
@@ -104,14 +108,17 @@ final class BedrockAnimationPlayer {
         activeAnimations.add(mainAnimation);
         activeAnimations.addAll(additiveAnimations);
         clock.startTicks.keySet().retainAll(activeAnimations);
+        clock.lastSoundTimes.keySet().retainAll(activeAnimations);
 
         float mainTime = this.animationTime(entity, mainAnimation, partialTick);
         Map<String, Double> variables = variables(entity, mainTime, partialTick, turnOffsets, clock);
+        this.playSoundEffects(entity, mainAnimation, mainTime, clock);
         applyAnimation(this.animations.get(mainAnimation), mainTime, parts, variables);
         for (String name : additiveAnimations) {
             AnimationClip clip = this.animations.get(name);
             if (clip != null) {
                 float time = this.animationTime(entity, name, partialTick);
+                this.playSoundEffects(entity, name, time, clock);
                 applyAnimation(clip, time, parts, variables);
             }
         }
@@ -119,6 +126,97 @@ final class BedrockAnimationPlayer {
         this.blendFromPreviousPose(parts, clock, entity.tickCount, partialTick);
         clock.lastRenderedPose = capturePose(parts);
         clock.rotV = variables.getOrDefault("variable.rot_v", clock.rotV);
+    }
+
+    private void playSoundEffects(Mob entity, String animationName, float time, AnimationClock clock) {
+        if (!entity.level().isClientSide) {
+            return;
+        }
+        AnimationClip clip = this.animations.get(animationName);
+        if (clip == null || clip.soundEffects.isEmpty()) {
+            return;
+        }
+
+        double currentTime = Math.max(0.0D, time);
+        double previousTime = clock.lastSoundTimes.getOrDefault(animationName, -0.0001D);
+        if (currentTime < previousTime) {
+            previousTime = -0.0001D;
+        }
+        if (currentTime - previousTime > 0.25D) {
+            previousTime = currentTime - 0.25D;
+        }
+
+        if (clip.looping && clip.length > 0.0F) {
+            long firstCycle = (long) Math.floor(Math.max(0.0D, previousTime) / clip.length);
+            long lastCycle = (long) Math.floor(currentTime / clip.length);
+            for (long cycle = firstCycle; cycle <= lastCycle; cycle++) {
+                double cycleStart = cycle * clip.length;
+                for (SoundEffectKeyframe keyframe : clip.soundEffects) {
+                    double eventTime = cycleStart + keyframe.time;
+                    if (eventTime > previousTime && eventTime <= currentTime) {
+                        this.playSoundEffect(entity, keyframe.effect);
+                    }
+                }
+            }
+        } else {
+            for (SoundEffectKeyframe keyframe : clip.soundEffects) {
+                if (keyframe.time > previousTime && keyframe.time <= currentTime) {
+                    this.playSoundEffect(entity, keyframe.effect);
+                }
+            }
+        }
+        clock.lastSoundTimes.put(animationName, currentTime);
+    }
+
+    private void playSoundEffect(Mob entity, String effect) {
+        SoundEvent sound;
+        float volume = 1.0F;
+        float pitchRange = 0.1F;
+        switch (this.species) {
+            case "stenonichus" -> {
+                switch (effect) {
+                    case "step" -> {
+                        sound = ModSounds.STENONICHUS_STEP.get();
+                        volume = 0.15F;
+                    }
+                    case "step_-6dB" -> {
+                        sound = ModSounds.STENONICHUS_STEP.get();
+                        volume = 0.075F;
+                    }
+                    case "attack" -> sound = ModSounds.STENONICHUS_ATTACK.get();
+                    case "roar" -> sound = ModSounds.STENONICHUS_ROAR.get();
+                    default -> {
+                        return;
+                    }
+                }
+            }
+            case "sabertooth_salmon" -> {
+                if (!effect.equals("attack")) {
+                    return;
+                }
+                sound = ModSounds.SABERTOOTH_SALMON_ATTACK.get();
+                pitchRange = 0.2F;
+            }
+            default -> {
+                return;
+            }
+        }
+
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.level != entity.level()) {
+            return;
+        }
+        float pitch = (1.0F - pitchRange) + entity.getRandom().nextFloat() * pitchRange * 2.0F;
+        minecraft.level.playLocalSound(
+                entity.getX(),
+                entity.getY(),
+                entity.getZ(),
+                sound,
+                SoundSource.HOSTILE,
+                volume,
+                pitch,
+                false
+        );
     }
 
     private float transitionDuration(
@@ -254,6 +352,25 @@ final class BedrockAnimationPlayer {
                             && source.get("loop").isJsonPrimitive()
                             && source.get("loop").getAsJsonPrimitive().isBoolean()
                             && source.get("loop").getAsBoolean();
+                    List<SoundEffectKeyframe> soundEffects = new ArrayList<>();
+                    JsonObject sourceSounds = source.has("sound_effects")
+                            ? source.getAsJsonObject("sound_effects")
+                            : new JsonObject();
+                    for (Map.Entry<String, JsonElement> soundEntry : sourceSounds.entrySet()) {
+                        try {
+                            float time = Float.parseFloat(soundEntry.getKey());
+                            JsonElement event = soundEntry.getValue();
+                            String effect = event.isJsonObject() && event.getAsJsonObject().has("effect")
+                                    ? event.getAsJsonObject().get("effect").getAsString()
+                                    : "";
+                            if (!effect.isEmpty()) {
+                                soundEffects.add(new SoundEffectKeyframe(time, effect));
+                            }
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }
+                    soundEffects.sort(Comparator.comparingDouble(SoundEffectKeyframe::time));
+
                     Map<String, BoneAnimation> bones = new LinkedHashMap<>();
                     JsonObject sourceBones = source.has("bones")
                             ? source.getAsJsonObject("bones")
@@ -272,7 +389,10 @@ final class BedrockAnimationPlayer {
                         }
                         bones.put(boneEntry.getKey(), animation);
                     }
-                    this.animations.put(entry.getKey(), new AnimationClip(length, looping, bones));
+                    this.animations.put(
+                            entry.getKey(),
+                            new AnimationClip(length, looping, bones, soundEffects)
+                    );
                 }
             }
         } catch (IOException | RuntimeException exception) {
@@ -420,6 +540,7 @@ final class BedrockAnimationPlayer {
 
     private static final class AnimationClock {
         private final Map<String, Integer> startTicks = new HashMap<>();
+        private final Map<String, Double> lastSoundTimes = new HashMap<>();
         private double rotV;
         private String activeAnimationKey = "";
         private String activeMainAnimation = "";
@@ -490,12 +611,22 @@ final class BedrockAnimationPlayer {
         private final float length;
         private final boolean looping;
         private final Map<String, BoneAnimation> bones;
+        private final List<SoundEffectKeyframe> soundEffects;
 
-        private AnimationClip(float length, boolean looping, Map<String, BoneAnimation> bones) {
+        private AnimationClip(
+                float length,
+                boolean looping,
+                Map<String, BoneAnimation> bones,
+                List<SoundEffectKeyframe> soundEffects
+        ) {
             this.length = length;
             this.looping = looping;
             this.bones = bones;
+            this.soundEffects = List.copyOf(soundEffects);
         }
+    }
+
+    private record SoundEffectKeyframe(float time, String effect) {
     }
 
     private static final class BoneAnimation {

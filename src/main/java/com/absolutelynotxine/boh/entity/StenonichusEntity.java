@@ -176,16 +176,12 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     }
 
     private void setRoaring(boolean roaring) {
-        boolean wasRoaring = this.isRoaring();
         this.entityData.set(ROARING, roaring);
         if (roaring) {
             this.getNavigation().stop();
             this.setDeltaMovement(Vec3.ZERO);
         }
         this.updateSpeciesMovementSpeed();
-        if (roaring && !wasRoaring && !this.level().isClientSide) {
-            this.playSound(ModSounds.STENONICHUS_ROAR.get(), 1.0F, 1.0F);
-        }
     }
 
     private void updateSpeciesMovementSpeed() {
@@ -232,24 +228,6 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     @Override
     protected SoundEvent getDeathSound() {
         return ModSounds.STENONICHUS_DEATH.get();
-    }
-
-    @Override
-    protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(
-                ModSounds.STENONICHUS_STEP.get(),
-                0.15F,
-                0.9F + this.random.nextFloat() * 0.2F
-        );
-    }
-
-    @Override
-    public boolean doHurtTarget(Entity target) {
-        boolean hit = super.doHurtTarget(target);
-        if (hit) {
-            this.playSound(ModSounds.STENONICHUS_ATTACK.get(), 1.0F, 1.0F);
-        }
-        return hit;
     }
 
     @Override

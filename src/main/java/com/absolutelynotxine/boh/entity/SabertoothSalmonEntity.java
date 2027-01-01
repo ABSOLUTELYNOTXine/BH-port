@@ -315,9 +315,6 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         if (attack != null) {
             attack.setBaseValue(4.0D);
         }
-        if (hit) {
-            this.playSound(ModSounds.SABERTOOTH_SALMON_ATTACK.get(), 1.0F, 1.0F);
-        }
         if (hit && this.isCharged()) {
             this.setCharged(false);
             this.setChasing(true);

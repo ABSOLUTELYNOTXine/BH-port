@@ -19,6 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -40,7 +41,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Set;
 
-public final class MaipEntity extends GroundCreatureEntity {
+public final class MaipEntity extends GroundCreatureEntity implements PlayerRideableJumping {
     private static final EntityDataAccessor<Boolean> KNOCKED_OUT =
             SynchedEntityData.defineId(MaipEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> VARIANT =
@@ -73,6 +74,7 @@ public final class MaipEntity extends GroundCreatureEntity {
     private boolean noAiBeforeWaking;
     private boolean hadTarget;
     private Boolean lastBabyState;
+    private int jumpCharge;
 
     public MaipEntity(EntityType<? extends MaipEntity> type, Level level) {
         super(type, level);
@@ -491,6 +493,47 @@ public final class MaipEntity extends GroundCreatureEntity {
     @Override
     protected float getRiddenSpeed(Player player) {
         return 0.25F;
+    }
+
+    @Override
+    public boolean canJump() {
+        return this.isSaddled()
+                && this.getControllingPassenger() != null
+                && this.onGround()
+                && !this.isBaby()
+                && !this.isKnockedOut()
+                && !this.isWakingUp();
+    }
+
+    @Override
+    public void handleStartJump(int jumpPower) {
+        if (this.canJump()) {
+            this.jumpCharge = Math.max(0, Math.min(90, jumpPower));
+        }
+    }
+
+    @Override
+    public void handleStopJump() {
+        this.jumpCharge = 0;
+    }
+
+    @Override
+    public void onPlayerJump(int jumpPower) {
+        if (!this.canJump()) {
+            return;
+        }
+        float charge = Math.max(0.0F, Math.min(90.0F, jumpPower)) / 90.0F;
+        float jumpStrength = 0.4F + 0.6F * charge;
+        double verticalVelocity = 0.42D + (jumpStrength - 0.4D) * 1.05D;
+        Vec3 movement = this.getDeltaMovement();
+        this.setDeltaMovement(movement.x, Math.max(movement.y, verticalVelocity), movement.z);
+        this.hasImpulse = true;
+        this.jumpCharge = 0;
+    }
+
+    @Override
+    public int getJumpCooldown() {
+        return 12;
     }
 
     @Override

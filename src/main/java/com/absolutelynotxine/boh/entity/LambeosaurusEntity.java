@@ -8,7 +8,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -188,7 +187,6 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
                     stack.shrink(1);
                 }
                 this.beginAction(ACTION_SHAKING, SHAKING_TICKS);
-                this.playSound(SoundEvents.GRASS_BREAK, 0.8F, 0.8F + this.random.nextFloat() * 0.3F);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }

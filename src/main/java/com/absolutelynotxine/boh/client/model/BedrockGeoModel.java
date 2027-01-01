@@ -75,6 +75,7 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition modelRoot = mesh.getRoot();
         Map<String, PartDefinition> bones = new LinkedHashMap<>();
+        Map<String, float[]> bonePivots = new LinkedHashMap<>();
 
         JsonArray sourceBones = geometry.getAsJsonArray("bones");
         for (JsonElement element : sourceBones) {
@@ -82,10 +83,12 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
             String name = bone.get("name").getAsString();
             float[] pivot = vector(bone.get("pivot"), new float[]{0.0F, 0.0F, 0.0F});
             float[] rotation = vector(bone.get("rotation"), new float[]{0.0F, 0.0F, 0.0F});
-            PartDefinition parent = bone.has("parent")
-                    ? bones.get(bone.get("parent").getAsString())
-                    : modelRoot;
-            if (parent == null) {
+            String parentName = bone.has("parent") ? bone.get("parent").getAsString() : null;
+            PartDefinition parent = parentName == null ? modelRoot : bones.get(parentName);
+            float[] parentPivot = parentName == null
+                    ? new float[]{0.0F, 0.0F, 0.0F}
+                    : bonePivots.get(parentName);
+            if (parent == null || parentPivot == null) {
                 throw new IllegalStateException("Missing parent for Bedrock bone " + name + " in " + file);
             }
 
@@ -93,15 +96,16 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
                     name,
                     CubeListBuilder.create(),
                     PartPose.offsetAndRotation(
-                            pivot[0],
-                            -pivot[1],
-                            pivot[2],
+                            pivot[0] - parentPivot[0],
+                            parentPivot[1] - pivot[1],
+                            pivot[2] - parentPivot[2],
                             -Mth.DEG_TO_RAD * rotation[0],
                             Mth.DEG_TO_RAD * rotation[1],
                             -Mth.DEG_TO_RAD * rotation[2]
                     )
             );
             bones.put(name, part);
+            bonePivots.put(name, pivot);
 
             JsonArray cubes = bone.has("cubes") ? bone.getAsJsonArray("cubes") : new JsonArray();
             for (int index = 0; index < cubes.size(); index++) {

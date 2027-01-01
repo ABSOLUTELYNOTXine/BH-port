@@ -171,8 +171,9 @@ public final class BedrockMolangEvaluator {
             case "query.is_riding", "q.is_riding" -> entity.isPassenger();
             case "query.is_saddled", "q.is_saddled" -> flag(entity, "isSaddled");
             case "query.is_sitting", "q.is_sitting" ->
-                    entity instanceof TamableAnimal tamable && tamable.isOrderedToSit()
-                            || entity instanceof LivingEntity living && living.isInSittingPose();
+                    entity.isPassenger()
+                            || entity instanceof TamableAnimal tamable && tamable.isOrderedToSit()
+                            || flag(entity, "isSitting");
             case "query.is_sleeping", "q.is_sleeping" ->
                     entity instanceof LivingEntity living && living.isSleeping() || flag(entity, "isSleeping");
             case "query.is_eating", "q.is_eating" -> flag(entity, "isEating");
@@ -187,7 +188,7 @@ public final class BedrockMolangEvaluator {
             case "query.has_rider", "q.has_rider" -> !entity.getPassengers().isEmpty();
             case "query.all_animations_finished", "q.all_animations_finished" -> allAnimationsFinished;
             default -> {
-                Object reflected = readValue(entity, methodName(value));
+                Object reflected = readValue(entity, queryMethodName(value));
                 yield reflected == null ? 0.0D : reflected;
             }
         };
@@ -199,6 +200,13 @@ public final class BedrockMolangEvaluator {
             case "boh:anuro_sleeping" -> flag(entity, "isSleeping");
             case "boh:anuro_hanging" -> flag(entity, "isHanging", "isResting");
             case "boh:anuro_eating", "both:alca_eating" -> flag(entity, "isEating");
+            case "both:alca_dive" -> flag(entity, "isDiving") || entity.isInWater();
+            case "both:alca_jump" -> flag(entity, "isWaterJumping", "isJumping", "isLeaping");
+            case "both:alca_roar" -> flag(entity, "isRoaring");
+            case "both:alca_sit" -> flag(entity, "isSitting") || flag(entity, "isSleeping");
+            case "both:alca_sleep" -> flag(entity, "isSleeping")
+                    || entity instanceof LivingEntity living && living.isSleeping();
+            case "both:alca_slide" -> flag(entity, "isSliding");
             case "boh:anuro_climbing", "boh:climbing" -> flag(entity, "isClimbing", "isAttached");
             case "boh:wet", "galli:wet" -> entity.isInWater() || flag(entity, "isWet");
             case "both:posto_sleep" -> flag(entity, "isSleeping")
@@ -302,6 +310,37 @@ public final class BedrockMolangEvaluator {
             return value.substring(1, value.length() - 1);
         }
         return value;
+    }
+
+    private static String queryMethodName(String expression) {
+        String key = expression.toLowerCase(Locale.ROOT);
+        if (key.startsWith("query.")) {
+            key = key.substring("query.".length());
+        } else if (key.startsWith("q.")) {
+            key = key.substring("q.".length());
+        }
+
+        if (key.startsWith("is_")) {
+            return "is" + capitalize(key.substring(3));
+        }
+        if (key.startsWith("has_")) {
+            return "has" + capitalize(key.substring(4));
+        }
+        return methodName(key);
+    }
+
+    private static String capitalize(String value) {
+        StringBuilder result = new StringBuilder();
+        boolean capitalizeNext = true;
+        for (char character : value.toCharArray()) {
+            if (character == '_' || character == '.') {
+                capitalizeNext = true;
+            } else {
+                result.append(capitalizeNext ? Character.toUpperCase(character) : character);
+                capitalizeNext = false;
+            }
+        }
+        return result.toString();
     }
 
     private static String methodName(String key) {

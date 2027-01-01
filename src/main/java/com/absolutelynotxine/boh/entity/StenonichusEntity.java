@@ -102,14 +102,13 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     }
 
     private int getHealingAmount(ItemStack stack) {
-        if (stack.is(ModItems.CONTENT_ITEMS.get("raw_big_beast_meat").get())
-                || stack.is(Items.BEEF)) return 8;
+        if (stack.is(ModItems.CONTENT_ITEMS.get("raw_big_beast_meat").get())) return 8;
+        if (stack.is(ModItems.CONTENT_ITEMS.get("raw_medium_beast_meat").get())) return 6;
+        if (stack.is(ModItems.CONTENT_ITEMS.get("raw_small_beast_meat").get())) return 4;
+        if (stack.is(Items.BEEF) || stack.is(Items.PORKCHOP)) return 8;
         if (stack.is(Items.COOKED_BEEF) || stack.is(Items.COOKED_PORKCHOP)) return 10;
-        if (stack.is(ModItems.CONTENT_ITEMS.get("raw_medium_beast_meat").get())
-                || stack.is(Items.PORKCHOP)) return 8;
+        if (stack.is(Items.MUTTON)) return 6;
         if (stack.is(Items.COOKED_MUTTON)) return 8;
-        if (stack.is(ModItems.CONTENT_ITEMS.get("raw_small_beast_meat").get())
-                || stack.is(Items.MUTTON)) return 6;
         if (stack.is(Items.COOKED_CHICKEN) || stack.is(Items.COOKED_RABBIT)) return 6;
         if (stack.is(Items.CHICKEN) || stack.is(Items.RABBIT)) return 4;
         if (stack.is(Items.ROTTEN_FLESH)) return 2;

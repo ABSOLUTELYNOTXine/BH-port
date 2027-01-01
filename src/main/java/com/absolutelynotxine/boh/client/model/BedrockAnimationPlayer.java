@@ -28,6 +28,7 @@ import java.util.UUID;
 final class BedrockAnimationPlayer {
     private final Map<String, AnimationClip> animations = new HashMap<>();
     private final Map<UUID, AnimationClock> clocks = new HashMap<>();
+    private final Map<UUID, TurnSmoothing> turnStates = new HashMap<>();
     private final Map<String, String> adultBoneParents;
     private final Map<String, String> babyBoneParents;
 
@@ -68,6 +69,7 @@ final class BedrockAnimationPlayer {
     void apply(ModelPart root, Mob entity, String mainAnimation,
                List<String> additiveAnimations, float partialTick) {
         root.y = 24.0F;
+        TurnOffsets turnOffsets = this.updateTurnSmoothing(entity, partialTick);
         boolean baby = mainAnimation.contains(".baby.") && !this.babyBoneParents.isEmpty();
         Map<String, ModelPart> parts = resolveParts(
                 root,
@@ -77,12 +79,12 @@ final class BedrockAnimationPlayer {
             part.resetPose();
         }
         float mainTime = this.animationTime(entity, mainAnimation, partialTick);
-        applyAnimation(this.animations.get(mainAnimation), mainTime, entity, parts, partialTick);
+        applyAnimation(this.animations.get(mainAnimation), mainTime, entity, parts, partialTick, turnOffsets);
         for (String name : additiveAnimations) {
             AnimationClip clip = this.animations.get(name);
             if (clip != null) {
                 float time = (entity.tickCount + partialTick) / 20.0F;
-                applyAnimation(clip, time, entity, parts, partialTick);
+                applyAnimation(clip, time, entity, parts, partialTick, turnOffsets);
             }
         }
     }
@@ -187,7 +189,8 @@ final class BedrockAnimationPlayer {
     }
 
     private static void applyAnimation(AnimationClip clip, float time, Mob entity,
-                                       Map<String, ModelPart> parts, float partialTick) {
+                                       Map<String, ModelPart> parts, float partialTick,
+                                       TurnOffsets turnOffsets) {
         if (clip == null) {
             return;
         }
@@ -197,7 +200,7 @@ final class BedrockAnimationPlayer {
                     ? animationTime % clip.length
                     : Math.min(animationTime, clip.length);
         }
-        Map<String, Double> variables = variables(entity, animationTime, partialTick);
+        Map<String, Double> variables = variables(entity, animationTime, partialTick, turnOffsets);
         for (Map.Entry<String, BoneAnimation> entry : clip.bones.entrySet()) {
             ModelPart part = parts.get(entry.getKey());
             if (part == null) {
@@ -225,7 +228,8 @@ final class BedrockAnimationPlayer {
         }
     }
 
-    private static Map<String, Double> variables(Mob entity, float animationTime, float partialTick) {
+    private static Map<String, Double> variables(Mob entity, float animationTime, float partialTick,
+                                                 TurnOffsets turnOffsets) {
         Map<String, Double> values = new HashMap<>();
         double horizontalSpeed = entity.getDeltaMovement().horizontalDistance();
         LivingEntity target = entity.getTarget();
@@ -240,13 +244,13 @@ final class BedrockAnimationPlayer {
 
         put(values, "query.anim_time", animationTime);
         put(values, "query.life_time", (entity.tickCount + partialTick) / 20.0D);
-        put(values, "query.delta_time", 0.05D);
+        put(values, "query.delta_time", turnOffsets.deltaTime);
         put(values, "query.vertical_speed", entity.getDeltaMovement().y);
         put(values, "query.modified_move_speed", horizontalSpeed * 20.0D);
         put(values, "query.ground_speed", horizontalSpeed * 20.0D);
         put(values, "query.target_x_rotation", targetPitch);
         put(values, "query.target_y_rotation", targetYaw);
-        put(values, "query.body_y_rotation", entity.getYRot());
+        put(values, "query.body_y_rotation", entity.yBodyRot);
         put(values, "query.is_in_water", inWater);
         put(values, "query.is_on_ground", onGround);
         put(values, "query.is_baby", baby ? 1.0D : 0.0D);
@@ -266,9 +270,9 @@ final class BedrockAnimationPlayer {
         put(values, "query.is_eating", 0.0D);
         put(values, "query.is_item_equipped", 0.0D);
         put(values, "variable.rot_v", 0.0D);
-        put(values, "v.gp_root", 0.0D);
-        put(values, "v.gp_t1", 0.0D);
-        put(values, "v.gp_t2", 0.0D);
+        put(values, "v.gp_root", turnOffsets.root);
+        put(values, "v.gp_t1", turnOffsets.tailOne);
+        put(values, "v.gp_t2", turnOffsets.tailTwo);
         return values;
     }
 
@@ -282,6 +286,53 @@ final class BedrockAnimationPlayer {
     private static final class AnimationClock {
         private String animation = "";
         private int startTick;
+    }
+
+    private TurnOffsets updateTurnSmoothing(Mob entity, float partialTick) {
+        TurnSmoothing state = this.turnStates.computeIfAbsent(
+                entity.getUUID(), ignored -> new TurnSmoothing());
+        double frameTime = (entity.tickCount + partialTick) / 20.0D;
+        double deltaTime = Double.isNaN(state.lastFrameTime)
+                ? 0.05D
+                : Math.max(0.0D, Math.min(0.1D, frameTime - state.lastFrameTime));
+        state.lastFrameTime = frameTime;
+
+        double bodyYaw = entity.yBodyRot;
+        if (!state.initialized) {
+            state.angle0 = bodyYaw;
+            state.angle1 = bodyYaw;
+            state.angle2 = bodyYaw;
+            state.initialized = true;
+        }
+
+        state.angle0 += wrapDegrees(bodyYaw - state.angle0)
+                * (1.0D - Math.exp(-9.0D * deltaTime));
+        state.angle1 += wrapDegrees(state.angle0 - state.angle1)
+                * (1.0D - Math.exp(-6.0D * deltaTime));
+        state.angle2 += wrapDegrees(state.angle1 - state.angle2)
+                * (1.0D - Math.exp(-6.0D * deltaTime));
+
+        return new TurnOffsets(
+                deltaTime,
+                wrapDegrees(state.angle0 - bodyYaw),
+                -wrapDegrees(state.angle0 - state.angle1),
+                -1.2D * wrapDegrees(state.angle1 - state.angle2)
+        );
+    }
+
+    private static double wrapDegrees(double value) {
+        return Mth.wrapDegrees((float) value);
+    }
+
+    private static final class TurnSmoothing {
+        private boolean initialized;
+        private double angle0;
+        private double angle1;
+        private double angle2;
+        private double lastFrameTime = Double.NaN;
+    }
+
+    private record TurnOffsets(double deltaTime, double root, double tailOne, double tailTwo) {
     }
 
     private static final class AnimationClip {
@@ -650,6 +701,7 @@ final class BedrockAnimationPlayer {
                 case "lerp" -> a + (b - a) * c;
                 case "pow" -> Math.pow(a, b);
                 case "atan2" -> Math.toDegrees(Math.atan2(a, b));
+                case "exp" -> Math.exp(a);
                 default -> 0.0D;
             };
         }

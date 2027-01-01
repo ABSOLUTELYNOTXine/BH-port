@@ -157,6 +157,13 @@ public final class MicroraptorEntity extends GroundCreatureEntity {
         this.refreshDimensions();
     }
 
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 8.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.15D)
+                .add(Attributes.FOLLOW_RANGE, 24.0D);
+    }
+
     @Override
     protected Item[] getBreedingItems() {
         return SEED_FOODS;
@@ -305,15 +312,6 @@ public final class MicroraptorEntity extends GroundCreatureEntity {
             return false;
         }
         this.nextNapCheckTick = this.tickCount + NAP_CHECK_INTERVAL;
-
-        if (this.isSleeping()) {
-            if (!this.isNight() || this.isInWater() || this.isUnderWater()
-                    || this.getTarget() != null || this.level().isThundering()
-                    || this.hasNearbyLivingEntity()) {
-                this.wakeUp();
-            }
-            return this.isSleeping();
-        }
 
         if (!this.isNight() || !this.onGround() || this.isInWater() || this.isUnderWater()
                 || this.getTarget() != null || this.level().isThundering()
@@ -474,7 +472,11 @@ public final class MicroraptorEntity extends GroundCreatureEntity {
         }
 
         if (this.isSleeping()) {
-            this.tryNap();
+            if (!this.isNight() || this.isInWater() || this.isUnderWater()
+                    || this.getTarget() != null || this.level().isThundering()
+                    || this.hasNearbyLivingEntity()) {
+                this.wakeUp();
+            }
             if (this.isSleeping()) {
                 this.getNavigation().stop();
                 this.setDeltaMovement(Vec3.ZERO);
@@ -511,6 +513,9 @@ public final class MicroraptorEntity extends GroundCreatureEntity {
         }
 
         this.consumeCarriedSeed();
+        if (!this.isBaby()) {
+            this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, true, false, false));
+        }
         this.updateGlide();
     }
 

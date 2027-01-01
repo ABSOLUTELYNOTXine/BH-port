@@ -24,7 +24,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -158,16 +158,6 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
     @Override
     protected Item[] getTamingItems() {
         return new Item[]{Items.APPLE, Items.GOLDEN_APPLE, Items.BEETROOT};
-    }
-
-    @Override
-    protected Item[] getTemptItems() {
-        return new Item[]{
-                Items.POTATO,
-                Items.WHEAT,
-                Items.APPLE,
-                ModItems.CONTENT_ITEMS.get("apple_on_a_stick").get()
-        };
     }
 
     @Override

@@ -70,6 +70,7 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
     private Boolean lastBabyMovementState;
     private int nextBabyCall = -1;
     private int babyCallUntil = -1;
+    private int attackAnimationUntil = -1;
 
     public IchtyornisEntity(EntityType<? extends IchtyornisEntity> type, Level level) {
         super(type, level);
@@ -135,7 +136,18 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
     private void setDiving(boolean value) {
         this.diving = value;
         this.entityData.set(BEDROCK_DIVING, value);
-        this.entityData.set(BEDROCK_ATTACKING, value);
+    }
+
+    private void triggerAttackAnimation() {
+        this.attackAnimationUntil = this.tickCount + 14;
+        this.entityData.set(BEDROCK_ATTACKING, true);
+    }
+
+    private void tickAttackAnimation() {
+        if (this.attackAnimationUntil >= 0 && this.tickCount >= this.attackAnimationUntil) {
+            this.attackAnimationUntil = -1;
+            this.entityData.set(BEDROCK_ATTACKING, false);
+        }
     }
 
     private void setEatingFish(boolean value) {
@@ -241,6 +253,7 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
 
         this.updateAgeMovement();
         this.tickBabyCalling();
+        this.tickAttackAnimation();
         if (!this.hasEffect(MobEffects.SLOW_FALLING)) {
             this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20_000, 0, true, false, false));
         }
@@ -404,6 +417,7 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
                 + Math.pow(this.getZ() - targetZ, 2.0D);
         if (horizontal <= 6.25D && Math.abs(this.getY() - targetY) <= 2.5D) {
             if (this.targetFish.startRiding(this, true)) {
+                this.triggerAttackAnimation();
                 this.carriedFish = this.targetFish;
                 this.targetFish = null;
                 this.carryingTicks = 0;
@@ -472,6 +486,8 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
 
     private void cancelHunt() {
         this.setEatingFish(false);
+        this.attackAnimationUntil = -1;
+        this.entityData.set(BEDROCK_ATTACKING, false);
         this.targetFish = null;
         this.huntingTicks = 0;
         this.setDiving(false);

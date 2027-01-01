@@ -40,6 +40,8 @@ public final class GallimimusEntity extends GroundCreatureEntity {
             SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BEDROCK_ACTION =
             SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> BEDROCK_WET =
+            SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int BEDROCK_ACTION_NONE = 0;
     private static final int BEDROCK_ACTION_ALERT = 1;
@@ -84,6 +86,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     private int fleeingUntil;
     private int nextFleeTick;
     private int wetTicks;
+    private int wetDryTicks;
     private int shakeTicks;
     private int roarTicks;
     private int nextRoarCheck;
@@ -100,6 +103,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         super.defineSynchedData();
         this.entityData.define(BURROW_PHASE, 0);
         this.entityData.define(BEDROCK_ACTION, BEDROCK_ACTION_NONE);
+        this.entityData.define(BEDROCK_WET, false);
     }
 
     public int getBurrowPhase() {
@@ -114,12 +118,15 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         int phase = this.getBurrowPhase();
         if (phase == 1) return 4;
         if (phase >= 2) return 5;
-        double speed = this.getDeltaMovement().horizontalDistance() * 20.0D;
-        return this.entityData.get(BEDROCK_ACTION) == BEDROCK_ACTION_ALERT || speed > 3.0D ? 3 : 0;
+        return this.entityData.get(BEDROCK_ACTION) == BEDROCK_ACTION_ALERT ? 3 : 0;
     }
 
     public boolean isWet() {
-        return this.isInWater();
+        return this.entityData.get(BEDROCK_WET);
+    }
+
+    private void setWet(boolean wet) {
+        this.entityData.set(BEDROCK_WET, wet);
     }
 
     public String getBedrockAction() {
@@ -146,6 +153,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
 
     public GallimimusEntity(EntityType<? extends GallimimusEntity> type, Level level) {
         super(type, level);
+        this.nextRoarCheck = this.tickCount + 100;
     }
 
     @Override
@@ -159,11 +167,18 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         if (this.roarTicks > 0) this.roarTicks--;
         if (this.tickCount >= this.nextRoarCheck) {
             this.nextRoarCheck = this.tickCount + 100;
-            boolean quiet = this.onGround()
+            boolean noCurrentAction = this.shakeTicks <= 0
+                    && this.roarTicks <= 0
+                    && this.fleeingUntil <= this.tickCount;
+            boolean eligible = !this.isBaby()
+                    && this.burrowPhase == 0
+                    && !this.isPassenger()
                     && !this.isInWater()
+                    && !this.isWet()
                     && !this.isOrderedToSit()
-                    && this.getDeltaMovement().horizontalDistanceSqr() < 0.0004D;
-            if (quiet && this.random.nextFloat() < 0.02F) this.roarTicks = 40;
+                    && noCurrentAction
+                    && this.getDeltaMovement().horizontalDistance() <= 0.02D;
+            if (eligible && this.random.nextFloat() < 0.02F) this.roarTicks = 40;
         }
         this.refreshBedrockAction();
         this.tickFallGlide();
@@ -208,9 +223,12 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         if (this.isInWater()) {
             this.wetTicks++;
             this.wasInWater = true;
+            this.wetDryTicks = 10;
+            this.setWet(true);
             return;
         }
 
+        boolean justExitedWater = false;
         if (this.wasInWater) {
             this.wasInWater = false;
             if (this.wetTicks >= 20) {
@@ -225,6 +243,16 @@ public final class GallimimusEntity extends GroundCreatureEntity {
                 );
             }
             this.wetTicks = 0;
+            this.wetDryTicks = 10;
+            this.setWet(true);
+            justExitedWater = true;
+        }
+
+        if (!justExitedWater && this.wetDryTicks > 0) {
+            this.wetDryTicks--;
+            if (this.wetDryTicks == 0) {
+                this.setWet(false);
+            }
         }
 
         if (this.shakeTicks > 0) {

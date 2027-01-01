@@ -75,6 +75,7 @@ public final class AraEntity extends FlyingCreatureEntity {
 
     public AraEntity(EntityType<? extends AraEntity> type, Level level) {
         super(type, level);
+        this.entityData.set(AIR_MODE, true);
         this.switchFlightMode(false);
         this.setCanPickUpLoot(false);
     }

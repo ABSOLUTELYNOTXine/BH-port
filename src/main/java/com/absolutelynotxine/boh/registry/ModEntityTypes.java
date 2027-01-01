@@ -27,6 +27,9 @@ import com.absolutelynotxine.boh.entity.GroundCreatureEntity;
 import com.absolutelynotxine.boh.entity.BaluarEntity;
 import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import com.absolutelynotxine.boh.entity.PalaeoniscumEntity;
+import com.absolutelynotxine.boh.entity.LambeosaurusEntity;
+import com.absolutelynotxine.boh.entity.MicroraptorEntity;
+import com.absolutelynotxine.boh.entity.PostosuchusEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
@@ -100,7 +103,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(8)
                     .build("gran_alca")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> LAMBEOSAURUS = ground("lambeosaurus", 2.00F, 2.50F);
+    public static final RegistryObject<EntityType<LambeosaurusEntity>> LAMBEOSAURUS = ENTITY_TYPES.register(
+            "lambeosaurus",
+            () -> EntityType.Builder.of(LambeosaurusEntity::new, MobCategory.CREATURE)
+                    .sized(2.2F, 3.1F)
+                    .clientTrackingRange(10)
+                    .build("lambeosaurus")
+    );
     public static final RegistryObject<EntityType<MaipEntity>> MAIP = ENTITY_TYPES.register(
             "maip",
             () -> EntityType.Builder.of(MaipEntity::new, MobCategory.CREATURE)
@@ -115,7 +124,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(10)
                     .build("majungasaurus")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> MICRORAPTOR = ground("microraptor", 0.55F, 0.65F);
+    public static final RegistryObject<EntityType<MicroraptorEntity>> MICRORAPTOR = ENTITY_TYPES.register(
+            "microraptor",
+            () -> EntityType.Builder.of(MicroraptorEntity::new, MobCategory.CREATURE)
+                    .sized(0.5F, 0.6F)
+                    .clientTrackingRange(8)
+                    .build("microraptor")
+    );
     public static final RegistryObject<EntityType<PebasiconchaEntity>> PEBASICONCHA = ENTITY_TYPES.register(
             "pebasiconcha",
             () -> EntityType.Builder.of(PebasiconchaEntity::new, MobCategory.CREATURE)
@@ -123,7 +138,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(8)
                     .build("pebasiconcha")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> POSTOSUCHUS = ground("postosuchus", 1.40F, 1.40F);
+    public static final RegistryObject<EntityType<PostosuchusEntity>> POSTOSUCHUS = ENTITY_TYPES.register(
+            "postosuchus",
+            () -> EntityType.Builder.of(PostosuchusEntity::new, MobCategory.CREATURE)
+                    .sized(1.1F, 1.3F)
+                    .clientTrackingRange(10)
+                    .build("postosuchus")
+    );
     public static final RegistryObject<EntityType<HutaraptorEntity>> HUTARAPTOR = ENTITY_TYPES.register(
             "hutaraptor",
             () -> EntityType.Builder.of(HutaraptorEntity::new, MobCategory.CREATURE)
@@ -267,12 +288,12 @@ public final class ModEntityTypes {
         event.put(CRAB.get(), CrabEntity.createAttributes().build());
         event.put(GALLIMIMUS.get(), GallimimusEntity.createAttributes().build());
         event.put(GRAN_ALCA.get(), GranAlcaEntity.createAttributes().build());
-        event.put(LAMBEOSAURUS.get(), GroundCreatureEntity.createAttributes(40.0D).build());
+        event.put(LAMBEOSAURUS.get(), LambeosaurusEntity.createAttributes().build());
         event.put(MAIP.get(), MaipEntity.createAttributes().build());
         event.put(MAJUNGASAURUS.get(), MajungasaurusEntity.createAttributes().build());
-        event.put(MICRORAPTOR.get(), GroundCreatureEntity.createAttributes(8.0D).build());
+        event.put(MICRORAPTOR.get(), MicroraptorEntity.createAttributes().build());
         event.put(PEBASICONCHA.get(), GroundCreatureEntity.createAttributes(10.0D).build());
-        event.put(POSTOSUCHUS.get(), GroundCreatureEntity.createAttributes().build());
+        event.put(POSTOSUCHUS.get(), PostosuchusEntity.createAttributes().build());
         event.put(HUTARAPTOR.get(), HutaraptorEntity.createAttributes().build());
         event.put(STENONICHUS.get(), GroundCreatureEntity.createAttributes().build());
         event.put(THYLACINE.get(), ThylacineEntity.createAttributes().build());
@@ -443,9 +464,47 @@ public final class ModEntityTypes {
                 },
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
-        registerGround(event, MICRORAPTOR);
+        event.register(
+                MICRORAPTOR.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    int brightness = level.getLevel().getMaxLocalRawBrightness(pos);
+                    if (brightness < 8 || brightness > 15) {
+                        return false;
+                    }
+                    AABB densityArea = new AABB(pos).inflate(8.0D, 6.0D, 8.0D);
+                    return level.getLevel().getEntitiesOfClass(
+                            MicroraptorEntity.class, densityArea
+                    ).size() < 8;
+                }
         registerGround(event, PEBASICONCHA);
-        registerGround(event, POSTOSUCHUS);
+        event.register(
+                POSTOSUCHUS.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    int brightness = level.getLevel().getMaxLocalRawBrightness(pos);
+                    if (brightness < 7 || brightness > 15) {
+                        return false;
+                    }
+                    AABB densityArea = new AABB(pos).inflate(16.0D, 8.0D, 16.0D);
+                    return level.getLevel().getEntitiesOfClass(
+                            PostosuchusEntity.class, densityArea
+                    ).size() < 3;
+                }
         registerGround(event, HUTARAPTOR);
         registerGround(event, STENONICHUS);
         event.register(

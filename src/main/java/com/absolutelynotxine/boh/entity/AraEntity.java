@@ -91,7 +91,6 @@ public final class AraEntity extends FlyingCreatureEntity {
                 return !AraEntity.this.isAirMode()
                         && !AraEntity.this.isSleeping()
                         && !AraEntity.this.isAttached()
-                        && !AraEntity.this.isMissile()
                         && super.canUse();
             }
 
@@ -267,7 +266,7 @@ public final class AraEntity extends FlyingCreatureEntity {
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
 
-        if (this.isTame() && !this.isMissile() && !this.isAttached()) {
+        if (this.isTame() && !this.isAttached()) {
             int healing = this.getHealingAmount(stack);
             if (healing > 0 && this.getHealth() < this.getMaxHealth()) {
                 if (!this.level().isClientSide) {

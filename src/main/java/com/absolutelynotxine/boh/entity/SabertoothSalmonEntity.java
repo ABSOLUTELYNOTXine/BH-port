@@ -145,6 +145,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         super.registerGoals();
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Axolotl.class, 6.0F, 1.5D, 2.0D));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.4D, true));
+        this.goalSelector.addGoal(2, new JuvenileFollowGoal(this));
         this.goalSelector.addGoal(3, new TemptGoal(
                 this,
                 1.2D,
@@ -248,6 +249,75 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         this.chaseTicks = Math.max(0, Math.min(100, tag.getInt("ChaseTicks")));
         this.setChasing(tag.getBoolean("IsChasing"));
         this.setCharged(tag.getBoolean("IsCharged"));
+    }
+
+    private static final class JuvenileFollowGoal extends Goal {
+        private final SabertoothSalmonEntity fish;
+        private SabertoothSalmonEntity parent;
+        private int nextSearchTick;
+
+        private JuvenileFollowGoal(SabertoothSalmonEntity fish) {
+            this.fish = fish;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!this.fish.isBaby() || this.fish.getTarget() != null
+                    || this.fish.tickCount < this.nextSearchTick) {
+                return false;
+            }
+            this.nextSearchTick = this.fish.tickCount + 20;
+            this.parent = this.fish.level().getEntitiesOfClass(
+                    SabertoothSalmonEntity.class,
+                    this.fish.getBoundingBox().inflate(16.0D, 8.0D, 16.0D),
+                    other -> other != this.fish
+                            && other.isAlive()
+                            && !other.isBaby()
+                            && other.getTarget() == null
+            ).stream().min(java.util.Comparator.comparingDouble(this.fish::distanceToSqr))
+                    .orElse(null);
+            return this.parent != null && this.fish.distanceToSqr(this.parent) > 4.0D;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.fish.isBaby()
+                    && this.parent != null
+                    && this.parent.isAlive()
+                    && !this.parent.isBaby()
+                    && this.fish.getTarget() == null
+                    && this.fish.distanceToSqr(this.parent) > 2.25D
+                    && this.fish.distanceToSqr(this.parent) < 324.0D;
+        }
+
+        @Override
+        public void start() {
+            this.updatePath();
+        }
+
+        @Override
+        public void tick() {
+            if (this.parent != null && this.fish.tickCount % 10 == 0) {
+                this.updatePath();
+            }
+        }
+
+        private void updatePath() {
+            if (this.parent == null) {
+                return;
+            }
+            if (this.fish.distanceToSqr(this.parent) > 9.0D) {
+                this.fish.getNavigation().moveTo(this.parent, 1.1D);
+            } else {
+                this.fish.getNavigation().stop();
+            }
+        }
+
+        @Override
+        public void stop() {
+            this.parent = null;
+        }
     }
 
     private static final class SchoolGoal extends Goal {

@@ -26,6 +26,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.common.Tags;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
@@ -156,6 +157,10 @@ public final class DiplocaulusEntity extends PortedFishEntity {
 
         if (this.isInLava()) {
             this.hurt(this.damageSources().lava(), 4.0F);
+        }
+        var biome = this.level().getBiome(this.blockPosition());
+        if (biome.is(Tags.Biomes.IS_COLD) || biome.is(Tags.Biomes.IS_SNOWY)) {
+            this.hurt(this.damageSources().freeze(), 2.0F);
         }
 
         if (this.isResting()) {

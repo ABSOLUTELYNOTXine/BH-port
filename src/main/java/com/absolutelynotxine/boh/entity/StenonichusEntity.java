@@ -42,7 +42,6 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     private int sleepTicks;
     private int nextSleepCheck;
     private int roarTicks;
-    private int nextRoarCheck;
     private LivingEntityTargetSnapshot previousTarget;
 
     public StenonichusEntity(EntityType<? extends StenonichusEntity> type, Level level) {
@@ -112,6 +111,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     protected void registerGoals() {
         super.registerGoals();
         this.targetSelector.addGoal(0, new HurtByTargetGoal(this));
+        this.goalSelector.addGoal(0, new StormShelterGoal(this));
         this.goalSelector.addGoal(9, new WaterAvoidanceGoal(this));
     }
 
@@ -182,8 +182,11 @@ public final class StenonichusEntity extends GroundCreatureEntity {
         boolean storming = this.level().isThundering();
         if (this.isStorming() != storming) {
             this.entityData.set(STORMING, storming);
-            if (storming && this.isSleeping()) {
-                this.setSleeping(false);
+            if (storming) {
+                if (this.isSleeping()) {
+                    this.setSleeping(false);
+                }
+                this.setOrderedToSit(false);
             }
         }
 
@@ -217,11 +220,6 @@ public final class StenonichusEntity extends GroundCreatureEntity {
             this.setSleeping(true);
         }
 
-        if (this.tickCount >= this.nextRoarCheck && target != null && this.random.nextInt(8) == 0) {
-            this.nextRoarCheck = this.tickCount + 100;
-            this.roarTicks = 40;
-            this.setRoaring(true);
-        }
     }
 
     private int previousTargetId() {
@@ -249,6 +247,101 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     }
 
     private record LivingEntityTargetSnapshot(int entityId) {
+    }
+
+    private static final class StormShelterGoal extends Goal {
+        private final StenonichusEntity mob;
+        private BlockPos destination;
+        private int nextSearchTick;
+
+        private StormShelterGoal(StenonichusEntity mob) {
+            this.mob = mob;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!this.mob.isStorming() || this.mob.getTarget() != null
+                    || this.mob.isSleeping() || this.mob.tickCount < this.nextSearchTick) {
+                return false;
+            }
+            this.nextSearchTick = this.mob.tickCount + 40;
+            if (!this.mob.level().canSeeSky(this.mob.blockPosition())) {
+                return false;
+            }
+
+            BlockPos origin = this.mob.blockPosition();
+            double bestDistance = Double.MAX_VALUE;
+            BlockPos best = null;
+            for (int x = -12; x <= 12; x += 2) {
+                for (int z = -12; z <= 12; z += 2) {
+                    for (int y = 3; y >= -3; y--) {
+                        BlockPos candidate = origin.offset(x, y, z);
+                        if (!this.isShelteredStand(candidate)) {
+                            continue;
+                        }
+                        double distance = this.mob.distanceToSqr(
+                                candidate.getX() + 0.5D,
+                                candidate.getY(),
+                                candidate.getZ() + 0.5D
+                        );
+                        if (distance >= bestDistance) {
+                            continue;
+                        }
+                        if (this.mob.getNavigation().createPath(candidate, 0) == null) {
+                            continue;
+                        }
+                        bestDistance = distance;
+                        best = candidate;
+                    }
+                }
+            }
+            this.destination = best;
+            return best != null;
+        }
+
+        private boolean isShelteredStand(BlockPos pos) {
+            return this.mob.level().hasChunkAt(pos)
+                    && !this.mob.level().canSeeSky(pos)
+                    && this.mob.level().getBlockState(pos).isAir()
+                    && this.mob.level().getBlockState(pos.above()).isAir()
+                    && this.mob.level().getFluidState(pos).isEmpty()
+                    && this.mob.level().getBlockState(pos.below())
+                            .isFaceSturdy(this.mob.level(), pos.below(), Direction.UP);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.destination != null
+                    && this.mob.isStorming()
+                    && this.mob.getTarget() == null
+                    && this.mob.getNavigation().isInProgress()
+                    && this.mob.distanceToSqr(
+                            this.destination.getX() + 0.5D,
+                            this.destination.getY(),
+                            this.destination.getZ() + 0.5D
+                    ) > 2.25D;
+        }
+
+        @Override
+        public void start() {
+            if (this.destination != null) {
+                this.mob.getNavigation().moveTo(
+                        this.destination.getX() + 0.5D,
+                        this.destination.getY(),
+                        this.destination.getZ() + 0.5D,
+                        1.0D
+                );
+            }
+        }
+
+        @Override
+        public void stop() {
+            this.destination = null;
+            if (!this.mob.isStorming() || this.mob.getTarget() != null) {
+                this.mob.getNavigation().stop();
+            }
+        }
     }
 
     private static final class WaterAvoidanceGoal extends Goal {

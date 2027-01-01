@@ -26,6 +26,7 @@ import com.absolutelynotxine.boh.entity.FlyingCreatureEntity;
 import com.absolutelynotxine.boh.entity.GroundCreatureEntity;
 import com.absolutelynotxine.boh.entity.BaluarEntity;
 import com.absolutelynotxine.boh.entity.GranAlcaEntity;
+import com.absolutelynotxine.boh.entity.LambeosaurusEntity;
 import com.absolutelynotxine.boh.entity.PalaeoniscumEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -100,7 +101,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(8)
                     .build("gran_alca")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> LAMBEOSAURUS = ground("lambeosaurus", 2.00F, 2.50F);
+    public static final RegistryObject<EntityType<LambeosaurusEntity>> LAMBEOSAURUS = ENTITY_TYPES.register(
+            "lambeosaurus",
+            () -> EntityType.Builder.of(LambeosaurusEntity::new, MobCategory.CREATURE)
+                    .sized(2.2F, 3.1F)
+                    .clientTrackingRange(10)
+                    .build("lambeosaurus")
+    );
     public static final RegistryObject<EntityType<MaipEntity>> MAIP = ENTITY_TYPES.register(
             "maip",
             () -> EntityType.Builder.of(MaipEntity::new, MobCategory.CREATURE)
@@ -267,7 +274,7 @@ public final class ModEntityTypes {
         event.put(CRAB.get(), CrabEntity.createAttributes().build());
         event.put(GALLIMIMUS.get(), GallimimusEntity.createAttributes().build());
         event.put(GRAN_ALCA.get(), GranAlcaEntity.createAttributes().build());
-        event.put(LAMBEOSAURUS.get(), GroundCreatureEntity.createAttributes(40.0D).build());
+        event.put(LAMBEOSAURUS.get(), LambeosaurusEntity.createAttributes().build());
         event.put(MAIP.get(), MaipEntity.createAttributes().build());
         event.put(MAJUNGASAURUS.get(), MajungasaurusEntity.createAttributes().build());
         event.put(MICRORAPTOR.get(), GroundCreatureEntity.createAttributes(8.0D).build());

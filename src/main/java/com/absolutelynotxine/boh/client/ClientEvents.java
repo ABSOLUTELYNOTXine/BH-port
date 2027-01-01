@@ -5,6 +5,7 @@ import com.absolutelynotxine.boh.client.model.PrehistoricCreatureModel;
 import com.absolutelynotxine.boh.client.model.PalaeoniscumModel;
 import com.absolutelynotxine.boh.client.model.ArchelonModel;
 import com.absolutelynotxine.boh.client.renderer.PrehistoricCreatureRenderer;
+import com.absolutelynotxine.boh.client.renderer.AraRenderer;
 import com.absolutelynotxine.boh.client.renderer.PalaeoniscumRenderer;
 import com.absolutelynotxine.boh.client.renderer.ArchelonRenderer;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
@@ -69,7 +70,7 @@ public final class ClientEvents {
         register(event, ModEntityTypes.STENONICHUS.get(), "stenonichus", 0.45F);
         register(event, ModEntityTypes.THYLACINE.get(), "thylacine", 0.35F);
         register(event, ModEntityTypes.ANUROGNATHUS.get(), "anurognathus", 0.25F);
-        register(event, ModEntityTypes.ARA.get(), "ara", 0.3F);
+        event.registerEntityRenderer(ModEntityTypes.ARA.get(), AraRenderer::new);
         register(event, ModEntityTypes.HUEHUECANUH_TLUS.get(), "huehuecanauhtlus", 0.6F);
         register(event, ModEntityTypes.ICHTYORNIS.get(), "ichtyornis", 0.3F);
         event.registerEntityRenderer(ModEntityTypes.ARCHELON.get(), ArchelonRenderer::new);

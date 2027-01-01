@@ -1,14 +1,6 @@
 {
   "type": "forge:add_spawns",
-  "biomes": [
-    "minecraft:ocean",
-    "minecraft:warm_ocean",
-    "minecraft:lukewarm_ocean",
-    "minecraft:cold_ocean",
-    "minecraft:deep_ocean",
-    "minecraft:deep_lukewarm_ocean",
-    "minecraft:deep_cold_ocean"
-  ],
+  "biomes": "#minecraft:is_ocean",
   "spawners": {
     "type": "boh:palaeoniscum",
     "weight": 12,

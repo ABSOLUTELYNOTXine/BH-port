@@ -1,6 +1,7 @@
 package com.absolutelynotxine.boh.entity;
 
 import com.absolutelynotxine.boh.item.PrehistoricEggItem;
+import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
@@ -55,6 +56,9 @@ public final class PrehistoricEggProjectileEntity extends ThrowableItemProjectil
                 );
                 if (hatchling instanceof AgeableMob ageable) {
                     ageable.setBaby(true);
+                }
+                if (hatchling instanceof GranAlcaEntity granAlca) {
+                    granAlca.initializeHatchVariant();
                 }
                 this.level().addFreshEntity(hatchling);
             }

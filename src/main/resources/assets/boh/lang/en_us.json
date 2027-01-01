@@ -168,5 +168,6 @@
   "item.boh.leefructus_amethyst_item": "Leefructus Amethyst",
   "item.boh.leefructus_lapis_item": "Leefructus Lapis",
   "item.boh.leefructus_opal_item": "Leefructus Opal",
-  "item.boh.leefructus_ruby_item": "Leefructus Ruby"
+  "item.boh.leefructus_ruby_item": "Leefructus Ruby",
+  "container.boh.gran_alca_inventory": "Gran Alca Inventory"
 }

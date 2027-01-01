@@ -26,23 +26,16 @@ import com.absolutelynotxine.boh.entity.FlyingCreatureEntity;
 import com.absolutelynotxine.boh.entity.GroundCreatureEntity;
 import com.absolutelynotxine.boh.entity.BaluarEntity;
 import com.absolutelynotxine.boh.entity.GranAlcaEntity;
+import com.absolutelynotxine.boh.entity.PalaeoniscumEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.tags.FluidTags;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.phys.AABB;
@@ -103,7 +96,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<GranAlcaEntity>> GRAN_ALCA = ENTITY_TYPES.register(
             "gran_alca",
             () -> EntityType.Builder.of(GranAlcaEntity::new, MobCategory.CREATURE)
-                    .sized(0.80F, 1.15F)
+                    .sized(0.90F, 1.80F)
                     .clientTrackingRange(8)
                     .build("gran_alca")
     );
@@ -178,7 +171,13 @@ public final class ModEntityTypes {
                     .build("archelon")
     );
     public static final RegistryObject<EntityType<AquaticCreatureEntity>> DIPLOCAULUS = aquatic("diplocaulus", 0.90F, 0.45F);
-    public static final RegistryObject<EntityType<AquaticCreatureEntity>> PALA_EONISCUM = aquatic("palaeoniscum", 0.45F, 0.30F);
+    public static final RegistryObject<EntityType<PalaeoniscumEntity>> PALA_EONISCUM = ENTITY_TYPES.register(
+            "palaeoniscum",
+            () -> EntityType.Builder.of(PalaeoniscumEntity::new, MobCategory.WATER_AMBIENT)
+                    .sized(0.60F, 0.72F)
+                    .clientTrackingRange(10)
+                    .build("palaeoniscum")
+    );
     public static final RegistryObject<EntityType<PlesiosaurusEntity>> PLECIOSAURUS = ENTITY_TYPES.register(
             "pleciosaurus",
             () -> EntityType.Builder.of(PlesiosaurusEntity::new, MobCategory.WATER_CREATURE)
@@ -283,7 +282,7 @@ public final class ModEntityTypes {
         event.put(ICHTYORNIS.get(), IchtyornisEntity.createAttributes().build());
         event.put(ARCHELON.get(), ArchelonEntity.createAttributes().build());
         event.put(DIPLOCAULUS.get(), AquaticCreatureEntity.createAttributes(14.0D).build());
-        event.put(PALA_EONISCUM.get(), AquaticCreatureEntity.createAttributes(8.0D).build());
+        event.put(PALA_EONISCUM.get(), PalaeoniscumEntity.createAttributes().build());
         event.put(PLECIOSAURUS.get(), PlesiosaurusEntity.createAttributes().build());
         event.put(SABERTOOTH_SALMON.get(), AquaticCreatureEntity.createAttributes().build());
         event.put(SACABAMBASPIS.get(), SacabambaspisEntity.createAttributes(8.0D).build());
@@ -371,7 +370,36 @@ public final class ModEntityTypes {
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
         registerGround(event, GALLIMIMUS);
-        registerGround(event, GRAN_ALCA);
+        event.register(
+                GRAN_ALCA.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (reason != MobSpawnType.NATURAL) {
+                        return Animal.checkAnimalSpawnRules(type, level, reason, pos, random);
+                    }
+                    var world = level.getLevel();
+                    var biome = world.getBiome(pos);
+                    boolean coldCoast = (biome.is(BiomeTags.IS_BEACH) || biome.is(BiomeTags.IS_OCEAN))
+                            && biome.value().getBaseTemperature() <= 0.2F;
+                    if (!coldCoast || world.getMaxLocalRawBrightness(pos) < 7) {
+                        return false;
+                    }
+                    String ground = BuiltInRegistries.BLOCK.getKey(world.getBlockState(pos.below()).getBlock()).getPath();
+                    if (!switch (ground) {
+                        case "ice", "packed_ice", "blue_ice", "snow", "snow_layer", "snow_block", "sand", "gravel" -> true;
+                        default -> false;
+                    }) {
+                        return false;
+                    }
+                    AABB populationArea = new AABB(pos).inflate(24.0D, 8.0D, 24.0D);
+                    if (world.getEntitiesOfClass(GranAlcaEntity.class, populationArea).size() >= 5) {
+                        return false;
+                    }
+                    return Animal.checkAnimalSpawnRules(type, level, reason, pos, random);
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, LAMBEOSAURUS);
         event.register(
                 MAIP.get(),
@@ -580,7 +608,22 @@ public final class ModEntityTypes {
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
         registerWater(event, DIPLOCAULUS);
-        registerWater(event, PALA_EONISCUM);
+        event.register(
+                PALA_EONISCUM.get(),
+                SpawnPlacements.Type.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) ->
+                        Mob.checkMobSpawnRules(type, level, reason, pos, random)
+                                && level.getFluidState(pos).is(FluidTags.WATER)
+                                && (reason != MobSpawnType.NATURAL
+                                || (pos.getY() >= 50 && pos.getY() <= 64
+                                && level.getBiome(pos).is(BiomeTags.IS_OCEAN)
+                                && level.getLevel().getEntitiesOfClass(
+                                        PalaeoniscumEntity.class,
+                                        new AABB(pos).inflate(16.0D, 8.0D, 16.0D)
+                                ).size() < 8)),
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerWater(event, PLECIOSAURUS);
         registerWater(event, SABERTOOTH_SALMON);
         event.register(

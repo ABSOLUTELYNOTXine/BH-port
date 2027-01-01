@@ -18,6 +18,7 @@ import com.absolutelynotxine.boh.entity.ThylacineEntity;
 import com.absolutelynotxine.boh.entity.BaluarEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
+import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
     private final ModelPart root;
@@ -53,7 +54,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.shell = root.getChild("shell");
         this.flying = isFlying(species);
         this.aquatic = isAquatic(species);
-        this.leftWing.visible = this.flying || this.aquatic || species.equals("microraptor") || species.equals("baluar") || species.equals("hutaraptor") || species.equals("huehuecanauhtlus");
+        this.leftWing.visible = this.flying || this.aquatic || species.equals("microraptor") || species.equals("baluar") || species.equals("hutaraptor") || species.equals("huehuecanauhtlus") || species.equals("gran_alca");
         this.rightWing.visible = this.leftWing.visible;
         this.leftFront.visible = !this.aquatic && !species.equals("archelon");
         this.rightFront.visible = this.leftFront.visible;
@@ -204,7 +205,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
 
     private static boolean isAquatic(String species) {
         return species.equals("archelon") || species.equals("dunkleosteus") || species.equals("diplocaulus")
-                || species.equals("palaeoniscum") || species.equals("pleciosaurus")
+                || species.equals("pleciosaurus")
                 || species.equals("sabertooth_salmon") || species.equals("sacabambaspis")
                 || species.equals("slovenicus") || species.equals("thoracopterus");
     }
@@ -232,7 +233,6 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             case "archelon" -> new Form(19, 7, 20, 8, 6, 7, 3, 5, 6, 10, 13, 7, 17, 0);
             case "dunkleosteus" -> new Form(16, 11, 19, 10, 8, 9, 2, 4, 5, 8, 0, 0, 0, 0);
             case "diplocaulus" -> new Form(10, 7, 15, 13, 5, 6, 3, 12, 9, 8, 0, 0, 0, 0);
-            case "palaeoniscum" -> new Form(7, 7, 10, 5, 4, 5, 1, 4, 5, 5, 0, 0, 0, 0);
             case "pleciosaurus" -> new Form(12, 9, 17, 6, 6, 7, 23, 5, 7, 7, 0, 0, 0, 0);
             case "sabertooth_salmon" -> new Form(11, 9, 17, 7, 7, 8, 2, 5, 7, 7, 0, 0, 0, 0);
             case "sacabambaspis" -> new Form(10, 8, 12, 9, 7, 6, 2, 5, 6, 6, 0, 0, 0, 0);
@@ -275,8 +275,9 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             }
         }
         boolean hutaraptorGliding = entity instanceof HutaraptorEntity hutaraptor && hutaraptor.isGliding();
-        if (this.flying || baluarGliding || hutaraptorGliding) {
-            float flapRate = hutaraptorGliding ? 0.52F : 0.72F;
+        boolean granAlcaGliding = entity instanceof GranAlcaEntity granAlca && granAlca.isGliding();
+        if (this.flying || baluarGliding || hutaraptorGliding || granAlcaGliding) {
+            float flapRate = hutaraptorGliding ? 0.52F : granAlcaGliding ? 0.48F : 0.72F;
             float flap = Mth.cos(ageInTicks * flapRate) * 0.55F;
             this.leftWing.zRot = 0.12F + flap;
             this.rightWing.zRot = -0.12F - flap;
@@ -348,6 +349,25 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             this.rightFront.xRot = -0.9F;
             this.leftBack.xRot = 0.85F;
             this.rightBack.xRot = -0.85F;
+        }
+        if (entity instanceof GranAlcaEntity granAlca && granAlca.isSleeping()) {
+            this.body.xRot = 0.14F;
+            this.head.xRot = 0.3F;
+            this.neck.xRot = 0.12F;
+            this.tail.yRot = 0.0F;
+            this.leftFront.xRot = 0.8F;
+            this.rightFront.xRot = -0.8F;
+            this.leftBack.xRot = 0.75F;
+            this.rightBack.xRot = -0.75F;
+            this.leftWing.zRot = -0.08F;
+            this.rightWing.zRot = 0.08F;
+        }
+        if (entity instanceof GranAlcaEntity granAlca && granAlca.isEating()) {
+            float eatingCycle = Mth.sin(ageInTicks * 0.62F);
+            this.body.xRot = 0.08F + Mth.sin(ageInTicks * 0.31F) * 0.06F;
+            this.neck.xRot = 0.28F + eatingCycle * 0.24F;
+            this.head.xRot = 0.35F - eatingCycle * 0.30F;
+            this.tail.yRot = Mth.sin(ageInTicks * 0.45F) * 0.06F;
         }
 
         if (entity instanceof GallimimusEntity gallimimus && gallimimus.getBurrowPhase() != 0) {

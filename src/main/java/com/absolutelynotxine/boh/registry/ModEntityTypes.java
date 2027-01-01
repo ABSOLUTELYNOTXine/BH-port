@@ -4,6 +4,7 @@ import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.entity.AquaticCreatureEntity;
 import com.absolutelynotxine.boh.entity.ArchelonEntity;
 import com.absolutelynotxine.boh.entity.AnurognathusEntity;
+import com.absolutelynotxine.boh.entity.AraEntity;
 import com.absolutelynotxine.boh.entity.IchtyornisEntity;
 import com.absolutelynotxine.boh.entity.HuehuecanauhtlusEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
@@ -161,7 +162,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(10)
                     .build("anurognathus")
     );
-    public static final RegistryObject<EntityType<FlyingCreatureEntity>> ARA = flying("ara", 0.55F, 0.75F);
+    public static final RegistryObject<EntityType<AraEntity>> ARA = ENTITY_TYPES.register(
+            "ara",
+            () -> EntityType.Builder.of(AraEntity::new, MobCategory.CREATURE)
+                    .sized(0.5F, 0.9F)
+                    .clientTrackingRange(10)
+                    .build("ara")
+    );
     public static final RegistryObject<EntityType<HuehuecanauhtlusEntity>> HUEHUECANUH_TLUS = ENTITY_TYPES.register(
             "huehuecanauhtlus",
             () -> EntityType.Builder.of(HuehuecanauhtlusEntity::new, MobCategory.CREATURE)
@@ -291,7 +298,7 @@ public final class ModEntityTypes {
         event.put(STENONICHUS.get(), GroundCreatureEntity.createAttributes().build());
         event.put(THYLACINE.get(), ThylacineEntity.createAttributes().build());
         event.put(ANUROGNATHUS.get(), AnurognathusEntity.createAttributes(6.0D).build());
-        event.put(ARA.get(), FlyingCreatureEntity.createAttributes(6.0D).build());
+        event.put(ARA.get(), AraEntity.createAttributes().build());
         event.put(HUEHUECANUH_TLUS.get(), HuehuecanauhtlusEntity.createAttributes().build());
         event.put(ICHTYORNIS.get(), IchtyornisEntity.createAttributes().build());
         event.put(ARCHELON.get(), ArchelonEntity.createAttributes().build());

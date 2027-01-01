@@ -50,10 +50,16 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
 
     private int chaseTicks;
     private int surfaceLeapCooldown;
+    private boolean flockLoner;
     private Boolean lastWaterState;
 
     public SabertoothSalmonEntity(EntityType<? extends SabertoothSalmonEntity> type, Level level) {
         super(type, level);
+        this.flockLoner = !level.isClientSide && this.random.nextFloat() < 0.1F;
+    }
+
+    private boolean isFlockLoner() {
+        return this.flockLoner;
     }
 
     @Override
@@ -333,6 +339,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         super.addAdditionalSaveData(tag);
         tag.putInt("ChaseTicks", this.chaseTicks);
         tag.putInt("SurfaceLeapCooldown", this.surfaceLeapCooldown);
+        tag.putBoolean("FlockLoner", this.flockLoner);
         tag.putBoolean("IsChasing", this.isChasing());
         tag.putBoolean("IsCharged", this.isCharged());
     }
@@ -342,6 +349,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         super.readAdditionalSaveData(tag);
         this.chaseTicks = Math.max(0, Math.min(100, tag.getInt("ChaseTicks")));
         this.surfaceLeapCooldown = Math.max(0, Math.min(200, tag.getInt("SurfaceLeapCooldown")));
+        this.flockLoner = tag.getBoolean("FlockLoner");
         this.setChasing(tag.getBoolean("IsChasing"));
         this.setCharged(tag.getBoolean("IsCharged"));
     }
@@ -561,14 +569,11 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
 
         @Override
         public boolean canUse() {
-            if (!this.fish.isInWater() || this.fish.isBaby() || this.fish.getTarget() != null
-                    || this.fish.tickCount < this.nextSearchTick) {
+            if (!this.fish.isInWater() || this.fish.isBaby() || this.fish.isFlockLoner()
+                    || this.fish.getTarget() != null || this.fish.tickCount < this.nextSearchTick) {
                 return false;
             }
             this.nextSearchTick = this.fish.tickCount + 10;
-            if (this.fish.getRandom().nextFloat() < 0.1F) {
-                return false;
-            }
             this.neighbors = this.findNeighbors();
             int flockSize = this.neighbors.size() + 1;
             return flockSize >= LOW_FLOCK_LIMIT && flockSize <= HIGH_FLOCK_LIMIT;
@@ -578,6 +583,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         public boolean canContinueToUse() {
             return this.fish.isInWater()
                     && !this.fish.isBaby()
+                    && !this.fish.isFlockLoner()
                     && this.fish.getTarget() == null
                     && this.neighbors.size() + 1 >= LOW_FLOCK_LIMIT
                     && this.neighbors.size() + 1 <= HIGH_FLOCK_LIMIT;
@@ -607,7 +613,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
                     ),
                     other -> {
                         if (other == this.fish || !other.isAlive() || !other.isInWater()
-                                || other.isBaby() || other.getTarget() != null) {
+                                || other.isBaby() || other.isFlockLoner() || other.getTarget() != null) {
                             return false;
                         }
                         double verticalDistance = Math.abs(other.getY() - this.fish.getY());

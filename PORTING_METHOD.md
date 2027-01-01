@@ -37,7 +37,7 @@ Translate source behavior into explicit Forge server-side state and goals:
 5. Keep land/water transitions and navigation consistent with the species' actual environment.
 6. Recreate feeding, growth, breeding, offspring and item interactions from source rules.
 7. Use cooldowns and bounded searches; avoid scanning the whole world every tick.
-8. Map controller states and transition clips to explicit Forge-side state logic. Record any unsupported controller behavior instead of claiming exact parity.
+8. Map controller states and transition clips to explicit Forge-side state logic. Preserve source blend durations for locomotion and overlays. Record any unsupported controller behavior instead of claiming exact parity.
 
 When Bedrock's component behavior has no direct Forge equivalent, implement the closest bounded equivalent and document the difference.
 
@@ -90,6 +90,6 @@ A successful compile and asset check are packaging gates, not proof of gameplay 
 
 | Species | Source visuals | Implemented behavior | Remaining parity / QA |
 |---|---|---|---|
-| Stenonichus | Original adult and baby geometry, all six original textures, adult and baby animation clips | 3 variants, 20 HP / 16 attack, prey filtering, inherited taming/feeding/riding, water avoidance, fall immunity, scheduled rest/wake, roar on target acquisition, thunderstorm shelter, egg-based breeding | Exact controller blending/timing; model and collision-box QA; live spawn, breeding and combat QA. Source equipment pickup intentionally omitted. |
-| Diplocaulus | Original 64x64 geometry, all 9 original textures, source animation clips | Amphibious navigation, land movement, seek water, land rest/wake transition, lava and cold/snowy-biome damage, 9 variants, 1,200-tick baby growth/feeding and breeding | Exact underwater/cave navigation and remaining controller timing; visual, spawn, bucket, growth and breeding QA. |
-| Sabertooth Salmon | Original adult and baby geometry, all 7 original textures, adult and baby animation clips | 6 weighted variants, axolotl avoidance, prey filtering, aquatic movement, land hops, five-second chase/charged strike, juvenile parent following, schooling behavior, 1,200-tick baby growth/feeding and breeding | Full flock cohesion/separation and controller blending; visual, spawn, combat, bucket, growth and breeding QA. |
+| Stenonichus | Original adult and baby geometry, all six original textures, adult and baby animation clips | 3 variants, 20 HP / 16 attack, prey filtering, inherited taming/feeding/riding, water avoidance, fall immunity, scheduled rest/wake, roar on target acquisition, thunderstorm shelter, eating/healing, egg-based breeding | Model scale/orientation and collision-box QA; live spawn, breeding, eating, jockey and combat QA. Source equipment pickup intentionally omitted. |
+| Diplocaulus | Original 64x64 geometry, all 9 original textures, source animation clips | Amphibious navigation, land movement, seek water, land rest/wake transition, lava and cold/snowy-biome damage, 9 variants, 1,200-tick baby growth/feeding and breeding | Exact underwater/cave navigation; visual, spawn, bucket, growth and breeding QA. Main locomotion/rest transitions use source blend durations. |
+| Sabertooth Salmon | Original adult and baby geometry, all 7 original textures, adult and baby animation clips | 6 weighted variants, axolotl avoidance, prey filtering, aquatic movement, surface leaps, five-second chase/charged strike, juvenile parent following, schooling cohesion/separation, 1,200-tick baby growth/feeding and breeding | Flock tuning against live group behavior; visual, spawn, combat, bucket, growth and breeding QA. Locomotion and attack blends use source controller durations. |

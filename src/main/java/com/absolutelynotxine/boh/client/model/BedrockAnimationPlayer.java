@@ -77,10 +77,24 @@ final class BedrockAnimationPlayer {
                 root,
                 baby ? this.babyBoneParents : this.adultBoneParents
         );
+        AnimationClock clock = this.clocks.computeIfAbsent(entity.getUUID(), ignored -> new AnimationClock());
+        String animationKey = mainAnimation + "|" + String.join("|", additiveAnimations);
+        if (!animationKey.equals(clock.activeAnimationKey)) {
+            boolean geometryChanged = clock.activeBaby != baby;
+            clock.transitionFrom = geometryChanged ? null : clock.lastRenderedPose;
+            clock.transitionStartTick = entity.tickCount;
+            clock.transitionDuration = geometryChanged
+                    ? 0.0F
+                    : this.transitionDuration(clock, mainAnimation, additiveAnimations);
+            clock.activeAnimationKey = animationKey;
+            clock.activeMainAnimation = mainAnimation;
+            clock.activeAdditiveAnimations = List.copyOf(additiveAnimations);
+            clock.activeBaby = baby;
+        }
+
         for (ModelPart part : parts.values()) {
             part.resetPose();
         }
-        AnimationClock clock = this.clocks.computeIfAbsent(entity.getUUID(), ignored -> new AnimationClock());
         java.util.Set<String> activeAnimations = new java.util.HashSet<>();
         activeAnimations.add(mainAnimation);
         activeAnimations.addAll(additiveAnimations);
@@ -96,7 +110,117 @@ final class BedrockAnimationPlayer {
                 applyAnimation(clip, time, parts, variables);
             }
         }
+
+        this.blendFromPreviousPose(parts, clock, entity.tickCount, partialTick);
+        clock.lastRenderedPose = capturePose(parts);
         clock.rotV = variables.getOrDefault("variable.rot_v", clock.rotV);
+    }
+
+    private float transitionDuration(
+            AnimationClock clock,
+            String nextMainAnimation,
+            List<String> nextAdditiveAnimations
+    ) {
+        java.util.Set<String> oldOverlays = new java.util.HashSet<>(clock.activeAdditiveAnimations);
+        java.util.Set<String> newOverlays = new java.util.HashSet<>(nextAdditiveAnimations);
+        java.util.Set<String> changedOverlays = new java.util.HashSet<>(oldOverlays);
+        changedOverlays.addAll(newOverlays);
+        changedOverlays.removeIf(name -> oldOverlays.contains(name) == newOverlays.contains(name));
+
+        for (String overlay : changedOverlays) {
+            if (overlay.endsWith(".eat") || overlay.endsWith(".roar")) {
+                return 0.2F;
+            }
+            if (overlay.endsWith(".attack") && this.species.equals("sabertooth_salmon")) {
+                return 0.05F;
+            }
+        }
+
+        String previous = clock.activeMainAnimation;
+        if (previous.equals(nextMainAnimation)) {
+            return 0.0F;
+        }
+
+        if (this.species.equals("stenonichus")) {
+            if (previous.endsWith(".run") || previous.endsWith(".swim")) {
+                return 0.65F;
+            }
+            if (previous.endsWith(".fall")) {
+                return 0.2F;
+            }
+            return 0.5F;
+        }
+        if (this.species.equals("diplocaulus")) {
+            if (previous.endsWith(".rest") || previous.endsWith(".resting") || previous.endsWith(".wake")) {
+                return 0.2F;
+            }
+            return 0.5F;
+        }
+        return 0.5F;
+    }
+
+    private void blendFromPreviousPose(
+            Map<String, ModelPart> parts,
+            AnimationClock clock,
+            int tickCount,
+            float partialTick
+    ) {
+        if (clock.transitionFrom == null || clock.transitionDuration <= 0.0F) {
+            return;
+        }
+
+        float elapsed = Math.max(0.0F,
+                (tickCount - clock.transitionStartTick + partialTick) / 20.0F);
+        float progress = Mth.clamp(elapsed / clock.transitionDuration, 0.0F, 1.0F);
+        float amount = this.species.equals("diplocaulus")
+                ? progress * progress * (3.0F - 2.0F * progress)
+                : progress;
+
+        for (Map.Entry<String, ModelPart> entry : parts.entrySet()) {
+            PartPoseSnapshot previous = clock.transitionFrom.get(entry.getKey());
+            if (previous == null) {
+                continue;
+            }
+            ModelPart part = entry.getValue();
+            part.x = Mth.lerp(amount, previous.x, part.x);
+            part.y = Mth.lerp(amount, previous.y, part.y);
+            part.z = Mth.lerp(amount, previous.z, part.z);
+            part.xRot = lerpRadians(amount, previous.xRot, part.xRot);
+            part.yRot = lerpRadians(amount, previous.yRot, part.yRot);
+            part.zRot = lerpRadians(amount, previous.zRot, part.zRot);
+            part.xScale = Mth.lerp(amount, previous.xScale, part.xScale);
+            part.yScale = Mth.lerp(amount, previous.yScale, part.yScale);
+            part.zScale = Mth.lerp(amount, previous.zScale, part.zScale);
+        }
+
+        if (progress >= 1.0F) {
+            clock.transitionFrom = null;
+        }
+    }
+
+    private static float lerpRadians(float amount, float from, float to) {
+        float twoPi = (float) (Math.PI * 2.0D);
+        float pi = (float) Math.PI;
+        float difference = (to - from) % twoPi;
+        if (difference > pi) {
+            difference -= twoPi;
+        } else if (difference < -pi) {
+            difference += twoPi;
+        }
+        return from + amount * difference;
+    }
+
+    private static Map<String, PartPoseSnapshot> capturePose(Map<String, ModelPart> parts) {
+        Map<String, PartPoseSnapshot> pose = new LinkedHashMap<>();
+        for (Map.Entry<String, ModelPart> entry : parts.entrySet()) {
+            ModelPart part = entry.getValue();
+            pose.put(entry.getKey(), new PartPoseSnapshot(
+                    part.x, part.y, part.z,
+                    part.xRot, part.yRot, part.zRot,
+                    part.xScale, part.yScale, part.zScale
+            ));
+        }
+        return pose;
     }
 
     private float animationTime(Mob entity, String name, float partialTick) {
@@ -292,6 +416,21 @@ final class BedrockAnimationPlayer {
     private static final class AnimationClock {
         private final Map<String, Integer> startTicks = new HashMap<>();
         private double rotV;
+        private String activeAnimationKey = "";
+        private String activeMainAnimation = "";
+        private List<String> activeAdditiveAnimations = List.of();
+        private boolean activeBaby;
+        private int transitionStartTick;
+        private float transitionDuration;
+        private Map<String, PartPoseSnapshot> transitionFrom;
+        private Map<String, PartPoseSnapshot> lastRenderedPose;
+    }
+
+    private record PartPoseSnapshot(
+            float x, float y, float z,
+            float xRot, float yRot, float zRot,
+            float xScale, float yScale, float zScale
+    ) {
     }
 
     private TurnOffsets updateTurnSmoothing(Mob entity, float partialTick) {

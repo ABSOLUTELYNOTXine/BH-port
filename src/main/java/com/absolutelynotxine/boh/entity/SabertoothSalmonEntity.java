@@ -435,7 +435,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
             if (this.neighbors.isEmpty() || this.neighbors.size() + 1 > HIGH_FLOCK_LIMIT) {
                 return false;
             }
-            return this.distanceToCenterSqr(this.neighbors) > COHESION_THRESHOLD * COHESION_THRESHOLD;
+            return true;
         }
 
         @Override
@@ -473,25 +473,6 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
                             && other.distanceToSqr(this.fish)
                             <= INFLUENCE_RADIUS * INFLUENCE_RADIUS + 16.0D
             );
-        }
-
-        private double distanceToCenterSqr(java.util.List<SabertoothSalmonEntity> group) {
-            double x = 0.0D;
-            double y = 0.0D;
-            double z = 0.0D;
-            for (SabertoothSalmonEntity member : group) {
-                x += member.getX();
-                y += member.getY();
-                z += member.getZ();
-            }
-            double count = group.size();
-            x /= count;
-            y /= count;
-            z /= count;
-            double dx = x - this.fish.getX();
-            double dy = y - this.fish.getY();
-            double dz = z - this.fish.getZ();
-            return dx * dx + dy * dy + dz * dz;
         }
 
         private void updateSchoolMovement() {

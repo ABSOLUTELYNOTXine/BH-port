@@ -26,7 +26,7 @@ The three species are registered through the Bedrock geometry renderer adapter. 
 - Diplocaulus: original 64x64 geometry and all nine variant textures.
 - Sabertooth Salmon: original adult 128x128 geometry, separate 64x64 baby geometry, six adult textures and the original baby texture.
 
-The geometry adapter converts the original bone hierarchy, parent-relative pivots, cube transforms and UV coordinates into native Minecraft model parts. The animation adapter reads source keyframes, supported Molang expressions and additive animation clips. The source controller JSON files are preserved in the JAR; their state selection is translated into Forge-side entity/model state logic rather than running the Bedrock controller engine.
+The geometry adapter converts the original bone hierarchy, parent-relative pivots, cube transforms and UV coordinates into native Minecraft model parts. The animation adapter reads source keyframes, supported Molang expressions and additive animation clips. Main-state and overlay changes are crossfaded using source controller blend durations; Diplocaulus locomotion uses a smoothstep transition matching its source curve. The source controller JSON files are preserved in the JAR; their state selection is translated into Forge-side entity/model state logic rather than running the Bedrock controller engine.
 
 ## Pilot behavior
 

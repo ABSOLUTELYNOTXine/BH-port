@@ -19,6 +19,7 @@ import com.absolutelynotxine.boh.entity.BaluarEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 import com.absolutelynotxine.boh.entity.GranAlcaEntity;
+import com.absolutelynotxine.boh.entity.PostosuchusEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
     private final ModelPart root;
@@ -368,6 +369,38 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             this.neck.xRot = 0.28F + eatingCycle * 0.24F;
             this.head.xRot = 0.35F - eatingCycle * 0.30F;
             this.tail.yRot = Mth.sin(ageInTicks * 0.45F) * 0.06F;
+        }
+
+        if (entity instanceof PostosuchusEntity postosuchus) {
+            if (postosuchus.isSleeping()) {
+                this.body.xRot = 0.16F;
+                this.neck.xRot = 0.28F;
+                this.head.xRot = 0.36F;
+                this.leftFront.xRot = 0.8F;
+                this.rightFront.xRot = 0.8F;
+                this.leftBack.xRot = 0.72F;
+                this.rightBack.xRot = 0.72F;
+                this.tail.yRot = 0.0F;
+            } else if (postosuchus.isRoaring()) {
+                this.body.xRot = -0.08F;
+                this.neck.xRot = -0.38F;
+                this.head.xRot = -0.56F + Mth.sin(ageInTicks * 1.25F) * 0.09F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.5F) * 0.14F;
+            } else if (postosuchus.isShaking()) {
+                float shake = Mth.sin(ageInTicks * 4.2F);
+                this.body.zRot = shake * 0.16F;
+                this.neck.zRot = -shake * 0.2F;
+                this.head.zRot = -shake * 0.24F;
+                this.tail.zRot = shake * 0.18F;
+            } else if (postosuchus.isRunningOnWater()) {
+                float run = Mth.sin(ageInTicks * 0.9F);
+                this.body.xRot = 0.12F;
+                this.leftFront.xRot = run * 0.38F;
+                this.rightFront.xRot = -run * 0.38F;
+                this.leftBack.xRot = -run * 0.38F;
+                this.rightBack.xRot = run * 0.38F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.7F) * 0.1F;
+            }
         }
 
         if (entity instanceof GallimimusEntity gallimimus && gallimimus.getBurrowPhase() != 0) {

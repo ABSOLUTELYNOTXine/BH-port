@@ -104,7 +104,7 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
         parser.setValue("variable.special_idle_cooldown", () -> readNumber(
                 entity, "getSpecialIdleCooldown", "getBedrockSpecialIdleCooldown"
         ));
-        parser.setValue("variable.mj_e1", () -> readNumber(entity, "getMjE1", "getMajungasaurusE1"));
+        parser.setValue("variable.mj_e1", () -> BedrockMolangEvaluator.majungasaurusHeadOffset(entity));
         parser.setValue("variable.mj_move", () -> majungasaurusMovement(entity));
         parser.setValue("variable.alca_wet", () -> bool(entity.isInWaterOrRain() || flag(entity, "isWet")));
         parser.setValue("variable.ar_next", () -> readNumber(entity, "getArNext", "getAraNext"));

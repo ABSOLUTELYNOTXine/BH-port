@@ -278,6 +278,7 @@ public final class BedrockMolangEvaluator {
                 ? expression.substring("variable.".length())
                 : expression.substring("v.".length());
         return switch (variable) {
+            case "mj_e1" -> majungasaurusHeadOffset(entity);
             case "mj_move" -> {
                 double speed = entity.getDeltaMovement().horizontalDistance() * 20.0D;
                 yield speed > 3.0D ? 2.0D : speed > 0.1D ? 1.0D : 0.0D;
@@ -296,6 +297,14 @@ public final class BedrockMolangEvaluator {
             );
             default -> readNumber(entity, methodName(variable));
         };
+    }
+
+    public static double majungasaurusHeadOffset(Entity entity) {
+        double headYaw = readNumber(entity, "getYHeadRot");
+        double difference = (headYaw - entity.getYRot()) % 360.0D;
+        if (difference >= 180.0D) difference -= 360.0D;
+        if (difference < -180.0D) difference += 360.0D;
+        return difference;
     }
 
     private static String crabState(Entity entity) {

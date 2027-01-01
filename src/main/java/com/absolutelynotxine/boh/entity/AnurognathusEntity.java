@@ -33,6 +33,8 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
             SynchedEntityData.defineId(AnurognathusEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> RESTING =
             SynchedEntityData.defineId(AnurognathusEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> HANGING =
+            SynchedEntityData.defineId(AnurognathusEntity.class, EntityDataSerializers.BOOLEAN);
     private static final int BABY_GROWTH_TICKS = 24_000;
     private static final int DAY_REST_SEARCH_INTERVAL = 40;
     private static final int FLOWER_SEARCH_INTERVAL = 200;
@@ -56,6 +58,7 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
         super.defineSynchedData();
         this.entityData.define(EATING, false);
         this.entityData.define(RESTING, false);
+        this.entityData.define(HANGING, false);
     }
 
     public boolean isEating() {
@@ -63,15 +66,19 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
     }
 
     public boolean isSleeping() {
-        return false;
+        return this.entityData.get(RESTING);
     }
 
     public boolean isHanging() {
-        return this.entityData.get(RESTING);
+        return this.entityData.get(HANGING);
     }
 
     private void setResting(boolean resting) {
         this.entityData.set(RESTING, resting);
+    }
+
+    private void setHanging(boolean hanging) {
+        this.entityData.set(HANGING, hanging);
     }
 
     private void setEating(boolean eating) {
@@ -209,6 +216,7 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
             if (leaf != null && this.distanceToSqr(Vec3.atCenterOf(leaf.below())) < 1.2D) {
                 this.restingPosition = leaf;
                 this.setResting(true);
+                this.setHanging(false);
                 this.holdPosition();
                 return;
             }
@@ -218,7 +226,8 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
                 Vec3 rest = this.getCeilingRestPosition(ceiling);
                 if (this.distanceToSqr(rest) < 1.0D) {
                     this.restingPosition = ceiling;
-                    this.setResting(true);
+                    this.setResting(false);
+                    this.setHanging(true);
                     this.setPos(rest.x, rest.y, rest.z);
                     this.holdPosition();
                 }
@@ -432,6 +441,7 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
             this.setNoAi(false);
         }
         this.setResting(false);
+        this.setHanging(false);
         if (this.restingPosition != null) {
             this.restingPosition = null;
             this.getNavigation().stop();

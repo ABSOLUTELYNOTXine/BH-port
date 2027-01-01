@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import com.absolutelynotxine.boh.entity.DodoEntity;
+import com.absolutelynotxine.boh.entity.AnurognathusEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
@@ -284,6 +285,13 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.body.xRot = this.aquatic
                 ? Mth.clamp((float) -entity.getDeltaMovement().y * 0.6F, -0.22F, 0.22F)
                 : 0.0F;
+        if (entity instanceof AnurognathusEntity anuro && anuro.isEating()) {
+            this.body.xRot = 0.08F;
+            this.neck.xRot = 0.16F;
+            this.head.xRot = 0.28F + Mth.sin(ageInTicks * 0.6F) * 0.12F;
+            this.tail.yRot = Mth.sin(ageInTicks * 0.2F) * 0.04F;
+        }
+
         if (entity instanceof DodoEntity dodo && dodo.isSleeping()) {
             this.body.xRot = 0.18F;
             this.head.xRot = 0.35F;

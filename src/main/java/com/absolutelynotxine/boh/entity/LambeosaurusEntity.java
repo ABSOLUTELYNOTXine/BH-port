@@ -440,7 +440,7 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
     }
 
     @Override
-    protected double getPassengersRidingOffset() {
+    public double getPassengersRidingOffset() {
         return 3.1D;
     }
 

@@ -37,7 +37,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.UUID;
 import java.util.Set;
 
 public final class DunkleosteusEntity extends Cod {

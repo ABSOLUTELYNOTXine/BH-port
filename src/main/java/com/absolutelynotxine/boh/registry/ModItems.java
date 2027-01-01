@@ -1,5 +1,7 @@
 package com.absolutelynotxine.boh.registry;
 
+import com.absolutelynotxine.boh.item.AraFeatherItem;
+
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.AxeItem;
@@ -44,7 +46,7 @@ public final class ModItems {
         Map<String, RegistryObject<Item>> items = new LinkedHashMap<>();
         items.put("apple_on_a_stick", ITEMS.register("apple_on_a_stick", () -> new Item(new Item.Properties())));
         items.put("ara_erythrocephala_egg", ITEMS.register("ara_erythrocephala_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.ARA)));
-        items.put("ara_feather", ITEMS.register("ara_erythrocephala_feather", () -> new Item(new Item.Properties())));
+        items.put("ara_feather", ITEMS.register("ara_erythrocephala_feather", () -> new AraFeatherItem(new Item.Properties())));
         items.put("archelon_egg_item", ITEMS.register("archelon_egg_item", () -> new net.minecraft.world.item.BlockItem(
                 ModBlocks.BLOCKS_BY_ID.get("archelon_egg").get(), new Item.Properties()
         )));

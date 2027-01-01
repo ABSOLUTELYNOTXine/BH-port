@@ -20,6 +20,10 @@ import com.absolutelynotxine.boh.entity.GallimimusEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import com.absolutelynotxine.boh.entity.MaipEntity;
+import com.absolutelynotxine.boh.entity.LambeosaurusEntity;
+import com.absolutelynotxine.boh.entity.PostosuchusEntity;
+import com.absolutelynotxine.boh.entity.AraEntity;
+import com.absolutelynotxine.boh.entity.MicroraptorEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
     private final ModelPart root;
@@ -314,6 +318,70 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             this.tail.yRot = Mth.sin(ageInTicks * 0.2F) * 0.04F;
         }
 
+        if (entity instanceof MicroraptorEntity microraptor) {
+            if (microraptor.isSleeping()) {
+                this.body.xRot = 0.16F;
+                this.neck.xRot = 0.2F;
+                this.head.xRot = 0.3F;
+                this.leftFront.xRot = 0.55F;
+                this.rightFront.xRot = 0.55F;
+                this.leftBack.xRot = 0.62F;
+                this.rightBack.xRot = 0.62F;
+                this.leftWing.zRot = -0.08F;
+                this.rightWing.zRot = 0.08F;
+                this.tail.yRot = 0.0F;
+            } else if (microraptor.isAttached()) {
+                this.body.xRot = 0.02F;
+                this.neck.xRot = -0.06F;
+                this.head.xRot = 0.04F;
+                this.leftFront.xRot = 0.18F;
+                this.rightFront.xRot = 0.18F;
+                this.leftBack.xRot = 0.14F;
+                this.rightBack.xRot = 0.14F;
+                this.leftWing.zRot = -0.06F;
+                this.rightWing.zRot = 0.06F;
+                this.tail.yRot = 0.0F;
+            } else if (microraptor.isEating()) {
+                float eat = Mth.sin(ageInTicks * 0.78F);
+                this.body.xRot = 0.05F;
+                this.neck.xRot = 0.18F + eat * 0.12F;
+                this.head.xRot = 0.34F - eat * 0.24F;
+                this.leftWing.zRot = -0.04F;
+                this.rightWing.zRot = 0.04F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.25F) * 0.04F;
+            } else if (microraptor.isRoaring()) {
+                this.body.xRot = -0.04F;
+                this.neck.xRot = -0.16F;
+                this.head.xRot = -0.48F + Mth.sin(ageInTicks * 1.3F) * 0.08F;
+                this.leftWing.zRot = -0.12F;
+                this.rightWing.zRot = 0.12F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.5F) * 0.12F;
+            } else if (microraptor.isClimbing()) {
+                float climb = Mth.sin(ageInTicks * 0.72F) * 0.18F;
+                this.body.xRot = -0.08F;
+                this.neck.xRot = 0.16F;
+                this.head.xRot = -0.04F;
+                this.leftFront.xRot = -0.62F + climb;
+                this.rightFront.xRot = -0.62F - climb;
+                this.leftBack.xRot = 0.38F - climb;
+                this.rightBack.xRot = 0.38F + climb;
+                this.leftWing.zRot = -0.08F;
+                this.rightWing.zRot = 0.08F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.45F) * 0.08F;
+            } else if (microraptor.isGliding()) {
+                float glide = Mth.sin(ageInTicks * 1.8F) * 0.08F;
+                this.body.xRot = -0.12F;
+                this.neck.xRot = 0.1F;
+                this.head.xRot = -0.02F;
+                this.leftWing.zRot = -0.42F - glide;
+                this.rightWing.zRot = 0.42F + glide;
+                this.leftWing.xRot = -0.18F;
+                this.rightWing.xRot = 0.18F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.6F) * 0.1F;
+            }
+        }
+
+
         if (entity instanceof ThylacineEntity thylacine) {
             int action = thylacine.getActionState();
             this.body.yRot = 0.0F;
@@ -400,6 +468,115 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             }
         }
 
+        if (entity instanceof PostosuchusEntity postosuchus) {
+            if (postosuchus.isSleeping()) {
+                this.body.xRot = 0.2F;
+                this.neck.xRot = 0.34F;
+                this.head.xRot = 0.24F;
+                this.leftFront.xRot = 0.82F;
+                this.rightFront.xRot = 0.82F;
+                this.leftBack.xRot = 0.74F;
+                this.rightBack.xRot = 0.74F;
+                this.tail.yRot = 0.0F;
+            } else if (postosuchus.isRoaring()) {
+                this.body.xRot = -0.1F;
+                this.neck.xRot = -0.35F;
+                this.head.xRot = -0.58F + Mth.sin(ageInTicks * 1.35F) * 0.08F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.55F) * 0.12F;
+            } else if (postosuchus.isShaking()) {
+                float shake = Mth.sin(ageInTicks * 4.1F);
+                this.body.zRot = shake * 0.14F;
+                this.neck.zRot = -shake * 0.18F;
+                this.head.zRot = -shake * 0.22F;
+                this.tail.zRot = shake * 0.16F;
+            } else if (postosuchus.isRunningOnWater()) {
+                this.body.xRot = -0.1F;
+                this.neck.xRot = 0.1F;
+                this.leftFront.xRot = -0.45F + Mth.sin(ageInTicks * 1.8F) * 0.18F;
+                this.rightFront.xRot = 0.45F - Mth.sin(ageInTicks * 1.8F) * 0.18F;
+                this.leftBack.xRot = 0.45F - Mth.sin(ageInTicks * 1.8F) * 0.18F;
+                this.rightBack.xRot = -0.45F + Mth.sin(ageInTicks * 1.8F) * 0.18F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.7F) * 0.16F;
+            }
+        }
+
+        if (entity instanceof LambeosaurusEntity lambeosaurus && lambeosaurus.isRiderHit()) {
+            this.body.xRot = -0.12F;
+            this.neck.xRot = 0.18F;
+            this.head.xRot = 0.26F;
+            this.tail.yRot = Mth.sin(ageInTicks * 1.2F) * 0.07F;
+        }
+
+        if (entity instanceof LambeosaurusEntity lambeosaurus) {
+            if (lambeosaurus.isSleeping()) {
+                this.body.xRot = 0.16F;
+                this.head.xRot = 0.36F;
+                this.neck.xRot = 0.2F;
+                this.leftFront.xRot = 0.72F;
+                this.rightFront.xRot = 0.72F;
+                this.leftBack.xRot = 0.68F;
+                this.rightBack.xRot = 0.68F;
+                this.tail.yRot = 0.0F;
+            } else if (lambeosaurus.isEating()) {
+                float graze = Mth.sin(ageInTicks * 0.65F);
+                this.body.xRot = 0.12F;
+                this.neck.xRot = 0.32F + graze * 0.18F;
+                this.head.xRot = 0.45F - graze * 0.35F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.25F) * 0.04F;
+            } else if (lambeosaurus.isShaking()) {
+                float shake = Mth.sin(ageInTicks * 3.8F);
+                this.body.zRot = shake * 0.16F;
+                this.neck.zRot = -shake * 0.2F;
+                this.head.zRot = -shake * 0.24F;
+                this.tail.zRot = shake * 0.18F;
+            } else if (lambeosaurus.isRoaring()) {
+                this.body.xRot = -0.08F;
+                this.neck.xRot = -0.3F;
+                this.head.xRot = -0.52F + Mth.sin(ageInTicks * 1.2F) * 0.08F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.5F) * 0.12F;
+            }
+        }
+
+        if (entity instanceof AraEntity ara) {
+            if (ara.isSleeping()) {
+                this.body.xRot = 0.12F;
+                this.head.xRot = 0.28F;
+                this.neck.xRot = 0.12F;
+                this.leftWing.zRot = -0.14F;
+                this.rightWing.zRot = 0.14F;
+                this.leftWing.xRot = 0.12F;
+                this.rightWing.xRot = -0.12F;
+                this.tail.yRot = 0.0F;
+            } else if (ara.isAttached()) {
+                this.body.xRot = 0.0F;
+                this.head.xRot = -0.08F;
+                this.leftWing.zRot = -0.12F;
+                this.rightWing.zRot = 0.12F;
+                this.leftWing.xRot = 0.0F;
+                this.rightWing.xRot = 0.0F;
+                this.tail.yRot = 0.0F;
+            } else if (ara.isAirMode()) {
+                float flap = Mth.sin(ageInTicks * 1.9F) * 0.48F;
+                this.body.xRot = -0.12F;
+                this.neck.xRot = 0.08F;
+                this.head.xRot = 0.02F;
+                this.leftWing.zRot = -0.2F - flap;
+                this.rightWing.zRot = 0.2F + flap;
+                this.leftWing.xRot = 0.1F + flap * 0.12F;
+                this.rightWing.xRot = -0.1F - flap * 0.12F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.55F) * 0.08F;
+            } else {
+                this.body.xRot = 0.0F;
+                this.neck.xRot = -0.04F;
+                this.head.xRot = 0.0F;
+                this.leftWing.zRot = -0.06F;
+                this.rightWing.zRot = 0.06F;
+                this.leftWing.xRot = 0.0F;
+                this.rightWing.xRot = 0.0F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.3F) * 0.04F;
+            }
+        }
+
         if (entity instanceof GallimimusEntity gallimimus && gallimimus.getBurrowPhase() != 0) {
             int phase = gallimimus.getBurrowPhase();
             this.tail.yRot = 0.0F;
@@ -427,6 +604,10 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
                 this.rightFront.xRot = 0.45F;
             }
         }
+    }
+
+    public ModelPart getHeadPart() {
+        return this.head;
     }
 
     @Override

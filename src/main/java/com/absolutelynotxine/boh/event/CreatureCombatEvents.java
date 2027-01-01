@@ -2,6 +2,7 @@ package com.absolutelynotxine.boh.event;
 
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 import com.absolutelynotxine.boh.entity.MaipEntity;
+import com.absolutelynotxine.boh.entity.PostosuchusEntity;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -13,12 +14,22 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraft.core.registries.BuiltInRegistries;
+
+import java.util.Set;
 
 @Mod.EventBusSubscriber(modid = "boh", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class CreatureCombatEvents {
     private static final String BLEED_REMAINING = "boh_bleed_remaining";
     private static final String BLEED_DELAY = "boh_bleed_delay";
     private static final String AXE_COMBO = "boh_lambeo_axe_combo";
+    private static final Set<String> BLOODLESS_TARGETS = Set.of(
+            "minecraft:skeleton", "minecraft:wither_skeleton", "minecraft:stray",
+            "minecraft:bogged", "minecraft:skeleton_horse", "minecraft:iron_golem",
+            "minecraft:snow_golem", "minecraft:vex", "minecraft:allay", "minecraft:breeze",
+            "minecraft:guardian", "minecraft:elder_guardian", "minecraft:copper_golem",
+            "minecraft:creaking"
+    );
 
     private CreatureCombatEvents() {
     }
@@ -32,6 +43,8 @@ public final class CreatureCombatEvents {
         }
 
         if (attacker instanceof MaipEntity || attacker instanceof HutaraptorEntity) {
+            startBleeding(target);
+        } else if (attacker instanceof PostosuchusEntity && !isBloodlessTarget(target)) {
             startBleeding(target);
         }
 
@@ -82,6 +95,11 @@ public final class CreatureCombatEvents {
         }
         data.putInt(BLEED_REMAINING, remaining - 1);
         data.putInt(BLEED_DELAY, delay);
+    }
+
+    private static boolean isBloodlessTarget(LivingEntity target) {
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString();
+        return BLOODLESS_TARGETS.contains(id);
     }
 
     private static void startBleeding(LivingEntity target) {

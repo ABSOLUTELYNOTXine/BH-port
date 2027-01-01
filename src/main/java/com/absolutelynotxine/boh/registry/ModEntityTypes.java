@@ -4,6 +4,7 @@ import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.entity.AquaticCreatureEntity;
 import com.absolutelynotxine.boh.entity.ArchelonEntity;
 import com.absolutelynotxine.boh.entity.AnurognathusEntity;
+import com.absolutelynotxine.boh.entity.AraEntity;
 import com.absolutelynotxine.boh.entity.IchtyornisEntity;
 import com.absolutelynotxine.boh.entity.HuehuecanauhtlusEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
@@ -13,7 +14,10 @@ import com.absolutelynotxine.boh.entity.CrabEntity;
 import com.absolutelynotxine.boh.entity.SlovenicusEntity;
 import com.absolutelynotxine.boh.entity.PlesiosaurusEntity;
 import com.absolutelynotxine.boh.entity.MaipEntity;
+import com.absolutelynotxine.boh.entity.PostosuchusEntity;
+import com.absolutelynotxine.boh.entity.LambeosaurusEntity;
 import com.absolutelynotxine.boh.entity.MajungasaurusEntity;
+import com.absolutelynotxine.boh.entity.MicroraptorEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 import com.absolutelynotxine.boh.entity.ThylacineEntity;
 import com.absolutelynotxine.boh.entity.ThoracopterusEntity;
@@ -100,7 +104,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(8)
                     .build("gran_alca")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> LAMBEOSAURUS = ground("lambeosaurus", 2.00F, 2.50F);
+    public static final RegistryObject<EntityType<LambeosaurusEntity>> LAMBEOSAURUS = ENTITY_TYPES.register(
+            "lambeosaurus",
+            () -> EntityType.Builder.of(LambeosaurusEntity::new, MobCategory.CREATURE)
+                    .sized(2.2F, 3.1F)
+                    .clientTrackingRange(10)
+                    .build("lambeosaurus")
+    );
     public static final RegistryObject<EntityType<MaipEntity>> MAIP = ENTITY_TYPES.register(
             "maip",
             () -> EntityType.Builder.of(MaipEntity::new, MobCategory.CREATURE)
@@ -115,7 +125,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(10)
                     .build("majungasaurus")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> MICRORAPTOR = ground("microraptor", 0.55F, 0.65F);
+    public static final RegistryObject<EntityType<MicroraptorEntity>> MICRORAPTOR = ENTITY_TYPES.register(
+            "microraptor",
+            () -> EntityType.Builder.of(MicroraptorEntity::new, MobCategory.CREATURE)
+                    .sized(0.5F, 0.6F)
+                    .clientTrackingRange(8)
+                    .build("microraptor")
+    );
     public static final RegistryObject<EntityType<PebasiconchaEntity>> PEBASICONCHA = ENTITY_TYPES.register(
             "pebasiconcha",
             () -> EntityType.Builder.of(PebasiconchaEntity::new, MobCategory.CREATURE)
@@ -123,7 +139,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(8)
                     .build("pebasiconcha")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> POSTOSUCHUS = ground("postosuchus", 1.40F, 1.40F);
+    public static final RegistryObject<EntityType<PostosuchusEntity>> POSTOSUCHUS = ENTITY_TYPES.register(
+            "postosuchus",
+            () -> EntityType.Builder.of(PostosuchusEntity::new, MobCategory.CREATURE)
+                    .sized(1.1F, 1.3F)
+                    .clientTrackingRange(10)
+                    .build("postosuchus")
+    );
     public static final RegistryObject<EntityType<HutaraptorEntity>> HUTARAPTOR = ENTITY_TYPES.register(
             "hutaraptor",
             () -> EntityType.Builder.of(HutaraptorEntity::new, MobCategory.CREATURE)
@@ -147,7 +169,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(10)
                     .build("anurognathus")
     );
-    public static final RegistryObject<EntityType<FlyingCreatureEntity>> ARA = flying("ara", 0.55F, 0.75F);
+    public static final RegistryObject<EntityType<AraEntity>> ARA = ENTITY_TYPES.register(
+            "ara",
+            () -> EntityType.Builder.of(AraEntity::new, MobCategory.CREATURE)
+                    .sized(0.5F, 0.9F)
+                    .clientTrackingRange(10)
+                    .build("ara")
+    );
     public static final RegistryObject<EntityType<HuehuecanauhtlusEntity>> HUEHUECANUH_TLUS = ENTITY_TYPES.register(
             "huehuecanauhtlus",
             () -> EntityType.Builder.of(HuehuecanauhtlusEntity::new, MobCategory.CREATURE)
@@ -267,17 +295,17 @@ public final class ModEntityTypes {
         event.put(CRAB.get(), CrabEntity.createAttributes().build());
         event.put(GALLIMIMUS.get(), GallimimusEntity.createAttributes().build());
         event.put(GRAN_ALCA.get(), GranAlcaEntity.createAttributes().build());
-        event.put(LAMBEOSAURUS.get(), GroundCreatureEntity.createAttributes(40.0D).build());
+        event.put(LAMBEOSAURUS.get(), LambeosaurusEntity.createAttributes().build());
         event.put(MAIP.get(), MaipEntity.createAttributes().build());
         event.put(MAJUNGASAURUS.get(), MajungasaurusEntity.createAttributes().build());
-        event.put(MICRORAPTOR.get(), GroundCreatureEntity.createAttributes(8.0D).build());
+        event.put(MICRORAPTOR.get(), MicroraptorEntity.createAttributes().build());
         event.put(PEBASICONCHA.get(), GroundCreatureEntity.createAttributes(10.0D).build());
-        event.put(POSTOSUCHUS.get(), GroundCreatureEntity.createAttributes().build());
+        event.put(POSTOSUCHUS.get(), PostosuchusEntity.createAttributes().build());
         event.put(HUTARAPTOR.get(), HutaraptorEntity.createAttributes().build());
         event.put(STENONICHUS.get(), GroundCreatureEntity.createAttributes().build());
         event.put(THYLACINE.get(), ThylacineEntity.createAttributes().build());
         event.put(ANUROGNATHUS.get(), AnurognathusEntity.createAttributes(6.0D).build());
-        event.put(ARA.get(), FlyingCreatureEntity.createAttributes(6.0D).build());
+        event.put(ARA.get(), AraEntity.createAttributes().build());
         event.put(HUEHUECANUH_TLUS.get(), HuehuecanauhtlusEntity.createAttributes().build());
         event.put(ICHTYORNIS.get(), IchtyornisEntity.createAttributes().build());
         event.put(ARCHELON.get(), ArchelonEntity.createAttributes().build());

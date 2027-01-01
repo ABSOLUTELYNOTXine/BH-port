@@ -534,24 +534,6 @@ public final class MicroraptorEntity extends GroundCreatureEntity {
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(
-            ServerLevelAccessor level,
-            DifficultyInstance difficulty,
-            MobSpawnType reason,
-            SpawnGroupData spawnData,
-            CompoundTag dataTag
-    ) {
-        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
-        this.setVariant(this.random.nextInt(4));
-        if (reason != MobSpawnType.BREEDING && this.random.nextInt(100) < 8) {
-            this.setAge(-BABY_GROWTH_TICKS);
-            this.refreshDimensions();
-        }
-        this.lastBabyState = this.isBaby();
-        return result;
-    }
-
-    @Override
     public EntityDimensions getDimensions(Pose pose) {
         return this.isBaby()
                 ? EntityDimensions.scalable(0.3F, 0.4F)

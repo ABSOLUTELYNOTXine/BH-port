@@ -1,0 +1,14 @@
+{
+  "type": "boh:multi_block_plant",
+  "config": {
+    "to_place": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "boh:puya_alpestris_giant",
+        "Properties": {
+          "part": "0"
+        }
+      }
+    }
+  }
+}

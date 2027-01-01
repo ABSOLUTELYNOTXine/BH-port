@@ -23,6 +23,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -141,7 +142,7 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        this.goalSelector.removeAllGoals(goal -> goal instanceof MeleeAttackGoal
+        this.removeAllGoals(goal -> goal instanceof MeleeAttackGoal
                 || goal instanceof PanicGoal);
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.6D) {
             @Override
@@ -164,7 +165,10 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
                         && super.canContinueToUse();
             }
         });
-        this.targetSelector.removeAllGoals(goal -> goal instanceof NearestAttackableTargetGoal<?>);
+        this.targetSelector.getAvailableGoals().stream()
+                .map(WrappedGoal::getGoal)
+                .filter(goal -> goal instanceof NearestAttackableTargetGoal<?>)
+                .forEach(this.targetSelector::removeGoal);
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(
                 this,

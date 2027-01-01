@@ -46,6 +46,8 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
             SynchedEntityData.defineId(LambeosaurusEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ACTION =
             SynchedEntityData.defineId(LambeosaurusEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> RIDER_HIT =
+            SynchedEntityData.defineId(LambeosaurusEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int ACTION_NONE = 0;
     private static final int ACTION_SLEEPING = 1;
@@ -72,6 +74,7 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
     private int roarCooldownTicks;
     private int nextGrazeTick;
     private int pickupCooldownTicks;
+    private int riderHitTicks;
     private int nextNapCheckTick;
     private boolean noAiBeforeAction;
     private boolean hadTarget;
@@ -87,6 +90,7 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
         super.defineSynchedData();
         this.entityData.define(VARIANT, 0);
         this.entityData.define(ACTION, ACTION_NONE);
+        this.entityData.define(RIDER_HIT, false);
     }
 
     public int getVariant() {
@@ -118,6 +122,14 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
 
     public boolean isRoaring() {
         return this.entityData.get(ACTION) == ACTION_ROARING;
+    }
+
+    public boolean isRiderHit() {
+        return this.entityData.get(RIDER_HIT);
+    }
+
+    private void setRiderHit(boolean riderHit) {
+        this.entityData.set(RIDER_HIT, riderHit);
     }
 
     private boolean isBusy() {
@@ -175,6 +187,13 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
 
     @Override
     public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (source.getEntity() instanceof Player rider && rider.getTags().contains("boh_riding_dino")) {
+            if (!this.level().isClientSide) {
+                this.setRiderHit(true);
+                this.riderHitTicks = 10;
+            }
+            return false;
+        }
         if (this.isSleeping()) {
             this.finishAction();
         }
@@ -242,6 +261,12 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
         if (this.pickupCooldownTicks > 0) {
             this.pickupCooldownTicks--;
         }
+        if (this.riderHitTicks > 0) {
+            this.riderHitTicks--;
+            if (this.riderHitTicks == 0) {
+                this.setRiderHit(false);
+            }
+        }
 
         if (this.roarCooldownTicks > 0) {
             this.roarCooldownTicks--;
@@ -281,7 +306,9 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
         }
 
         this.tryGraze();
-        this.eatHeldFood();
+        if (!this.isBusy()) {
+            this.eatHeldFood();
+        }
     }
 
     private void updateAgeState() {
@@ -368,6 +395,9 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
     }
 
     private void eatHeldFood() {
+        if (this.isBusy()) {
+            return;
+        }
         ItemStack held = this.getItemBySlot(EquipmentSlot.MAINHAND);
         if (!held.isEmpty() && this.wantsToPickUp(held) && this.tickCount % 20 == 0) {
             held.shrink(1);
@@ -487,6 +517,7 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
         tag.putInt("LambeosaurusNapCooldown", this.napCooldownTicks);
         tag.putInt("LambeosaurusGrazeDelay", Math.max(0, this.nextGrazeTick - this.tickCount));
         tag.putInt("LambeosaurusPickupCooldown", this.pickupCooldownTicks);
+        tag.putInt("LambeosaurusRiderHitTicks", this.riderHitTicks);
         tag.putInt("LambeosaurusRoarCooldown", this.roarCooldownTicks);
         tag.putBoolean("LambeosaurusNoAiBeforeAction", this.noAiBeforeAction);
     }
@@ -502,6 +533,8 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
         this.napCooldownTicks = Math.max(0, tag.getInt("LambeosaurusNapCooldown"));
         this.nextGrazeTick = this.tickCount + Math.max(0, tag.getInt("LambeosaurusGrazeDelay"));
         this.pickupCooldownTicks = Math.max(0, tag.getInt("LambeosaurusPickupCooldown"));
+        this.riderHitTicks = Math.max(0, tag.getInt("LambeosaurusRiderHitTicks"));
+        this.setRiderHit(this.riderHitTicks > 0);
         this.roarCooldownTicks = Math.max(0, tag.getInt("LambeosaurusRoarCooldown"));
         this.noAiBeforeAction = tag.getBoolean("LambeosaurusNoAiBeforeAction");
         this.lastBabyState = this.isBaby();

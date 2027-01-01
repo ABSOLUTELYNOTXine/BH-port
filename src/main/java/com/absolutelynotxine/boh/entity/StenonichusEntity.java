@@ -260,6 +260,19 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     }
 
     @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        double visibleWidth = this.isBaby() ? 3.0D : 6.0D;
+        double visibleHeight = this.isBaby() ? 1.5D : 3.5D;
+        double horizontalExpansion = Math.max(0.0D, (visibleWidth - this.getBbWidth()) * 0.5D);
+        double verticalExpansion = Math.max(0.0D, (visibleHeight - this.getBbHeight()) * 0.5D);
+        return this.getBoundingBox().inflate(
+                horizontalExpansion,
+                verticalExpansion,
+                horizontalExpansion
+        );
+    }
+
+    @Override
     public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
         return false;
     }

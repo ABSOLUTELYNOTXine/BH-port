@@ -179,6 +179,19 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
                 : EntityDimensions.scalable(1.3F, 0.8F);
     }
 
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        double visibleWidth = this.isBaby() ? 3.0D : 6.0D;
+        double visibleHeight = this.isBaby() ? 1.5D : 2.5D;
+        double horizontalExpansion = Math.max(0.0D, (visibleWidth - this.getBbWidth()) * 0.5D);
+        double verticalExpansion = Math.max(0.0D, (visibleHeight - this.getBbHeight()) * 0.5D);
+        return this.getBoundingBox().inflate(
+                horizontalExpansion,
+                verticalExpansion,
+                horizontalExpansion
+        );
+    }
+
     public boolean isChasing() {
         return this.entityData.get(CHASING);
     }

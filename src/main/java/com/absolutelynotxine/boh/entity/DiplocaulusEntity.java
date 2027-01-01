@@ -109,6 +109,20 @@ public final class DiplocaulusEntity extends PortedFishEntity {
         return 0.58F;
     }
 
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        double scale = this.isBaby() ? this.getBabyRenderScale() : 1.0D;
+        double visibleWidth = 4.0D * scale;
+        double visibleHeight = 1.5D * scale;
+        double horizontalExpansion = Math.max(0.0D, (visibleWidth - this.getBbWidth()) * 0.5D);
+        double verticalExpansion = Math.max(0.0D, (visibleHeight - this.getBbHeight()) * 0.5D);
+        return this.getBoundingBox().inflate(
+                horizontalExpansion,
+                verticalExpansion,
+                horizontalExpansion
+        );
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 14.0D)

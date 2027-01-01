@@ -290,6 +290,11 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     }
 
     @Override
+    public boolean isPushable() {
+        return !this.isSleeping() && !this.isOrderedToSit() && super.isPushable();
+    }
+
+    @Override
     public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
         return false;
     }

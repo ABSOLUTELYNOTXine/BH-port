@@ -2,9 +2,7 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         maven {
-            url = 'https://maven.minecraftforge.net/'
-        }
-        maven {
+            name = 'CreeperHostForgeMirror'
             url = 'https://maven.creeperhost.net/'
             content {
                 includeGroup 'net.minecraftforge'
@@ -12,6 +10,13 @@ pluginManagement {
                 includeGroup 'cpw.mods'
                 includeGroup 'org.spongepowered'
             }
+            metadataSources {
+                mavenPom()
+                ignoreGradleMetadataRedirection()
+            }
+        }
+        maven {
+            url = 'https://maven.minecraftforge.net/'
         }
     }
 }

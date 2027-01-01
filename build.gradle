@@ -7,7 +7,6 @@ plugins {
 
 
 repositories {
-    mavenCentral()
     maven {
         name = 'CreeperHostForgeMirror'
         url = 'https://maven.creeperhost.net/'
@@ -17,7 +16,22 @@ repositories {
             includeGroup 'cpw.mods'
             includeGroup 'org.spongepowered'
         }
+        metadataSources {
+            mavenPom()
+            ignoreGradleMetadataRedirection()
+        }
     }
+    maven {
+        name = 'MinecraftForge'
+        url = 'https://maven.minecraftforge.net/'
+        content {
+            includeGroup 'net.minecraftforge'
+            includeGroup 'net.minecraftforge.gradle'
+            includeGroup 'cpw.mods'
+            includeGroup 'org.spongepowered'
+        }
+    }
+    mavenCentral()
 }
 
 version = mod_version

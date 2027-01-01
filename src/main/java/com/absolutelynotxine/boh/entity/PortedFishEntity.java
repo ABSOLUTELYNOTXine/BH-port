@@ -116,6 +116,13 @@ public abstract class PortedFishEntity extends AquaticCreatureEntity {
     }
 
     @Override
+    public int getExperienceReward() {
+        return this.getLastHurtByMob() instanceof Player
+                ? this.random.nextInt(3) + 1
+                : 0;
+    }
+
+    @Override
     public SpawnGroupData finalizeSpawn(
             ServerLevelAccessor level,
             DifficultyInstance difficulty,

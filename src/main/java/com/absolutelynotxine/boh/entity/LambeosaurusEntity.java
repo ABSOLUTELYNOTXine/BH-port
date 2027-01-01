@@ -1,5 +1,6 @@
 package com.absolutelynotxine.boh.entity;
 
+import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -501,7 +502,7 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
 
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        LambeosaurusEntity child = this.getType().create(level);
+        LambeosaurusEntity child = ModEntityTypes.LAMBEOSAURUS.get().create(level);
         if (child != null) {
             child.setVariant(this.getVariant());
         }

@@ -1,16 +1,37 @@
 package com.absolutelynotxine.boh.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public final class AnurognathusEntity extends FlyingCreatureEntity {
+    private static final EntityDataAccessor<Boolean> EATING =
+            SynchedEntityData.defineId(AnurognathusEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final int BABY_GROWTH_TICKS = 24_000;
     private static final int DAY_REST_SEARCH_INTERVAL = 40;
     private static final int FLOWER_SEARCH_INTERVAL = 200;
     private static final int FLOWER_FEED_TICKS = 40;
@@ -22,9 +43,78 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
     private int nextFlowerSearch;
     private int nextFlightTarget;
     private int feedingTicks;
+    private Boolean lastBabyMovementState;
+    private int nextFruitSearch;
+    private int eatingTicks;
+    private ItemEntity fruitTarget;
+    private boolean noAiBeforeEating;
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(EATING, false);
+    }
+
+    public boolean isEating() {
+        return this.entityData.get(EATING);
+    }
+
+    private void setEating(boolean eating) {
+        this.entityData.set(EATING, eating);
+    }
 
     public AnurognathusEntity(EntityType<? extends AnurognathusEntity> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            MobSpawnType reason,
+            SpawnGroupData spawnData,
+            CompoundTag dataTag
+    ) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        if (reason == MobSpawnType.NATURAL && this.random.nextInt(100) >= 8) {
+            this.setAge(0);
+        } else if (reason == MobSpawnType.NATURAL) {
+            this.setAge(-BABY_GROWTH_TICKS);
+        }
+        this.updateAgeMovement();
+        return result;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.isBaby()
+                ? EntityDimensions.scalable(0.3F, 0.3F)
+                : EntityDimensions.scalable(0.5F, 0.5F);
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    private void updateAgeMovement() {
+        boolean baby = this.isBaby();
+        if (this.lastBabyMovementState != null && this.lastBabyMovementState == baby) {
+            return;
+        }
+        var movement = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (movement != null) {
+            movement.setBaseValue(baby ? 0.22D : 0.3D);
+            this.lastBabyMovementState = baby;
+        }
+    }
+
+    public static AttributeSupplier.Builder createAttributes(double maxHealth) {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, maxHealth)
+                .add(Attributes.MOVEMENT_SPEED, 0.3D)
+                .add(Attributes.FLYING_SPEED, 0.6D)
+                .add(Attributes.FOLLOW_RANGE, 24.0D);
     }
 
     @Override
@@ -34,6 +124,12 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
             return;
         }
 
+        this.updateAgeMovement();
+        if (this.isEating()) {
+            this.tickFruitEating();
+            return;
+        }
+        this.tickFruitPickup();
         long dayTime = this.level().getDayTime() % 24000L;
         boolean night = dayTime >= 13000L && dayTime < 23000L;
 
@@ -111,6 +207,80 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
                 }
             }
         }
+    }
+
+    private void tickFruitPickup() {
+        if (this.restingPosition != null || this.isOrderedToSit()
+                || !this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()
+                || this.tickCount < this.nextFruitSearch) {
+            return;
+        }
+        if (this.fruitTarget == null || !this.fruitTarget.isAlive()
+                || !this.isPreferredFruit(this.fruitTarget.getItem())) {
+            this.nextFruitSearch = this.tickCount + 10;
+            this.fruitTarget = this.level().getEntitiesOfClass(
+                    ItemEntity.class,
+                    this.getBoundingBox().inflate(8.0D),
+                    item -> item.isAlive() && this.isPreferredFruit(item.getItem())
+            ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        }
+        if (this.fruitTarget == null) {
+            return;
+        }
+
+        if (this.distanceToSqr(this.fruitTarget) > 2.25D) {
+            this.getNavigation().moveTo(this.fruitTarget, 1.2D);
+            return;
+        }
+
+        this.getNavigation().stop();
+        ItemStack dropped = this.fruitTarget.getItem();
+        ItemStack pickedUp = dropped.split(1);
+        if (dropped.isEmpty()) {
+            this.fruitTarget.discard();
+        } else {
+            this.fruitTarget.setItem(dropped);
+        }
+        this.fruitTarget = null;
+        this.setItemSlot(EquipmentSlot.MAINHAND, pickedUp);
+        this.noAiBeforeEating = this.isNoAi();
+        this.setNoAi(true);
+        this.setEating(true);
+        this.eatingTicks = 50;
+        this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private boolean isPreferredFruit(ItemStack stack) {
+        return stack.is(Items.APPLE)
+                || stack.is(Items.SWEET_BERRIES)
+                || stack.is(Items.GLOW_BERRIES)
+                || stack.is(Items.MELON_SLICE);
+    }
+
+    private void tickFruitEating() {
+        this.getNavigation().stop();
+        this.setDeltaMovement(Vec3.ZERO);
+        if (this.eatingTicks > 0) {
+            this.eatingTicks--;
+        }
+        if (this.eatingTicks > 0) {
+            return;
+        }
+        this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        this.heal(2.0F);
+        this.level().addParticle(
+                ParticleTypes.HEART,
+                this.getX(),
+                this.getY() + 0.7D,
+                this.getZ(),
+                0.0D,
+                0.02D,
+                0.0D
+        );
+        this.playSound(SoundEvents.GENERIC_EAT, 0.7F, 1.2F);
+        this.setEating(false);
+        this.setNoAi(this.noAiBeforeEating);
+        this.nextFruitSearch = this.tickCount + 100;
     }
 
     private void tickFlowerFeeding() {
@@ -377,9 +547,33 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
     }
 
     @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("AnuroFruitEatingTicks", this.eatingTicks);
+        tag.putBoolean("AnuroNoAiBeforeEating", this.noAiBeforeEating);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.eatingTicks = tag.getInt("AnuroFruitEatingTicks");
+        this.noAiBeforeEating = tag.getBoolean("AnuroNoAiBeforeEating");
+        this.setEating(this.eatingTicks > 0);
+        if (this.isEating()) {
+            this.setNoAi(true);
+        }
+    }
+
+    @Override
     public boolean hurt(DamageSource source, float amount) {
         this.wakeFromRest();
         this.feedingFlower = null;
+        if (this.isEating()) {
+            this.setEating(false);
+            this.eatingTicks = 0;
+            this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            this.setNoAi(this.noAiBeforeEating);
+        }
         this.feedingTicks = 0;
         return super.hurt(source, amount);
     }

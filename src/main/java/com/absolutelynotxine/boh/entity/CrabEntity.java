@@ -7,6 +7,12 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -21,6 +27,8 @@ import java.util.Comparator;
 import java.util.Set;
 
 public final class CrabEntity extends GroundCreatureEntity {
+    private static final int BABY_GROWTH_TICKS = 24_000;
+
     private static final EntityDataAccessor<Integer> BURROW_STATE =
             SynchedEntityData.defineId(CrabEntity.class, EntityDataSerializers.INT);
 
@@ -59,6 +67,36 @@ public final class CrabEntity extends GroundCreatureEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(BURROW_STATE, UNBURIED);
+    }
+
+    private void setBurrowState(int state) {
+        this.entityData.set(BURROW_STATE, state);
+        this.refreshDimensions();
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            MobSpawnType reason,
+            SpawnGroupData spawnData,
+            CompoundTag dataTag
+    ) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        if (reason == MobSpawnType.NATURAL) {
+            this.setAge(this.random.nextInt(100) < 10 ? -BABY_GROWTH_TICKS : 0);
+        }
+        return result;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        if (this.isBuried()) {
+            return EntityDimensions.fixed(0.0F, 0.0F);
+        }
+        return this.isBaby()
+                ? EntityDimensions.scalable(0.3F, 0.2F)
+                : EntityDimensions.scalable(0.8F, 0.3F);
     }
 
     @Override
@@ -135,7 +173,7 @@ public final class CrabEntity extends GroundCreatureEntity {
         if (this.getBurrowState() != UNBURIED) {
             return;
         }
-        this.entityData.set(BURROW_STATE, SEEKING_HIDE);
+        this.setBurrowState(SEEKING_HIDE);
         this.seekTicks = 0;
         this.seekTarget = null;
         this.stateTicks = 160;
@@ -177,7 +215,7 @@ public final class CrabEntity extends GroundCreatureEntity {
     }
 
     private void enterBurrow() {
-        this.entityData.set(BURROW_STATE, BURIED);
+        this.setBurrowState(BURIED);
         this.stateTicks = 400 + this.random.nextInt(301);
         this.seekTarget = null;
         this.seekTicks = 0;
@@ -201,7 +239,7 @@ public final class CrabEntity extends GroundCreatureEntity {
 
         if (threat != null) {
             if (state == RELAXING || state == EMERGING) {
-                this.entityData.set(BURROW_STATE, BURIED);
+                this.setBurrowState(BURIED);
                 this.stateTicks = 400 + this.random.nextInt(301);
                 this.setInvisible(true);
                 return;
@@ -209,7 +247,7 @@ public final class CrabEntity extends GroundCreatureEntity {
 
             if (state == BURIED) {
                 if (--this.stateTicks <= 0) {
-                    this.entityData.set(BURROW_STATE, PEEKING);
+                    this.setBurrowState(PEEKING);
                     this.stateTicks = 40;
                     this.setInvisible(false);
                 }
@@ -225,7 +263,7 @@ public final class CrabEntity extends GroundCreatureEntity {
         }
 
         if (state == BURIED || state == PEEKING) {
-            this.entityData.set(BURROW_STATE, RELAXING);
+            this.setBurrowState(RELAXING);
             this.stateTicks = 80;
             this.setInvisible(true);
             return;
@@ -242,14 +280,14 @@ public final class CrabEntity extends GroundCreatureEntity {
     }
 
     private void beginEmerging() {
-        this.entityData.set(BURROW_STATE, EMERGING);
+        this.setBurrowState(EMERGING);
         this.stateTicks = 20;
         this.setInvisible(false);
         this.setNoGravity(false);
     }
 
     private void finishEmerging() {
-        this.entityData.set(BURROW_STATE, UNBURIED);
+        this.setBurrowState(UNBURIED);
         this.stateTicks = 0;
         this.setInvisible(false);
         this.setNoAi(false);
@@ -258,7 +296,7 @@ public final class CrabEntity extends GroundCreatureEntity {
     }
 
     private void finishSeekingHide() {
-        this.entityData.set(BURROW_STATE, UNBURIED);
+        this.setBurrowState(UNBURIED);
         this.seekTicks = 0;
         this.seekTarget = null;
         this.getNavigation().stop();
@@ -323,7 +361,7 @@ public final class CrabEntity extends GroundCreatureEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.entityData.set(BURROW_STATE, tag.getInt("BurrowState"));
+        this.setBurrowState(tag.getInt("BurrowState"));
         this.stateTicks = tag.getInt("StateTicks");
         this.seekTicks = tag.getInt("SeekTicks");
         this.nextThreatCheck = tag.getInt("NextThreatCheck");

@@ -51,6 +51,8 @@ public final class AraEntity extends FlyingCreatureEntity {
             SynchedEntityData.defineId(AraEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> ATTACHED =
             SynchedEntityData.defineId(AraEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> MISSILE =
+            SynchedEntityData.defineId(AraEntity.class, EntityDataSerializers.BOOLEAN);
     private static final int BABY_GROWTH_TICKS = 1_200;
     private static final int AIR_MIN_TICKS = 200;
     private static final int AIR_MAX_TICKS = 300;
@@ -65,6 +67,10 @@ public final class AraEntity extends FlyingCreatureEntity {
     private boolean noAiBeforeSleep;
     private UUID attachedOwner;
     private Boolean lastBabyState;
+    private UUID missileOwner;
+    private int missileTicks;
+    private boolean missileReturning;
+    private boolean noAiBeforeMissile;
 
     public AraEntity(EntityType<? extends AraEntity> type, Level level) {
         super(type, level);
@@ -81,6 +87,7 @@ public final class AraEntity extends FlyingCreatureEntity {
         this.entityData.define(AIR_MODE, false);
         this.entityData.define(SLEEPING, false);
         this.entityData.define(ATTACHED, false);
+        this.entityData.define(MISSILE, false);
     }
 
     @Override
@@ -162,6 +169,114 @@ public final class AraEntity extends FlyingCreatureEntity {
 
     public boolean isAttached() {
         return this.entityData.get(ATTACHED);
+    }
+
+    public boolean isMissile() {
+        return this.entityData.get(MISSILE);
+    }
+
+    public boolean launchMissile(Player rider) {
+        if (this.level().isClientSide
+                || !this.isAlive()
+                || this.isBaby()
+                || this.isAttached()
+                || this.isSleeping()
+                || rider.getVehicle() != this
+                || this.missileOwner != null) {
+            return false;
+        }
+
+        Vec3 look = rider.getLookAngle().normalize();
+        Vec3 launchPosition = rider.position().add(look.scale(1.5D)).add(0.0D, 1.0D, 0.0D);
+        rider.stopRiding();
+        this.setPos(launchPosition.x, launchPosition.y, launchPosition.z);
+        this.setDeltaMovement(
+                look.x * 1.8D,
+                look.y + 0.3D,
+                look.z * 1.8D
+        );
+        this.setNoGravity(true);
+        this.noAiBeforeMissile = this.isNoAi();
+        this.setNoAi(true);
+        this.missileOwner = rider.getUUID();
+        this.missileTicks = 0;
+        this.missileReturning = false;
+        this.entityData.set(MISSILE, true);
+        return true;
+    }
+
+    private void tickMissile() {
+        if (!(this.level() instanceof ServerLevel serverLevel) || this.missileOwner == null) {
+            this.finishMissile();
+            return;
+        }
+
+        Player owner = serverLevel.getPlayerByUUID(this.missileOwner);
+        if (owner == null || !owner.isAlive() || ++this.missileTicks > 120) {
+            this.finishMissile();
+            return;
+        }
+
+        if (!this.missileReturning) {
+            LivingEntity target = this.level().getEntitiesOfClass(
+                    LivingEntity.class,
+                    this.getBoundingBox().inflate(1.5D),
+                    entity -> entity != this
+                            && entity != owner
+                            && entity.isAlive()
+                            && this.distanceToSqr(entity) <= 2.25D
+            ).stream().findFirst().orElse(null);
+
+            if (target != null) {
+                int damage = switch (this.getArmorLevel()) {
+                    case 1 -> 4;
+                    case 2 -> 6;
+                    case 3 -> 8;
+                    case 4 -> 10;
+                    case 5 -> 14;
+                    default -> 2;
+                };
+                target.hurt(owner.damageSources().playerAttack(owner), damage);
+                this.beginMissileReturn();
+            } else {
+                BlockPos collision = this.blockPosition();
+                var blockState = this.level().getBlockState(collision);
+                if (!blockState.isAir()
+                        && blockState.getFluidState().isEmpty()
+                        && !blockState.getCollisionShape(this.level(), collision).isEmpty()) {
+                    this.beginMissileReturn();
+                } else if (this.missileTicks > 20) {
+                    this.beginMissileReturn();
+                }
+            }
+        }
+
+        if (this.missileReturning) {
+            Vec3 toOwner = owner.position().add(0.0D, 0.8D, 0.0D).subtract(this.position());
+            double distance = toOwner.length();
+            if (distance < 2.0D) {
+                this.finishMissile();
+                return;
+            }
+            Vec3 impulse = toOwner.normalize().scale(0.1D).add(0.0D, 0.03D, 0.0D);
+            this.setDeltaMovement(impulse);
+        }
+    }
+
+    private void beginMissileReturn() {
+        this.missileReturning = true;
+        this.entityData.set(MISSILE, false);
+    }
+
+    private void finishMissile() {
+        this.missileOwner = null;
+        this.missileTicks = 0;
+        this.missileReturning = false;
+        this.entityData.set(MISSILE, false);
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setNoGravity(this.isAirMode());
+        this.setNoAi(this.noAiBeforeMissile);
+        this.scheduleModeChange();
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -398,6 +513,11 @@ public final class AraEntity extends FlyingCreatureEntity {
         this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, true, false, false));
         if (this.isInLava()) {
             this.hurt(this.damageSources().lava(), 4.0F);
+        }
+
+        if (this.missileOwner != null) {
+            this.tickMissile();
+            return;
         }
 
         if (this.isAttached()) {

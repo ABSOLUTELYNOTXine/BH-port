@@ -230,6 +230,7 @@ public final class BedrockMolangEvaluator {
 
     private static Object propertyValue(String key, Entity entity) {
         return switch (key) {
+            case "both:is_missile" -> flag(entity, "isMissile");
             case "both:ara_armor" -> readInteger(entity, "getArmorLevel");
             case "boh:anuro_sleeping" -> flag(entity, "isSleeping");
             case "boh:anuro_hanging" -> flag(entity, "isHanging", "isResting");

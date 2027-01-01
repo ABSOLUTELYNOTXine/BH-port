@@ -55,6 +55,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Set;
 
 public final class GranAlcaEntity extends GroundCreatureEntity implements MenuProvider {
+    private static final EntityDataAccessor<Integer> VARIANT =
+            SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SLEEPING =
             SynchedEntityData.defineId(GranAlcaEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> GLIDING =
@@ -131,6 +133,30 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
         this.moveControl = new CreatureSwimmingMoveControl(this, 45, 7, 0.95F, 0.8F, true, 5.0F);
     }
 
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(VARIANT, 0);
+        this.entityData.define(SLEEPING, false);
+        this.entityData.define(GLIDING, false);
+        this.entityData.define(CHESTED, false);
+        this.entityData.define(EATING, false);
+    }
+
+    public int getVariant() {
+        return this.entityData.get(VARIANT);
+    }
+
+    private void setVariant(int variant) {
+        this.entityData.set(VARIANT, Math.floorMod(variant, 2));
+    }
+
+    public void initializeHatchVariant() {
+        this.setVariant(this.random.nextInt(2));
+        this.lastBabyAttributeState = null;
+        this.updateAgeAttributes();
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 24.0D)
@@ -166,6 +192,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
             CompoundTag dataTag
     ) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        this.setVariant(this.random.nextInt(2));
         if (reason == MobSpawnType.NATURAL) {
             this.setAge(this.random.nextInt(100) < 10 ? -24_000 : 0);
         }
@@ -994,6 +1021,7 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
         } else if (this.eatingUntilTick > this.tickCount) {
             tag.putBoolean("NoAI", this.noAiBeforeEating);
         }
+        tag.putInt("GranAlcaVariant", this.getVariant());
         tag.putBoolean("GranAlcaSleeping", this.isSleeping());
         tag.putBoolean("GranAlcaChested", this.isChested());
         CompoundTag inventoryTag = new CompoundTag();
@@ -1009,6 +1037,9 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (tag.contains("GranAlcaVariant", 3)) {
+            this.setVariant(tag.getInt("GranAlcaVariant"));
+        }
         this.setSleeping(tag.getBoolean("GranAlcaSleeping"));
         this.setChested(tag.getBoolean("GranAlcaChested"));
         if (tag.contains("GranAlcaInventory", 10)) {

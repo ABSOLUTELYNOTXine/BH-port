@@ -129,7 +129,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<AnurognathusEntity>> ANUROGNATHUS = ENTITY_TYPES.register(
             "anurognathus",
             () -> EntityType.Builder.of(AnurognathusEntity::new, MobCategory.CREATURE)
-                    .sized(0.55F, 0.45F)
+                    .sized(0.5F, 0.5F)
                     .clientTrackingRange(10)
                     .build("anurognathus")
     );
@@ -137,7 +137,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<HuehuecanauhtlusEntity>> HUEHUECANUH_TLUS = ENTITY_TYPES.register(
             "huehuecanauhtlus",
             () -> EntityType.Builder.of(HuehuecanauhtlusEntity::new, MobCategory.CREATURE)
-                    .sized(1.30F, 0.90F)
+                    .sized(1.5F, 2.2F)
                     .clientTrackingRange(10)
                     .build("huehuecanauhtlus")
     );
@@ -350,9 +350,65 @@ public final class ModEntityTypes {
                 },
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
-        registerGround(event, ANUROGNATHUS);
+        event.register(
+                ANUROGNATHUS.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    int chunkX = pos.getX() >> 4;
+                    int chunkZ = pos.getZ() >> 4;
+                    AABB chunkBounds = new AABB(
+                            chunkX << 4,
+                            level.getLevel().getMinBuildHeight(),
+                            chunkZ << 4,
+                            (chunkX + 1) << 4,
+                            level.getLevel().getMaxBuildHeight(),
+                            (chunkZ + 1) << 4
+                    );
+                    return level.getLevel().getEntitiesOfClass(
+                            AnurognathusEntity.class,
+                            chunkBounds
+                    ).size() < 4;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, ARA);
-        registerGround(event, HUEHUECANUH_TLUS);
+        event.register(
+                HUEHUECANUH_TLUS.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason == MobSpawnType.NATURAL) {
+                        int brightness = level.getLevel().getMaxLocalRawBrightness(pos);
+                        if (brightness < 8 || brightness > 15) {
+                            return false;
+                        }
+
+                        int chunkX = pos.getX() >> 4;
+                        int chunkZ = pos.getZ() >> 4;
+                        AABB chunkBounds = new AABB(
+                                chunkX << 4,
+                                level.getLevel().getMinBuildHeight(),
+                                chunkZ << 4,
+                                (chunkX + 1) << 4,
+                                level.getLevel().getMaxBuildHeight(),
+                                (chunkZ + 1) << 4
+                        );
+                        return level.getLevel().getEntitiesOfClass(HuehuecanauhtlusEntity.class, chunkBounds).size() < 8;
+                    }
+                    return true;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, ICHTYORNIS);
         registerWater(event, DUNKLEOSTEUS);
         event.register(

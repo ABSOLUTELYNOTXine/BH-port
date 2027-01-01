@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import com.absolutelynotxine.boh.entity.DodoEntity;
+import com.absolutelynotxine.boh.entity.AnurognathusEntity;
 import com.absolutelynotxine.boh.entity.ThylacineEntity;
 import com.absolutelynotxine.boh.entity.BaluarEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
@@ -52,7 +53,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.shell = root.getChild("shell");
         this.flying = isFlying(species);
         this.aquatic = isAquatic(species);
-        this.leftWing.visible = this.flying || this.aquatic || species.equals("microraptor") || species.equals("baluar") || species.equals("hutaraptor");
+        this.leftWing.visible = this.flying || this.aquatic || species.equals("microraptor") || species.equals("baluar") || species.equals("hutaraptor") || species.equals("huehuecanauhtlus");
         this.rightWing.visible = this.leftWing.visible;
         this.leftFront.visible = !this.aquatic && !species.equals("archelon");
         this.rightFront.visible = this.leftFront.visible;
@@ -198,7 +199,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
 
     private static boolean isFlying(String species) {
         return species.equals("anurognathus") || species.equals("ara")
-                || species.equals("huehuecanauhtlus") || species.equals("ichtyornis");
+                || species.equals("ichtyornis");
     }
 
     private static boolean isAquatic(String species) {
@@ -304,6 +305,13 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.body.xRot = this.aquatic
                 ? Mth.clamp((float) -entity.getDeltaMovement().y * 0.6F, -0.22F, 0.22F)
                 : 0.0F;
+        if (entity instanceof AnurognathusEntity anuro && anuro.isEating()) {
+            this.body.xRot = 0.08F;
+            this.neck.xRot = 0.16F;
+            this.head.xRot = 0.28F + Mth.sin(ageInTicks * 0.6F) * 0.12F;
+            this.tail.yRot = Mth.sin(ageInTicks * 0.2F) * 0.04F;
+        }
+
         if (entity instanceof ThylacineEntity thylacine) {
             int action = thylacine.getActionState();
             this.body.yRot = 0.0F;

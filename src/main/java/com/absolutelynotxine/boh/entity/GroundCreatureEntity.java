@@ -155,7 +155,7 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
                     LivingEntity.class,
                     10,
                     true,
-                    false,
+                    this.species.equals("stenonichus"),
                     this::canHunt
             ));
         }

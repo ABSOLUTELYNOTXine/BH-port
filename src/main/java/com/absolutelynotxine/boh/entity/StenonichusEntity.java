@@ -22,7 +22,10 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import com.absolutelynotxine.boh.entity.control.SmoothMoveControl;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -61,6 +64,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
 
     public StenonichusEntity(EntityType<? extends StenonichusEntity> type, Level level) {
         super(type, level);
+        this.moveControl = new SmoothMoveControl(this, 20.0F);
         if (!level.isClientSide) {
             this.setVariant(this.rollVariant());
         }
@@ -189,6 +193,14 @@ public final class StenonichusEntity extends GroundCreatureEntity {
         if (movement != null) {
             movement.setBaseValue(this.isSleeping() || this.isRoaring() ? 0.0D : 0.2D);
         }
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        GroundPathNavigation navigation = new GroundPathNavigation(this, level);
+        navigation.setCanOpenDoors(true);
+        navigation.setCanPassDoors(true);
+        return navigation;
     }
 
     @Override

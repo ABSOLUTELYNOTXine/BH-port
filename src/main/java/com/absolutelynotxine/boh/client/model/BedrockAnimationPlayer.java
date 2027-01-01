@@ -272,7 +272,8 @@ final class BedrockAnimationPlayer {
         put(values, "query.is_stunned",
                 entity instanceof SabertoothSalmonEntity salmon && salmon.isCharged() ? 1.0D : 0.0D);
         put(values, "query.is_delayed_attacking", entity.getAttackAnim(partialTick) > 0.01F ? 1.0D : 0.0D);
-        put(values, "query.is_eating", 0.0D);
+        put(values, "query.is_eating",
+                entity instanceof StenonichusEntity steno && steno.isEating() ? 1.0D : 0.0D);
         put(values, "query.is_item_equipped", 0.0D);
         put(values, "variable.rot_v", clock.rotV);
         put(values, "v.gp_root", turnOffsets.root);

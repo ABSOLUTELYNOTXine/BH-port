@@ -9,6 +9,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Mob;
@@ -42,7 +46,10 @@ public final class StenonichusEntity extends GroundCreatureEntity {
             SynchedEntityData.defineId(StenonichusEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> STORMING =
             SynchedEntityData.defineId(StenonichusEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> EATING =
+            SynchedEntityData.defineId(StenonichusEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private int eatTicks;
     private int sleepTicks;
     private int nextSleepCheck;
     private int roarTicks;
@@ -62,6 +69,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
         this.entityData.define(SLEEPING, false);
         this.entityData.define(ROARING, false);
         this.entityData.define(STORMING, false);
+        this.entityData.define(EATING, false);
     }
 
     public int getVariant() {
@@ -82,6 +90,56 @@ public final class StenonichusEntity extends GroundCreatureEntity {
 
     public boolean isStorming() {
         return this.entityData.get(STORMING);
+    }
+
+    public boolean isEating() {
+        return this.entityData.get(EATING);
+    }
+
+    private void startEating() {
+        this.eatTicks = 55;
+        this.entityData.set(EATING, true);
+    }
+
+    private int getHealingAmount(ItemStack stack) {
+        if (stack.is(ModItems.CONTENT_ITEMS.get("raw_big_beast_meat").get())
+                || stack.is(Items.BEEF)) return 8;
+        if (stack.is(Items.COOKED_BEEF) || stack.is(Items.COOKED_PORKCHOP)) return 10;
+        if (stack.is(ModItems.CONTENT_ITEMS.get("raw_medium_beast_meat").get())
+                || stack.is(Items.PORKCHOP)) return 8;
+        if (stack.is(Items.COOKED_MUTTON)) return 8;
+        if (stack.is(ModItems.CONTENT_ITEMS.get("raw_small_beast_meat").get())
+                || stack.is(Items.MUTTON)) return 6;
+        if (stack.is(Items.COOKED_CHICKEN) || stack.is(Items.COOKED_RABBIT)) return 6;
+        if (stack.is(Items.CHICKEN) || stack.is(Items.RABBIT)) return 4;
+        if (stack.is(Items.ROTTEN_FLESH)) return 2;
+        return 0;
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (this.isTame() && this.isOwnedBy(player) && this.getHealth() < this.getMaxHealth()) {
+            int healing = this.getHealingAmount(stack);
+            if (healing > 0) {
+                if (!this.level().isClientSide) {
+                    if (!player.getAbilities().instabuild) {
+                        stack.shrink(1);
+                    }
+                    this.heal(healing);
+                    this.startEating();
+                }
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+        }
+
+        boolean feeding = this.matches(stack, this.getTamingItems())
+                || this.matches(stack, this.getBreedingItems());
+        InteractionResult result = super.mobInteract(player, hand);
+        if (feeding && result.consumesAction() && !this.level().isClientSide) {
+            this.startEating();
+        }
+        return result;
     }
 
     public void initializeHatchVariant() {
@@ -220,6 +278,10 @@ public final class StenonichusEntity extends GroundCreatureEntity {
             return;
         }
 
+        if (this.eatTicks > 0 && --this.eatTicks == 0) {
+            this.entityData.set(EATING, false);
+        }
+
         boolean storming = this.level().isThundering();
         if (this.isStorming() != storming) {
             this.entityData.set(STORMING, storming);
@@ -274,6 +336,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
         tag.putBoolean("StenonichusSleeping", this.isSleeping());
         tag.putBoolean("StenonichusRoaring", this.isRoaring());
         tag.putInt("StenonichusSleepTicks", this.sleepTicks);
+        tag.putInt("StenonichusEatTicks", this.eatTicks);
         tag.putInt("StenonichusRoarTicks", this.roarTicks);
     }
 
@@ -282,6 +345,8 @@ public final class StenonichusEntity extends GroundCreatureEntity {
         super.readAdditionalSaveData(tag);
         this.setVariant(tag.getInt("StenonichusVariant"));
         this.sleepTicks = Math.max(0, tag.getInt("StenonichusSleepTicks"));
+        this.eatTicks = Math.max(0, Math.min(55, tag.getInt("StenonichusEatTicks")));
+        this.entityData.set(EATING, this.eatTicks > 0);
         this.roarTicks = Math.max(0, Math.min(40, tag.getInt("StenonichusRoarTicks")));
         this.setSleeping(tag.getBoolean("StenonichusSleeping"));
         this.setRoaring(tag.getBoolean("StenonichusRoaring"));

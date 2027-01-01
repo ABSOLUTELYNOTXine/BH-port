@@ -328,12 +328,18 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
         if (this.species.equals("stenonichus")) {
             if (baby) {
                 animations.add("animation.stenonichus.baby.look_at_target");
+                if (entity instanceof StenonichusEntity steno && steno.isEating()) {
+                    animations.add("animation.stenonichus.baby.eat");
+                }
                 if (entity.getAttackAnim(0.0F) > 0.01F) {
                     animations.add("animation.stenonichus.baby.attack");
                 }
             } else {
                 animations.add("animation.stenonichus.physics");
                 animations.add("animation.stenonichus.look_at_target");
+                if (entity instanceof StenonichusEntity steno && steno.isEating()) {
+                    animations.add("animation.stenonichus.eat");
+                }
                 if (entity instanceof StenonichusEntity steno && steno.isRoaring()) {
                     animations.add("animation.stenonichus.roar");
                 }

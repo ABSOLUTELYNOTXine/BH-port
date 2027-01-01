@@ -1,0 +1,4 @@
+src/main/resources/assets/boh/bedrock/geo/*.geo.json -text
+src/main/resources/assets/boh/bedrock/animations/*.animation.json -text
+src/main/resources/assets/boh/bedrock/controllers/*.json -text
+src/main/resources/assets/boh/bedrock/entity/*.json -text

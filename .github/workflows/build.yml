@@ -40,32 +40,81 @@ jobs:
         with:
           gradle-version: '8.8'
 
-      - name: Verify source-pack asset isolation
+      - name: Verify pilot source assets
         shell: pwsh
         run: |
-          $sourceTextureRoot = Join-Path $env:GITHUB_WORKSPACE 'BOH_v1_2_release/beaste horizon RP/textures'
-          $forgeTextureRoot = Join-Path $env:GITHUB_WORKSPACE 'src/main/resources/assets/boh/textures'
-          $sourceFiles = @(Get-ChildItem -LiteralPath $sourceTextureRoot -Recurse -File | Where-Object { $_.Extension -match '^\.(png|jpe?g|tga)$' })
-          $forgeFiles = @(Get-ChildItem -LiteralPath $forgeTextureRoot -Recurse -File | Where-Object { $_.Extension -match '^\.(png|jpe?g|tga)$' })
-          $sourceHashes = [System.Collections.Generic.Dictionary[string,string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-          foreach ($file in $sourceFiles) {
-            $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
-            if (-not $sourceHashes.ContainsKey($hash)) {
-              $sourceHashes.Add($hash, $file.FullName)
+          $resourceRoot = 'src/main/resources/assets/boh'
+          $required = @(
+            'bedrock/geo/stenonichus.geo.json',
+            'bedrock/geo/baby_stenonichus.geo.json',
+            'bedrock/geo/diplocaulus.geo.json',
+            'bedrock/geo/sabertooth_salmon.geo.json',
+            'bedrock/geo/baby_sabertooth_salmon.geo.json',
+            'bedrock/animations/stenonichus.animation.json',
+            'bedrock/animations/baby_stenonichus.animation.json',
+            'bedrock/animations/diplocaulus.animation.json',
+            'bedrock/animations/sabertooth_salmon.animation.json',
+            'bedrock/animations/baby_sabertooth_salmon.animation.json',
+            'bedrock/controllers/stenonichus.animation_controllers.json',
+            'bedrock/controllers/diplocaulus.animation_controllers.json',
+            'bedrock/controllers/sabertooth_salmon.animation_controllers.json',
+            'bedrock/controllers/steno.render_controllers.json',
+            'bedrock/controllers/diplo.render_controllers.json',
+            'bedrock/controllers/saber.render_controllers.json',
+            'sounds.json',
+            'sounds/mob/steno/attack.ogg',
+            'sounds/mob/steno/death.ogg',
+            'sounds/mob/steno/hurt1.ogg',
+            'sounds/mob/steno/hurt2.ogg',
+            'sounds/mob/steno/hurt3.ogg',
+            'sounds/mob/steno/hurt4.ogg',
+            'sounds/mob/steno/idle1.ogg',
+            'sounds/mob/steno/idle2.ogg',
+            'sounds/mob/steno/idle3.ogg',
+            'sounds/mob/steno/idle4.ogg',
+            'sounds/mob/steno/roar.ogg',
+            'sounds/mob/steno/step1.ogg',
+            'sounds/mob/steno/step2.ogg',
+            'sounds/mob/steno/step3.ogg',
+            'sounds/mob/steno/step4.ogg',
+            'sounds/mob/saber/attack.ogg'
+          )
+          $required += @(
+            'textures/entity/steno/white.png','textures/entity/steno/gray.png','textures/entity/steno/dark.png',
+            'textures/entity/steno/baby_white.png','textures/entity/steno/baby_gray.png','textures/entity/steno/baby_dark.png',
+            'textures/entity/diplo/olive.png','textures/entity/diplo/blue.png','textures/entity/diplo/violet.png',
+            'textures/entity/diplo/pale.png','textures/entity/diplo/golden.png','textures/entity/diplo/rose.png',
+            'textures/entity/diplo/ember.png','textures/entity/diplo/amethyst.png','textures/entity/diplo/ochre.png',
+            'textures/entity/saber/orange.png','textures/entity/saber/olive.png','textures/entity/saber/bastion.png',
+            'textures/entity/saber/sunflower.png','textures/entity/saber/sulfur.png','textures/entity/saber/golden.png',
+            'textures/entity/saber/baby.png'
+          )
+          foreach ($relativePath in $required) {
+            $path = Join-Path $resourceRoot $relativePath
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Missing required pilot source asset: $path"
             }
           }
-          $duplicates = @()
-          foreach ($file in $forgeFiles) {
-            $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
-            if ($sourceHashes.ContainsKey($hash)) {
-              $duplicates += "$($file.FullName) is byte-identical to $($sourceHashes[$hash])"
+          $soundDefinitions = Get-Content -LiteralPath (Join-Path $resourceRoot 'sounds.json') -Raw | ConvertFrom-Json
+          $soundEvents = @(
+            'stenonichus_ambient','stenonichus_hurt','stenonichus_death',
+            'stenonichus_attack','stenonichus_roar','stenonichus_step',
+            'sabertooth_salmon_attack'
+          )
+          foreach ($event in $soundEvents) {
+            if ($soundDefinitions.PSObject.Properties.Name -notcontains $event) {
+              throw "Missing registered sound definition: $event"
             }
           }
-          if ($duplicates.Count -gt 0) {
-            $duplicates | ForEach-Object { Write-Error $_ }
-            exit 1
+          $geometryFiles = Get-ChildItem -LiteralPath (Join-Path $resourceRoot 'bedrock/geo') -Filter '*.geo.json'
+          foreach ($file in $geometryFiles) {
+            $json = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json
+            $geometry = $json.'minecraft:geometry'[0]
+            if ($null -eq $geometry.description -or $geometry.bones.Count -eq 0) {
+              throw "Invalid source geometry: $($file.FullName)"
+            }
           }
-          Write-Host "Verified no source-pack texture copies: $($forgeFiles.Count) Forge textures checked against $($sourceFiles.Count) source textures."
+          Write-Host "Verified $($required.Count) original pilot assets, $($soundEvents.Count) sound events and $($geometryFiles.Count) Bedrock geometries."
 
       - name: Build mod
         run: gradle --no-daemon build

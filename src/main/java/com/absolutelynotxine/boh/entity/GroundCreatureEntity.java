@@ -29,7 +29,6 @@ import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -70,15 +69,36 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
     }
 
     private boolean isPredatorySpecies() {
-        return this.species.equals("majungasaurus") || this.species.equals("postosuchus");
+        return this.species.equals("majungasaurus")
+                || this.species.equals("postosuchus")
+                || this.species.equals("stenonichus");
     }
 
     private boolean canHunt(LivingEntity target) {
         if (!target.isAlive() || target == this || target.getType() == this.getType()
-                || target instanceof Player) {
+                || (this.species.equals("stenonichus") && this.isTame())) {
             return false;
         }
         if (target instanceof TamableAnimal tameable && tameable.isTame()) {
+            return false;
+        }
+        if (this.species.equals("stenonichus")) {
+            if (target instanceof Player
+                    || target instanceof net.minecraft.world.entity.npc.Villager
+                    || target instanceof net.minecraft.world.entity.monster.Pillager) {
+                return true;
+            }
+            if (!(target instanceof Animal)) {
+                return false;
+            }
+            String prey = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getPath();
+            return switch (prey) {
+                case "sheep", "cow", "pig", "llama", "rabbit",
+                        "baluar", "gallimimus", "lambeosaurus" -> true;
+                default -> false;
+            };
+        }
+        if (target instanceof Player) {
             return false;
         }
         return target instanceof Animal || target instanceof Monster;
@@ -104,7 +124,11 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         if (this.isPredatorySpecies()) {
-            this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15D, true));
+            this.goalSelector.addGoal(2, new MeleeAttackGoal(
+                    this,
+                    this.species.equals("stenonichus") ? 2.3D : 1.15D,
+                    true
+            ));
         } else {
             this.goalSelector.addGoal(2, new PanicGoal(this, 1.3D));
         }
@@ -126,17 +150,20 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 7.0F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
         if (this.isPredatorySpecies()) {
-            this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(
+            int targetPriority = this.species.equals("stenonichus") ? 2 : 1;
+            this.targetSelector.addGoal(targetPriority, new NearestAttackableTargetGoal<>(
                     this,
                     LivingEntity.class,
                     10,
                     true,
-                    false,
+                    this.species.equals("stenonichus"),
                     this::canHunt
             ));
         }
-        this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+        if (!this.species.equals("stenonichus")) {
+            this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
+            this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -287,7 +314,7 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
 
     private boolean isRideableSpecies() {
         return switch (this.species) {
-            case "gallimimus", "lambeosaurus", "maip", "hutaraptor", "stenonichus" -> true;
+            case "gallimimus", "lambeosaurus", "maip", "hutaraptor" -> true;
             default -> false;
         };
     }
@@ -396,6 +423,9 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
             if (!items.contains(item)) {
                 items.add(item);
             }
+        }
+        if (this.species.equals("stenonichus") && !items.contains(Items.ROTTEN_FLESH)) {
+            items.add(Items.ROTTEN_FLESH);
         }
         return items.toArray(Item[]::new);
     }

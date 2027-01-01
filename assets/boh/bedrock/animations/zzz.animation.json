@@ -1,0 +1,27 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.boh.zzz": {
+      "loop": true,
+      "animation_length": 2.4,
+      "particle_effects": {
+        "0.0": {
+          "effect": "zzz",
+          "locator": "zzz"
+        },
+        "0.5": {
+          "effect": "zzz",
+          "locator": "zzz"
+        },
+        "1.05": {
+          "effect": "zzz",
+          "locator": "zzz"
+        },
+        "1.75": {
+          "effect": "zzz",
+          "locator": "zzz"
+        }
+      }
+    }
+  }
+}

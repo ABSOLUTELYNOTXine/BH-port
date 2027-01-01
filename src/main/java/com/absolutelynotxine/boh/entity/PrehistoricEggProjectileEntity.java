@@ -67,6 +67,9 @@ public final class PrehistoricEggProjectileEntity extends ThrowableItemProjectil
                 if (hatchling instanceof PostosuchusEntity postosuchus) {
                     postosuchus.initializeHatchVariant();
                 }
+                if (hatchling instanceof StenonichusEntity stenonichus) {
+                    stenonichus.initializeHatchVariant();
+                }
                 if (hatchling instanceof MaipEntity maip) {
                     maip.initializeHatchVariant();
                 }

@@ -1,0 +1,101 @@
+{
+  "stenonichus_ambient": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "boh:mob/steno/idle1",
+        "type": "file"
+      },
+      {
+        "name": "boh:mob/steno/idle2",
+        "type": "file"
+      },
+      {
+        "name": "boh:mob/steno/idle3",
+        "type": "file"
+      },
+      {
+        "name": "boh:mob/steno/idle4",
+        "type": "file"
+      }
+    ]
+  },
+  "stenonichus_hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "boh:mob/steno/hurt1",
+        "type": "file"
+      },
+      {
+        "name": "boh:mob/steno/hurt2",
+        "type": "file"
+      },
+      {
+        "name": "boh:mob/steno/hurt3",
+        "type": "file"
+      },
+      {
+        "name": "boh:mob/steno/hurt4",
+        "type": "file"
+      }
+    ]
+  },
+  "stenonichus_death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "boh:mob/steno/death",
+        "type": "file"
+      }
+    ]
+  },
+  "stenonichus_attack": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "boh:mob/steno/attack",
+        "type": "file"
+      }
+    ]
+  },
+  "stenonichus_roar": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "boh:mob/steno/roar",
+        "type": "file"
+      }
+    ]
+  },
+  "stenonichus_step": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "boh:mob/steno/step1",
+        "type": "file"
+      },
+      {
+        "name": "boh:mob/steno/step2",
+        "type": "file"
+      },
+      {
+        "name": "boh:mob/steno/step3",
+        "type": "file"
+      },
+      {
+        "name": "boh:mob/steno/step4",
+        "type": "file"
+      }
+    ]
+  },
+  "sabertooth_salmon_attack": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "boh:mob/saber/attack",
+        "type": "file"
+      }
+    ]
+  }
+}

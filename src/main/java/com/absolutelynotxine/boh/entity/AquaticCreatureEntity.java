@@ -47,33 +47,6 @@ public class AquaticCreatureEntity extends Cod {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        if (this.isSabertoothSalmon()) {
-            this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0D, true));
-            this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(
-                    this,
-                    LivingEntity.class,
-                    10,
-                    true,
-                    false,
-                    this::canHunt
-            ));
-        }
-    }
-
-    private boolean isSabertoothSalmon() {
-        return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-                .getKey(this.getType()).getPath().equals("sabertooth_salmon");
-    }
-
-    private boolean canHunt(LivingEntity target) {
-        if (this.isTamed() || !target.isAlive() || target == this
-                || target.getType() == this.getType() || target instanceof Player) {
-            return false;
-        }
-        if (target instanceof TamableAnimal tameable && tameable.isTame()) {
-            return false;
-        }
-        return target instanceof net.minecraft.world.entity.animal.WaterAnimal;
     }
 
     @Override

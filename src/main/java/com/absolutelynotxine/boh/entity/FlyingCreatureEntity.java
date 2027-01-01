@@ -1,6 +1,10 @@
 package com.absolutelynotxine.boh.entity;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -35,6 +39,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class FlyingCreatureEntity extends TamableAnimal {
+    private static final EntityDataAccessor<Integer> BEDROCK_SKIN_VARIANT =
+            SynchedEntityData.defineId(FlyingCreatureEntity.class, EntityDataSerializers.INT);
     private final String species;
 
     public FlyingCreatureEntity(EntityType<? extends FlyingCreatureEntity> type, Level level) {
@@ -42,6 +48,27 @@ public class FlyingCreatureEntity extends TamableAnimal {
         this.species = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
         this.moveControl = new SmoothFlyingMoveControl(this, 12, true, this.getTurnRate());
         this.setNoGravity(true);
+        int variantCount = this.getBedrockSkinVariantCount();
+        if (!level.isClientSide && variantCount > 1) {
+            this.entityData.set(BEDROCK_SKIN_VARIANT, this.random.nextInt(variantCount));
+        }
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(BEDROCK_SKIN_VARIANT, 0);
+    }
+
+    public int getBedrockSkinVariant() {
+        return this.entityData.get(BEDROCK_SKIN_VARIANT);
+    }
+
+    private int getBedrockSkinVariantCount() {
+        return switch (this.species) {
+            case "anurognathus", "ichtyornis" -> 3;
+            default -> 1;
+        };
     }
 
     private float getTurnRate() {
@@ -194,5 +221,20 @@ public class FlyingCreatureEntity extends TamableAnimal {
             if (!items.contains(item)) items.add(item);
         }
         return items.toArray(Item[]::new);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("BedrockSkinVariant", this.getBedrockSkinVariant());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.entityData.set(
+                BEDROCK_SKIN_VARIANT,
+                Math.floorMod(tag.getInt("BedrockSkinVariant"), this.getBedrockSkinVariantCount())
+        );
     }
 }

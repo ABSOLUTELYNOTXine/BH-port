@@ -53,6 +53,8 @@ public final class DunkleosteusEntity extends Cod {
     private static final float TAME_CHANCE = 0.7F;
     private static final EntityDataAccessor<Boolean> BABY_FORM =
             SynchedEntityData.defineId(DunkleosteusEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> BEDROCK_SKIN_VARIANT =
+            SynchedEntityData.defineId(DunkleosteusEntity.class, EntityDataSerializers.INT);
 
     private static final Set<String> TARGET_ENTITY_IDS = Set.of(
             "minecraft:cod",
@@ -80,12 +82,20 @@ public final class DunkleosteusEntity extends Cod {
         super(type, level);
         this.moveControl = new CreatureSwimmingMoveControl(this, 85, 10, 0.1F, 0.1F, true, 3.5F);
         this.lastBabyState = false;
+        if (!level.isClientSide) {
+            this.entityData.set(BEDROCK_SKIN_VARIANT, this.random.nextInt(2));
+        }
     }
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(BABY_FORM, false);
+        this.entityData.define(BEDROCK_SKIN_VARIANT, 0);
+    }
+
+    public int getBedrockSkinVariant() {
+        return this.entityData.get(BEDROCK_SKIN_VARIANT);
     }
 
     @Override
@@ -459,6 +469,7 @@ public final class DunkleosteusEntity extends Cod {
             tag.putUUID("Owner", this.getPersistentData().getUUID("Owner"));
         }
         tag.putBoolean("BabyForm", this.isBaby());
+        tag.putInt("BedrockSkinVariant", this.getBedrockSkinVariant());
         tag.putInt("BabyAgeRemaining", this.babyAgeTicks);
         tag.putInt("GrabCooldownRemaining", Math.max(0, this.grabCooldownUntil - this.tickCount));
         tag.putInt("LoveTicks", this.loveTicks);
@@ -472,6 +483,7 @@ public final class DunkleosteusEntity extends Cod {
             this.getPersistentData().putUUID("Owner", tag.getUUID("Owner"));
         }
         this.setBabyForm(tag.getBoolean("BabyForm"));
+        this.entityData.set(BEDROCK_SKIN_VARIANT, Math.floorMod(tag.getInt("BedrockSkinVariant"), 2));
         this.babyAgeTicks = this.isBaby()
                 ? Math.max(0, tag.getInt("BabyAgeRemaining"))
                 : 0;

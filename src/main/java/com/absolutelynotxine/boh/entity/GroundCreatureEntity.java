@@ -55,12 +55,18 @@ import java.util.List;
 public class GroundCreatureEntity extends TamableAnimal implements PlayerRideable, Saddleable {
     private static final EntityDataAccessor<Boolean> SADDLED =
             SynchedEntityData.defineId(GroundCreatureEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> BEDROCK_SKIN_VARIANT =
+            SynchedEntityData.defineId(GroundCreatureEntity.class, EntityDataSerializers.INT);
     private final String species;
 
     public GroundCreatureEntity(EntityType<? extends GroundCreatureEntity> type, Level level) {
         super(type, level);
         this.species = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
         this.moveControl = new SmoothMoveControl(this, this.getTurnRate());
+        int variantCount = this.getBedrockSkinVariantCount();
+        if (!level.isClientSide && variantCount > 1) {
+            this.entityData.set(BEDROCK_SKIN_VARIANT, this.random.nextInt(variantCount));
+        }
     }
 
     private boolean isGrazer() {
@@ -96,6 +102,7 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(SADDLED, false);
+        this.entityData.define(BEDROCK_SKIN_VARIANT, 0);
     }
 
     @Override
@@ -277,18 +284,37 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Saddled", this.isSaddled());
+        tag.putInt("BedrockSkinVariant", this.getBedrockSkinVariant());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.entityData.set(SADDLED, tag.getBoolean("Saddled"));
+        this.entityData.set(
+                BEDROCK_SKIN_VARIANT,
+                Math.floorMod(tag.getInt("BedrockSkinVariant"), this.getBedrockSkinVariantCount())
+        );
     }
 
     private boolean isRideableSpecies() {
         return switch (this.species) {
             case "gallimimus", "lambeosaurus", "maip", "hutaraptor", "stenonichus" -> true;
             default -> false;
+        };
+    }
+
+    public int getBedrockSkinVariant() {
+        return this.entityData.get(BEDROCK_SKIN_VARIANT);
+    }
+
+    private int getBedrockSkinVariantCount() {
+        return switch (this.species) {
+            case "crab", "pebasiconcha" -> 3;
+            case "gallimimus" -> 4;
+            case "hutaraptor" -> 5;
+            case "stenonichus", "thylacine" -> 3;
+            default -> 1;
         };
     }
 

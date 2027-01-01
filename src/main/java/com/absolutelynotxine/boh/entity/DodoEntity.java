@@ -68,6 +68,8 @@ public final class DodoEntity extends TamableAnimal {
     private static final int DIG_MAX_TICKS = 200;
     private static final EntityDataAccessor<Boolean> SLEEPING =
             SynchedEntityData.defineId(DodoEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> BEDROCK_SKIN_VARIANT =
+            SynchedEntityData.defineId(DodoEntity.class, EntityDataSerializers.INT);
     private static final int NAP_CHECK_INTERVAL = 100;
     private int nextNapCheck;
     private int sleepUntilTick;
@@ -86,16 +88,24 @@ public final class DodoEntity extends TamableAnimal {
     public DodoEntity(EntityType<? extends TamableAnimal> type, Level level) {
         super(type, level);
         this.moveControl = new SmoothMoveControl(this, 7.0F);
+        if (!level.isClientSide) {
+            this.entityData.set(BEDROCK_SKIN_VARIANT, this.random.nextInt(3));
+        }
     }
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(SLEEPING, false);
+        this.entityData.define(BEDROCK_SKIN_VARIANT, 0);
     }
 
     public boolean isSleeping() {
         return this.entityData.get(SLEEPING);
+    }
+
+    public int getBedrockSkinVariant() {
+        return this.entityData.get(BEDROCK_SKIN_VARIANT);
     }
 
     @Override
@@ -515,6 +525,7 @@ public final class DodoEntity extends TamableAnimal {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Sleeping", this.isSleeping());
+        tag.putInt("BedrockSkinVariant", this.getBedrockSkinVariant());
         tag.putInt("SleepUntilTick", this.sleepUntilTick);
         tag.putInt("EggLayTicks", this.eggLayTicks);
         tag.putInt("NextNapCheck", this.nextNapCheck);
@@ -524,6 +535,7 @@ public final class DodoEntity extends TamableAnimal {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.setSleeping(tag.getBoolean("Sleeping"));
+        this.entityData.set(BEDROCK_SKIN_VARIANT, Math.floorMod(tag.getInt("BedrockSkinVariant"), 3));
         this.sleepUntilTick = tag.getInt("SleepUntilTick");
         this.eggLayTicks = tag.contains("EggLayTicks") ? tag.getInt("EggLayTicks") : -1;
         this.nextNapCheck = tag.getInt("NextNapCheck");

@@ -31,6 +31,8 @@ import net.minecraft.world.phys.Vec3;
 public final class AnurognathusEntity extends FlyingCreatureEntity {
     private static final EntityDataAccessor<Boolean> EATING =
             SynchedEntityData.defineId(AnurognathusEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> RESTING =
+            SynchedEntityData.defineId(AnurognathusEntity.class, EntityDataSerializers.BOOLEAN);
     private static final int BABY_GROWTH_TICKS = 24_000;
     private static final int DAY_REST_SEARCH_INTERVAL = 40;
     private static final int FLOWER_SEARCH_INTERVAL = 200;
@@ -53,10 +55,19 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(EATING, false);
+        this.entityData.define(RESTING, false);
     }
 
     public boolean isEating() {
         return this.entityData.get(EATING);
+    }
+
+    public boolean isSleeping() {
+        return this.entityData.get(RESTING);
+    }
+
+    private void setResting(boolean resting) {
+        this.entityData.set(RESTING, resting);
     }
 
     private void setEating(boolean eating) {
@@ -193,6 +204,7 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
             BlockPos leaf = this.findLeafAt(this.blockPosition().above());
             if (leaf != null && this.distanceToSqr(Vec3.atCenterOf(leaf.below())) < 1.2D) {
                 this.restingPosition = leaf;
+                this.setResting(true);
                 this.holdPosition();
                 return;
             }
@@ -202,6 +214,7 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
                 Vec3 rest = this.getCeilingRestPosition(ceiling);
                 if (this.distanceToSqr(rest) < 1.0D) {
                     this.restingPosition = ceiling;
+                    this.setResting(true);
                     this.setPos(rest.x, rest.y, rest.z);
                     this.holdPosition();
                 }
@@ -414,6 +427,7 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
         if (this.isNoAi()) {
             this.setNoAi(false);
         }
+        this.setResting(false);
         if (this.restingPosition != null) {
             this.restingPosition = null;
             this.getNavigation().stop();
@@ -556,6 +570,7 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        this.setResting(false);
         this.eatingTicks = tag.getInt("AnuroFruitEatingTicks");
         this.noAiBeforeEating = tag.getBoolean("AnuroNoAiBeforeEating");
         this.setEating(this.eatingTicks > 0);

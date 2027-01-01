@@ -2,6 +2,9 @@ package com.absolutelynotxine.boh.entity;
 
 import com.absolutelynotxine.boh.entity.control.CreatureSwimmingMoveControl;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -21,6 +24,9 @@ import net.minecraft.world.level.Level;
 import java.util.UUID;
 
 public class AquaticCreatureEntity extends Cod {
+    private static final EntityDataAccessor<Integer> BEDROCK_SKIN_VARIANT =
+            SynchedEntityData.defineId(AquaticCreatureEntity.class, EntityDataSerializers.INT);
+
     public AquaticCreatureEntity(EntityType<? extends Cod> type, Level level) {
         super(type, level);
         this.moveControl = new CreatureSwimmingMoveControl(
@@ -32,6 +38,32 @@ public class AquaticCreatureEntity extends Cod {
                 true,
                 this.getTurnRate()
         );
+        int variantCount = this.getBedrockSkinVariantCount();
+        if (!level.isClientSide && variantCount > 1) {
+            this.entityData.set(BEDROCK_SKIN_VARIANT, this.random.nextInt(variantCount));
+        }
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(BEDROCK_SKIN_VARIANT, 0);
+    }
+
+    public int getBedrockSkinVariant() {
+        return this.entityData.get(BEDROCK_SKIN_VARIANT);
+    }
+
+    private int getBedrockSkinVariantCount() {
+        String species = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .getKey(this.getType()).getPath();
+        return switch (species) {
+            case "diplocaulus" -> 9;
+            case "pleciosaurus" -> 3;
+            case "sabertooth_salmon" -> 6;
+            case "sacabambaspis" -> 3;
+            default -> 1;
+        };
     }
 
     private float getTurnRate() {
@@ -150,6 +182,7 @@ public class AquaticCreatureEntity extends Cod {
         if (this.getPersistentData().hasUUID("Owner")) {
             tag.putUUID("Owner", this.getPersistentData().getUUID("Owner"));
         }
+        tag.putInt("BedrockSkinVariant", this.getBedrockSkinVariant());
     }
 
     @Override
@@ -158,6 +191,10 @@ public class AquaticCreatureEntity extends Cod {
         if (tag.hasUUID("Owner")) {
             this.getPersistentData().putUUID("Owner", tag.getUUID("Owner"));
         }
+        this.entityData.set(
+                BEDROCK_SKIN_VARIANT,
+                Math.floorMod(tag.getInt("BedrockSkinVariant"), this.getBedrockSkinVariantCount())
+        );
     }
 
     public static AttributeSupplier.Builder createAttributes() {

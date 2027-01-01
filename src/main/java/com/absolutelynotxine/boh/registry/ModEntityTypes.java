@@ -770,7 +770,7 @@ public final class ModEntityTypes {
                         return false;
                     }
 
-                    String biome = BuiltInRegistries.BIOME.getKey(world.getBiome(pos).value()).getPath();
+                    String biome = world.registryAccess().registryOrThrow(Registries.BIOME).getKey(world.getBiome(pos).value()).getPath();
                     boolean allowedBiome = switch (biome) {
                         case "plains", "dark_forest", "birch_forest", "old_growth_birch_forest",
                                 "savanna", "savanna_plateau", "windswept_savanna",
@@ -812,7 +812,7 @@ public final class ModEntityTypes {
                         return true;
                     }
 
-                    String biome = BuiltInRegistries.BIOME.getKey(level.getLevel().getBiome(pos).value()).getPath();
+                    String biome = level.getLevel().registryAccess().registryOrThrow(Registries.BIOME).getKey(level.getLevel().getBiome(pos).value()).getPath();
                     boolean caveHabitat = biome.equals("lush_caves")
                             && level.getLevel().getBlockState(pos.below()).is(Blocks.CLAY);
                     boolean swampHabitat = (biome.equals("swamp") || biome.equals("mangrove_swamp"))
@@ -846,7 +846,7 @@ public final class ModEntityTypes {
                     }
 
                     var biome = level.getLevel().getBiome(pos);
-                    String biomePath = BuiltInRegistries.BIOME.getKey(biome.value()).getPath();
+                    String biomePath = level.getLevel().registryAccess().registryOrThrow(Registries.BIOME).getKey(biome.value()).getPath();
                     if (!biome.is(BiomeTags.IS_OCEAN)
                             && !biomePath.equals("river")
                             && !biomePath.equals("frozen_river")) {

@@ -7,6 +7,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Mob;
@@ -88,13 +89,6 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     @Override
     public void setAge(int age) {
         super.setAge(age < -1_200 ? -1_200 : age);
-    }
-
-    @Override
-    public EntityDimensions getDimensions(Pose pose) {
-        return this.isBaby()
-                ? EntityDimensions.scalable(0.4F, 0.5F)
-                : EntityDimensions.scalable(0.8F, 1.3F);
     }
 
     private int rollVariant() {

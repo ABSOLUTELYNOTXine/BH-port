@@ -2,6 +2,7 @@ package com.absolutelynotxine.boh.entity;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
+import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
@@ -99,6 +100,12 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
 
     public int getVariant() {
         return this.entityData.get(VARIANT);
+    }
+
+    public void initializeHatchVariant() {
+        this.setVariant(this.random.nextInt(3));
+        this.lastBabyState = null;
+        this.updateAgeState();
     }
 
     private void setVariant(int variant) {
@@ -437,12 +444,24 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
     }
 
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        PostosuchusEntity child = ModEntityTypes.POSTOSUCHUS.get().create(level);
-        if (child != null) {
-            child.setVariant(this.random.nextInt(3));
+    public void spawnChildFromBreeding(ServerLevel level, net.minecraft.world.entity.animal.Animal partner) {
+        if (!(partner instanceof PostosuchusEntity)) {
+            return;
         }
-        return child;
+        this.setAge(6_000);
+        partner.setAge(6_000);
+        this.resetLove();
+        partner.resetLove();
+        level.broadcastEntityEvent(this, (byte) 18);
+        var egg = ModItems.CONTENT_ITEMS.get("postosuchus_egg");
+        if (egg != null) {
+            this.spawnAtLocation(egg.get());
+        }
+    }
+
+    @Override
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+        return null;
     }
 
     public static AttributeSupplier.Builder createAttributes() {

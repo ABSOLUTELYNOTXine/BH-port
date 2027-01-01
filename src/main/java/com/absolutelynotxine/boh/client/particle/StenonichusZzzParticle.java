@@ -3,6 +3,7 @@ package com.absolutelynotxine.boh.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -28,7 +29,7 @@ public final class StenonichusZzzParticle extends TextureSheetParticle {
         this.yd = ySpeed;
         this.zd = zSpeed;
         this.lifetime = 36 + this.random.nextInt(13);
-        this.baseSize = 0.07F + Mth.pow(this.random.nextFloat(), 3.0F) * 0.15F;
+        this.baseSize = 0.07F + (float) Math.pow(this.random.nextFloat(), 3.0D) * 0.15F;
         this.quadSize = this.baseSize * 0.5F;
         this.gravity = -0.02F;
         this.friction = 0.98F;

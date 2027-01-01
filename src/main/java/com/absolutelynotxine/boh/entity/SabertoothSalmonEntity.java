@@ -540,9 +540,12 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
 
     private static final class SchoolGoal extends Goal {
         private static final double INFLUENCE_RADIUS = 3.0D;
+        private static final double MAX_VERTICAL_DISTANCE = 4.0D;
         private static final double COHESION_THRESHOLD = 1.5D;
         private static final double SEPARATION_THRESHOLD = 0.15D;
+        private static final int LOW_FLOCK_LIMIT = 4;
         private static final int HIGH_FLOCK_LIMIT = 8;
+        private static final double GOAL_WEIGHT = 2.0D;
 
         private final SabertoothSalmonEntity fish;
         private int nextSearchTick;
@@ -564,10 +567,8 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
                 return false;
             }
             this.neighbors = this.findNeighbors();
-            if (this.neighbors.isEmpty() || this.neighbors.size() + 1 > HIGH_FLOCK_LIMIT) {
-                return false;
-            }
-            return true;
+            int flockSize = this.neighbors.size() + 1;
+            return flockSize >= LOW_FLOCK_LIMIT && flockSize <= HIGH_FLOCK_LIMIT;
         }
 
         @Override
@@ -575,7 +576,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
             return this.fish.isInWater()
                     && !this.fish.isBaby()
                     && this.fish.getTarget() == null
-                    && !this.neighbors.isEmpty()
+                    && this.neighbors.size() + 1 >= LOW_FLOCK_LIMIT
                     && this.neighbors.size() + 1 <= HIGH_FLOCK_LIMIT;
         }
 
@@ -596,42 +597,37 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         private java.util.List<SabertoothSalmonEntity> findNeighbors() {
             return this.fish.level().getEntitiesOfClass(
                     SabertoothSalmonEntity.class,
-                    this.fish.getBoundingBox().inflate(INFLUENCE_RADIUS, 4.0D, INFLUENCE_RADIUS),
-                    other -> other != this.fish
-                            && other.isAlive()
-                            && other.isInWater()
-                            && !other.isBaby()
-                            && other.getTarget() == null
-                            && other.distanceToSqr(this.fish)
-                            <= INFLUENCE_RADIUS * INFLUENCE_RADIUS + 16.0D
+                    this.fish.getBoundingBox().inflate(
+                            INFLUENCE_RADIUS,
+                            MAX_VERTICAL_DISTANCE,
+                            INFLUENCE_RADIUS
+                    ),
+                    other -> {
+                        if (other == this.fish || !other.isAlive() || !other.isInWater()
+                                || other.isBaby() || other.getTarget() != null) {
+                            return false;
+                        }
+                        double verticalDistance = Math.abs(other.getY() - this.fish.getY());
+                        double dx = other.getX() - this.fish.getX();
+                        double dz = other.getZ() - this.fish.getZ();
+                        return verticalDistance <= MAX_VERTICAL_DISTANCE
+                                && dx * dx + dz * dz <= INFLUENCE_RADIUS * INFLUENCE_RADIUS;
+                    }
             );
         }
 
         private void updateSchoolMovement() {
-            if (this.neighbors.isEmpty()) {
+            SabertoothSalmonEntity leader = this.neighbors.stream()
+                    .min(java.util.Comparator.comparingDouble(this.fish::distanceToSqr))
+                    .orElse(null);
+            if (leader == null) {
                 this.fish.getNavigation().stop();
                 return;
             }
 
-            double x = 0.0D;
-            double y = 0.0D;
-            double z = 0.0D;
-            for (SabertoothSalmonEntity member : this.neighbors) {
-                x += member.getX();
-                y += member.getY();
-                z += member.getZ();
-            }
-            double count = this.neighbors.size();
-            x /= count;
-            y /= count;
-            z /= count;
-
-            double dx = x - this.fish.getX();
-            double dy = y - this.fish.getY();
-            double dz = z - this.fish.getZ();
-            double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            double distance = this.fish.distanceTo(leader);
             if (distance > COHESION_THRESHOLD) {
-                this.fish.getNavigation().moveTo(x, y, z, 1.0D);
+                this.fish.getNavigation().moveTo(leader, GOAL_WEIGHT);
             } else {
                 this.fish.getNavigation().stop();
             }

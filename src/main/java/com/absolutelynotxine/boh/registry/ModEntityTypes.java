@@ -28,6 +28,7 @@ import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
@@ -308,9 +309,21 @@ public final class ModEntityTypes {
                     if (reason != MobSpawnType.NATURAL) {
                         return true;
                     }
-                    return pos.getY() >= 0
-                            && pos.getY() <= 64
-                            && WaterAnimal.checkSurfaceWaterAnimalSpawnRules(type, level, reason, pos, random);
+                    if (pos.getY() < 0 || pos.getY() > 64) {
+                        return false;
+                    }
+                    int chunkX = pos.getX() >> 4;
+                    int chunkZ = pos.getZ() >> 4;
+                    AABB chunkBounds = new AABB(
+                            chunkX << 4,
+                            level.getLevel().getMinBuildHeight(),
+                            chunkZ << 4,
+                            (chunkX + 1) << 4,
+                            level.getLevel().getMaxBuildHeight(),
+                            (chunkZ + 1) << 4
+                    );
+                    return level.getLevel().getEntitiesOfClass(DunkleosteusEntity.class, chunkBounds).size() < 5
+                            && Animal.checkAnimalSpawnRules(type, level, reason, pos, random);
                 },
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );

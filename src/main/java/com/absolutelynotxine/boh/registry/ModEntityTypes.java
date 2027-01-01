@@ -13,6 +13,7 @@ import com.absolutelynotxine.boh.entity.CrabEntity;
 import com.absolutelynotxine.boh.entity.SlovenicusEntity;
 import com.absolutelynotxine.boh.entity.PlesiosaurusEntity;
 import com.absolutelynotxine.boh.entity.MaipEntity;
+import com.absolutelynotxine.boh.entity.MajungasaurusEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 import com.absolutelynotxine.boh.entity.ThylacineEntity;
 import com.absolutelynotxine.boh.entity.ThoracopterusEntity;
@@ -28,6 +29,8 @@ import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
@@ -97,7 +100,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(10)
                     .build("maip")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> MAJUNGASAURUS = ground("majungasaurus", 1.55F, 1.90F);
+    public static final RegistryObject<EntityType<MajungasaurusEntity>> MAJUNGASAURUS = ENTITY_TYPES.register(
+            "majungasaurus",
+            () -> EntityType.Builder.of(MajungasaurusEntity::new, MobCategory.MONSTER)
+                    .sized(1.6F, 3.0F)
+                    .clientTrackingRange(10)
+                    .build("majungasaurus")
+    );
     public static final RegistryObject<EntityType<GroundCreatureEntity>> MICRORAPTOR = ground("microraptor", 0.55F, 0.65F);
     public static final RegistryObject<EntityType<PebasiconchaEntity>> PEBASICONCHA = ENTITY_TYPES.register(
             "pebasiconcha",
@@ -246,7 +255,7 @@ public final class ModEntityTypes {
         event.put(GRAN_ALCA.get(), GranAlcaEntity.createAttributes().build());
         event.put(LAMBEOSAURUS.get(), GroundCreatureEntity.createAttributes(40.0D).build());
         event.put(MAIP.get(), MaipEntity.createAttributes().build());
-        event.put(MAJUNGASAURUS.get(), GroundCreatureEntity.createAttributes(90.0D).build());
+        event.put(MAJUNGASAURUS.get(), MajungasaurusEntity.createAttributes().build());
         event.put(MICRORAPTOR.get(), GroundCreatureEntity.createAttributes(8.0D).build());
         event.put(PEBASICONCHA.get(), GroundCreatureEntity.createAttributes(10.0D).build());
         event.put(POSTOSUCHUS.get(), GroundCreatureEntity.createAttributes().build());
@@ -289,7 +298,33 @@ public final class ModEntityTypes {
                 },
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
-        registerGround(event, MAJUNGASAURUS);
+        event.register(
+                MAJUNGASAURUS.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    if (level.getLevel().getDifficulty() == Difficulty.PEACEFUL
+                            || level.getLevel().getMaxLocalRawBrightness(pos) > 7) {
+                        return false;
+                    }
+                    int chunkX = pos.getX() >> 4;
+                    int chunkZ = pos.getZ() >> 4;
+                    AABB chunkBounds = new AABB(
+                            chunkX << 4,
+                            level.getLevel().getMinBuildHeight(),
+                            chunkZ << 4,
+                            (chunkX + 1) << 4,
+                            level.getLevel().getMaxBuildHeight(),
+                            (chunkZ + 1) << 4
+                    );
+                    return level.getLevel().getEntitiesOfClass(MajungasaurusEntity.class, chunkBounds).isEmpty()
+                            && Animal.checkAnimalSpawnRules(type, level, reason, pos, random);
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, MICRORAPTOR);
         registerGround(event, PEBASICONCHA);
         registerGround(event, POSTOSUCHUS);

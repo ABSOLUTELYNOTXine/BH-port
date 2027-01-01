@@ -166,7 +166,7 @@ public final class DunkleosteusEntity extends Cod {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (stack.is(Items.WATER_BUCKET)) {
+        if (stack.is(Items.WATER_BUCKET) && !this.isBaby()) {
             return InteractionResult.PASS;
         }
         if (!this.isBaby() && stack.is(Items.BONE) && this.tickCount >= this.breedingCooldownUntil) {

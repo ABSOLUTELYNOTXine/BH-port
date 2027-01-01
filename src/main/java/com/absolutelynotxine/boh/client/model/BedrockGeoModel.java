@@ -26,14 +26,17 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
     private final String species;
     private final ModelPart adultRoot;
     private final ModelPart babyRoot;
     private final BedrockAnimationPlayer animationPlayer;
+    private final Map<UUID, RestAnimationState> diplocaulusRestStates = new HashMap<>();
     private ModelPart activeRoot;
 
     public BedrockGeoModel(String species, ModelPart adultRoot, ModelPart babyRoot) {
@@ -204,17 +207,18 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
                 ? fish.isBaby()
                 : entity instanceof AgeableMob ageable && ageable.isBaby());
         this.activeRoot = baby ? this.babyRoot : this.adultRoot;
-        String clip = this.selectAnimation(entity, baby, limbSwingAmount);
+        float partialTick = ageInTicks - entity.tickCount;
+        String clip = this.selectAnimation(entity, baby, limbSwingAmount, partialTick);
         this.animationPlayer.apply(
                 this.activeRoot,
                 entity,
                 clip,
                 this.additionalAnimations(entity, baby),
-                ageInTicks - entity.tickCount
+                partialTick
         );
     }
 
-    private String selectAnimation(T entity, boolean baby, float limbSwingAmount) {
+    private String selectAnimation(T entity, boolean baby, float limbSwingAmount, float partialTick) {
         String action;
         if (entity instanceof StenonichusEntity steno) {
             if (steno.isSleeping()) {
@@ -238,15 +242,7 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
                 action = "idle";
             }
         } else if (entity instanceof DiplocaulusEntity diplo) {
-            if (diplo.isResting()) {
-                action = "resting";
-            } else if (entity.isInWater()) {
-                action = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0001D
-                        || Math.abs(entity.getDeltaMovement().y) > 0.01D ? "swim" : "idle";
-            } else {
-                action = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0001D
-                        || limbSwingAmount > 0.08F ? "walk" : "land";
-            }
+            action = this.selectDiplocaulusAction(diplo, limbSwingAmount, partialTick);
         } else if (entity instanceof SabertoothSalmonEntity salmon) {
             if (baby) {
                 if (!entity.isInWater() && entity.onGround()) {
@@ -282,6 +278,45 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
         return this.animationPlayer.hasAnimation(requested)
                 ? requested
                 : "animation." + this.species + ".idle";
+    }
+
+    private String selectDiplocaulusAction(
+            DiplocaulusEntity diplo,
+            float limbSwingAmount,
+            float partialTick
+    ) {
+        RestAnimationState state = this.diplocaulusRestStates.computeIfAbsent(
+                diplo.getUUID(), ignored -> new RestAnimationState());
+        boolean resting = diplo.isResting();
+
+        if (state.resting != resting) {
+            state.resting = resting;
+            state.transition = resting
+                    ? "animation.diplocaulus.rest"
+                    : "animation.diplocaulus.wake";
+        }
+
+        if (state.transition != null) {
+            if (!this.animationPlayer.isAnimationFinished(diplo, state.transition, partialTick)) {
+                return state.transition.substring("animation.diplocaulus.".length());
+            }
+            state.transition = null;
+        }
+
+        if (resting) {
+            return "resting";
+        }
+        if (diplo.isInWater()) {
+            return diplo.getDeltaMovement().horizontalDistanceSqr() > 0.0001D
+                    || Math.abs(diplo.getDeltaMovement().y) > 0.01D ? "swim" : "idle";
+        }
+        return diplo.getDeltaMovement().horizontalDistanceSqr() > 0.0001D
+                || limbSwingAmount > 0.08F ? "walk" : "land";
+    }
+
+    private static final class RestAnimationState {
+        private boolean resting;
+        private String transition;
     }
 
     private java.util.List<String> additionalAnimations(T entity, boolean baby) {

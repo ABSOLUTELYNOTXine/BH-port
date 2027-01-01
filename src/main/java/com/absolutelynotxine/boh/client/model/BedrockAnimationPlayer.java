@@ -50,6 +50,21 @@ final class BedrockAnimationPlayer {
         return this.animations.containsKey(name);
     }
 
+    boolean isAnimationFinished(Mob entity, String name, float partialTick) {
+        AnimationClip clip = this.animations.get(name);
+        if (clip == null) {
+            return true;
+        }
+        if (clip.looping || clip.length <= 0.0F) {
+            return false;
+        }
+        AnimationClock clock = this.clocks.get(entity.getUUID());
+        if (clock == null || !name.equals(clock.animation)) {
+            return false;
+        }
+        return (entity.tickCount - clock.startTick + partialTick) / 20.0F >= clip.length;
+    }
+
     void apply(ModelPart root, Mob entity, String mainAnimation,
                List<String> additiveAnimations, float partialTick) {
         root.y = 24.0F;

@@ -4,71 +4,68 @@ Forge port target: Minecraft 1.20.1, Forge 47.4.28, Java 17.
 
 ## Build
 
-Use Gradle 8.8 with Java 17:
+Use Java 17 and Gradle 8.8:
 
 ```text
 gradle --no-daemon build
 ```
 
-Run the development client:
+The GitHub Actions workflow builds on Windows Server 2022 and uploads the reobfuscated JAR as `boh-forge-1.20.1`.
 
-```text
-gradle runClient
-```
+## Source assets
 
-The GitHub Actions build runs on Windows Server 2022, uses Java 17 and Gradle 8.8, builds the mod and uploads the reobfuscated JAR as the `boh-forge-1.20.1` artifact.
+`BOH_v1_2_release` is the original addon supplied by the repository owner and is the authoritative source for this port. Its models, animation files, controllers and textures are used directly as the source inputs for the Forge conversion.
 
-## Content registry
+The runtime JAR includes the original Stenonichus, Diplocaulus and Sabertooth Salmon geometry JSON, animation JSON and all 22 original variant PNGs. The Windows CI compares every copied file against its source counterpart with SHA-256 and fails if any asset differs. The runtime does not load the Bedrock engine or require Bedrock resource-pack support.
 
-The Forge branch registers all 27 creature identifiers from the source pack, a spawn egg for each creature, the source item catalogue and all 18 source block identifiers.
+## Rendering implementation
 
-Entity implementations are grouped into shared ground, flying and aquatic foundations, with dedicated entity classes for species whose behavior requires additional state and logic. Rendering uses a shared procedural model for many species and dedicated renderers/models where implemented.
+The three species are registered through the Bedrock geometry renderer adapter. Each entity gets its own original geometry file, texture mapping, adult/baby mesh selection where the source contains a baby mesh, and animation set.
 
-## Ported behavior and systems
+- Stenonichus: original adult 128x128 geometry, separate 64x64 baby geometry, three adult textures, three baby textures.
+- Diplocaulus: original 64x64 geometry and all nine variant textures.
+- Sabertooth Salmon: original adult 128x128 geometry, separate 64x64 baby geometry, six adult textures and the original baby texture.
 
-Implemented behavior currently includes:
+The geometry adapter converts the original bone hierarchy, parent-relative pivots, cube transforms and UV coordinates into native Minecraft model parts. The animation adapter reads source keyframes, supported Molang expressions and additive animation clips. The source controller JSON files are preserved in the JAR; their state selection is translated into Forge-side entity/model state logic rather than running the Bedrock controller engine.
 
-- Dodo feeding, foraging, taming, nighttime rest, threat avoidance and egg laying.
-- Anurognathus canopy rest, flower feeding/pollination, age stages and movement parity.
-- Ichtyornis fishing/perching, age and egg/spawn behavior.
-- Gallimimus burrowing, threat response, counterattacks and rider gliding.
-- Horseshoe crab staged burrowing, age-dependent dimensions and spawn habitats.
-- Pebasiconcha shell defense and climbing.
-- Huehuecanauhtlus irrigation, ground riding, dash/spit abilities and egg breeding.
-- Hutaraptor rider gliding.
-- Baluar shoulder riding/gliding, inventory theft, age stages and egg laying.
-- Thylacine pack anger and prey selection.
-- Dunkleosteus prey filtering, grab cooldown, age stages and breeding.
-- Gran Alca amphibious movement, hunting, threat response, night rest, chest inventory and egg breeding.
-- Palaeoniscum schooling, life cycle, variants, breeding and bucket interactions.
-- Majungasaurus day/night hunting, sleep/wake and stalking behavior.
-- Archelon color-variant data, breeding egg placement and variant-specific loot.
-- Slovenicus growth and color-variant weights.
-- Cattail, Leefructus, Puya and Giant Puya block behavior and natural generation.
-- Source-aligned species loot tables and restored crafting recipes.
+## Pilot behavior
 
-Some source behavior-controller timing, visual animation and interaction details are still approximations and require further parity work.
+### Stenonichus
 
-## Asset policy
+- Dedicated entity with 20 HP and 16 attack damage.
+- Three weighted/persisted color variants.
+- Source-filtered prey targeting and inherited taming, feeding and riding behavior.
+- Water avoidance, fall-damage immunity and a scheduled rest/wake cycle.
+- Roar on target acquisition and a thunderstorm shelter goal.
+- Breeding produces the existing throwable Stenonichus egg item.
 
-The original Bedrock resource pack remains in `BOH_v1_2_release` as source/reference material. Its distribution rights have not been established, so original resource-pack textures, models and sounds are not copied into the Forge runtime resources.
+The source equipment-pickup behavior is intentionally not ported.
 
-The Forge mod currently uses vanilla placeholders for several entity and item textures. Some entities persist their source color-variant state, but distinct original variant textures are not yet bundled. The Windows CI checks that no Forge texture is byte-identical to a texture in the source resource pack.
+### Diplocaulus
 
-## Verification and remaining work
+- Dedicated amphibious entity with 14 HP and nine variants.
+- Land/water navigation and movement-control switching.
+- Seeks nearby water, rests on land and wakes when disturbed or returning to water.
+- Uses the source rest-start, resting and wake animation sequence.
+- Takes lava damage and cold/snowy-biome damage.
+- Custom 1,200-tick baby growth, feeding and same-species breeding.
 
-A successful GitHub Actions build proves that the Forge project compiled, reobfuscated and packaged a JAR. It does not prove that every entity behaves correctly in a live Minecraft world.
+### Sabertooth Salmon
 
-Natural spawn distribution, long-running lifecycle behavior, riding/inventory interactions, breeding/hatching, hitboxes, world generation and visual behavior still need owner in-game QA. Do not treat an unmerged branch, successful compile or placeholder renderer as completed feature parity.
+- Dedicated aquatic entity with 7 HP and six weighted variants.
+- Avoids axolotls and targets the source prey types.
+- Has an adult chase-to-charged-strike cycle and source attack animations.
+- Uses adult and baby source geometry, animation sets and textures.
+- Juveniles follow nearby adults; adults use a school-following goal.
+- Custom 1,200-tick baby growth, feeding and same-species breeding.
+- Supports aquatic movement and the source-inspired land hop behavior.
 
-## Dedicated species port wave 1
+## Verification status
 
-The first dedicated conversion wave replaces generic registrations for Stenonichus, Diplocaulus and Sabertooth Salmon with species-specific entity classes.
+A successful GitHub Actions build confirms Java compilation, reobfuscation and JAR packaging. The Windows asset-verification step additionally confirms that the included geometry, animation and PNG assets match the supplied addon sources byte-for-byte.
 
-- Stenonichus: dedicated 20 HP / 16 damage predator, 3 persisted variants, source-filtered prey selection, water avoidance, fall-damage immunity, 70-80 second rest scheduling, wake-on-threat/water/weather, roar pose and thunderstorm response. Breeding drops the existing throwable Stenonichus egg item instead of spawning a live juvenile.
-- Diplocaulus: dedicated amphibious navigation and land movement, seek nearby water, source-rate land rest, lava damage, 9 persisted variants, 1,200-tick baby growth/feeding and same-species breeding.
-- Sabertooth Salmon: dedicated 6-way weighted variant state, axolotl avoidance, aquatic schooling and juvenile parent-follow, walk/hop movement on land, source target filtering, five-second chase-to-charged strike cycle, 1,200-tick baby growth/feeding and same-species breeding.
+It does not prove visual correctness or gameplay parity in a live world. The three entities still require in-game QA for model scale/orientation, animation transitions, natural spawning, egg/bucket interactions, growth, breeding, collision boxes, combat and save/reload behavior. Do not treat a green compile as a substitute for that test.
 
-The three species now have dedicated registry types, attributes and natural-spawn conditions. Existing spawn eggs / buckets are retained, and the source Stenonichus egg item now drops from breeding and hatches through the existing egg projectile. The procedural model already provides Diplocaulus head lobes and Sabertooth Salmon teeth; this wave adds state-driven poses. No Bedrock RP model, texture or sound files are copied into Forge runtime assets.
+## Porting checklist
 
-The porting checklist and parity rules are documented in [PORTING_METHOD.md](PORTING_METHOD.md). This wave is source-driven but not a claim of exact parity: Stenonichus storm shelter/equipment selection is partial, Diplocaulus freezing damage and exact underwater movement are outstanding, Sabertooth flock cohesion/separation and exact movement timing are approximated, and all three still require in-game spawn, egg/bucket, growth, breeding, model and combat QA.
+See [PORTING_METHOD.md](PORTING_METHOD.md) for the repeatable source-audit, implementation, asset-conversion and verification process.

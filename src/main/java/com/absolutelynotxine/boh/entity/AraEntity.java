@@ -21,6 +21,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -383,10 +385,20 @@ public final class AraEntity extends FlyingCreatureEntity {
     }
 
     @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+        return false;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.level().isClientSide) {
             return;
+        }
+
+        this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0));
+        if (this.isInLava()) {
+            this.hurt(this.damageSources().lava(), 4.0F);
         }
 
         if (this.isAttached()) {

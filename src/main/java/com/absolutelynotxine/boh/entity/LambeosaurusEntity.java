@@ -161,7 +161,6 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
     }
 
     @Override
-    @Override
     protected Item[] getTemptItems() {
         return new Item[]{
                 Items.POTATO,

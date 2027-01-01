@@ -236,13 +236,24 @@ public final class DunkleosteusEntity extends Cod {
         }
         this.tameSearchTick = this.tickCount + 10;
 
+        Player owner = this.level().getEntitiesOfClass(
+                Player.class,
+                this.getBoundingBox().inflate(TAME_ITEM_RADIUS),
+                player -> player.isAlive()
+                        && !player.isSpectator()
+                        && this.distanceToSqr(player) >= TAME_MIN_DISTANCE * TAME_MIN_DISTANCE
+                        && this.distanceToSqr(player) <= TAME_ITEM_RADIUS * TAME_ITEM_RADIUS
+        ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        if (owner == null) {
+            return;
+        }
+
         ItemEntity food = this.level().getEntitiesOfClass(
                 ItemEntity.class,
                 this.getBoundingBox().inflate(FOOD_SEARCH_RADIUS),
                 item -> this.isTamingFood(item.getItem())
                         && item.distanceToSqr(this) <= FOOD_SEARCH_RADIUS * FOOD_SEARCH_RADIUS
-        ).stream().findFirst().orElse(null);
-
+        ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
         if (food == null) {
             return;
         }
@@ -260,16 +271,7 @@ public final class DunkleosteusEntity extends Cod {
         } else {
             food.discard();
         }
-
-        Player owner = this.level().getEntitiesOfClass(
-                Player.class,
-                this.getBoundingBox().inflate(TAME_ITEM_RADIUS),
-                player -> player.isAlive()
-                        && !player.isSpectator()
-                        && this.distanceToSqr(player) >= TAME_MIN_DISTANCE * TAME_MIN_DISTANCE
-                        && this.distanceToSqr(player) <= TAME_ITEM_RADIUS * TAME_ITEM_RADIUS
-        ).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
-        if (owner != null && this.random.nextFloat() < TAME_CHANCE) {
+        if (this.random.nextFloat() < TAME_CHANCE) {
             this.tame(owner);
         }
     }

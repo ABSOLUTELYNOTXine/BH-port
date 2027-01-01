@@ -99,7 +99,6 @@ public final class AraEntity extends FlyingCreatureEntity {
                 return !AraEntity.this.isAirMode()
                         && !AraEntity.this.isSleeping()
                         && !AraEntity.this.isAttached()
-                        && !AraEntity.this.isMissile()
                         && super.canContinueToUse();
             }
         });

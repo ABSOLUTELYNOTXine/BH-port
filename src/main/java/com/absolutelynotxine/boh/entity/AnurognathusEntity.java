@@ -63,6 +63,10 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
     }
 
     public boolean isSleeping() {
+        return false;
+    }
+
+    public boolean isHanging() {
         return this.entityData.get(RESTING);
     }
 

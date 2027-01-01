@@ -17,12 +17,14 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public final class SourceBedrockAnimatable implements GeoReplacedEntity {
     private final EntityType<?> replacingType;
     private final String species;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final Map<String, RawAnimation> animationCache = new HashMap<>();
+    private final Map<String, Map<Integer, ControllerMemory>> controllerStates = new HashMap<>();
     private Entity currentEntity;
 
     public SourceBedrockAnimatable(EntityType<?> replacingType, String species) {
@@ -37,7 +39,9 @@ public final class SourceBedrockAnimatable implements GeoReplacedEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "bedrock_source_controller", 4, this::selectAnimation));
+        if (!BedrockAnimationRuntime.register(this, controllers)) {
+            controllers.add(new AnimationController<>(this, "bedrock_source_fallback", 4, this::selectAnimation));
+        }
     }
 
     @Override
@@ -51,6 +55,33 @@ public final class SourceBedrockAnimatable implements GeoReplacedEntity {
 
     public String getSpecies() {
         return this.species;
+    }
+
+    public RawAnimation animation(String cacheKey, Supplier<RawAnimation> factory) {
+        return this.animationCache.computeIfAbsent(cacheKey, ignored -> factory.get());
+    }
+
+    public ControllerMemory controllerMemory(String controllerAlias, int entityId) {
+        return this.controllerStates
+                .computeIfAbsent(controllerAlias, ignored -> new HashMap<>())
+                .computeIfAbsent(entityId, ignored -> new ControllerMemory());
+    }
+
+    public static final class ControllerMemory {
+        private String stateName;
+        private int enteredTick;
+        private int lastEvaluatedTick = Integer.MIN_VALUE;
+
+        public String stateName() { return this.stateName; }
+        public int enteredTick() { return this.enteredTick; }
+        public int lastEvaluatedTick() { return this.lastEvaluatedTick; }
+        public void setLastEvaluatedTick(int tick) { this.lastEvaluatedTick = tick; }
+
+        public void enter(String state, int tick) {
+            this.stateName = state;
+            this.enteredTick = tick;
+            this.lastEvaluatedTick = tick;
+        }
     }
 
     public void setCurrentEntity(Entity entity) {

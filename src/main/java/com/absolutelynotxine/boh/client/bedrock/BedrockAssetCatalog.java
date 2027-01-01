@@ -407,6 +407,55 @@ public final class BedrockAssetCatalog {
         return null;
     }
 
+    public static Map<String, JsonObject> animationControllers(String species) {
+        JsonObject aliases = objectOrEmpty(entityDescription(species), "animations");
+        Map<String, JsonObject> result = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : aliases.entrySet()) {
+            String resourceId = stringValue(entry.getValue());
+            if (resourceId == null || !resourceId.startsWith("controller.")) continue;
+            JsonObject definition = index().animationControllers.getAsJsonObject(resourceId);
+            if (definition != null) result.put(entry.getKey(), definition);
+        }
+        return result;
+    }
+
+    public static int animationTrackCount(JsonObject controller) {
+        JsonObject states = objectOrEmpty(controller, "states");
+        int count = 0;
+        for (Map.Entry<String, JsonElement> entry : states.entrySet()) {
+            if (!entry.getValue().isJsonObject()) continue;
+            JsonArray animations = entry.getValue().getAsJsonObject().getAsJsonArray("animations");
+            if (animations != null) count = Math.max(count, animations.size());
+        }
+        return Math.max(1, count);
+    }
+
+    public static String animationId(String species, String alias) {
+        String resource = animation(species, alias);
+        return resource != null && resource.startsWith("animation.") ? resource : null;
+    }
+
+    public static int animationLoopMode(String species, String alias) {
+        String id = animationId(species, alias);
+        if (id == null) return 0;
+        JsonObject definition = index().animations.getAsJsonObject(id);
+        if (definition == null || !definition.has("loop")) return 0;
+        JsonElement loop = definition.get("loop");
+        if (loop.isJsonPrimitive() && loop.getAsJsonPrimitive().isBoolean()) {
+            return loop.getAsBoolean() ? 1 : 0;
+        }
+        return "hold_on_last_frame".equals(stringValue(loop)) ? 2 : 0;
+    }
+
+    public static double animationLength(String species, String alias) {
+        String id = animationId(species, alias);
+        if (id == null) return 0.0D;
+        JsonObject definition = index().animations.getAsJsonObject(id);
+        return definition != null && definition.has("animation_length")
+                ? definition.get("animation_length").getAsDouble()
+                : 0.0D;
+    }
+
     public static ResourceLocation animationResource() {
         return ResourceLocation.fromNamespaceAndPath(BeastsOfTheHorizon.MOD_ID, ANIMATION_LOCATION);
     }
@@ -434,7 +483,18 @@ public final class BedrockAssetCatalog {
                         String path = identifier.substring(identifier.indexOf(':') + 1);
                         entities.put(normalize(path), source);
                     }
-                    cachedIndex = new Index(root, entities);
+                    ResourceLocation animationLocation = animationResource();
+                    Resource animationJson = Minecraft.getInstance().getResourceManager()
+                            .getResource(animationLocation)
+                            .orElseThrow(() -> new IllegalStateException("Missing merged Bedrock animations " + animationLocation));
+                    JsonObject animations;
+                    try (Reader animationReader = animationJson.openAsReader()) {
+                        animations = objectOrEmpty(
+                                JsonParser.parseReader(animationReader).getAsJsonObject(),
+                                "animations"
+                        );
+                    }
+                    cachedIndex = new Index(root, entities, animations);
                     return cachedIndex;
                 }
             } catch (Exception exception) {
@@ -472,13 +532,17 @@ public final class BedrockAssetCatalog {
     }
 
     private static final class Index {
-        private final JsonObject renderControllers;
-        private final Map<String, JsonObject> entities;
         private final JsonObject root;
+        private final JsonObject renderControllers;
+        private final JsonObject animationControllers;
+        private final JsonObject animations;
+        private final Map<String, JsonObject> entities;
 
-        private Index(JsonObject root, Map<String, JsonObject> entities) {
+        private Index(JsonObject root, Map<String, JsonObject> entities, JsonObject animations) {
             this.root = root;
             this.renderControllers = objectOrEmpty(root, "render_controllers");
+            this.animationControllers = objectOrEmpty(root, "animation_controllers");
+            this.animations = animations;
             this.entities = new LinkedHashMap<>(entities);
         }
     }

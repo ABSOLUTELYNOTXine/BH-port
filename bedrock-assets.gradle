@@ -141,6 +141,26 @@ tasks.register('generateBedrockRuntimeAssets') {
             'UTF-8'
         )
 
+        File animationControllerDirectory = new File(bedrockPackRoot, 'animation_controllers')
+        def sourceAnimationControllers = new LinkedHashMap()
+        if (animationControllerDirectory.isDirectory()) {
+            animationControllerDirectory.eachFileRecurse { File sourceFile ->
+                if (sourceFile.isFile() && sourceFile.name.endsWith('.json')) {
+                    def controllerJson = new JsonSlurper().parse(sourceFile, 'UTF-8')
+                    def definitions = controllerJson.animation_controllers
+                    if (definitions instanceof Map) {
+                        definitions.each { String controllerId, definition ->
+                            if (sourceAnimationControllers.containsKey(controllerId)
+                                    && JsonOutput.toJson(sourceAnimationControllers[controllerId]) != JsonOutput.toJson(definition)) {
+                                throw new GradleException('Conflicting Bedrock animation controller identifier: ' + controllerId)
+                            }
+                            sourceAnimationControllers[controllerId] = definition
+                        }
+                    }
+                }
+            }
+        }
+
         File renderControllerDirectory = new File(bedrockPackRoot, 'render_controllers')
         def sourceRenderControllers = new LinkedHashMap()
         if (renderControllerDirectory.isDirectory()) {
@@ -190,6 +210,7 @@ tasks.register('generateBedrockRuntimeAssets') {
                 entities: sourceEntities.sort { a, b -> a.identifier <=> b.identifier },
                 geometries: geometryIndex,
                 render_controllers: sourceRenderControllers,
+                animation_controllers: sourceAnimationControllers,
                 animation_files: animationFileCount,
                 animation_definitions: mergedAnimations.size(),
                 animation_conflicts: animationConflicts
@@ -207,7 +228,8 @@ tasks.register('generateBedrockRuntimeAssets') {
                 source_animation_files: animationFileCount,
                 animation_definitions: mergedAnimations.size(),
                 source_entity_definitions: sourceEntities.size(),
-                source_render_controllers: sourceRenderControllers.size()
+                source_render_controllers: sourceRenderControllers.size(),
+                source_animation_controllers: sourceAnimationControllers.size()
             ])),
             'UTF-8'
         )
@@ -254,6 +276,9 @@ tasks.register('verifyBedrockRuntimeAssets') {
         }
         if (manifest.source_render_controllers < 20) {
             throw new GradleException('Original render controller definitions were not imported.')
+        }
+        if (manifest.source_animation_controllers < 20) {
+            throw new GradleException('Original animation controller definitions were not imported.')
         }
 
         logger.lifecycle(

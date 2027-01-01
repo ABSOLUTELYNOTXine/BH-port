@@ -56,7 +56,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<DunkleosteusEntity>> DUNKLEOSTEUS = ENTITY_TYPES.register(
             "dunkleosteus",
             () -> EntityType.Builder.of(DunkleosteusEntity::new, MobCategory.WATER_CREATURE)
-                    .sized(2.4F, 1.4F)
+                    .sized(2.0F, 1.8F)
                     .clientTrackingRange(10)
                     .build("dunkleosteus")
     );

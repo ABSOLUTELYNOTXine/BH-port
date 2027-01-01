@@ -1,0 +1,288 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+repositories {
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroup 'software.bernie.geckolib'
+        }
+    }
+}
+
+dependencies {
+    implementation fg.deobf('software.bernie.geckolib:geckolib-forge-' + minecraft_version + ':' + geckolib_version)
+}
+
+def bedrockPackRoot = file('BOH_v1_2_release/beaste horizon RP')
+def generatedBedrockResources = layout.buildDirectory.dir('generated/bedrock-runtime-resources')
+sourceSets.main.resources.srcDir(generatedBedrockResources)
+
+tasks.register('generateBedrockRuntimeAssets') {
+    inputs.dir(bedrockPackRoot)
+    outputs.dir(generatedBedrockResources)
+
+    doLast {
+        if (!bedrockPackRoot.isDirectory()) {
+            throw new GradleException('The original Bedrock resource pack directory is missing: ' + bedrockPackRoot)
+        }
+
+        File outputRoot = generatedBedrockResources.get().asFile
+        delete(outputRoot)
+        File assetRoot = new File(outputRoot, 'assets/boh')
+        assetRoot.mkdirs()
+
+        def copyPackDirectory = { String sourcePath, String targetPath ->
+            File sourceDirectory = new File(bedrockPackRoot, sourcePath)
+            if (sourceDirectory.isDirectory()) {
+                copy {
+                    from sourceDirectory
+                    into new File(assetRoot, targetPath)
+                }
+            }
+        }
+
+        copyPackDirectory('textures', 'textures')
+        copyPackDirectory('animations', 'bedrock/animations')
+        copyPackDirectory('animation_controllers', 'bedrock/animation_controllers')
+        copyPackDirectory('render_controllers', 'bedrock/render_controllers')
+        copyPackDirectory('entity', 'bedrock/entity')
+        copyPackDirectory('models/entity', 'bedrock/models/entity')
+        copyPackDirectory('models/blocks', 'bedrock/models/blocks')
+
+        def geometryIndex = new TreeMap<String, String>()
+        def geometryCount = 0
+        [
+            [source: new File(bedrockPackRoot, 'models/entity'), kind: 'entity'],
+            [source: new File(bedrockPackRoot, 'models/blocks'), kind: 'block']
+        ].each { entry ->
+            File sourceDirectory = entry.source
+            if (sourceDirectory.isDirectory()) {
+                sourceDirectory.eachFileRecurse { File sourceFile ->
+                    if (sourceFile.isFile() && sourceFile.name.endsWith('.geo.json')) {
+                        def sourceJson = new JsonSlurper().parse(sourceFile, 'UTF-8')
+                        def geometryEntries = sourceJson['minecraft:geometry']
+                        if (geometryEntries instanceof Map) {
+                            geometryEntries = [geometryEntries]
+                        }
+                        if (!(geometryEntries instanceof List)) {
+                            throw new GradleException('No minecraft:geometry array found in ' + sourceFile)
+                        }
+
+                        geometryEntries.each { geometry ->
+                            String identifier = geometry.description?.identifier?.toString()
+                            if (!identifier) {
+                                throw new GradleException('A source geometry has no identifier: ' + sourceFile)
+                            }
+                            String safeName = identifier.startsWith('geometry.')
+                                ? identifier.substring('geometry.'.length())
+                                : identifier
+                            safeName = safeName.replaceAll('[^A-Za-z0-9_.-]', '_')
+                            String kind = entry.kind
+                            File targetFile = new File(assetRoot, 'geo/' + kind + '/' + safeName + '.geo.json')
+                            targetFile.parentFile.mkdirs()
+
+                            def targetJson = [
+                                format_version: sourceJson.format_version ?: '1.12.0',
+                                'minecraft:geometry': [geometry]
+                            ]
+                            String serialized = JsonOutput.prettyPrint(JsonOutput.toJson(targetJson))
+                            if (targetFile.exists() && targetFile.getText('UTF-8') != serialized) {
+                                throw new GradleException('Conflicting source geometry identifier: ' + identifier)
+                            }
+                            targetFile.setText(serialized, 'UTF-8')
+                            geometryIndex[identifier] = 'geo/' + kind + '/' + safeName + '.geo.json'
+                            geometryCount++
+                        }
+                    }
+                }
+            }
+        }
+
+        File animationsDirectory = new File(bedrockPackRoot, 'animations')
+        def mergedAnimations = new LinkedHashMap()
+        def animationConflicts = []
+        def animationFileCount = 0
+        if (animationsDirectory.isDirectory()) {
+            animationsDirectory.eachFileRecurse { File sourceFile ->
+                if (sourceFile.isFile() && sourceFile.name.endsWith('.json')) {
+                    def animationJson = new JsonSlurper().parse(sourceFile, 'UTF-8')
+                    def definitions = animationJson.animations
+                    if (definitions instanceof Map) {
+                        animationFileCount++
+                        definitions.each { String animationId, definition ->
+                            if (!mergedAnimations.containsKey(animationId)) {
+                                mergedAnimations[animationId] = definition
+                            }
+                            else if (JsonOutput.toJson(mergedAnimations[animationId]) != JsonOutput.toJson(definition)) {
+                                animationConflicts << [
+                                    id: animationId,
+                                    first_definition: 'assets/boh/bedrock/animations',
+                                    duplicate_file: sourceFile.name
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (mergedAnimations.isEmpty()) {
+            throw new GradleException('No animation definitions were found in the original resource pack.')
+        }
+
+        File mergedAnimationFile = new File(assetRoot, 'animations/entity/source.animation.json')
+        mergedAnimationFile.parentFile.mkdirs()
+        mergedAnimationFile.setText(
+            JsonOutput.prettyPrint(JsonOutput.toJson([
+                format_version: '1.8.0',
+                animations: mergedAnimations
+            ])),
+            'UTF-8'
+        )
+
+        File sourceEntityDirectory = new File(bedrockPackRoot, 'entity')
+        def sourceEntities = []
+        if (sourceEntityDirectory.isDirectory()) {
+            sourceEntityDirectory.eachFileRecurse { File sourceFile ->
+                if (sourceFile.isFile() && sourceFile.name.endsWith('.json')) {
+                    def sourceJson = new JsonSlurper().parse(sourceFile, 'UTF-8')
+                    def description = sourceJson['minecraft:client_entity']?.description
+                    if (description instanceof Map && description.identifier) {
+                        sourceEntities << [
+                            source_file: sourceFile.name,
+                            identifier: description.identifier,
+                            geometry: description.geometry ?: [:],
+                            textures: description.textures ?: [:],
+                            animations: description.animations ?: [:],
+                            render_controllers: description.render_controllers ?: []
+                        ]
+                    }
+                }
+            }
+        }
+
+        File indexFile = new File(assetRoot, 'bedrock/asset_index.json')
+        indexFile.parentFile.mkdirs()
+        indexFile.setText(
+            JsonOutput.prettyPrint(JsonOutput.toJson([
+                source: 'BOH_v1_2_release/beaste horizon RP',
+                entities: sourceEntities.sort { a, b -> a.identifier <=> b.identifier },
+                geometries: geometryIndex,
+                animation_files: animationFileCount,
+                animation_definitions: mergedAnimations.size(),
+                animation_conflicts: animationConflicts
+            ])),
+            'UTF-8'
+        )
+
+        int textureCount = fileTree(new File(bedrockPackRoot, 'textures')).files.size()
+        File manifestFile = new File(assetRoot, 'bedrock/runtime_asset_manifest.json')
+        manifestFile.parentFile.mkdirs()
+        manifestFile.setText(
+            JsonOutput.prettyPrint(JsonOutput.toJson([
+                source_textures: textureCount,
+                generated_geometries: geometryCount,
+                source_animation_files: animationFileCount,
+                animation_definitions: mergedAnimations.size(),
+                source_entity_definitions: sourceEntities.size()
+            ])),
+            'UTF-8'
+        )
+
+        logger.lifecycle(
+            'Imported original Bedrock runtime assets: ' + textureCount + ' textures, ' +
+            geometryCount + ' geometries, ' + animationFileCount + ' animation files, ' +
+            mergedAnimations.size() + ' animation definitions, ' + sourceEntities.size() + ' client entities.'
+        )
+        if (!animationConflicts.isEmpty()) {
+            logger.warn('Found ' + animationConflicts.size() + ' duplicate animation identifiers with different definitions. All originals remain under assets/boh/bedrock/animations; the merged runtime file keeps the first definition for each identifier.')
+        }
+    }
+}
+
+tasks.register('verifyBedrockRuntimeAssets') {
+    dependsOn tasks.named('generateBedrockRuntimeAssets')
+
+    doLast {
+        File assetRoot = new File(generatedBedrockResources.get().asFile, 'assets/boh')
+        File manifestFile = new File(assetRoot, 'bedrock/runtime_asset_manifest.json')
+        if (!manifestFile.isFile()) {
+            throw new GradleException('The generated Bedrock runtime asset manifest is missing.')
+        }
+
+        def manifest = new JsonSlurper().parse(manifestFile, 'UTF-8')
+        int copiedTextures = fileTree(new File(assetRoot, 'textures')).files.size()
+        int generatedGeometries = fileTree(new File(assetRoot, 'geo/entity')).matching {
+            include '**/*.geo.json'
+        }.files.size()
+        File mergedAnimationFile = new File(assetRoot, 'animations/entity/source.animation.json')
+
+        if (manifest.source_textures < 500 || copiedTextures < manifest.source_textures) {
+            throw new GradleException('Original resource-pack textures were not completely imported.')
+        }
+        if (generatedGeometries < 20 || manifest.generated_geometries < generatedGeometries) {
+            throw new GradleException('Original entity geometry files were not completely imported.')
+        }
+        if (!mergedAnimationFile.isFile() || manifest.animation_definitions < 1) {
+            throw new GradleException('Original animation definitions were not imported.')
+        }
+        if (manifest.source_entity_definitions < 1) {
+            throw new GradleException('Original client entity definitions were not imported.')
+        }
+
+        logger.lifecycle(
+            'Verified Bedrock runtime resources: ' + copiedTextures + ' textures, ' +
+            generatedGeometries + ' entity geometries, ' +
+            manifest.animation_definitions + ' animation definitions.'
+        )
+    }
+}
+
+tasks.named('processResources').configure {
+    dependsOn tasks.named('generateBedrockRuntimeAssets')
+}
+
+tasks.register('verifyBedrockJar') {
+    dependsOn tasks.named('reobfJar')
+
+    doLast {
+        File archive = new File(buildDir, 'libs/' + mod_id + '-' + mod_version + '.jar')
+        if (!archive.isFile()) {
+            throw new GradleException('The reobfuscated mod JAR was not found: ' + archive)
+        }
+
+        def zip = new java.util.zip.ZipFile(archive)
+        try {
+            def entries = []
+            zip.entries().each { entry -> entries << entry.name }
+            int textureEntries = entries.count {
+                it.startsWith('assets/boh/textures/') && !it.endsWith('/')
+            }
+            int geometryEntries = entries.count {
+                it.startsWith('assets/boh/geo/entity/') && it.endsWith('.geo.json')
+            }
+            boolean animationPresent = entries.contains('assets/boh/animations/entity/source.animation.json')
+            boolean indexPresent = entries.contains('assets/boh/bedrock/asset_index.json')
+
+            if (textureEntries < 500 || geometryEntries < 20 || !animationPresent || !indexPresent) {
+                throw new GradleException(
+                    'The reobfuscated JAR is missing imported source assets. Textures=' +
+                    textureEntries + ', entity geometries=' + geometryEntries +
+                    ', animations=' + animationPresent + ', source index=' + indexPresent
+                )
+            }
+            logger.lifecycle(
+                'Verified reobfuscated JAR contains original resource-pack assets: ' +
+                textureEntries + ' textures and ' + geometryEntries + ' entity geometries.'
+            )
+        }
+        finally {
+            zip.close()
+        }
+    }
+}
+
+tasks.named('check').configure {
+    dependsOn tasks.named('verifyBedrockRuntimeAssets')
+}

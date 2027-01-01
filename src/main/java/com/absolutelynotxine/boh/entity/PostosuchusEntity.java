@@ -119,6 +119,12 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
         this.entityData.set(VARIANT, Math.floorMod(variant, 3));
     }
 
+    public void initializeHatchVariant() {
+        this.setVariant(this.random.nextInt(3));
+        this.lastBabyState = null;
+        this.updateAgeState();
+    }
+
     public boolean isSleeping() {
         return this.entityData.get(ACTION) == ACTION_SLEEPING;
     }

@@ -2,11 +2,9 @@ package com.absolutelynotxine.boh.client;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.client.model.PrehistoricCreatureModel;
-import com.absolutelynotxine.boh.client.model.GranAlcaModel;
 import com.absolutelynotxine.boh.client.model.PalaeoniscumModel;
 import com.absolutelynotxine.boh.client.model.ArchelonModel;
 import com.absolutelynotxine.boh.client.renderer.PrehistoricCreatureRenderer;
-import com.absolutelynotxine.boh.client.renderer.GranAlcaRenderer;
 import com.absolutelynotxine.boh.client.renderer.PalaeoniscumRenderer;
 import com.absolutelynotxine.boh.client.renderer.ArchelonRenderer;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
@@ -26,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
 )
 public final class ClientEvents {
     private static final String[] SPECIES = {
-            "dodo", "dunkleosteus", "baluar", "crab", "gallimimus",
+            "dodo", "dunkleosteus", "baluar", "crab", "gallimimus", "gran_alca",
             "lambeosaurus", "maip", "majungasaurus", "microraptor", "pebasiconcha",
             "postosuchus", "hutaraptor", "stenonichus", "thylacine", "anurognathus",
             "ara", "huehuecanauhtlus", "ichtyornis", "diplocaulus",
@@ -41,8 +39,6 @@ public final class ClientEvents {
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ArchelonModel.ADULT_LAYER, ArchelonModel::createAdultLayer);
         event.registerLayerDefinition(ArchelonModel.BABY_LAYER, ArchelonModel::createBabyLayer);
-        event.registerLayerDefinition(GranAlcaModel.ADULT_LAYER, GranAlcaModel::createAdultLayer);
-        event.registerLayerDefinition(GranAlcaModel.BABY_LAYER, GranAlcaModel::createBabyLayer);
         event.registerLayerDefinition(PalaeoniscumModel.LAYER_LOCATION, PalaeoniscumModel::createBodyLayer);
         for (String species : SPECIES) {
             event.registerLayerDefinition(
@@ -62,7 +58,7 @@ public final class ClientEvents {
         register(event, ModEntityTypes.BALUAR.get(), "baluar", 0.4F);
         register(event, ModEntityTypes.CRAB.get(), "crab", 0.3F);
         register(event, ModEntityTypes.GALLIMIMUS.get(), "gallimimus", 0.5F);
-        event.registerEntityRenderer(ModEntityTypes.GRAN_ALCA.get(), GranAlcaRenderer::new);
+        register(event, ModEntityTypes.GRAN_ALCA.get(), "gran_alca", 0.4F);
         register(event, ModEntityTypes.LAMBEOSAURUS.get(), "lambeosaurus", 0.8F);
         register(event, ModEntityTypes.MAIP.get(), "maip", 0.7F);
         register(event, ModEntityTypes.MAJUNGASAURUS.get(), "majungasaurus", 0.7F);

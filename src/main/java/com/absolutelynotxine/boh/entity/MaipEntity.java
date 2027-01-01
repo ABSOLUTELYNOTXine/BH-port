@@ -50,6 +50,8 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
             SynchedEntityData.defineId(MaipEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> WAKING_UP =
             SynchedEntityData.defineId(MaipEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> RIDER_HIT =
+            SynchedEntityData.defineId(MaipEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int BABY_GROWTH_TICKS = 1_200;
     private static final int KNOCKOUT_RECOVERY_TICKS = 600;
@@ -70,6 +72,7 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
     private int roarTicks;
     private int roarCooldownTicks;
     private int nextBlockBreakTick;
+    private int riderHitTicks;
     private boolean noAiBeforeKnockout;
     private boolean noAiBeforeWaking;
     private boolean hadTarget;
@@ -87,6 +90,7 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
         this.entityData.define(VARIANT, 0);
         this.entityData.define(ROARING, false);
         this.entityData.define(WAKING_UP, false);
+        this.entityData.define(RIDER_HIT, false);
     }
 
     public boolean isKnockedOut() {
@@ -126,6 +130,14 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
 
     private void setWakingUp(boolean wakingUp) {
         this.entityData.set(WAKING_UP, wakingUp);
+    }
+
+    public boolean isRiderHit() {
+        return this.entityData.get(RIDER_HIT);
+    }
+
+    private void setRiderHit(boolean riderHit) {
+        this.entityData.set(RIDER_HIT, riderHit);
     }
 
     @Override
@@ -175,6 +187,13 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
 
     @Override
     public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (source.getEntity() instanceof Player rider && rider.getTags().contains("boh_riding_dino")) {
+            if (!this.level().isClientSide) {
+                this.setRiderHit(true);
+                this.riderHitTicks = 10;
+            }
+            return false;
+        }
         boolean damaged = super.hurt(source, amount);
         if (damaged && !this.level().isClientSide && this.isAlive()
                 && !this.isTame() && !this.isBaby() && !this.isKnockedOut()
@@ -248,6 +267,12 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
         this.updateAgeState();
         this.updateMovementProfile();
         this.updateHuntRange();
+        if (this.riderHitTicks > 0) {
+            this.riderHitTicks--;
+            if (this.riderHitTicks == 0) {
+                this.setRiderHit(false);
+            }
+        }
 
         if (this.isKnockedOut()) {
             this.knockoutTicks++;
@@ -563,6 +588,7 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
         tag.putInt("MaipWakingTicks", this.wakingTicks);
         tag.putInt("MaipRoarTicks", this.roarTicks);
         tag.putInt("MaipRoarCooldownTicks", this.roarCooldownTicks);
+        tag.putInt("MaipRiderHitTicks", this.riderHitTicks);
         tag.putBoolean("MaipNoAiBeforeKnockout", this.noAiBeforeKnockout);
         tag.putBoolean("MaipNoAiBeforeWaking", this.noAiBeforeWaking);
     }
@@ -578,6 +604,8 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
         this.wakingTicks = Math.max(0, tag.getInt("MaipWakingTicks"));
         this.roarTicks = Math.max(0, tag.getInt("MaipRoarTicks"));
         this.roarCooldownTicks = Math.max(0, tag.getInt("MaipRoarCooldownTicks"));
+        this.riderHitTicks = Math.max(0, tag.getInt("MaipRiderHitTicks"));
+        this.setRiderHit(this.riderHitTicks > 0);
         this.noAiBeforeKnockout = tag.getBoolean("MaipNoAiBeforeKnockout");
         this.noAiBeforeWaking = tag.getBoolean("MaipNoAiBeforeWaking");
         this.setRoaring(this.roarTicks > 0);

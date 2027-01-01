@@ -29,7 +29,6 @@ import net.minecraft.world.entity.ai.goal.EatBlockGoal;
 import net.minecraft.world.entity.ai.goal.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
-import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -101,6 +100,13 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
         this.entityData.set(VARIANT, Math.max(0, Math.min(2, variant)));
     }
 
+    public void initializeHatchVariant() {
+        float temperature = this.level().getBiome(this.blockPosition()).value().getBaseTemperature();
+        this.setVariant(temperature >= 1.0F ? 1 : temperature <= 0.2F ? 2 : 0);
+        this.lastBabyState = this.isBaby();
+        this.refreshDimensions();
+    }
+
     public boolean isSleeping() {
         return this.entityData.get(ACTION) == ACTION_SLEEPING;
     }
@@ -124,11 +130,7 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        for (WrappedGoal goal : this.goalSelector.getAvailableGoals()) {
-            if (goal.getGoal() instanceof PanicGoal) {
-                this.goalSelector.removeGoal(goal.getGoal());
-            }
-        }
+        this.removeAllGoals(goal -> goal instanceof PanicGoal);
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 3.5D, true));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
     }

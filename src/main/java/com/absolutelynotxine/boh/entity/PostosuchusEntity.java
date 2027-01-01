@@ -371,6 +371,7 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
             this.waterRunChangedGravity = true;
         }
         this.setNoGravity(true);
+        this.getNavigation().stop();
         this.entityData.set(WATER_RUNNING, true);
 
         double directionX = dx / horizontalDistance;
@@ -537,6 +538,7 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
         this.noAiBeforeAction = tag.getBoolean("PostosuchusNoAiBeforeAction");
         this.lastBabyState = this.isBaby();
         this.stopWaterRun();
+        this.setNoGravity(false);
         if (this.isBusy()) {
             this.setNoAi(true);
         }

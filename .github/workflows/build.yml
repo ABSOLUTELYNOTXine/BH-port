@@ -33,6 +33,33 @@ jobs:
         with:
           gradle-version: '8.8'
 
+      - name: Verify source-pack asset isolation
+        shell: pwsh
+        run: |
+          $sourceTextureRoot = Join-Path $env:GITHUB_WORKSPACE 'BOH_v1_2_release/beaste horizon RP/textures'
+          $forgeTextureRoot = Join-Path $env:GITHUB_WORKSPACE 'src/main/resources/assets/boh/textures'
+          $sourceFiles = @(Get-ChildItem -LiteralPath $sourceTextureRoot -Recurse -File | Where-Object { $_.Extension -match '^\.(png|jpe?g|tga)$' })
+          $forgeFiles = @(Get-ChildItem -LiteralPath $forgeTextureRoot -Recurse -File | Where-Object { $_.Extension -match '^\.(png|jpe?g|tga)$' })
+          $sourceHashes = [System.Collections.Generic.Dictionary[string,string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+          foreach ($file in $sourceFiles) {
+            $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+            if (-not $sourceHashes.ContainsKey($hash)) {
+              $sourceHashes.Add($hash, $file.FullName)
+            }
+          }
+          $duplicates = @()
+          foreach ($file in $forgeFiles) {
+            $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+            if ($sourceHashes.ContainsKey($hash)) {
+              $duplicates += "$($file.FullName) is byte-identical to $($sourceHashes[$hash])"
+            }
+          }
+          if ($duplicates.Count -gt 0) {
+            $duplicates | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
+          Write-Host "Verified no source-pack texture copies: $($forgeFiles.Count) Forge textures checked against $($sourceFiles.Count) source textures."
+
       - name: Build mod
         run: gradle --no-daemon build
 

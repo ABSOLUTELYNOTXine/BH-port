@@ -10,17 +10,25 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -43,9 +51,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
+import java.util.Set;
 
 public final class DodoEntity extends TamableAnimal {
     private static final Ingredient BREEDING_FOOD = Ingredient.of(Items.MELON_SLICE);
+    private static final Set<String> CARNIVORE_SPECIES = Set.of(
+            "maip", "majungasaurus", "postosuchus", "hutaraptor", "stenonichus", "thylacine"
+    );
     private static final float ADULT_TAME_CHANCE = 0.15F;
     private static final float BABY_TAME_CHANCE = 0.30F;
     private static final int PASSIVE_FOOD_INTERVAL = 20;
@@ -68,6 +80,8 @@ public final class DodoEntity extends TamableAnimal {
     private ItemStack diggingItem = ItemStack.EMPTY;
     private boolean flowerDig;
     private boolean digConsumed;
+    private int eggLayTicks = -1;
+    private Boolean lastBabyMovementState;
 
     public DodoEntity(EntityType<? extends TamableAnimal> type, Level level) {
         super(type, level);
@@ -84,6 +98,26 @@ public final class DodoEntity extends TamableAnimal {
         return this.entityData.get(SLEEPING);
     }
 
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.isBaby()
+                ? EntityDimensions.scalable(0.3F, 0.35F)
+                : EntityDimensions.scalable(0.65F, 0.6F);
+    }
+
+    private void updateMovementMode() {
+        boolean baby = this.isBaby();
+        if (this.lastBabyMovementState != null && this.lastBabyMovementState == baby) {
+            return;
+        }
+        var movement = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (movement == null) {
+            return;
+        }
+        this.lastBabyMovementState = baby;
+        movement.setBaseValue(baby ? 0.12D : 0.2D);
+    }
+
     private void setSleeping(boolean sleeping) {
         this.entityData.set(SLEEPING, sleeping);
     }
@@ -92,7 +126,16 @@ public final class DodoEntity extends TamableAnimal {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
-        this.goalSelector.addGoal(2, new PanicGoal(this, 1.45D));
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(
+                this, Wolf.class, 6.0F, 1.6D, 1.6D
+        ));
+        this.goalSelector.addGoal(2, new AvoidEntityGoal<>(
+                this, Player.class, 2.0F, 1.4D, 1.4D, this::shouldAvoidPlayer
+        ));
+        this.goalSelector.addGoal(2, new AvoidEntityGoal<>(
+                this, LivingEntity.class, 12.0F, 1.6D, 1.6D, this::isCarnivore
+        ));
+        this.goalSelector.addGoal(3, new PanicGoal(this, 2.0D));
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.1D, BREEDING_FOOD, false));
         this.goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.1D, 10.0F, 2.0F, false));
@@ -102,10 +145,31 @@ public final class DodoEntity extends TamableAnimal {
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
     }
 
+    private boolean shouldAvoidPlayer(LivingEntity entity) {
+        if (!(entity instanceof Player player)) {
+            return false;
+        }
+        ItemStack mainHand = player.getMainHandItem();
+        ItemStack offHand = player.getOffhandItem();
+        return !this.isTamingFood(mainHand) && !this.isTamingFood(offHand);
+    }
+
+    private boolean isTamingFood(ItemStack stack) {
+        return stack.is(Items.MELON_SLICE) || stack.is(Items.GLISTERING_MELON_SLICE);
+    }
+
+    private boolean isCarnivore(LivingEntity entity) {
+        if (entity == this || !entity.isAlive() || entity instanceof Player) {
+            return false;
+        }
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        return id != null && CARNIVORE_SPECIES.contains(id.getPath());
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 10.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.24D)
+                .add(Attributes.MOVEMENT_SPEED, 0.2D)
                 .add(Attributes.FOLLOW_RANGE, 16.0D);
     }
 
@@ -114,6 +178,22 @@ public final class DodoEntity extends TamableAnimal {
         super.tick();
         if (this.level().isClientSide) {
             return;
+        }
+
+        this.updateMovementMode();
+
+        if (this.eggLayTicks > 0) {
+            this.getNavigation().stop();
+            this.eggLayTicks--;
+        } else if (this.eggLayTicks == 0) {
+            FertileDodoEggEntity egg = new FertileDodoEggEntity(
+                    ModEntityTypes.FERTILE_DODO_EGG.get(),
+                    this.level()
+            );
+            egg.moveTo(this.getX(), this.getY() + 0.1D, this.getZ(), this.getYRot(), 0.0F);
+            this.level().addFreshEntity(egg);
+            this.playSound(SoundEvents.CHICKEN_EGG, 0.8F, 1.0F);
+            this.eggLayTicks = -1;
         }
 
         if (this.isSleeping()) {
@@ -421,6 +501,11 @@ public final class DodoEntity extends TamableAnimal {
     }
 
     @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    @Override
     public boolean hurt(DamageSource source, float amount) {
         this.wakeFromNap();
         return super.hurt(source, amount);
@@ -431,6 +516,7 @@ public final class DodoEntity extends TamableAnimal {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Sleeping", this.isSleeping());
         tag.putInt("SleepUntilTick", this.sleepUntilTick);
+        tag.putInt("EggLayTicks", this.eggLayTicks);
         tag.putInt("NextNapCheck", this.nextNapCheck);
     }
 
@@ -439,6 +525,7 @@ public final class DodoEntity extends TamableAnimal {
         super.readAdditionalSaveData(tag);
         this.setSleeping(tag.getBoolean("Sleeping"));
         this.sleepUntilTick = tag.getInt("SleepUntilTick");
+        this.eggLayTicks = tag.contains("EggLayTicks") ? tag.getInt("EggLayTicks") : -1;
         this.nextNapCheck = tag.getInt("NextNapCheck");
         this.setNoAi(this.isSleeping());
     }
@@ -504,8 +591,20 @@ public final class DodoEntity extends TamableAnimal {
     }
 
     @Override
+    public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
+        if (!(partner instanceof DodoEntity) || this.eggLayTicks >= 0) {
+            return;
+        }
+        this.eggLayTicks = 40;
+        this.navigation.stop();
+        if (level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            ExperienceOrb.award(level, this.position(), this.random.nextInt(1, 8));
+        }
+    }
+
+    @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        return ModEntityTypes.DODO.get().create(level);
+        return null;
     }
 }
 

@@ -51,7 +51,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<DodoEntity>> DODO = ENTITY_TYPES.register(
             "dodo",
             () -> EntityType.Builder.of(DodoEntity::new, MobCategory.CREATURE)
-                    .sized(0.75F, 0.85F)
+                    .sized(0.65F, 0.6F)
                     .clientTrackingRange(8)
                     .build("dodo")
     );

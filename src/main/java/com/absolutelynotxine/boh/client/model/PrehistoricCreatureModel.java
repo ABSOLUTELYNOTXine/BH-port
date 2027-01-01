@@ -371,6 +371,13 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             this.tail.yRot = Mth.sin(ageInTicks * 0.45F) * 0.06F;
         }
 
+        if (entity instanceof LambeosaurusEntity lambeosaurus && lambeosaurus.isRiderHit()) {
+            this.body.xRot = -0.12F;
+            this.neck.xRot = 0.18F;
+            this.head.xRot = 0.26F;
+            this.tail.yRot = Mth.sin(ageInTicks * 1.2F) * 0.07F;
+        }
+
         if (entity instanceof LambeosaurusEntity lambeosaurus) {
             if (lambeosaurus.isSleeping()) {
                 this.body.xRot = 0.16F;

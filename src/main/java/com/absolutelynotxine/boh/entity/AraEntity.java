@@ -200,6 +200,9 @@ public final class AraEntity extends FlyingCreatureEntity {
 
     public void initializeHatchVariant() {
         this.setVariant(this.random.nextInt(5));
+        if (this.isBaby()) {
+            this.setAge(-BABY_GROWTH_TICKS);
+        }
         this.lastBabyState = this.isBaby();
         this.refreshDimensions();
         this.switchFlightMode(false);
@@ -599,7 +602,7 @@ public final class AraEntity extends FlyingCreatureEntity {
         this.nextNapCheck = this.tickCount + NAP_CHECK_INTERVAL;
         if (!this.isNight() || !this.onGround() || this.isInWater() || this.isUnderWater()
                 || this.getTarget() != null || this.level().isThundering()
-                || this.level().isRainingAt(this.blockPosition()) || this.hasNearbyLivingEntity()) {
+                || this.hasNearbyLivingEntity()) {
             return false;
         }
         this.noAiBeforeSleep = this.isNoAi();

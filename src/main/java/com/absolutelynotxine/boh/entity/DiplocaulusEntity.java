@@ -16,7 +16,7 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
-import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
+import com.absolutelynotxine.boh.entity.ai.AquaticMovementGoals;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -174,11 +174,12 @@ public final class DiplocaulusEntity extends PortedFishEntity {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.45D));
         this.goalSelector.addGoal(2, new TemptGoal(this, 1.15D, Ingredient.of(FOODS), true));
-        this.goalSelector.addGoal(3, new MoveToWaterGoal(this));
-        this.goalSelector.addGoal(4, new RandomSwimmingGoal(this, 1.0D, 40));
-        this.goalSelector.addGoal(5, new RandomStrollGoal(this, 0.85D));
-        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F, 0.05F));
-        this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(4, new RandomStrollGoal(this, 0.85D, 50));
+        this.goalSelector.addGoal(6, new MoveToWaterGoal(this));
+        this.goalSelector.addGoal(7, new AquaticMovementGoals.RandomSwimGoal(this, 1.0D, 22, 8));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0F, 0.05F));
+        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(9, new AquaticMovementGoals.SwimIdleGoal(this, 0.06D, 100));
     }
 
     @Override

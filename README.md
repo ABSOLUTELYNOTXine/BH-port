@@ -60,7 +60,7 @@ The source equipment-pickup behavior is intentionally not ported.
 - Uses adult and baby source geometry, animation sets and textures.
 - Juveniles follow nearby adults; adults use a school-following goal.
 - Custom 1,200-tick baby growth, feeding and same-species breeding.
-- Supports aquatic movement and the source-inspired land hop behavior.
+- Supports source-radius random swimming, probabilistic swim wandering and timed swim idling, plus the source-inspired land hop behavior.
 
 ## Verification status
 

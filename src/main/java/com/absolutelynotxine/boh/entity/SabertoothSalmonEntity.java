@@ -27,6 +27,7 @@ import com.absolutelynotxine.boh.entity.control.SmoothMoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import com.absolutelynotxine.boh.entity.ai.AquaticMovementGoals;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -239,13 +240,22 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         this.goalSelector.addGoal(2, new WaterAwareMeleeAttackGoal(this, 2.3D, true));
         this.goalSelector.addGoal(2, new WaterAwareMeleeAttackGoal(this, 1.0D, false));
         this.goalSelector.addGoal(2, new JuvenileFollowGoal(this));
-        this.goalSelector.addGoal(3, new TemptGoal(
+        this.goalSelector.addGoal(2, new TemptGoal(
                 this,
                 1.2D,
                 Ingredient.of(Items.BONE, Items.ROTTEN_FLESH),
                 true
         ));
-        this.goalSelector.addGoal(4, new SchoolGoal(this));
+        this.goalSelector.addGoal(3, new AquaticMovementGoals.RandomSwimGoal(this, 1.0D, 16, 4));
+        this.goalSelector.addGoal(4, new AquaticMovementGoals.SwimWanderGoal(
+                this,
+                1.0D,
+                2.0D,
+                0.1D,
+                100
+        ));
+        this.goalSelector.addGoal(5, new SchoolGoal(this));
+        this.goalSelector.addGoal(6, new AquaticMovementGoals.SwimIdleGoal(this, 0.1D, 100));
         this.targetSelector.addGoal(
                 1,
                 new HurtByTargetGoal(this).setAlertOthers(SabertoothSalmonEntity.class)

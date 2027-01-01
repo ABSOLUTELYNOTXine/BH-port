@@ -44,6 +44,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
@@ -225,6 +226,15 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
         if (soundSource != null) {
             this.playSound(this.getSaddleSoundEvent(), 0.5F, 1.0F);
         }
+    }
+
+    public void removeSaddle() {
+        if (!this.isSaddled() || this.isVehicle()) {
+            return;
+        }
+        this.entityData.set(SADDLED, false);
+        this.spawnAtLocation(Items.SADDLE);
+        this.playSound(SoundEvents.SHEEP_SHEAR, 0.6F, 1.0F);
     }
 
     @Override

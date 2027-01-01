@@ -14,6 +14,20 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
@@ -110,11 +124,100 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
     private Vec3 slideDirection;
     private boolean noAiBeforeSleep;
     private boolean noAiBeforeJump;
+    private Boolean lastBabyAttributeState;
 
     public GranAlcaEntity(EntityType<? extends GranAlcaEntity> type, Level level) {
         super(type, level);
         this.moveControl = new CreatureSwimmingMoveControl(this, 45, 7, 0.95F, 0.8F, true, 5.0F);
     }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 24.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.17D)
+                .add(Attributes.ATTACK_DAMAGE, 3.0D)
+                .add(Attributes.FOLLOW_RANGE, 24.0D);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.3D, true));
+        this.targetSelector.addGoal(2, new HurtByTargetGoal(this) {
+            @Override
+            public boolean canUse() {
+                LivingEntity attacker = GranAlcaEntity.this.getLastHurtByMob();
+                return !GranAlcaEntity.this.isBaby()
+                        && attacker != null
+                        && attacker != GranAlcaEntity.this
+                        && !(attacker instanceof GranAlcaEntity)
+                        && attacker.getMaxHealth() <= 20.0F
+                        && super.canUse();
+            }
+        });
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            MobSpawnType reason,
+            SpawnGroupData spawnData,
+            CompoundTag dataTag
+    ) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        if (reason == MobSpawnType.NATURAL) {
+            this.setAge(this.random.nextInt(100) < 10 ? -24_000 : 0);
+        }
+        this.updateAgeAttributes();
+        return result;
+    }
+
+    private void updateAgeAttributes() {
+        boolean baby = this.isBaby();
+        if (this.lastBabyAttributeState != null && this.lastBabyAttributeState == baby) {
+            return;
+        }
+        var maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
+        var movement = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (maxHealth != null) {
+            maxHealth.setBaseValue(baby ? 8.0D : 24.0D);
+            this.setHealth(Math.min(this.getHealth(), this.getMaxHealth()));
+        }
+        if (movement != null) {
+            movement.setBaseValue(baby ? 0.18D : 0.17D);
+        }
+        this.lastBabyAttributeState = baby;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.isBaby()
+                ? EntityDimensions.scalable(0.5F, 0.6F)
+                : EntityDimensions.scalable(0.9F, 1.8F);
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    @Override
+    public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
+        if (!(partner instanceof GranAlcaEntity)) {
+            return;
+        }
+        this.setAge(6000);
+        partner.setAge(6000);
+        this.resetLove();
+        partner.resetLove();
+        level.broadcastEntityEvent(this, (byte) 18);
+        var egg = ModItems.CONTENT_ITEMS.get("gran_alca_egg");
+        if (egg != null) {
+            this.spawnAtLocation(egg.get());
+        }
+    }
+
 
     @Override
     protected void defineSynchedData() {
@@ -211,6 +314,8 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
         if (this.level().isClientSide) {
             return;
         }
+
+        this.updateAgeAttributes();
 
         if (this.isSleeping()) {
             if (!this.isNight() || this.isInWater() || !this.onGround()

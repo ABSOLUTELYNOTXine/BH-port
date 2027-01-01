@@ -60,10 +60,12 @@ final class BedrockAnimationPlayer {
             return false;
         }
         AnimationClock clock = this.clocks.get(entity.getUUID());
-        if (clock == null || !name.equals(clock.animation)) {
+        if (clock == null) {
             return false;
         }
-        return (entity.tickCount - clock.startTick + partialTick) / 20.0F >= clip.length;
+        Integer startTick = clock.startTicks.get(name);
+        return startTick != null
+                && (entity.tickCount - startTick + partialTick) / 20.0F >= clip.length;
     }
 
     void apply(ModelPart root, Mob entity, String mainAnimation,
@@ -78,25 +80,29 @@ final class BedrockAnimationPlayer {
         for (ModelPart part : parts.values()) {
             part.resetPose();
         }
+        AnimationClock clock = this.clocks.computeIfAbsent(entity.getUUID(), ignored -> new AnimationClock());
+        java.util.Set<String> activeAnimations = new java.util.HashSet<>();
+        activeAnimations.add(mainAnimation);
+        activeAnimations.addAll(additiveAnimations);
+        clock.startTicks.keySet().retainAll(activeAnimations);
+
         float mainTime = this.animationTime(entity, mainAnimation, partialTick);
-        applyAnimation(this.animations.get(mainAnimation), mainTime, entity, parts, partialTick, turnOffsets);
+        Map<String, Double> variables = variables(entity, mainTime, partialTick, turnOffsets, clock);
+        applyAnimation(this.animations.get(mainAnimation), mainTime, parts, variables);
         for (String name : additiveAnimations) {
             AnimationClip clip = this.animations.get(name);
             if (clip != null) {
-                float time = (entity.tickCount + partialTick) / 20.0F;
-                applyAnimation(clip, time, entity, parts, partialTick, turnOffsets);
+                float time = this.animationTime(entity, name, partialTick);
+                applyAnimation(clip, time, parts, variables);
             }
         }
+        clock.rotV = variables.getOrDefault("variable.rot_v", clock.rotV);
     }
 
     private float animationTime(Mob entity, String name, float partialTick) {
-        UUID id = entity.getUUID();
-        AnimationClock clock = this.clocks.computeIfAbsent(id, ignored -> new AnimationClock());
-        if (!name.equals(clock.animation)) {
-            clock.animation = name;
-            clock.startTick = entity.tickCount;
-        }
-        return Math.max(0.0F, (entity.tickCount - clock.startTick + partialTick) / 20.0F);
+        AnimationClock clock = this.clocks.computeIfAbsent(entity.getUUID(), ignored -> new AnimationClock());
+        int startTick = clock.startTicks.computeIfAbsent(name, ignored -> entity.tickCount);
+        return Math.max(0.0F, (entity.tickCount - startTick + partialTick) / 20.0F);
     }
 
     private void load(String path) {
@@ -188,9 +194,8 @@ final class BedrockAnimationPlayer {
         return parts;
     }
 
-    private static void applyAnimation(AnimationClip clip, float time, Mob entity,
-                                       Map<String, ModelPart> parts, float partialTick,
-                                       TurnOffsets turnOffsets) {
+    private static void applyAnimation(AnimationClip clip, float time,
+                                       Map<String, ModelPart> parts, Map<String, Double> variables) {
         if (clip == null) {
             return;
         }
@@ -200,7 +205,7 @@ final class BedrockAnimationPlayer {
                     ? animationTime % clip.length
                     : Math.min(animationTime, clip.length);
         }
-        Map<String, Double> variables = variables(entity, animationTime, partialTick, turnOffsets);
+        put(variables, "query.anim_time", animationTime);
         for (Map.Entry<String, BoneAnimation> entry : clip.bones.entrySet()) {
             ModelPart part = parts.get(entry.getKey());
             if (part == null) {
@@ -229,7 +234,7 @@ final class BedrockAnimationPlayer {
     }
 
     private static Map<String, Double> variables(Mob entity, float animationTime, float partialTick,
-                                                 TurnOffsets turnOffsets) {
+                                                 TurnOffsets turnOffsets, AnimationClock clock) {
         Map<String, Double> values = new HashMap<>();
         double horizontalSpeed = entity.getDeltaMovement().horizontalDistance();
         LivingEntity target = entity.getTarget();
@@ -269,7 +274,7 @@ final class BedrockAnimationPlayer {
         put(values, "query.is_delayed_attacking", entity.getAttackAnim(partialTick) > 0.01F ? 1.0D : 0.0D);
         put(values, "query.is_eating", 0.0D);
         put(values, "query.is_item_equipped", 0.0D);
-        put(values, "variable.rot_v", 0.0D);
+        put(values, "variable.rot_v", clock.rotV);
         put(values, "v.gp_root", turnOffsets.root);
         put(values, "v.gp_t1", turnOffsets.tailOne);
         put(values, "v.gp_t2", turnOffsets.tailTwo);
@@ -284,8 +289,8 @@ final class BedrockAnimationPlayer {
     }
 
     private static final class AnimationClock {
-        private String animation = "";
-        private int startTick;
+        private final Map<String, Integer> startTicks = new HashMap<>();
+        private double rotV;
     }
 
     private TurnOffsets updateTurnSmoothing(Mob entity, float partialTick) {
@@ -305,8 +310,9 @@ final class BedrockAnimationPlayer {
             state.initialized = true;
         }
 
+        double leadingRate = entity instanceof SabertoothSalmonEntity ? 14.0D : 9.0D;
         state.angle0 += wrapDegrees(bodyYaw - state.angle0)
-                * (1.0D - Math.exp(-9.0D * deltaTime));
+                * (1.0D - Math.exp(-leadingRate * deltaTime));
         state.angle1 += wrapDegrees(state.angle0 - state.angle1)
                 * (1.0D - Math.exp(-6.0D * deltaTime));
         state.angle2 += wrapDegrees(state.angle1 - state.angle2)
@@ -510,11 +516,56 @@ final class BedrockAnimationPlayer {
 
         private double evaluate() {
             try {
-                double value = conditional();
-                return Double.isFinite(value) ? value : 0.0D;
+                double result = 0.0D;
+                for (String rawStatement : this.source.split(";")) {
+                    String statement = rawStatement.trim();
+                    if (statement.isEmpty()) {
+                        continue;
+                    }
+                    if (statement.startsWith("return ")) {
+                        return finite(new Molang(
+                                statement.substring("return ".length()),
+                                this.variables
+                        ).expression());
+                    }
+                    int assignment = assignmentIndex(statement);
+                    if (assignment > 0) {
+                        String name = statement.substring(0, assignment).trim()
+                                .toLowerCase(java.util.Locale.ROOT);
+                        result = new Molang(statement.substring(assignment + 1), this.variables).expression();
+                        this.variables.put(name, result);
+                    } else {
+                        result = new Molang(statement, this.variables).expression();
+                    }
+                }
+                return finite(result);
             } catch (RuntimeException exception) {
                 return 0.0D;
             }
+        }
+
+        private double expression() {
+            this.cursor = 0;
+            return conditional();
+        }
+
+        private static int assignmentIndex(String statement) {
+            for (int i = 0; i < statement.length(); i++) {
+                if (statement.charAt(i) != '=') {
+                    continue;
+                }
+                char previous = i > 0 ? statement.charAt(i - 1) : '\0';
+                char next = i + 1 < statement.length() ? statement.charAt(i + 1) : '\0';
+                if (previous != '=' && previous != '!' && previous != '<' && previous != '>'
+                        && next != '=') {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        private static double finite(double value) {
+            return Double.isFinite(value) ? value : 0.0D;
         }
 
         private double conditional() {

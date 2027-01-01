@@ -44,6 +44,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
             SynchedEntityData.defineId(SabertoothSalmonEntity.class, EntityDataSerializers.BOOLEAN);
 
     private int chaseTicks;
+    private int surfaceLeapCooldown;
     private Boolean lastWaterState;
 
     public SabertoothSalmonEntity(EntityType<? extends SabertoothSalmonEntity> type, Level level) {
@@ -67,10 +68,63 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
                     ? new CreatureSwimmingMoveControl(this, 85, 10, 0.1F, 0.1F, true, 7.0F)
                     : new SmoothMoveControl(this, 7.0F);
         }
-        if (!this.level().isClientSide && !inWater && this.onGround()
-                && this.getNavigation().isInProgress() && this.tickCount % 8 == 0) {
-            this.getJumpControl().jump();
+        if (!this.level().isClientSide) {
+            if (this.surfaceLeapCooldown > 0) {
+                this.surfaceLeapCooldown--;
+            }
+            if (this.tickCount % 20 == 0) {
+                this.trySurfaceLeap();
+            }
         }
+    }
+
+    private void trySurfaceLeap() {
+        if (!this.isInWater() || this.getTarget() != null || this.surfaceLeapCooldown > 0) {
+            return;
+        }
+
+        boolean playerHasFood = this.level().getEntitiesOfClass(
+                Player.class,
+                this.getBoundingBox().inflate(10.0D),
+                player -> player.distanceToSqr(this) <= 100.0D
+                        && (isLeapFood(player.getMainHandItem()) || isLeapFood(player.getOffhandItem()))
+        ).size() > 0;
+        if (playerHasFood) {
+            return;
+        }
+
+        boolean nearbySalmon = this.level().getEntitiesOfClass(
+                SabertoothSalmonEntity.class,
+                this.getBoundingBox().inflate(2.5D),
+                other -> other != this && other.isAlive() && other.distanceToSqr(this) <= 6.25D
+        ).size() > 0;
+        if (nearbySalmon) {
+            return;
+        }
+
+        boolean nearSurface = false;
+        for (int offset = 1; offset <= 4; offset++) {
+            if (this.level().getBlockState(this.blockPosition().above(offset)).isAir()) {
+                nearSurface = true;
+                break;
+            }
+        }
+        if (!nearSurface || this.getDeltaMovement().y >= 0.3D) {
+            return;
+        }
+
+        net.minecraft.world.phys.Vec3 direction = this.getLookAngle();
+        this.setDeltaMovement(this.getDeltaMovement().add(
+                direction.x * 1.15D,
+                1.5D,
+                direction.z * 1.15D
+        ));
+        this.hasImpulse = true;
+        this.surfaceLeapCooldown = 200;
+    }
+
+    private static boolean isLeapFood(net.minecraft.world.item.ItemStack stack) {
+        return stack.is(Items.ROTTEN_FLESH) || stack.is(Items.BONE);
     }
 
     @Override
@@ -243,6 +297,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("ChaseTicks", this.chaseTicks);
+        tag.putInt("SurfaceLeapCooldown", this.surfaceLeapCooldown);
         tag.putBoolean("IsChasing", this.isChasing());
         tag.putBoolean("IsCharged", this.isCharged());
     }
@@ -251,6 +306,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.chaseTicks = Math.max(0, Math.min(100, tag.getInt("ChaseTicks")));
+        this.surfaceLeapCooldown = Math.max(0, Math.min(200, tag.getInt("SurfaceLeapCooldown")));
         this.setChasing(tag.getBoolean("IsChasing"));
         this.setCharged(tag.getBoolean("IsCharged"));
     }

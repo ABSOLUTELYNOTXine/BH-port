@@ -223,19 +223,15 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
         if (entity instanceof StenonichusEntity steno) {
             if (steno.isSleeping()) {
                 action = "sleep";
-            } else if (steno.isRoaring()) {
-                action = "roar";
-            } else if (entity.getAttackAnim(0.0F) > 0.01F) {
-                action = "attack";
-            } else if (!entity.onGround()) {
-                action = "fall";
-            } else if (entity.isInWater()) {
-                action = "swim";
-            } else if (entity.getTarget() != null || entity.isSprinting()) {
-                action = "run";
             } else if (steno.isOrderedToSit()) {
                 action = "sit";
-            } else if (entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004D
+            } else if (entity.isInWater()) {
+                action = "swim";
+            } else if (!entity.onGround() && entity.getDeltaMovement().y < -0.35D) {
+                action = "fall";
+            } else if (entity.getTarget() != null || entity.isSprinting()) {
+                action = "run";
+            } else if (entity.getDeltaMovement().horizontalDistance() * 20.0D > 0.3D
                     || limbSwingAmount > 0.08F) {
                 action = "walk";
             } else {
@@ -253,17 +249,17 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
                 } else {
                     action = "idle";
                 }
-            } else if (entity.getAttackAnim(0.0F) > 0.01F) {
-                action = "attack";
             } else if (salmon.isCharged()) {
                 action = "charge";
             } else if (salmon.isChasing() || entity.getTarget() != null) {
                 action = "sprint";
-            } else if (entity.isInWater()) {
-                action = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0001D
-                        || Math.abs(entity.getDeltaMovement().y) > 0.01D ? "swim" : "idle";
-            } else {
+            } else if (!entity.isInWater() && entity.onGround()) {
                 action = "land";
+            } else if (entity.getDeltaMovement().horizontalDistanceSqr() > 0.0001D
+                    || Math.abs(entity.getDeltaMovement().y) > 0.01D) {
+                action = "swim";
+            } else {
+                action = "idle";
             }
         } else {
             action = "idle";
@@ -275,8 +271,16 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
                 ? "animation.sabertooth_salmon.baby."
                 : "animation." + this.species + ".";
         String requested = prefix + action;
-        return this.animationPlayer.hasAnimation(requested)
-                ? requested
+        if (this.animationPlayer.hasAnimation(requested)) {
+            return requested;
+        }
+        String idleFallback = baby && this.species.equals("stenonichus")
+                ? "animation.stenonichus.baby.idle"
+                : baby && this.species.equals("sabertooth_salmon")
+                ? "animation.sabertooth_salmon.baby.idle"
+                : "animation." + this.species + ".idle";
+        return this.animationPlayer.hasAnimation(idleFallback)
+                ? idleFallback
                 : "animation." + this.species + ".idle";
     }
 
@@ -323,24 +327,32 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
         java.util.List<String> animations = new java.util.ArrayList<>();
         if (this.species.equals("stenonichus")) {
             if (baby) {
-                if (entity.getTarget() != null) {
-                    animations.add("animation.stenonichus.baby.look_at_target");
+                animations.add("animation.stenonichus.baby.look_at_target");
+                if (entity.getAttackAnim(0.0F) > 0.01F) {
+                    animations.add("animation.stenonichus.baby.attack");
                 }
             } else {
                 animations.add("animation.stenonichus.physics");
-                if (entity.getTarget() != null) {
-                    animations.add("animation.stenonichus.look_at_target");
+                animations.add("animation.stenonichus.look_at_target");
+                if (entity instanceof StenonichusEntity steno && steno.isRoaring()) {
+                    animations.add("animation.stenonichus.roar");
+                }
+                if (entity.getAttackAnim(0.0F) > 0.01F) {
+                    animations.add("animation.stenonichus.attack");
                 }
             }
         } else if (this.species.equals("diplocaulus")) {
             animations.add("animation.diplocaulus.physics");
-            if (entity.getTarget() != null) {
+            if (entity.isInWater() || !entity.onGround()) {
                 animations.add("animation.diplocaulus.swim_at_target");
             }
         } else if (this.species.equals("sabertooth_salmon")) {
             animations.add("animation.sabertooth_salmon.physics");
-            if (entity.getTarget() != null) {
+            if (!entity.onGround()) {
                 animations.add("animation.sabertooth_salmon.swim_at_target");
+            }
+            if (!baby && entity.getAttackAnim(0.0F) > 0.01F) {
+                animations.add("animation.sabertooth_salmon.attack");
             }
         }
         return animations;

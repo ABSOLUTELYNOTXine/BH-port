@@ -394,7 +394,7 @@ public final class AraEntity extends FlyingCreatureEntity {
             return;
         }
 
-        this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0));
+        this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, true, false, false));
         if (this.isInLava()) {
             this.hurt(this.damageSources().lava(), 4.0F);
         }

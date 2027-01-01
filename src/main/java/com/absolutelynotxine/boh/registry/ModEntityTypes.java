@@ -300,7 +300,20 @@ public final class ModEntityTypes {
         registerGround(event, ARA);
         registerGround(event, HUEHUECANUH_TLUS);
         registerGround(event, ICHTYORNIS);
-        registerWater(event, DUNKLEOSTEUS);
+        event.register(
+                DUNKLEOSTEUS.get(),
+                SpawnPlacements.Type.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    return pos.getY() >= 0
+                            && pos.getY() <= 64
+                            && WaterAnimal.checkSurfaceWaterAnimalSpawnRules(type, level, reason, pos, random);
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         event.register(
                 ARCHELON.get(),
                 SpawnPlacements.Type.ON_GROUND,

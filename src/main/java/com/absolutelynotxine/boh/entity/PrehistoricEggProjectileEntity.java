@@ -60,6 +60,9 @@ public final class PrehistoricEggProjectileEntity extends ThrowableItemProjectil
                 if (hatchling instanceof GranAlcaEntity granAlca) {
                     granAlca.initializeHatchVariant();
                 }
+                if (hatchling instanceof LambeosaurusEntity lambeosaurus) {
+                    lambeosaurus.initializeHatchVariant();
+                }
                 this.level().addFreshEntity(hatchling);
             }
         }

@@ -112,6 +112,13 @@ public final class DiplocaulusEntity extends PortedFishEntity {
     }
 
     @Override
+    public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
+        return this.isBaby()
+                ? net.minecraft.world.entity.EntityDimensions.scalable(0.48F, 0.30F)
+                : net.minecraft.world.entity.EntityDimensions.scalable(0.82F, 0.48F);
+    }
+
+    @Override
     public ItemStack getBucketItemStack() {
         return new ItemStack(ModItems.CONTENT_ITEMS.get("diplocaulus_bucket").get());
     }

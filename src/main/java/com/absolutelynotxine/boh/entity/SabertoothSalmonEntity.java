@@ -240,7 +240,10 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
                 true
         ));
         this.goalSelector.addGoal(4, new SchoolGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(
+                1,
+                new HurtByTargetGoal(this).setAlertOthers(SabertoothSalmonEntity.class)
+        );
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(
                 this,
                 LivingEntity.class,

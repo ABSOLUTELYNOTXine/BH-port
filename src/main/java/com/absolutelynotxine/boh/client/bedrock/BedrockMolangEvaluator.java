@@ -131,7 +131,8 @@ public final class BedrockMolangEvaluator {
                 || value.equals("query.has_target")) {
             return entity instanceof Mob mob && mob.getTarget() != null;
         }
-        if (value.equals("query.all_animations_finished") || value.equals("q.all_animations_finished")) {
+        if (value.equals("query.all_animations_finished") || value.equals("q.all_animations_finished")
+                || value.equals("query.any_animation_finished") || value.equals("q.any_animation_finished")) {
             return allAnimationsFinished;
         }
         if (value.equals("q.state_time") || value.equals("query.state_time")) return stateTime;
@@ -139,7 +140,7 @@ public final class BedrockMolangEvaluator {
             return entity.getDeltaMovement().horizontalDistance() * 20.0D;
         }
         if (value.equals("query.modified_move_speed") || value.equals("q.modified_move_speed")) {
-            return entity.getDeltaMovement().horizontalDistance() * 20.0D;
+            return entity.getDeltaMovement().horizontalDistance();
         }
         if (value.equals("query.vertical_speed") || value.equals("q.vertical_speed")) {
             return entity.getDeltaMovement().y * 20.0D;
@@ -162,6 +163,9 @@ public final class BedrockMolangEvaluator {
         if (value.startsWith("math.random(")) {
             return deterministicRandom(value, entity);
         }
+        if (value.startsWith("variable.") || value.startsWith("v.")) {
+            return variableValue(value, entity);
+        }
 
         return switch (value) {
             case "query.is_baby", "q.is_baby" -> entity instanceof LivingEntity living && living.isBaby();
@@ -182,8 +186,20 @@ public final class BedrockMolangEvaluator {
             case "query.is_sheared", "q.is_sheared" -> flag(entity, "isSheared");
             case "query.is_digging", "q.is_digging" -> flag(entity, "isDigging", "isBuried", "isBurrowed");
             case "query.is_avoiding_mobs", "q.is_avoiding_mobs" ->
-                    flag(entity, "isAvoidingMobs", "isFleeing") || entity instanceof Mob mob && mob.getTarget() != null;
+                    flag(entity, "isAvoidingMobs", "isFleeing");
             case "query.is_delayed_attacking", "q.is_delayed_attacking" -> flag(entity, "isDelayedAttacking");
+            case "query.is_resting", "q.is_resting" -> flag(entity, "isResting", "isSleeping", "isHanging");
+            case "query.is_wall_climbing", "q.is_wall_climbing" -> flag(entity, "isWallClimbing", "isClimbing", "isAttached");
+            case "query.is_grazing", "q.is_grazing" -> flag(entity, "isGrazing");
+            case "query.is_stalking", "q.is_stalking" -> flag(entity, "isStalking");
+            case "query.is_interested", "q.is_interested" -> flag(entity, "isInterested");
+            case "query.is_using_item", "q.is_using_item" ->
+                    entity instanceof LivingEntity living && living.isUsingItem();
+            case "query.item_remaining_use_duration", "q.item_remaining_use_duration" ->
+                    entity instanceof LivingEntity living
+                            ? readNumber(entity, "getUseItemRemainingTicks", "getTicksUsingItem") : 0.0D;
+            case "query.ticks_since_last_kinetic_weapon_hit", "q.ticks_since_last_kinetic_weapon_hit" ->
+                    readNumber(entity, "getTicksSinceLastKineticWeaponHit", "getTicksSinceLastHit");
             case "query.has_target", "q.has_target" -> entity instanceof Mob mob && mob.getTarget() != null;
             case "query.has_rider", "q.has_rider" -> !entity.getPassengers().isEmpty();
             case "query.all_animations_finished", "q.all_animations_finished" -> allAnimationsFinished;
@@ -203,17 +219,27 @@ public final class BedrockMolangEvaluator {
             case "both:alca_dive" -> flag(entity, "isDiving") || entity.isInWater();
             case "both:alca_jump" -> flag(entity, "isWaterJumping", "isJumping", "isLeaping");
             case "both:alca_roar" -> flag(entity, "isRoaring");
-            case "both:alca_sit" -> flag(entity, "isSitting") || flag(entity, "isSleeping");
+            case "both:alca_sit" -> entity instanceof TamableAnimal tamable && tamable.isOrderedToSit()
+                    || flag(entity, "isSitting") || flag(entity, "isSleeping");
             case "both:alca_sleep" -> flag(entity, "isSleeping")
                     || entity instanceof LivingEntity living && living.isSleeping();
             case "both:alca_slide" -> flag(entity, "isSliding");
             case "boh:anuro_climbing", "boh:climbing" -> flag(entity, "isClimbing", "isAttached");
-            case "boh:wet", "galli:wet" -> entity.isInWater() || flag(entity, "isWet");
+            case "boh:wet", "galli:wet" -> entity.isInWaterOrRain() || flag(entity, "isWet");
             case "both:posto_sleep" -> flag(entity, "isSleeping")
                     || entity instanceof LivingEntity living && living.isSleeping();
-            case "both:posto_water" -> entity.isInWater() || flag(entity, "isWaterborne");
+            case "both:posto_water" -> flag(entity, "isRunningOnWater", "isWaterborne");
             case "both:posto_shake" -> flag(entity, "isShaking");
             case "both:posto_roar" -> flag(entity, "isRoaring");
+            case "both:crab_state" -> crabState(entity);
+            case "both:ichty_state" -> readInteger(entity, "getBedrockState");
+            case "both:ichty_eating" -> flag(entity, "isEatingFish");
+            case "both:ichty_attack" -> flag(entity, "isAttackingFish");
+            case "both:ichty_calling" -> flag(entity, "isCalling");
+            case "galli:action" -> {
+                Object action = readValue(entity, "getBedrockAction");
+                yield action == null ? "none" : action.toString().toLowerCase(Locale.ROOT);
+            }
             case "boh:carried" -> entity.isPassenger() || flag(entity, "isCarried");
             case "both:sit_state" -> flag(entity, "isSleeping") ? "dormido" : "none";
             case "boh:action" -> {
@@ -226,6 +252,41 @@ public final class BedrockMolangEvaluator {
                 Object value = readValue(entity, methodName(key));
                 yield value;
             }
+        };
+    }
+
+    private static Object variableValue(String expression, Entity entity) {
+        String variable = expression.startsWith("variable.")
+                ? expression.substring("variable.".length())
+                : expression.substring("v.".length());
+        return switch (variable) {
+            case "mj_move" -> {
+                double speed = entity.getDeltaMovement().horizontalDistance() * 20.0D;
+                yield speed > 3.0D ? 2.0D : speed > 0.1D ? 1.0D : 0.0D;
+            }
+            case "alca_wet" -> entity.isInWaterOrRain() || flag(entity, "isWet") ? 1.0D : 0.0D;
+            case "ichty_look_t" -> {
+                long mixed = entity.getUUID().getMostSignificantBits()
+                        ^ Long.rotateLeft(entity.getUUID().getLeastSignificantBits(), 23);
+                yield Math.floorMod(mixed, 11_000L) / 1_000.0D;
+            }
+            case "attack_time" -> readNumber(
+                    entity, "getBedrockAttackTime", "getAttackTime", "getAttackTicks", "getAttackTimer"
+            );
+            case "special_idle_cooldown" -> readNumber(
+                    entity, "getSpecialIdleCooldown", "getBedrockSpecialIdleCooldown"
+            );
+            default -> readNumber(entity, methodName(variable));
+        };
+    }
+
+    private static String crabState(Entity entity) {
+        return switch (readInteger(entity, "getBurrowState")) {
+            case 1 -> "buried";
+            case 2 -> "buried_peeking";
+            case 3 -> "buried_relaxing";
+            case 4 -> "buried_emerging";
+            default -> "unburied";
         };
     }
 

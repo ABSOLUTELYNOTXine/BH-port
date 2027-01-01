@@ -1,11 +1,18 @@
 package com.absolutelynotxine.boh.client.bedrock;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.core.animation.AnimationState;
-import net.minecraft.world.entity.Entity;
+import software.bernie.geckolib.core.molang.MolangParser;
 import software.bernie.geckolib.model.GeoModel;
+
+import java.lang.reflect.Method;
+import java.util.UUID;
 
 public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatable> {
     private final String species;
@@ -42,6 +49,72 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
     }
 
     @Override
+    public void applyMolangQueries(SourceBedrockAnimatable animatable, double animTime) {
+        super.applyMolangQueries(animatable, animTime);
+        Entity entity = animatable.getCurrentEntity();
+        if (entity == null) {
+            return;
+        }
+
+        MolangParser parser = MolangParser.INSTANCE;
+        parser.setValue("query.life_time", () -> entity.tickCount / 20.0D);
+        parser.setValue("query.ground_speed", () -> entity.getDeltaMovement().horizontalDistance() * 20.0D);
+        parser.setValue("query.modified_move_speed", () -> entity.getDeltaMovement().horizontalDistance());
+        parser.setValue("query.vertical_speed", () -> entity.getDeltaMovement().y * 20.0D);
+        parser.setValue("query.is_baby", () -> bool(entity instanceof LivingEntity living && living.isBaby()));
+        parser.setValue("query.is_on_ground", () -> bool(entity.onGround()));
+        parser.setValue("query.is_in_water", () -> bool(entity.isInWater()));
+        parser.setValue("query.is_in_water_or_rain", () -> bool(entity.isInWaterOrRain()));
+        parser.setValue("query.is_moving", () -> bool(entity.getDeltaMovement().horizontalDistanceSqr() > 0.0001D));
+        parser.setValue("query.is_riding", () -> bool(entity.isPassenger()));
+        parser.setValue("query.has_rider", () -> bool(!entity.getPassengers().isEmpty()));
+        parser.setValue("query.has_target", () -> bool(entity instanceof Mob mob && mob.getTarget() != null));
+        parser.setValue("query.is_sitting", () -> bool(
+                entity.isPassenger()
+                        || entity instanceof TamableAnimal tamable && tamable.isOrderedToSit()
+                        || flag(entity, "isSitting")
+        ));
+        parser.setValue("query.is_sleeping", () -> bool(
+                entity instanceof LivingEntity living && living.isSleeping() || flag(entity, "isSleeping")
+        ));
+        parser.setValue("query.is_resting", () -> bool(flag(entity, "isResting", "isSleeping", "isHanging")));
+        parser.setValue("query.is_eating", () -> bool(flag(entity, "isEating", "isEatingFish")));
+        parser.setValue("query.is_charged", () -> bool(flag(entity, "isCharged")));
+        parser.setValue("query.is_stunned", () -> bool(flag(entity, "isStunned")));
+        parser.setValue("query.is_sheared", () -> bool(flag(entity, "isSheared")));
+        parser.setValue("query.is_digging", () -> bool(flag(entity, "isDigging", "isBuried", "isBurrowed")));
+        parser.setValue("query.is_avoiding_mobs", () -> bool(flag(entity, "isAvoidingMobs", "isFleeing")));
+        parser.setValue("query.is_delayed_attacking", () -> bool(flag(entity, "isDelayedAttacking")));
+        parser.setValue("query.is_wall_climbing", () -> bool(flag(entity, "isWallClimbing", "isClimbing", "isAttached")));
+        parser.setValue("query.is_grazing", () -> bool(flag(entity, "isGrazing")));
+        parser.setValue("query.is_stalking", () -> bool(flag(entity, "isStalking")));
+        parser.setValue("query.is_interested", () -> bool(flag(entity, "isInterested")));
+        parser.setValue("query.is_using_item", () -> bool(entity instanceof LivingEntity living && living.isUsingItem()));
+        parser.setValue("query.item_remaining_use_duration", () -> entity instanceof LivingEntity living
+                ? readNumber(living, "getUseItemRemainingTicks", "getTicksUsingItem") : 0.0D);
+        parser.setValue("query.variant", () -> readNumber(entity, "getVariant", "getColorVariant", "getBedrockSkinVariant"));
+        parser.setValue("query.mark_variant", () -> readNumber(entity, "getMarkVariant", "getBedrockSkinVariant"));
+        parser.setValue("query.skin_id", () -> readNumber(entity, "getSkinId", "getSkinID", "getVariant", "getBedrockSkinVariant"));
+        parser.setValue("query.ticks_since_last_kinetic_weapon_hit", () ->
+                readNumber(entity, "getTicksSinceLastKineticWeaponHit", "getTicksSinceLastHit"));
+
+        parser.setValue("variable.attack_time", () -> readNumber(
+                entity, "getBedrockAttackTime", "getAttackTime", "getAttackTicks", "getAttackTimer"
+        ));
+        parser.setValue("variable.special_idle_cooldown", () -> readNumber(
+                entity, "getSpecialIdleCooldown", "getBedrockSpecialIdleCooldown"
+        ));
+        parser.setValue("variable.mj_e1", () -> readNumber(entity, "getMjE1", "getMajungasaurusE1"));
+        parser.setValue("variable.mj_move", () -> majungasaurusMovement(entity));
+        parser.setValue("variable.alca_wet", () -> bool(entity.isInWaterOrRain() || flag(entity, "isWet")));
+        parser.setValue("variable.ar_next", () -> readNumber(entity, "getArNext", "getAraNext"));
+        parser.setValue("variable.ar_spd", () -> readNumber(entity, "getArSpd", "getAraSpeed", "getBedrockAraSpeed"));
+        parser.setValue("variable.ar_w", () -> readNumber(entity, "getArW", "getAraW"));
+        parser.setValue("variable.dl_err", () -> readNumber(entity, "getDlErr", "getDiplocaulusError"));
+        parser.setValue("variable.ichty_look_t", () -> lookPhase(entity.getUUID()));
+    }
+
+    @Override
     public void setCustomAnimations(
             SourceBedrockAnimatable animatable,
             long instanceId,
@@ -49,7 +122,9 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
     ) {
         super.setCustomAnimations(animatable, instanceId, animationState);
         Entity entity = animatable.getCurrentEntity();
-        if (entity == null) return;
+        if (entity == null) {
+            return;
+        }
         BakedGeoModel bakedModel = getBakedModel(getModelResource(animatable));
         SourceBedrockVisibility.apply(
                 bakedModel,
@@ -60,5 +135,60 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
     @Override
     public ResourceLocation getAnimationResource(SourceBedrockAnimatable animatable) {
         return BedrockAssetCatalog.animationResource();
+    }
+
+    private static double majungasaurusMovement(Entity entity) {
+        double speed = entity.getDeltaMovement().horizontalDistance() * 20.0D;
+        if (speed > 3.0D) {
+            return 2.0D;
+        }
+        return speed > 0.1D ? 1.0D : 0.0D;
+    }
+
+    private static double lookPhase(UUID uuid) {
+        long mixed = uuid.getMostSignificantBits() ^ Long.rotateLeft(uuid.getLeastSignificantBits(), 23);
+        return Math.floorMod(mixed, 11_000L) / 1_000.0D;
+    }
+
+    private static double bool(boolean value) {
+        return value ? 1.0D : 0.0D;
+    }
+
+    private static boolean flag(Entity entity, String... methods) {
+        for (String name : methods) {
+            Object value = readValue(entity, name);
+            if (value instanceof Boolean result && result) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static double readNumber(Entity entity, String... methods) {
+        for (String name : methods) {
+            Object value = readValue(entity, name);
+            if (value instanceof Number number) {
+                return number.doubleValue();
+            }
+        }
+        return 0.0D;
+    }
+
+    private static Object readValue(Entity entity, String methodName) {
+        for (String candidate : new String[]{methodName, "is" + capitalize(methodName)}) {
+            try {
+                Method method = entity.getClass().getMethod(candidate);
+                return method.invoke(entity);
+            } catch (ReflectiveOperationException ignored) {
+            }
+        }
+        return null;
+    }
+
+    private static String capitalize(String value) {
+        if (value.isEmpty()) {
+            return value;
+        }
+        return Character.toUpperCase(value.charAt(0)) + value.substring(1);
     }
 }

@@ -38,6 +38,12 @@ import java.util.Set;
 public final class GallimimusEntity extends GroundCreatureEntity {
     private static final EntityDataAccessor<Integer> BURROW_PHASE =
             SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> BEDROCK_ACTION =
+            SynchedEntityData.defineId(GallimimusEntity.class, EntityDataSerializers.INT);
+
+    private static final int BEDROCK_ACTION_NONE = 0;
+    private static final int BEDROCK_ACTION_ALERT = 1;
+    private static final int BEDROCK_ACTION_SHAKE = 2;
 
     private static final Set<String> SOFT_GROUND = Set.of(
             "grass_block",
@@ -90,6 +96,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(BURROW_PHASE, 0);
+        this.entityData.define(BEDROCK_ACTION, BEDROCK_ACTION_NONE);
     }
 
     public int getBurrowPhase() {
@@ -98,6 +105,33 @@ public final class GallimimusEntity extends GroundCreatureEntity {
 
     public boolean isBurrowed() {
         return this.getBurrowPhase() != 0;
+    }
+
+    public int getMarkVariant() {
+        int phase = this.getBurrowPhase();
+        if (phase == 1) return 4;
+        if (phase >= 2) return 5;
+        double speed = this.getDeltaMovement().horizontalDistance() * 20.0D;
+        return this.entityData.get(BEDROCK_ACTION) == BEDROCK_ACTION_ALERT || speed > 3.0D ? 3 : 0;
+    }
+
+    public boolean isWet() {
+        return this.isInWater();
+    }
+
+    public String getBedrockAction() {
+        return switch (this.entityData.get(BEDROCK_ACTION)) {
+            case BEDROCK_ACTION_ALERT -> "alert";
+            case BEDROCK_ACTION_SHAKE -> "shake";
+            default -> "none";
+        };
+    }
+
+    private void refreshBedrockAction() {
+        int action = this.shakeTicks > 0
+                ? BEDROCK_ACTION_SHAKE
+                : this.fleeingUntil > this.tickCount ? BEDROCK_ACTION_ALERT : BEDROCK_ACTION_NONE;
+        this.entityData.set(BEDROCK_ACTION, action);
     }
 
     private void setBurrowPhase(int phase) {
@@ -116,6 +150,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         }
 
         this.tickWaterState();
+        this.refreshBedrockAction();
         this.tickFallGlide();
         if (this.getControllingPassenger() instanceof Player rider) {
             rider.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 10, 0, false, false));
@@ -255,6 +290,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         if (this.tickCount >= this.fleeingUntil) {
             this.fleeingUntil = this.tickCount + 80;
         }
+        this.refreshBedrockAction();
 
         Vec3 away = this.position().subtract(predator.position());
         away = new Vec3(away.x, 0.0D, away.z);
@@ -306,6 +342,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
 
     private void fleeFrom(LivingEntity threat, int durationTicks) {
         this.fleeingUntil = Math.max(this.fleeingUntil, this.tickCount + durationTicks);
+        this.refreshBedrockAction();
         Vec3 away = this.position().subtract(threat.position());
         away = new Vec3(away.x, 0.0D, away.z);
         if (away.lengthSqr() < 1.0E-6D) {
@@ -423,6 +460,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         Vec3 destination = this.position().add(this.burrowEscapeDirection.scale(10.0D));
         this.getNavigation().moveTo(destination.x, this.getY(), destination.z, 1.7D);
         this.fleeingUntil = this.tickCount + 120;
+        this.refreshBedrockAction();
         this.burrowEscapeDirection = Vec3.ZERO;
     }
 

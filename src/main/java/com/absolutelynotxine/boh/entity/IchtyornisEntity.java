@@ -2,6 +2,9 @@ package com.absolutelynotxine.boh.entity;
 
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.AgeableMob;
@@ -38,6 +41,13 @@ import java.util.Comparator;
 import java.util.Set;
 
 public final class IchtyornisEntity extends FlyingCreatureEntity {
+    private static final EntityDataAccessor<Boolean> BEDROCK_DIVING =
+            SynchedEntityData.defineId(IchtyornisEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BEDROCK_EATING =
+            SynchedEntityData.defineId(IchtyornisEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BEDROCK_ATTACKING =
+            SynchedEntityData.defineId(IchtyornisEntity.class, EntityDataSerializers.BOOLEAN);
+
     private static final Set<String> PREY_TYPES = Set.of(
             "cod",
             "salmon",
@@ -59,6 +69,42 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
 
     public IchtyornisEntity(EntityType<? extends IchtyornisEntity> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(BEDROCK_DIVING, false);
+        this.entityData.define(BEDROCK_EATING, false);
+        this.entityData.define(BEDROCK_ATTACKING, false);
+    }
+
+    public int getBedrockState() {
+        if (this.entityData.get(BEDROCK_DIVING)) return 2;
+        if (!this.onGround() && !this.isInWater()
+                && (this.getDeltaMovement().horizontalDistance() * 20.0D > 2.0D
+                || Math.abs(this.getDeltaMovement().y * 20.0D) > 1.5D)) {
+            return 1;
+        }
+        return 0;
+    }
+
+    public boolean isEatingFish() {
+        return this.entityData.get(BEDROCK_EATING);
+    }
+
+    public boolean isAttackingFish() {
+        return this.entityData.get(BEDROCK_ATTACKING);
+    }
+
+    private void setDiving(boolean value) {
+        this.diving = value;
+        this.entityData.set(BEDROCK_DIVING, value);
+        this.entityData.set(BEDROCK_ATTACKING, value);
+    }
+
+    private void setEatingFish(boolean value) {
+        this.entityData.set(BEDROCK_EATING, value);
     }
 
     @Override
@@ -197,7 +243,7 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
         this.targetFish = this.findPrey();
         if (this.targetFish != null) {
             this.huntingTicks = 0;
-            this.diving = false;
+            this.setDiving(false);
             this.getNavigation().moveTo(
                     this.targetFish.getX(),
                     this.targetFish.getY() + 3.0D,
@@ -312,7 +358,7 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
             double approachY = targetY + 3.0D;
             this.getNavigation().moveTo(targetX, approachY, targetZ, 1.15D);
             if (this.distanceToSqr(targetX, approachY, targetZ) < 4.0D) {
-                this.diving = true;
+                this.setDiving(true);
             }
             return;
         }
@@ -326,7 +372,7 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
                 this.targetFish = null;
                 this.carryingTicks = 0;
                 this.eatingTicks = 0;
-                this.diving = false;
+                this.setDiving(false);
                 this.getNavigation().stop();
             }
         }
@@ -353,6 +399,7 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
         }
 
         this.eatingTicks++;
+        this.setEatingFish(true);
         this.getNavigation().stop();
         this.setDeltaMovement(Vec3.ZERO);
         if (this.eatingTicks == 50) {
@@ -375,6 +422,7 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
     }
 
     private void finishEatingFish() {
+        this.setEatingFish(false);
         if (this.carriedFish != null) {
             this.carriedFish.stopRiding();
             this.carriedFish = null;
@@ -387,9 +435,10 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
     }
 
     private void cancelHunt() {
+        this.setEatingFish(false);
         this.targetFish = null;
         this.huntingTicks = 0;
-        this.diving = false;
+        this.setDiving(false);
         if (this.carriedFish != null) {
             this.carriedFish.stopRiding();
             this.carriedFish = null;

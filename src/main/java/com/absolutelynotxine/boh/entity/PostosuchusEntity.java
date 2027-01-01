@@ -135,8 +135,16 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        this.removeAllGoals(goal -> goal instanceof MeleeAttackGoal || goal instanceof PanicGoal);
-        this.targetSelector.removeAllGoals(goal -> goal instanceof NearestAttackableTargetGoal<?>);
+        for (var wrapped : this.goalSelector.getAvailableGoals()) {
+            if (wrapped.getGoal() instanceof MeleeAttackGoal || wrapped.getGoal() instanceof PanicGoal) {
+                this.goalSelector.removeGoal(wrapped.getGoal());
+            }
+        }
+        for (var wrapped : this.targetSelector.getAvailableGoals()) {
+            if (wrapped.getGoal() instanceof NearestAttackableTargetGoal<?>) {
+                this.targetSelector.removeGoal(wrapped.getGoal());
+            }
+        }
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.9D, true) {
             @Override
             public boolean canUse() {

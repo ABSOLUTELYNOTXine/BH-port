@@ -141,6 +141,26 @@ tasks.register('generateBedrockRuntimeAssets') {
             'UTF-8'
         )
 
+        File renderControllerDirectory = new File(bedrockPackRoot, 'render_controllers')
+        def sourceRenderControllers = new LinkedHashMap()
+        if (renderControllerDirectory.isDirectory()) {
+            renderControllerDirectory.eachFileRecurse { File sourceFile ->
+                if (sourceFile.isFile() && sourceFile.name.endsWith('.json')) {
+                    def controllerJson = new JsonSlurper().parse(sourceFile, 'UTF-8')
+                    def definitions = controllerJson.render_controllers
+                    if (definitions instanceof Map) {
+                        definitions.each { String controllerId, definition ->
+                            if (sourceRenderControllers.containsKey(controllerId)
+                                    && JsonOutput.toJson(sourceRenderControllers[controllerId]) != JsonOutput.toJson(definition)) {
+                                throw new GradleException('Conflicting Bedrock render controller identifier: ' + controllerId)
+                            }
+                            sourceRenderControllers[controllerId] = definition
+                        }
+                    }
+                }
+            }
+        }
+
         File sourceEntityDirectory = new File(bedrockPackRoot, 'entity')
         def sourceEntities = []
         if (sourceEntityDirectory.isDirectory()) {
@@ -169,6 +189,7 @@ tasks.register('generateBedrockRuntimeAssets') {
                 source: 'BOH_v1_2_release/beaste horizon RP',
                 entities: sourceEntities.sort { a, b -> a.identifier <=> b.identifier },
                 geometries: geometryIndex,
+                render_controllers: sourceRenderControllers,
                 animation_files: animationFileCount,
                 animation_definitions: mergedAnimations.size(),
                 animation_conflicts: animationConflicts
@@ -185,7 +206,8 @@ tasks.register('generateBedrockRuntimeAssets') {
                 generated_geometries: geometryCount,
                 source_animation_files: animationFileCount,
                 animation_definitions: mergedAnimations.size(),
-                source_entity_definitions: sourceEntities.size()
+                source_entity_definitions: sourceEntities.size(),
+                source_render_controllers: sourceRenderControllers.size()
             ])),
             'UTF-8'
         )
@@ -229,6 +251,9 @@ tasks.register('verifyBedrockRuntimeAssets') {
         }
         if (manifest.source_entity_definitions < 1) {
             throw new GradleException('Original client entity definitions were not imported.')
+        }
+        if (manifest.source_render_controllers < 20) {
+            throw new GradleException('Original render controller definitions were not imported.')
         }
 
         logger.lifecycle(

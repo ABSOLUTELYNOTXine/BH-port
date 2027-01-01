@@ -28,12 +28,22 @@ import java.util.UUID;
 final class BedrockAnimationPlayer {
     private final Map<String, AnimationClip> animations = new HashMap<>();
     private final Map<UUID, AnimationClock> clocks = new HashMap<>();
+    private final Map<String, String> adultBoneParents;
+    private final Map<String, String> babyBoneParents;
 
     BedrockAnimationPlayer(String species) {
-        load("assets/boh/bedrock/animations/" + species + ".animation.json");
+        this.adultBoneParents = loadBoneHierarchy(
+                "assets/boh/bedrock/geo/" + species + ".geo.json"
+        );
         if (species.equals("stenonichus") || species.equals("sabertooth_salmon")) {
+            this.babyBoneParents = loadBoneHierarchy(
+                    "assets/boh/bedrock/geo/baby_" + species + ".geo.json"
+            );
             load("assets/boh/bedrock/animations/baby_" + species + ".animation.json");
+        } else {
+            this.babyBoneParents = Map.of();
         }
+        load("assets/boh/bedrock/animations/" + species + ".animation.json");
     }
 
     boolean hasAnimation(String name) {
@@ -43,10 +53,13 @@ final class BedrockAnimationPlayer {
     void apply(ModelPart root, Mob entity, String mainAnimation,
                List<String> additiveAnimations, float partialTick) {
         root.y = 24.0F;
-        resetChildren(root);
-        Map<String, ModelPart> parts = new LinkedHashMap<>();
-        for (Map.Entry<String, ModelPart> child : root.children.entrySet()) {
-            collect(child.getValue(), child.getKey(), parts);
+        boolean baby = mainAnimation.contains(".baby.") && !this.babyBoneParents.isEmpty();
+        Map<String, ModelPart> parts = resolveParts(
+                root,
+                baby ? this.babyBoneParents : this.adultBoneParents
+        );
+        for (ModelPart part : parts.values()) {
+            part.resetPose();
         }
         float mainTime = this.animationTime(entity, mainAnimation, partialTick);
         applyAnimation(this.animations.get(mainAnimation), mainTime, entity, parts, partialTick);
@@ -115,24 +128,47 @@ final class BedrockAnimationPlayer {
         }
     }
 
-    private static void resetChildren(ModelPart root) {
-        for (ModelPart child : root.children.values()) {
-            reset(child);
+    private static Map<String, String> loadBoneHierarchy(String path) {
+        try (InputStream stream = BedrockAnimationPlayer.class.getClassLoader().getResourceAsStream(path)) {
+            if (stream == null) {
+                throw new IllegalStateException("Missing Bedrock geometry resource " + path);
+            }
+            try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+                JsonObject document = JsonParser.parseReader(reader).getAsJsonObject();
+                JsonArray geometries = document.getAsJsonArray("minecraft:geometry");
+                if (geometries == null || geometries.isEmpty()) {
+                    throw new IllegalStateException("No geometry data in " + path);
+                }
+                JsonArray bones = geometries.get(0).getAsJsonObject().getAsJsonArray("bones");
+                Map<String, String> hierarchy = new LinkedHashMap<>();
+                for (JsonElement element : bones) {
+                    JsonObject bone = element.getAsJsonObject();
+                    String name = bone.get("name").getAsString();
+                    String parent = bone.has("parent") ? bone.get("parent").getAsString() : null;
+                    hierarchy.put(name, parent);
+                }
+                return hierarchy;
+            }
+        } catch (IOException | RuntimeException exception) {
+            throw new IllegalStateException("Unable to read Bedrock bone hierarchy " + path, exception);
         }
     }
 
-    private static void reset(ModelPart part) {
-        part.resetPose();
-        for (ModelPart child : part.children.values()) {
-            reset(child);
+    private static Map<String, ModelPart> resolveParts(
+            ModelPart root,
+            Map<String, String> hierarchy
+    ) {
+        Map<String, ModelPart> parts = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : hierarchy.entrySet()) {
+            ModelPart parent = entry.getValue() == null
+                    ? root
+                    : parts.get(entry.getValue());
+            if (parent == null) {
+                throw new IllegalStateException("Missing parent model part " + entry.getValue());
+            }
+            parts.put(entry.getKey(), parent.getChild(entry.getKey()));
         }
-    }
-
-    private static void collect(ModelPart part, String name, Map<String, ModelPart> parts) {
-        parts.put(name, part);
-        for (Map.Entry<String, ModelPart> child : part.children.entrySet()) {
-            collect(child.getValue(), child.getKey(), parts);
-        }
+        return parts;
     }
 
     private static void applyAnimation(AnimationClip clip, float time, Mob entity,

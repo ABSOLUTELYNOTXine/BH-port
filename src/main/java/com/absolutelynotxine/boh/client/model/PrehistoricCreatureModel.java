@@ -482,14 +482,14 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
                 this.leftWing.xRot = 0.12F;
                 this.rightWing.xRot = -0.12F;
                 this.tail.yRot = 0.0F;
-            } else if (ara.isMissile()) {
-                this.body.xRot = -0.18F;
-                this.head.xRot = -0.12F;
-                this.leftWing.zRot = -0.85F;
-                this.rightWing.zRot = 0.85F;
-                this.leftWing.xRot = 0.2F;
-                this.rightWing.xRot = -0.2F;
-                this.tail.yRot = Mth.sin(ageInTicks * 0.9F) * 0.1F;
+            } else if (ara.isAttached()) {
+                this.body.xRot = 0.0F;
+                this.head.xRot = -0.08F;
+                this.leftWing.zRot = -0.12F;
+                this.rightWing.zRot = 0.12F;
+                this.leftWing.xRot = 0.0F;
+                this.rightWing.xRot = 0.0F;
+                this.tail.yRot = 0.0F;
             } else if (ara.isAirMode()) {
                 float flap = Mth.sin(ageInTicks * 1.9F) * 0.48F;
                 this.body.xRot = -0.12F;

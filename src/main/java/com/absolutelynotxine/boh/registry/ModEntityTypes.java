@@ -14,6 +14,7 @@ import com.absolutelynotxine.boh.entity.CrabEntity;
 import com.absolutelynotxine.boh.entity.SlovenicusEntity;
 import com.absolutelynotxine.boh.entity.PlesiosaurusEntity;
 import com.absolutelynotxine.boh.entity.MaipEntity;
+import com.absolutelynotxine.boh.entity.MicroraptorEntity;
 import com.absolutelynotxine.boh.entity.PostosuchusEntity;
 import com.absolutelynotxine.boh.entity.LambeosaurusEntity;
 import com.absolutelynotxine.boh.entity.MajungasaurusEntity;
@@ -124,7 +125,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(10)
                     .build("majungasaurus")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> MICRORAPTOR = ground("microraptor", 0.55F, 0.65F);
+    public static final RegistryObject<EntityType<MicroraptorEntity>> MICRORAPTOR = ENTITY_TYPES.register(
+            "microraptor",
+            () -> EntityType.Builder.of(MicroraptorEntity::new, MobCategory.CREATURE)
+                    .sized(0.5F, 0.6F)
+                    .clientTrackingRange(8)
+                    .build("microraptor")
+    );
     public static final RegistryObject<EntityType<PebasiconchaEntity>> PEBASICONCHA = ENTITY_TYPES.register(
             "pebasiconcha",
             () -> EntityType.Builder.of(PebasiconchaEntity::new, MobCategory.CREATURE)
@@ -291,7 +298,7 @@ public final class ModEntityTypes {
         event.put(LAMBEOSAURUS.get(), LambeosaurusEntity.createAttributes().build());
         event.put(MAIP.get(), MaipEntity.createAttributes().build());
         event.put(MAJUNGASAURUS.get(), MajungasaurusEntity.createAttributes().build());
-        event.put(MICRORAPTOR.get(), GroundCreatureEntity.createAttributes(8.0D).build());
+        event.put(MICRORAPTOR.get(), MicroraptorEntity.createAttributes().build());
         event.put(PEBASICONCHA.get(), GroundCreatureEntity.createAttributes(10.0D).build());
         event.put(POSTOSUCHUS.get(), PostosuchusEntity.createAttributes().build());
         event.put(HUTARAPTOR.get(), HutaraptorEntity.createAttributes().build());

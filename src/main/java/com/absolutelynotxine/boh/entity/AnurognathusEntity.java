@@ -2,7 +2,7 @@ package com.absolutelynotxine.boh.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
@@ -41,7 +41,7 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
 
     @Override
     public SpawnGroupData finalizeSpawn(
-            ServerLevel level,
+            ServerLevelAccessor level,
             DifficultyInstance difficulty,
             MobSpawnType reason,
             SpawnGroupData spawnData,

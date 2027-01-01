@@ -310,7 +310,7 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
 
     private boolean isRideableSpecies() {
         return switch (this.species) {
-            case "gallimimus", "lambeosaurus", "maip", "hutaraptor", "stenonichus" -> true;
+            case "gallimimus", "lambeosaurus", "maip", "hutaraptor" -> true;
             default -> false;
         };
     }

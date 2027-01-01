@@ -18,7 +18,14 @@ public final class AraFeatherItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         Entity vehicle = player.getVehicle();
-        if (!(vehicle instanceof AraEntity ara) || !ara.launchMissile(player)) {
+        if (!(vehicle instanceof AraEntity ara)
+                || ara.isBaby()
+                || ara.isAttached()
+                || ara.isSleeping()) {
+            return InteractionResultHolder.pass(stack);
+        }
+
+        if (!level.isClientSide && !ara.launchMissile(player)) {
             return InteractionResultHolder.pass(stack);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);

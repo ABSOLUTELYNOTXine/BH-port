@@ -35,6 +35,8 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
             SynchedEntityData.defineId(AnurognathusEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> HANGING =
             SynchedEntityData.defineId(AnurognathusEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> CLIMBING =
+            SynchedEntityData.defineId(AnurognathusEntity.class, EntityDataSerializers.BOOLEAN);
     private static final int BABY_GROWTH_TICKS = 24_000;
     private static final int DAY_REST_SEARCH_INTERVAL = 40;
     private static final int FLOWER_SEARCH_INTERVAL = 200;
@@ -43,6 +45,11 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
 
     private BlockPos restingPosition;
     private BlockPos feedingFlower;
+    private BlockPos climbingTrunk;
+    private double climbingX;
+    private double climbingZ;
+    private double climbingTopY;
+    private boolean climbStarted;
     private int nextPerchSearch;
     private int nextFlowerSearch;
     private int nextFlightTarget;
@@ -59,6 +66,7 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
         this.entityData.define(EATING, false);
         this.entityData.define(RESTING, false);
         this.entityData.define(HANGING, false);
+        this.entityData.define(CLIMBING, false);
     }
 
     public boolean isEating() {
@@ -71,6 +79,14 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
 
     public boolean isHanging() {
         return this.entityData.get(HANGING);
+    }
+
+    public boolean isClimbing() {
+        return this.entityData.get(CLIMBING);
+    }
+
+    private void setClimbing(boolean climbing) {
+        this.entityData.set(CLIMBING, climbing);
     }
 
     private void setResting(boolean resting) {
@@ -166,6 +182,15 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
 
         this.setNoGravity(true);
 
+        if (this.climbingTrunk != null) {
+            if (night) {
+                this.cancelClimbingRoute();
+            } else {
+                this.tickClimbingRoute();
+                return;
+            }
+        }
+
         if (night) {
             this.wakeForNight();
             this.tickFlowerFeeding();
@@ -195,6 +220,12 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
 
         if (this.tickCount >= this.nextPerchSearch) {
             this.nextPerchSearch = this.tickCount + DAY_REST_SEARCH_INTERVAL;
+            ClimbRoute route = this.findNearbyClimbRoute();
+            if (route != null) {
+                this.beginClimbingRoute(route);
+                this.tickClimbingRoute();
+                return;
+            }
             BlockPos canopy = this.findCanopyPosition();
             if (canopy != null) {
                 this.getNavigation().moveTo(
@@ -437,6 +468,9 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
     }
 
     private void wakeFromRest() {
+        if (this.climbingTrunk != null) {
+            this.cancelClimbingRoute();
+        }
         if (this.isNoAi()) {
             this.setNoAi(false);
         }
@@ -455,6 +489,149 @@ public final class AnurognathusEntity extends FlyingCreatureEntity {
         this.setNoAi(true);
         this.setDeltaMovement(Vec3.ZERO);
         this.setXRot(0.0F);
+    }
+
+    private ClimbRoute findNearbyClimbRoute() {
+        BlockPos origin = this.blockPosition();
+        ClimbRoute best = null;
+        double bestDistance = Double.MAX_VALUE;
+        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+        for (int dx = -10; dx <= 10; dx++) {
+            for (int dz = -10; dz <= 10; dz++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos trunk = origin.offset(dx, dy, dz);
+                    if (!this.level().getBlockState(trunk).is(BlockTags.LOGS)) {
+                        continue;
+                    }
+
+                    for (int[] side : sides) {
+                        int sx = side[0];
+                        int sz = side[1];
+                        BlockPos baseSide = trunk.offset(sx, 0, sz);
+                        BlockPos floor = baseSide.below();
+                        if (!this.level().isEmptyBlock(baseSide)
+                                || this.level().getBlockState(floor).isAir()
+                                || !this.level().getFluidState(floor).isEmpty()) {
+                            continue;
+                        }
+
+                        for (int height = 1; height <= 12; height++) {
+                            if (!this.level().getBlockState(trunk.above(height - 1)).is(BlockTags.LOGS)) {
+                                break;
+                            }
+
+                            BlockPos sideAt = trunk.offset(sx, height, sz);
+                            BlockState sideState = this.level().getBlockState(sideAt);
+                            if (sideState.isAir()) {
+                                continue;
+                            }
+
+                            if (height >= 2
+                                    && (sideState.is(BlockTags.LEAVES) || sideState.is(BlockTags.LOGS))) {
+                                double x = trunk.getX() + 0.5D + sx * 0.76D;
+                                double z = trunk.getZ() + 0.5D + sz * 0.76D;
+                                double distance = this.distanceToSqr(x, trunk.getY(), z);
+                                if (distance < bestDistance) {
+                                    bestDistance = distance;
+                                    best = new ClimbRoute(trunk, height, x, z);
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private void beginClimbingRoute(ClimbRoute route) {
+        this.climbingTrunk = route.trunk();
+        this.climbingX = route.x();
+        this.climbingZ = route.z();
+        this.climbingTopY = route.trunk().getY() + route.height() - 0.55D;
+        this.climbStarted = false;
+        this.setClimbing(false);
+        this.getNavigation().moveTo(this.climbingX, route.trunk().getY(), this.climbingZ, 1.0D);
+    }
+
+    private void tickClimbingRoute() {
+        if (this.climbingTrunk == null) {
+            this.setClimbing(false);
+            return;
+        }
+
+        if (!this.level().getBlockState(this.climbingTrunk).is(BlockTags.LOGS)) {
+            this.cancelClimbingRoute();
+            return;
+        }
+
+        if (!this.climbStarted) {
+            if (this.distanceToSqr(this.climbingX, this.climbingTrunk.getY(), this.climbingZ) > 1.0D) {
+                if (this.getNavigation().isDone() || this.tickCount % 10 == 0) {
+                    this.getNavigation().moveTo(
+                            this.climbingX,
+                            this.climbingTrunk.getY(),
+                            this.climbingZ,
+                            1.0D
+                    );
+                }
+                return;
+            }
+
+            this.getNavigation().stop();
+            this.climbStarted = true;
+            this.setClimbing(true);
+            this.setNoGravity(true);
+            this.setDeltaMovement(Vec3.ZERO);
+            this.setPos(this.climbingX, this.climbingTrunk.getY() + 0.05D, this.climbingZ);
+            return;
+        }
+
+        double nextY = Math.min(this.getY() + 0.05D, this.climbingTopY);
+        BlockPos trunkAt = new BlockPos(
+                this.climbingTrunk.getX(),
+                Math.max(this.climbingTrunk.getY(), (int) Math.floor(nextY)),
+                this.climbingTrunk.getZ()
+        );
+        BlockPos headAt = BlockPos.containing(this.climbingX, nextY + 0.5D, this.climbingZ);
+        if (!this.level().getBlockState(trunkAt).is(BlockTags.LOGS)
+                || !this.level().isEmptyBlock(headAt)) {
+            this.cancelClimbingRoute();
+            return;
+        }
+
+        this.setPos(this.climbingX, nextY, this.climbingZ);
+        this.setXRot(0.0F);
+        this.setDeltaMovement(Vec3.ZERO);
+
+        if (nextY >= this.climbingTopY - 1.0E-4D) {
+            BlockPos leaf = this.findLeafAt(this.blockPosition().above());
+            this.clearClimbingRoute();
+            if (leaf != null) {
+                this.restingPosition = leaf;
+                this.setResting(true);
+                this.setHanging(false);
+                this.holdPosition();
+            }
+        }
+    }
+
+    private void cancelClimbingRoute() {
+        this.clearClimbingRoute();
+        this.setNoGravity(true);
+        this.getNavigation().stop();
+        this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private void clearClimbingRoute() {
+        this.climbingTrunk = null;
+        this.climbStarted = false;
+        this.setClimbing(false);
+    }
+
+    private record ClimbRoute(BlockPos trunk, int height, double x, double z) {
     }
 
     private BlockPos findCanopyPosition() {

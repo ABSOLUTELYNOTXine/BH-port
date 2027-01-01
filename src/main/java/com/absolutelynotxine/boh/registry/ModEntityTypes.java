@@ -30,6 +30,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -284,7 +285,10 @@ public final class ModEntityTypes {
                         return true;
                     }
 
-                    String biomePath = BuiltInRegistries.BIOME.getKey(level.getLevel().getBiome(pos).value()).getPath();
+                    String biomePath = level.getLevel().registryAccess()
+                            .registryOrThrow(Registries.BIOME)
+                            .getKey(level.getLevel().getBiome(pos).value())
+                            .getPath();
                     boolean inWater = level.getLevel().getFluidState(pos).is(FluidTags.WATER);
                     BlockPos floor = pos.below();
                     boolean sand = level.getLevel().getBlockState(floor).is(Blocks.SAND);

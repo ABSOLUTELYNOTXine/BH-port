@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.UUID;
 
 final class BedrockAnimationPlayer {
+    private final String species;
     private final Map<String, AnimationClip> animations = new HashMap<>();
     private final Map<UUID, AnimationClock> clocks = new HashMap<>();
     private final Map<UUID, TurnSmoothing> turnStates = new HashMap<>();
@@ -33,6 +34,7 @@ final class BedrockAnimationPlayer {
     private final Map<String, String> babyBoneParents;
 
     BedrockAnimationPlayer(String species) {
+        this.species = species;
         this.adultBoneParents = loadBoneHierarchy(
                 "assets/boh/bedrock/geo/" + species + ".geo.json"
         );

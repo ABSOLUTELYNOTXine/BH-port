@@ -28,6 +28,11 @@ import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
@@ -71,7 +76,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<CrabEntity>> CRAB = ENTITY_TYPES.register(
             "crab",
             () -> EntityType.Builder.of(CrabEntity::new, MobCategory.CREATURE)
-                    .sized(0.75F, 0.45F)
+                    .sized(0.8F, 0.3F)
                     .clientTrackingRange(8)
                     .build("crab")
     );
@@ -270,7 +275,50 @@ public final class ModEntityTypes {
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
         registerGround(event, DODO);
         registerGround(event, BALUAR);
-        registerGround(event, CRAB);
+        event.register(
+                CRAB.get(),
+                SpawnPlacements.Type.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+
+                    String biomePath = BuiltInRegistries.BIOME.getKey(level.getLevel().getBiome(pos).value()).getPath();
+                    boolean inWater = level.getLevel().getFluidState(pos).is(FluidTags.WATER);
+                    BlockPos floor = pos.below();
+                    boolean sand = level.getLevel().getBlockState(floor).is(Blocks.SAND);
+                    boolean clay = level.getLevel().getBlockState(floor).is(Blocks.CLAY);
+
+                    int cap = biomePath.equals("beach") ? 2 : 5;
+                    int chunkX = pos.getX() >> 4;
+                    int chunkZ = pos.getZ() >> 4;
+                    AABB chunkBounds = new AABB(
+                            chunkX << 4,
+                            level.getLevel().getMinBuildHeight(),
+                            chunkZ << 4,
+                            (chunkX + 1) << 4,
+                            level.getLevel().getMaxBuildHeight(),
+                            (chunkZ + 1) << 4
+                    );
+                    if (level.getLevel().getEntitiesOfClass(CrabEntity.class, chunkBounds).size() >= cap) {
+                        return false;
+                    }
+
+                    if (biomePath.equals("beach")) {
+                        return pos.getY() >= 63 && pos.getY() <= 65 && sand;
+                    }
+                    if (biomePath.equals("lush_caves")) {
+                        return clay && (inWater || level.getLevel().getBlockState(pos).isAir());
+                    }
+                    if (biomePath.equals("warm_ocean") || biomePath.equals("lukewarm_ocean")
+                            || biomePath.equals("deep_lukewarm_ocean")) {
+                        return pos.getY() <= 64 && (inWater || level.getLevel().getBlockState(pos).isAir());
+                    }
+                    return false;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, GALLIMIMUS);
         registerGround(event, GRAN_ALCA);
         registerGround(event, LAMBEOSAURUS);

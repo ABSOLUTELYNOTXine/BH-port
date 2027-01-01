@@ -44,6 +44,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     private static final int BEDROCK_ACTION_NONE = 0;
     private static final int BEDROCK_ACTION_ALERT = 1;
     private static final int BEDROCK_ACTION_SHAKE = 2;
+    private static final int BEDROCK_ACTION_ROAR = 3;
 
     private static final Set<String> SOFT_GROUND = Set.of(
             "grass_block",
@@ -84,6 +85,8 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     private int nextFleeTick;
     private int wetTicks;
     private int shakeTicks;
+    private int roarTicks;
+    private int nextRoarCheck;
     private double fallPeakY = Double.NEGATIVE_INFINITY;
     private boolean wasInWater;
     private boolean flapping;
@@ -123,6 +126,7 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         return switch (this.entityData.get(BEDROCK_ACTION)) {
             case BEDROCK_ACTION_ALERT -> "alert";
             case BEDROCK_ACTION_SHAKE -> "shake";
+            case BEDROCK_ACTION_ROAR -> "roar";
             default -> "none";
         };
     }
@@ -130,7 +134,9 @@ public final class GallimimusEntity extends GroundCreatureEntity {
     private void refreshBedrockAction() {
         int action = this.shakeTicks > 0
                 ? BEDROCK_ACTION_SHAKE
-                : this.fleeingUntil > this.tickCount ? BEDROCK_ACTION_ALERT : BEDROCK_ACTION_NONE;
+                : this.roarTicks > 0
+                        ? BEDROCK_ACTION_ROAR
+                        : this.fleeingUntil > this.tickCount ? BEDROCK_ACTION_ALERT : BEDROCK_ACTION_NONE;
         this.entityData.set(BEDROCK_ACTION, action);
     }
 
@@ -150,6 +156,15 @@ public final class GallimimusEntity extends GroundCreatureEntity {
         }
 
         this.tickWaterState();
+        if (this.roarTicks > 0) this.roarTicks--;
+        if (this.tickCount >= this.nextRoarCheck) {
+            this.nextRoarCheck = this.tickCount + 100;
+            boolean quiet = this.onGround()
+                    && !this.isInWater()
+                    && !this.isOrderedToSit()
+                    && this.getDeltaMovement().horizontalDistanceSqr() < 0.0004D;
+            if (quiet && this.random.nextFloat() < 0.02F) this.roarTicks = 40;
+        }
         this.refreshBedrockAction();
         this.tickFallGlide();
         if (this.getControllingPassenger() instanceof Player rider) {

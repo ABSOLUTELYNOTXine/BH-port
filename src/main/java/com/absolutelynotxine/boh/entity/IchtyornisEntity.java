@@ -47,6 +47,8 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
             SynchedEntityData.defineId(IchtyornisEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> BEDROCK_ATTACKING =
             SynchedEntityData.defineId(IchtyornisEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BEDROCK_CALLING =
+            SynchedEntityData.defineId(IchtyornisEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final Set<String> PREY_TYPES = Set.of(
             "cod",
@@ -66,6 +68,8 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
     private int eatingTicks;
     private boolean diving;
     private Boolean lastBabyMovementState;
+    private int nextBabyCall = -1;
+    private int babyCallUntil = -1;
 
     public IchtyornisEntity(EntityType<? extends IchtyornisEntity> type, Level level) {
         super(type, level);
@@ -77,6 +81,7 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
         this.entityData.define(BEDROCK_DIVING, false);
         this.entityData.define(BEDROCK_EATING, false);
         this.entityData.define(BEDROCK_ATTACKING, false);
+        this.entityData.define(BEDROCK_CALLING, false);
     }
 
     public int getBedrockState() {
@@ -95,6 +100,36 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
 
     public boolean isAttackingFish() {
         return this.entityData.get(BEDROCK_ATTACKING);
+    }
+
+    public boolean isCalling() {
+        return this.entityData.get(BEDROCK_CALLING);
+    }
+
+    private void setCalling(boolean value) {
+        this.entityData.set(BEDROCK_CALLING, value);
+    }
+
+    private void tickBabyCalling() {
+        if (!this.isBaby()) {
+            this.nextBabyCall = -1;
+            this.babyCallUntil = -1;
+            this.setCalling(false);
+            return;
+        }
+        if (this.nextBabyCall < 0) {
+            this.nextBabyCall = this.tickCount + 100 + this.random.nextInt(200);
+        } else if (this.tickCount >= this.nextBabyCall) {
+            this.nextBabyCall = this.tickCount + 400;
+            if (this.onGround() && !this.isPassenger() && this.random.nextFloat() <= 0.75F) {
+                this.babyCallUntil = this.tickCount + 52;
+                this.setCalling(true);
+            }
+        }
+        if (this.isCalling() && this.tickCount >= this.babyCallUntil) {
+            this.babyCallUntil = -1;
+            this.setCalling(false);
+        }
     }
 
     private void setDiving(boolean value) {
@@ -205,6 +240,7 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
         }
 
         this.updateAgeMovement();
+        this.tickBabyCalling();
         if (!this.hasEffect(MobEffects.SLOW_FALLING)) {
             this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20_000, 0, true, false, false));
         }

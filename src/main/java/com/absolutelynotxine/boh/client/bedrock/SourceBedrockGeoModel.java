@@ -1,11 +1,13 @@
 package com.absolutelynotxine.boh.client.bedrock;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.molang.MolangParser;
@@ -58,6 +60,18 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
 
         MolangParser parser = MolangParser.INSTANCE;
         parser.setValue("query.life_time", () -> entity.tickCount / 20.0D);
+        parser.setValue("query.distance_from_camera", () ->
+                Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.position()));
+        parser.setValue("query.modified_distance_moved", () -> readFieldNumber(entity, "walkDist"));
+        parser.setValue("query.body_y_rotation", entity::getYRot);
+        parser.setValue("query.target_x_rotation", () -> lookRotation(entity).x);
+        parser.setValue("query.target_y_rotation", () -> lookRotation(entity).y);
+        parser.setValue("query.rotation_to_camera", () ->
+                rotationTo(entity, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()).y);
+        parser.setValue("query.health", () -> entity instanceof LivingEntity living ? living.getHealth() : 0.0D);
+        parser.setValue("query.max_health", () -> entity instanceof LivingEntity living ? living.getMaxHealth() : 0.0D);
+        parser.setValue("query.is_on_fire", () -> bool(entity.isOnFire()));
+        parser.setValue("query.yaw_speed", () -> turnDelta(entity));
         parser.setValue("query.ground_speed", () -> entity.getDeltaMovement().horizontalDistance() * 20.0D);
         parser.setValue("query.modified_move_speed", () -> entity.getDeltaMovement().horizontalDistance());
         parser.setValue("query.vertical_speed", () -> entity.getDeltaMovement().y * 20.0D);
@@ -106,6 +120,22 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
         ));
         parser.setValue("variable.mj_e1", () -> BedrockMolangEvaluator.majungasaurusHeadOffset(entity));
         parser.setValue("variable.mj_move", () -> majungasaurusMovement(entity));
+        parser.setValue("variable.mj_spd", () -> entity.getDeltaMovement().horizontalDistance() * 20.0D);
+        parser.setValue("variable.gp_root", () -> turnDelta(entity));
+        parser.setValue("variable.gp_t1", () -> turnDelta(entity) * 0.72D);
+        parser.setValue("variable.gp_t2", () -> turnDelta(entity) * 0.52D);
+        parser.setValue("variable.gp_t3", () -> turnDelta(entity) * 0.36D);
+        parser.setValue("variable.anuro_pitch", () -> flightPitch(entity));
+        parser.setValue("variable.anuro_roll", () -> -turnDelta(entity) * 0.5D);
+        parser.setValue("variable.alca_pitch", () -> flightPitch(entity));
+        parser.setValue("variable.alca_tilt", () -> -turnDelta(entity) * 0.5D);
+        parser.setValue("variable.ichty_pitch", () -> flightPitch(entity));
+        parser.setValue("variable.ichty_roll", () -> -turnDelta(entity) * 0.5D);
+        parser.setValue("variable.micro_roll", () -> -turnDelta(entity) * 0.5D);
+        parser.setValue("variable.dl_lean", () -> turnDelta(entity) * 0.5D);
+        parser.setValue("variable.th_pitch", () -> flightPitch(entity));
+        parser.setValue("variable.th_ec", () -> turnDelta(entity) * 0.35D);
+        parser.setValue("variable.th_ed", () -> turnDelta(entity) * 0.2D);
         parser.setValue("variable.alca_wet", () -> bool(entity.isInWaterOrRain() || flag(entity, "isWet")));
         parser.setValue("variable.ar_next", () -> readNumber(entity, "getArNext", "getAraNext"));
         parser.setValue("variable.ar_spd", () -> readNumber(entity, "getArSpd", "getAraSpeed", "getBedrockAraSpeed"));
@@ -135,6 +165,62 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
     @Override
     public ResourceLocation getAnimationResource(SourceBedrockAnimatable animatable) {
         return BedrockAssetCatalog.animationResource();
+    }
+
+    private static Vec3 lookRotation(Entity entity) {
+        Entity target = entity instanceof Mob mob ? mob.getTarget() : null;
+        if (target == null) {
+            var player = Minecraft.getInstance().player;
+            if (player != null && player != entity && player.distanceToSqr(entity) <= 256.0D) {
+                target = player;
+            }
+        }
+        if (target == null) {
+            double headYaw = readNumber(entity, "getYHeadRot");
+            return new Vec3(entity.getXRot(), wrapDegrees(headYaw - entity.getYRot()), 0.0D);
+        }
+        return rotationTo(entity, new Vec3(target.getX(), target.getEyeY(), target.getZ()));
+    }
+
+    private static Vec3 rotationTo(Entity entity, Vec3 target) {
+        double dx = target.x - entity.getX();
+        double dy = target.y - entity.getEyeY();
+        double dz = target.z - entity.getZ();
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        double yaw = Math.toDegrees(Math.atan2(dz, dx)) - 90.0D;
+        double pitch = -Math.toDegrees(Math.atan2(dy, Math.max(1.0E-6D, horizontal)));
+        return new Vec3(pitch, wrapDegrees(yaw - entity.getYRot()), 0.0D);
+    }
+
+    private static double wrapDegrees(double value) {
+        value %= 360.0D;
+        if (value >= 180.0D) value -= 360.0D;
+        if (value < -180.0D) value += 360.0D;
+        return value;
+    }
+
+    private static double turnDelta(Entity entity) {
+        return wrapDegrees(entity.getYRot() - entity.yRotO);
+    }
+
+    private static double flightPitch(Entity entity) {
+        Vec3 velocity = entity.getDeltaMovement();
+        double horizontal = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+        if (velocity.lengthSqr() < 1.0E-5D) return entity.getXRot();
+        return -Math.toDegrees(Math.atan2(velocity.y, Math.max(1.0E-6D, horizontal)));
+    }
+
+    private static double readFieldNumber(Entity entity, String name) {
+        for (Class<?> type = entity.getClass(); type != null; type = type.getSuperclass()) {
+            try {
+                java.lang.reflect.Field field = type.getDeclaredField(name);
+                field.setAccessible(true);
+                Object value = field.get(entity);
+                if (value instanceof Number number) return number.doubleValue();
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+        }
+        return 0.0D;
     }
 
     private static double majungasaurusMovement(Entity entity) {

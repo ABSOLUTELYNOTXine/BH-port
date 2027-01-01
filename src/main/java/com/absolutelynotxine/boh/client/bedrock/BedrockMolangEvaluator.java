@@ -372,13 +372,18 @@ public final class BedrockMolangEvaluator {
         for (int i = 0; i < expression.length(); i++) {
             char current = expression.charAt(i);
             if (quote != 0) {
-                if (current == quote && (i == 0 || expression.charAt(i - 1) != '\\\\')) quote = 0;
+                if (current == quote && (i == 0 || expression.charAt(i - 1) != '\\')) {
+                    quote = 0;
+                }
                 continue;
             }
-            if (current == '\\'' || current == '"') quote = current;
-            else if (current == '(' || current == '[') depth++;
-            else if (current == ')' || current == ']') depth--;
-            else if (current == ',' && depth == 0) {
+            if (current == '\'' || current == '"') {
+                quote = current;
+            } else if (current == '(' || current == '[') {
+                depth++;
+            } else if (current == ')' || current == ']') {
+                depth--;
+            } else if (current == ',' && depth == 0) {
                 arguments.add(expression.substring(start, i).trim());
                 start = i + 1;
             }

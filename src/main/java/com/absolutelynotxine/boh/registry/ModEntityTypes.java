@@ -28,6 +28,7 @@ import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
@@ -296,7 +297,34 @@ public final class ModEntityTypes {
         registerGround(event, HUTARAPTOR);
         registerGround(event, STENONICHUS);
         registerGround(event, THYLACINE);
-        registerGround(event, ANUROGNATHUS);
+        event.register(
+                ANUROGNATHUS.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    int chunkX = pos.getX() >> 4;
+                    int chunkZ = pos.getZ() >> 4;
+                    AABB chunkBounds = new AABB(
+                            chunkX << 4,
+                            level.getLevel().getMinBuildHeight(),
+                            chunkZ << 4,
+                            (chunkX + 1) << 4,
+                            level.getLevel().getMaxBuildHeight(),
+                            (chunkZ + 1) << 4
+                    );
+                    return level.getLevel().getEntitiesOfClass(
+                            AnurognathusEntity.class,
+                            chunkBounds
+                    ).size() < 4;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, ARA);
         registerGround(event, HUEHUECANUH_TLUS);
         registerGround(event, ICHTYORNIS);

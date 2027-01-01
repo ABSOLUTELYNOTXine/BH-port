@@ -19,6 +19,7 @@ import com.absolutelynotxine.boh.entity.BaluarEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 import com.absolutelynotxine.boh.entity.GranAlcaEntity;
+import com.absolutelynotxine.boh.entity.MaipEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
     private final ModelPart root;
@@ -368,6 +369,35 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             this.neck.xRot = 0.28F + eatingCycle * 0.24F;
             this.head.xRot = 0.35F - eatingCycle * 0.30F;
             this.tail.yRot = Mth.sin(ageInTicks * 0.45F) * 0.06F;
+        }
+
+        if (entity instanceof MaipEntity maip) {
+            if (maip.isKnockedOut()) {
+                this.body.xRot = 0.28F;
+                this.neck.xRot = 0.42F;
+                this.head.xRot = 0.35F;
+                this.leftFront.xRot = 0.92F;
+                this.rightFront.xRot = 0.92F;
+                this.leftBack.xRot = 0.72F;
+                this.rightBack.xRot = 0.72F;
+                this.tail.yRot = 0.0F;
+            } else if (maip.isRiderHit()) {
+                this.body.xRot = -0.16F;
+                this.neck.xRot = 0.2F;
+                this.head.xRot = 0.34F;
+                this.tail.yRot = Mth.sin(ageInTicks * 1.4F) * 0.08F;
+            } else if (maip.isWakingUp()) {
+                float wake = Mth.sin(ageInTicks * 0.16F);
+                this.body.xRot = 0.18F - wake * 0.05F;
+                this.neck.xRot = 0.38F - wake * 0.08F;
+                this.head.xRot = 0.3F - wake * 0.1F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.2F) * 0.04F;
+            } else if (maip.isRoaring()) {
+                this.body.xRot = -0.08F;
+                this.neck.xRot = -0.42F + Mth.sin(ageInTicks * 1.3F) * 0.08F;
+                this.head.xRot = -0.72F + Mth.sin(ageInTicks * 1.6F) * 0.12F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.65F) * 0.18F;
+            }
         }
 
         if (entity instanceof GallimimusEntity gallimimus && gallimimus.getBurrowPhase() != 0) {

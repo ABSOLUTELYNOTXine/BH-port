@@ -199,7 +199,8 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Axolotl.class, 6.0F, 1.5D, 2.0D));
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.4D, true));
+        this.goalSelector.addGoal(2, new WaterAwareMeleeAttackGoal(this, 2.3D, true));
+        this.goalSelector.addGoal(2, new WaterAwareMeleeAttackGoal(this, 1.0D, false));
         this.goalSelector.addGoal(2, new JuvenileFollowGoal(this));
         this.goalSelector.addGoal(3, new TemptGoal(
                 this,
@@ -290,7 +291,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
                 .add(Attributes.MAX_HEALTH, 7.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.1D)
                 .add(Attributes.ATTACK_DAMAGE, 4.0D)
-                .add(Attributes.FOLLOW_RANGE, 20.0D);
+                .add(Attributes.FOLLOW_RANGE, 16.0D);
     }
 
     @Override
@@ -380,10 +381,40 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         }
     }
 
-    private static final class SchoolGoal extends Goal {
+    private static final class WaterAwareMeleeAttackGoal extends MeleeAttackGoal {
         private final SabertoothSalmonEntity fish;
-        private SabertoothSalmonEntity leader;
+        private final boolean waterMode;
+
+        private WaterAwareMeleeAttackGoal(
+                SabertoothSalmonEntity fish,
+                double speed,
+                boolean waterMode
+        ) {
+            super(fish, speed, true);
+            this.fish = fish;
+            this.waterMode = waterMode;
+        }
+
+        @Override
+        public boolean canUse() {
+            return this.fish.isInWater() == this.waterMode && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.fish.isInWater() == this.waterMode && super.canContinueToUse();
+        }
+    }
+
+    private static final class SchoolGoal extends Goal {
+        private static final double INFLUENCE_RADIUS = 3.0D;
+        private static final double COHESION_THRESHOLD = 1.5D;
+        private static final double SEPARATION_THRESHOLD = 0.15D;
+        private static final int HIGH_FLOCK_LIMIT = 8;
+
+        private final SabertoothSalmonEntity fish;
         private int nextSearchTick;
+        private java.util.List<SabertoothSalmonEntity> neighbors = java.util.List.of();
 
         private SchoolGoal(SabertoothSalmonEntity fish) {
             this.fish = fish;
@@ -392,50 +423,128 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
 
         @Override
         public boolean canUse() {
-            if (!this.fish.isInWater() || this.fish.getTarget() != null
+            if (!this.fish.isInWater() || this.fish.isBaby() || this.fish.getTarget() != null
                     || this.fish.tickCount < this.nextSearchTick) {
                 return false;
             }
-            this.nextSearchTick = this.fish.tickCount + 20;
-            this.leader = this.fish.level().getEntitiesOfClass(
-                    SabertoothSalmonEntity.class,
-                    this.fish.getBoundingBox().inflate(8.0D, 4.0D, 8.0D),
-                    other -> other != this.fish && other.isAlive() && other.isInWater()
-                            && !other.isBaby() && other.getTarget() == null
-            ).stream().min(java.util.Comparator.comparingDouble(this.fish::distanceToSqr)).orElse(null);
-            return this.leader != null && this.fish.distanceToSqr(this.leader) > 4.0D;
+            this.nextSearchTick = this.fish.tickCount + 10;
+            if (this.fish.getRandom().nextFloat() < 0.1F) {
+                return false;
+            }
+            this.neighbors = this.findNeighbors();
+            if (this.neighbors.isEmpty() || this.neighbors.size() + 1 > HIGH_FLOCK_LIMIT) {
+                return false;
+            }
+            return this.distanceToCenterSqr(this.neighbors) > COHESION_THRESHOLD * COHESION_THRESHOLD;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return this.leader != null
-                    && this.leader.isAlive()
-                    && this.leader.isInWater()
-                    && this.fish.isInWater()
+            return this.fish.isInWater()
+                    && !this.fish.isBaby()
                     && this.fish.getTarget() == null
-                    && this.fish.distanceToSqr(this.leader) > 2.25D
-                    && this.fish.distanceToSqr(this.leader) < 256.0D;
+                    && !this.neighbors.isEmpty()
+                    && this.neighbors.size() + 1 <= HIGH_FLOCK_LIMIT;
         }
 
         @Override
         public void start() {
-            if (this.leader != null) {
-                this.fish.getNavigation().moveTo(this.leader, 1.0D);
-            }
+            this.updateSchoolMovement();
         }
 
         @Override
         public void tick() {
-            if (this.leader != null && this.fish.distanceToSqr(this.leader) > 9.0D) {
-                this.fish.getNavigation().moveTo(this.leader, 1.0D);
+            if (this.fish.tickCount % 5 == 0) {
+                this.neighbors = this.findNeighbors();
+            }
+            this.applySeparation();
+            this.updateSchoolMovement();
+        }
+
+        private java.util.List<SabertoothSalmonEntity> findNeighbors() {
+            return this.fish.level().getEntitiesOfClass(
+                    SabertoothSalmonEntity.class,
+                    this.fish.getBoundingBox().inflate(INFLUENCE_RADIUS, 4.0D, INFLUENCE_RADIUS),
+                    other -> other != this.fish
+                            && other.isAlive()
+                            && other.isInWater()
+                            && !other.isBaby()
+                            && other.getTarget() == null
+                            && other.distanceToSqr(this.fish)
+                            <= INFLUENCE_RADIUS * INFLUENCE_RADIUS + 16.0D
+            );
+        }
+
+        private double distanceToCenterSqr(java.util.List<SabertoothSalmonEntity> group) {
+            double x = 0.0D;
+            double y = 0.0D;
+            double z = 0.0D;
+            for (SabertoothSalmonEntity member : group) {
+                x += member.getX();
+                y += member.getY();
+                z += member.getZ();
+            }
+            double count = group.size();
+            x /= count;
+            y /= count;
+            z /= count;
+            double dx = x - this.fish.getX();
+            double dy = y - this.fish.getY();
+            double dz = z - this.fish.getZ();
+            return dx * dx + dy * dy + dz * dz;
+        }
+
+        private void updateSchoolMovement() {
+            if (this.neighbors.isEmpty()) {
+                this.fish.getNavigation().stop();
+                return;
+            }
+
+            double x = 0.0D;
+            double y = 0.0D;
+            double z = 0.0D;
+            for (SabertoothSalmonEntity member : this.neighbors) {
+                x += member.getX();
+                y += member.getY();
+                z += member.getZ();
+            }
+            double count = this.neighbors.size();
+            x /= count;
+            y /= count;
+            z /= count;
+
+            double dx = x - this.fish.getX();
+            double dy = y - this.fish.getY();
+            double dz = z - this.fish.getZ();
+            double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (distance > COHESION_THRESHOLD) {
+                this.fish.getNavigation().moveTo(x, y, z, 1.0D);
             } else {
                 this.fish.getNavigation().stop();
             }
         }
 
+        private void applySeparation() {
+            net.minecraft.world.phys.Vec3 separation = net.minecraft.world.phys.Vec3.ZERO;
+            for (SabertoothSalmonEntity member : this.neighbors) {
+                net.minecraft.world.phys.Vec3 offset = this.fish.position().subtract(member.position());
+                double distanceSqr = offset.lengthSqr();
+                if (distanceSqr > 1.0E-8D && distanceSqr < SEPARATION_THRESHOLD * SEPARATION_THRESHOLD) {
+                    separation = separation.add(offset.normalize());
+                }
+            }
+            if (separation.lengthSqr() > 1.0E-8D) {
+                this.fish.setDeltaMovement(this.fish.getDeltaMovement().add(
+                        separation.normalize().scale(0.65D)
+                ));
+                this.fish.hasImpulse = true;
+            }
+        }
+
         @Override
         public void stop() {
-            this.leader = null;
+            this.neighbors = java.util.List.of();
+            this.fish.getNavigation().stop();
         }
     }
 }

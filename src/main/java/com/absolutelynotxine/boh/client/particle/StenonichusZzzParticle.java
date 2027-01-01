@@ -62,7 +62,7 @@ public final class StenonichusZzzParticle extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return Particle.PARTICLE_SHEET_TRANSLUCENT;
+        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
     public static final class Provider implements ParticleProvider<SimpleParticleType> {

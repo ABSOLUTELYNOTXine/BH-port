@@ -261,7 +261,7 @@ public final class PebasiconchaEntity extends GroundCreatureEntity {
     @Override
     protected ResourceLocation getDefaultLootTable() {
         if (this.isBaby()) {
-            return new ResourceLocation("boh", "entities/pebasiconcha_baby");
+            return ResourceLocation.fromNamespaceAndPath("boh", "entities/pebasiconcha_baby");
         }
         return super.getDefaultLootTable();
     }

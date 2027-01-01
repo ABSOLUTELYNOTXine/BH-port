@@ -1,0 +1,36 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.saber": {
+      "arrays": {
+        "textures": {
+          "Array.skins_adult": [
+            "Texture.orange",
+            "Texture.olive",
+            "Texture.bastion",
+            "Texture.sunflower",
+            "Texture.sulfur",
+            "Texture.golden"
+          ],
+          "Array.skins_baby": [
+            "Texture.baby_orange",
+            "Texture.baby_olive",
+            "Texture.baby_bastion",
+            "Texture.baby_sunflower",
+            "Texture.baby_sulfur",
+            "Texture.baby_golden"
+          ]
+        }
+      },
+      "geometry": "query.is_baby ? Geometry.baby : Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "query.is_baby ? Array.skins_baby[query.variant] : Array.skins_adult[query.variant]"
+      ]
+    }
+  }
+}

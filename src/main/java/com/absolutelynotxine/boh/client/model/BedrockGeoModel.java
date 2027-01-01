@@ -1,6 +1,7 @@
 package com.absolutelynotxine.boh.client.model;
 
 import com.absolutelynotxine.boh.entity.DiplocaulusEntity;
+import com.absolutelynotxine.boh.entity.PortedFishEntity;
 import com.absolutelynotxine.boh.entity.SabertoothSalmonEntity;
 import com.absolutelynotxine.boh.entity.StenonichusEntity;
 import com.google.gson.JsonArray;
@@ -195,8 +196,9 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
     @Override
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount,
                           float ageInTicks, float netHeadYaw, float headPitch) {
-        boolean baby = entity instanceof AgeableMob ageable && ageable.isBaby()
-                && this.babyRoot != null;
+        boolean baby = this.babyRoot != null && (entity instanceof PortedFishEntity fish
+                ? fish.isBaby()
+                : entity instanceof AgeableMob ageable && ageable.isBaby());
         this.activeRoot = baby ? this.babyRoot : this.adultRoot;
         String clip = this.selectAnimation(entity, baby, limbSwingAmount);
         this.animationPlayer.apply(
@@ -242,7 +244,16 @@ public final class BedrockGeoModel<T extends Mob> extends HierarchicalModel<T> {
                         || limbSwingAmount > 0.08F ? "walk" : "land";
             }
         } else if (entity instanceof SabertoothSalmonEntity salmon) {
-            if (entity.getAttackAnim(0.0F) > 0.01F) {
+            if (baby) {
+                if (!entity.isInWater() && entity.onGround()) {
+                    action = "land";
+                } else if (entity.getDeltaMovement().horizontalDistanceSqr() > 0.0001D
+                        || Math.abs(entity.getDeltaMovement().y) > 0.01D) {
+                    action = "swim";
+                } else {
+                    action = "idle";
+                }
+            } else if (entity.getAttackAnim(0.0F) > 0.01F) {
                 action = "attack";
             } else if (salmon.isCharged()) {
                 action = "charge";

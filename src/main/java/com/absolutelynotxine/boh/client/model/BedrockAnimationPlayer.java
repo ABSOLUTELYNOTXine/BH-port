@@ -1,6 +1,7 @@
 package com.absolutelynotxine.boh.client.model;
 
 import com.absolutelynotxine.boh.entity.SabertoothSalmonEntity;
+import com.absolutelynotxine.boh.entity.PortedFishEntity;
 import com.absolutelynotxine.boh.entity.StenonichusEntity;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -177,7 +178,9 @@ final class BedrockAnimationPlayer {
         Map<String, Double> values = new HashMap<>();
         double horizontalSpeed = entity.getDeltaMovement().horizontalDistance();
         LivingEntity target = entity.getTarget();
-        boolean baby = entity instanceof AgeableMob ageable && ageable.isBaby();
+        boolean baby = entity instanceof PortedFishEntity fish
+                ? fish.isBaby()
+                : entity instanceof AgeableMob ageable && ageable.isBaby();
         double inWater = entity.isInWater() ? 1.0D : 0.0D;
         double onGround = entity.onGround() ? 1.0D : 0.0D;
         double moving = horizontalSpeed > 0.01D ? 1.0D : 0.0D;

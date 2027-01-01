@@ -2,6 +2,7 @@ package com.absolutelynotxine.boh.client.renderer;
 
 import com.absolutelynotxine.boh.client.model.BedrockGeoModel;
 import com.absolutelynotxine.boh.entity.DiplocaulusEntity;
+import com.absolutelynotxine.boh.entity.PortedFishEntity;
 import com.absolutelynotxine.boh.entity.SabertoothSalmonEntity;
 import com.absolutelynotxine.boh.entity.StenonichusEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -29,7 +30,7 @@ public final class BedrockGeoRenderer<T extends Mob>
     @Override
     protected void scale(T entity, PoseStack poseStack, float partialTick) {
         if (this.species.equals("diplocaulus")
-                && entity instanceof AgeableMob ageable && ageable.isBaby()) {
+                && entity instanceof PortedFishEntity fish && fish.isBaby()) {
             poseStack.scale(0.58F, 0.58F, 0.58F);
         }
     }

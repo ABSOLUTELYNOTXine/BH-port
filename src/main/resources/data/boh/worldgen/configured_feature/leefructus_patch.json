@@ -1,0 +1,40 @@
+{
+  "type": "boh:multi_block_plant",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "boh:leefructus_ruby"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "boh:leefructus_amethyst"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "boh:leefructus_opal"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "boh:leefructus_amber"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "boh:leefructus_lapis"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

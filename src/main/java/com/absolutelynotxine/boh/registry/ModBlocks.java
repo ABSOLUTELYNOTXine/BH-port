@@ -49,7 +49,7 @@ public final class ModBlocks {
     }
 
     private static Block createBlock(String id) {
-        BlockBehaviour.Properties plant = BlockBehaviour.Properties.copy(Blocks.FERN).strength(0.3F).noCollission();
+        BlockBehaviour.Properties plant = BlockBehaviour.Properties.copy(Blocks.FERN).instabreak().noCollission();
 
         if (id.equals("archelon_egg")) {
             return new HatchableEggBlock(
@@ -100,7 +100,11 @@ public final class ModBlocks {
         }
 
         if (id.equals("puya_alpestris_giant")) {
-            return new GiantPuyaBlock(plant);
+            return new GiantPuyaBlock(BlockBehaviour.Properties.of()
+                    .mapColor(net.minecraft.world.level.material.MapColor.PLANT)
+                    .strength(0.4F)
+                    .sound(net.minecraft.world.level.block.SoundType.GRASS)
+                    .noOcclusion());
         }
 
         if (id.equals("puya_base")) {

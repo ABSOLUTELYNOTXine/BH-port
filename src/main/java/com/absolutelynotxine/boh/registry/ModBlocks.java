@@ -127,7 +127,17 @@ public final class ModBlocks {
             return new PuyaPartBlock(BLOCKS_BY_ID.get("golden_puya_trunk"), plant);
         }
 
-        if (id.startsWith("puya_") || id.startsWith("golden_puya_") || id.startsWith("leefructus_")) {
+        if (id.startsWith("leefructus_")) {
+            return new LeefructusBlock(
+                    BlockBehaviour.Properties.copy(Blocks.FERN)
+                            .strength(0.0F)
+                            .noCollission()
+                            .lightLevel(state -> 4)
+                            .offsetType(BlockBehaviour.OffsetType.XZ)
+            );
+        }
+
+        if (id.startsWith("puya_") || id.startsWith("golden_puya_")) {
             return new BushBlock(plant);
         }
 

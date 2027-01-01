@@ -182,18 +182,18 @@ public final class DodoEntity extends TamableAnimal {
 
         this.updateMovementMode();
 
-        if (this.eggLayTicks >= 0) {
+        if (this.eggLayTicks > 0) {
             this.getNavigation().stop();
-            if (this.eggLayTicks-- == 0) {
-                FertileDodoEggEntity egg = new FertileDodoEggEntity(
-                        ModEntityTypes.FERTILE_DODO_EGG.get(),
-                        this.level()
-                );
-                egg.moveTo(this.getX(), this.getY() + 0.1D, this.getZ(), this.getYRot(), 0.0F);
-                this.level().addFreshEntity(egg);
-                this.playSound(SoundEvents.CHICKEN_EGG, 0.8F, 1.0F);
-                this.eggLayTicks = -1;
-            }
+            this.eggLayTicks--;
+        } else if (this.eggLayTicks == 0) {
+            FertileDodoEggEntity egg = new FertileDodoEggEntity(
+                    ModEntityTypes.FERTILE_DODO_EGG.get(),
+                    this.level()
+            );
+            egg.moveTo(this.getX(), this.getY() + 0.1D, this.getZ(), this.getYRot(), 0.0F);
+            this.level().addFreshEntity(egg);
+            this.playSound(SoundEvents.CHICKEN_EGG, 0.8F, 1.0F);
+            this.eggLayTicks = -1;
         }
 
         if (this.isSleeping()) {
@@ -598,7 +598,7 @@ public final class DodoEntity extends TamableAnimal {
         this.eggLayTicks = 40;
         this.navigation.stop();
         if (level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
-            ExperienceOrb.award(level, this.position(), this.random.nextInt(1, 7));
+            ExperienceOrb.award(level, this.position(), this.random.nextInt(1, 8));
         }
     }
 

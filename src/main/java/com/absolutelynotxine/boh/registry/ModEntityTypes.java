@@ -329,14 +329,12 @@ public final class ModEntityTypes {
                     }
 
                     var biome = level.getLevel().getBiome(pos);
-                    boolean coldBiome = biome.is(BiomeTags.IS_COLD) || biome.is(BiomeTags.IS_FREEZING);
                     boolean inWater = level.getLevel().getBlockState(pos).getFluidState().is(FluidTags.WATER);
                     if (inWater) {
                         return pos.getY() >= 54
                                 && pos.getY() <= 62
                                 && biome.is(BiomeTags.IS_OCEAN)
-                                && !biome.is(BiomeTags.IS_DEEP_OCEAN)
-                                && !coldBiome;
+                                && !biome.is(BiomeTags.IS_DEEP_OCEAN);
                     }
 
                     BlockPos ground = pos.below();
@@ -347,7 +345,6 @@ public final class ModEntityTypes {
                             && brightness >= 7
                             && brightness <= 15
                             && biome.is(BiomeTags.IS_BEACH)
-                            && !coldBiome
                             && Animal.checkAnimalSpawnRules(type, level, reason, pos, random);
                 },
                 SpawnPlacementRegisterEvent.Operation.REPLACE

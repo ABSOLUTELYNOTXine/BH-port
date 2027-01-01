@@ -112,6 +112,8 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
         parser.setValue("query.ticks_since_last_kinetic_weapon_hit", () ->
                 readNumber(entity, "getTicksSinceLastKineticWeaponHit", "getTicksSinceLastHit"));
 
+        parser.setValue("variable.rot_v", () ->
+                animatable.molangVariable(entity.getUUID(), "rot_v", 0.0D));
         parser.setValue("variable.attack_time", () -> readNumber(
                 entity, "getBedrockAttackTime", "getAttackTime", "getAttackTicks", "getAttackTimer"
         ));

@@ -18,6 +18,7 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.UUID;
 
 public final class SourceBedrockAnimatable implements GeoReplacedEntity {
     private final EntityType<?> replacingType;
@@ -25,6 +26,7 @@ public final class SourceBedrockAnimatable implements GeoReplacedEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final Map<String, RawAnimation> animationCache = new HashMap<>();
     private final Map<String, Map<Integer, ControllerMemory>> controllerStates = new HashMap<>();
+    private final Map<UUID, Map<String, Double>> molangVariables = new HashMap<>();
     private Entity currentEntity;
 
     public SourceBedrockAnimatable(EntityType<?> replacingType, String species) {
@@ -55,6 +57,24 @@ public final class SourceBedrockAnimatable implements GeoReplacedEntity {
 
     public String getSpecies() {
         return this.species;
+    }
+
+    public double molangVariable(UUID entityId, String name, double defaultValue) {
+        return this.molangVariables
+                .getOrDefault(entityId, Map.of())
+                .getOrDefault(name, defaultValue);
+    }
+
+    public void setMolangVariable(UUID entityId, String name, double value) {
+        this.molangVariables
+                .computeIfAbsent(entityId, ignored -> new HashMap<>())
+                .put(name, value);
+        if (this.molangVariables.size() > 2048) {
+            UUID oldest = this.molangVariables.keySet().iterator().next();
+            if (!oldest.equals(entityId)) {
+                this.molangVariables.remove(oldest);
+            }
+        }
     }
 
     public RawAnimation animation(String cacheKey, Supplier<RawAnimation> factory) {

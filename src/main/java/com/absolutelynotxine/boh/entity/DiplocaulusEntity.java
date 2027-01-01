@@ -87,6 +87,11 @@ public final class DiplocaulusEntity extends PortedFishEntity {
     }
 
     @Override
+    protected int getBreedingExperienceReward() {
+        return this.random.nextInt(5) + 1;
+    }
+
+    @Override
     protected Item[] getAdultBreedingFoods() {
         return FOODS;
     }

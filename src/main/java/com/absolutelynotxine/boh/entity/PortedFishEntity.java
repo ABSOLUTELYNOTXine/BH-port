@@ -22,6 +22,7 @@ import java.util.EnumSet;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.Level;
 
@@ -92,6 +93,10 @@ public abstract class PortedFishEntity extends AquaticCreatureEntity {
     protected abstract float getAdultWidth();
 
     protected abstract float getAdultHeight();
+
+    protected int getBreedingExperienceReward() {
+        return 0;
+    }
 
     protected float getBabyScale() {
         return 0.5F;
@@ -228,7 +233,16 @@ public abstract class PortedFishEntity extends AquaticCreatureEntity {
         baby.babyAgeTicks = BABY_GROWTH_TICKS;
         baby.setVariant(baby.getSpawnVariant());
         baby.moveTo(x, y, z, this.random.nextFloat() * 360.0F, 0.0F);
-        this.level().addFreshEntity(baby);
+        if (this.level() instanceof ServerLevel serverLevel && this.level().addFreshEntity(baby)) {
+            int experience = this.getBreedingExperienceReward();
+            if (experience > 0) {
+                net.minecraft.world.entity.ExperienceOrb.award(
+                        serverLevel,
+                        baby.position(),
+                        experience
+                );
+            }
+        }
 
         this.loveTicks = 0;
         partner.loveTicks = 0;

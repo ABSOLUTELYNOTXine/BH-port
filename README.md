@@ -51,14 +51,18 @@ Some source behavior-controller timing, visual animation and interaction details
 
 ## Original Bedrock assets and runtime integration
 
-`BOH_v1_2_release/beaste horizon RP` is the source of truth for creature visuals.
+`BOH_v1_2_release/beaste horizon RP` is the source of truth for creature visuals and animation data.
 
-The Forge build now imports the original resource-pack textures, entity and block geometry, animation definitions, animation controllers, render controllers and client-entity definitions into generated runtime resources. Geometry definitions are split by their original Bedrock geometry identifiers so adult and baby models can be addressed independently. Original source JSON files are retained under `assets/boh/bedrock`; the combined animation resource is generated for the animation runtime.
+The Forge build imports the original resource-pack textures, entity and block geometry, animation definitions, animation controllers, render controllers and client-entity definitions into generated runtime resources. The current import manifest records 1,037 source textures, 114 geometry definitions, 55 animation JSON files, 543 animation definitions and 42 client-entity definitions. Original source JSON files are retained under `assets/boh/bedrock`; the combined animation resource and geometry index are generated during the build.
 
-The old CI rule that rejected byte-identical source textures has been removed. CI now verifies that source assets are imported and packaged in the reobfuscated mod JAR.
+The creature renderer registrations use GeckoLib and the imported Bedrock geometry and textures. The runtime reads the source client-entity definitions to choose adult/baby geometry, textures, and animation aliases. Source render-controller texture expressions, additional texture passes, emissive passes and bone-visibility rules are evaluated by the Forge renderer. The original animation-controller definitions are imported into the runtime index and represented by separate GeckoLib controllers, including parallel animation tracks and state transitions.
 
-Important: asset import and packaging are not the same as in-game rendering. The current entity renderer registrations still include procedural/placeholders. The next implementation step is to replace those renderers with the original Bedrock geometry, texture variants and animation state selection. Until that renderer migration is complete and tested in Minecraft, original asset parity must not be marked complete.
+Molang evaluation is an adaptation layer, not a complete Bedrock engine. Common entity queries, source properties and arithmetic/conditional expressions are mapped to Forge entity state. Any source-specific property that has no matching Forge behaviour still requires implementation and verification; it must not silently be treated as full parity.
 
+The old CI rule that rejected byte-identical source textures has been removed. CI verifies that imported assets and animation/controller definitions are generated and packaged in the reobfuscated JAR.
+
+A successful CI build proves compilation and packaging, not correct in-game appearance or timing. Original asset parity remains subject to in-game checks for every creature, baby/adult model, texture variant, overlay and animation state.
+ 
 ## Verification and remaining work
 
 A successful GitHub Actions build proves that the Forge project compiled, reobfuscated and packaged a JAR. It does not prove that every entity behaves correctly in a live Minecraft world.

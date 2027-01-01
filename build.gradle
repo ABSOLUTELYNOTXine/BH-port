@@ -7,9 +7,15 @@ plugins {
 
 
 repositories {
+    mavenCentral()
     maven {
         name = 'CreeperHostForgeMirror'
         url = 'https://maven.creeperhost.net/'
+        content {
+            includeGroup 'net.minecraftforge'
+            includeGroup 'cpw.mods'
+            includeGroup 'org.spongepowered'
+        }
     }
 }
 

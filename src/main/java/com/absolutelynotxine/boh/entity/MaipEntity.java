@@ -1,5 +1,6 @@
 package com.absolutelynotxine.boh.entity;
 
+import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -564,7 +565,7 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
 
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        MaipEntity child = this.getType().create(level);
+        MaipEntity child = ModEntityTypes.MAIP.get().create(level);
         if (child != null) {
             child.initializeHatchVariant();
         }

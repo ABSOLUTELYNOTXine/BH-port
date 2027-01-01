@@ -54,7 +54,6 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
             SynchedEntityData.defineId(MaipEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int BABY_GROWTH_TICKS = 1_200;
-    private static final int KNOCKOUT_RECOVERY_TICKS = 600;
     private static final int WAKE_UP_TICKS = 60;
     private static final int ROAR_TICKS = 50;
     private static final int ROAR_COOLDOWN_TICKS = 120;
@@ -63,11 +62,10 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
             "oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves",
             "acacia_leaves", "dark_oak_leaves", "azalea_leaves",
             "flowering_azalea_leaves", "cherry_leaves", "mangrove_leaves",
-            "bamboo", "lily_pad", "sweet_berry_bush", "tall_grass",
+            "bamboo", "lily_pad", "sweet_berry_bush", "short_grass", "tall_grass",
             "large_fern", "sunflower", "lilac", "rose_bush", "peony"
     );
 
-    private int knockoutTicks;
     private int wakingTicks;
     private int roarTicks;
     private int roarCooldownTicks;
@@ -186,6 +184,11 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
     }
 
     @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+        return false;
+    }
+
+    @Override
     public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
         if (source.getEntity() instanceof Player rider && rider.getTags().contains("boh_riding_dino")) {
             if (!this.level().isClientSide) {
@@ -249,7 +252,7 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
 
         if (player.getTags().contains("boh_riding_dino")) {
             if (!this.level().isClientSide) {
-                this.startRoar();
+                this.startRiderRoar();
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
@@ -275,12 +278,8 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
         }
 
         if (this.isKnockedOut()) {
-            this.knockoutTicks++;
             this.getNavigation().stop();
             this.setDeltaMovement(Vec3.ZERO);
-            if (this.knockoutTicks >= KNOCKOUT_RECOVERY_TICKS) {
-                this.leaveKnockout();
-            }
             return;
         }
 
@@ -357,7 +356,6 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
     private void enterKnockout() {
         this.noAiBeforeKnockout = this.isNoAi();
         this.setKnockedOut(true);
-        this.knockoutTicks = 0;
         this.setRoaring(false);
         this.roarTicks = 0;
         this.setTarget(null);
@@ -367,16 +365,8 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
         this.setDeltaMovement(Vec3.ZERO);
     }
 
-    private void leaveKnockout() {
-        this.setKnockedOut(false);
-        this.knockoutTicks = 0;
-        this.setNoAi(this.noAiBeforeKnockout);
-        this.updateMovementProfile();
-    }
-
     private void leaveKnockoutForWakeUp() {
         this.setKnockedOut(false);
-        this.knockoutTicks = 0;
         this.noAiBeforeWaking = this.noAiBeforeKnockout;
         this.wakingTicks = WAKE_UP_TICKS;
         this.setWakingUp(true);
@@ -386,10 +376,21 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
     }
 
     private void startRoar() {
-        if (this.isKnockedOut() || this.isWakingUp() || this.isRoaring()
+        if (this.getVariant() != 0 || this.isKnockedOut() || this.isWakingUp() || this.isRoaring()
                 || this.roarCooldownTicks > 0) {
             return;
         }
+        this.beginRoar();
+    }
+
+    private void startRiderRoar() {
+        if (this.isKnockedOut() || this.isWakingUp() || this.isRoaring()) {
+            return;
+        }
+        this.beginRoar();
+    }
+
+    private void beginRoar() {
         this.setRoaring(true);
         this.roarTicks = ROAR_TICKS;
         this.roarCooldownTicks = ROAR_COOLDOWN_TICKS;
@@ -583,7 +584,6 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("MaipKnockedOut", this.isKnockedOut());
-        tag.putInt("MaipKnockoutTicks", this.knockoutTicks);
         tag.putInt("MaipVariant", this.getVariant());
         tag.putInt("MaipWakingTicks", this.wakingTicks);
         tag.putInt("MaipRoarTicks", this.roarTicks);
@@ -600,7 +600,6 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
         if (tag.contains("MaipVariant", 3)) {
             this.setVariant(tag.getInt("MaipVariant"));
         }
-        this.knockoutTicks = Math.max(0, tag.getInt("MaipKnockoutTicks"));
         this.wakingTicks = Math.max(0, tag.getInt("MaipWakingTicks"));
         this.roarTicks = Math.max(0, tag.getInt("MaipRoarTicks"));
         this.roarCooldownTicks = Math.max(0, tag.getInt("MaipRoarCooldownTicks"));

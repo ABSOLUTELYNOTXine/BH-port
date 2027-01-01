@@ -554,9 +554,14 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         private static final double MAX_VERTICAL_DISTANCE = 4.0D;
         private static final double COHESION_THRESHOLD = 1.5D;
         private static final double SEPARATION_THRESHOLD = 0.15D;
+        private static final double BLOCK_DISTANCE = 1.0D;
+        private static final double COHESION_WEIGHT = 2.25D;
+        private static final double BLOCK_WEIGHT = 0.75D;
+        private static final double SEPARATION_WEIGHT = 0.65D;
         private static final int LOW_FLOCK_LIMIT = 4;
         private static final int HIGH_FLOCK_LIMIT = 8;
         private static final double GOAL_WEIGHT = 2.0D;
+        private static final double STEERING_SCALE = 0.01D;
 
         private final SabertoothSalmonEntity fish;
         private int nextSearchTick;
@@ -599,7 +604,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
             if (this.fish.tickCount % 5 == 0) {
                 this.neighbors = this.findNeighbors();
             }
-            this.applySeparation();
+            this.applySchoolSteering();
             this.updateSchoolMovement();
         }
 
@@ -636,27 +641,84 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
 
             double distance = this.fish.distanceTo(leader);
             if (distance > COHESION_THRESHOLD) {
-                this.fish.getNavigation().moveTo(leader, GOAL_WEIGHT);
+                this.fish.getNavigation().moveTo(leader, 1.0D);
             } else {
                 this.fish.getNavigation().stop();
             }
         }
 
-        private void applySeparation() {
-            net.minecraft.world.phys.Vec3 separation = net.minecraft.world.phys.Vec3.ZERO;
+        private void applySchoolSteering() {
+            net.minecraft.world.phys.Vec3 steering = net.minecraft.world.phys.Vec3.ZERO;
+            SabertoothSalmonEntity nearest = this.neighbors.stream()
+                    .min(java.util.Comparator.comparingDouble(this.fish::distanceToSqr))
+                    .orElse(null);
+
+            if (nearest != null) {
+                net.minecraft.world.phys.Vec3 towardNearest =
+                        nearest.position().subtract(this.fish.position());
+                if (towardNearest.lengthSqr() > COHESION_THRESHOLD * COHESION_THRESHOLD) {
+                    steering = steering.add(towardNearest.normalize().scale(COHESION_WEIGHT));
+                }
+            }
+
             for (SabertoothSalmonEntity member : this.neighbors) {
                 net.minecraft.world.phys.Vec3 offset = this.fish.position().subtract(member.position());
                 double distanceSqr = offset.lengthSqr();
-                if (distanceSqr > 1.0E-8D && distanceSqr < SEPARATION_THRESHOLD * SEPARATION_THRESHOLD) {
-                    separation = separation.add(offset.normalize());
+                if (distanceSqr > 1.0E-8D
+                        && distanceSqr < SEPARATION_THRESHOLD * SEPARATION_THRESHOLD) {
+                    steering = steering.add(offset.normalize().scale(SEPARATION_WEIGHT));
                 }
             }
-            if (separation.lengthSqr() > 1.0E-8D) {
-                this.fish.setDeltaMovement(this.fish.getDeltaMovement().add(
-                        separation.normalize().scale(0.65D)
-                ));
+
+            steering = steering.add(this.getBlockAvoidanceVector());
+            if (steering.lengthSqr() > 1.0E-8D) {
+                this.fish.setDeltaMovement(
+                        this.fish.getDeltaMovement().add(steering.scale(GOAL_WEIGHT * STEERING_SCALE))
+                );
                 this.fish.hasImpulse = true;
             }
+        }
+
+        private net.minecraft.world.phys.Vec3 getBlockAvoidanceVector() {
+            net.minecraft.world.phys.Vec3 avoidance = net.minecraft.world.phys.Vec3.ZERO;
+            BlockPos origin = this.fish.blockPosition();
+            int minX = origin.getX() - 2;
+            int maxX = origin.getX() + 2;
+            int minY = origin.getY() - 1;
+            int maxY = origin.getY() + 2;
+            int minZ = origin.getZ() - 2;
+            int maxZ = origin.getZ() + 2;
+
+            for (BlockPos blockPos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+                var shape = this.fish.level().getBlockState(blockPos)
+                        .getCollisionShape(this.fish.level(), blockPos);
+                if (shape.isEmpty()) {
+                    continue;
+                }
+
+                net.minecraft.world.phys.AABB bounds = shape.bounds().move(
+                        blockPos.getX(),
+                        blockPos.getY(),
+                        blockPos.getZ()
+                );
+                double closestX = Math.max(bounds.minX, Math.min(this.fish.getX(), bounds.maxX));
+                double closestZ = Math.max(bounds.minZ, Math.min(this.fish.getZ(), bounds.maxZ));
+                double dx = this.fish.getX() - closestX;
+                double dz = this.fish.getZ() - closestZ;
+                double distanceSqr = dx * dx + dz * dz;
+                if (distanceSqr <= 1.0E-8D || distanceSqr >= BLOCK_DISTANCE * BLOCK_DISTANCE) {
+                    continue;
+                }
+
+                double distance = Math.sqrt(distanceSqr);
+                double strength = (BLOCK_DISTANCE - distance) / BLOCK_DISTANCE;
+                avoidance = avoidance.add(
+                        dx / distance * strength * BLOCK_WEIGHT,
+                        0.0D,
+                        dz / distance * strength * BLOCK_WEIGHT
+                );
+            }
+            return avoidance;
         }
 
         @Override

@@ -24,11 +24,9 @@ public final class ArchelonRenderer extends MobRenderer<ArchelonEntity, Archelon
 
     @Override
     public ResourceLocation getTextureLocation(ArchelonEntity entity) {
-        String stage = entity.isBaby() ? "baby_archelon_" : "archelon_";
-        String color = entity.getColorVariant() == 1 ? "red" : "blue";
         return ResourceLocation.fromNamespaceAndPath(
-                "boh",
-                "textures/entity/archelon/" + stage + color + ".png"
+                "minecraft",
+                "textures/entity/turtle/big_sea_turtle.png"
         );
     }
 }

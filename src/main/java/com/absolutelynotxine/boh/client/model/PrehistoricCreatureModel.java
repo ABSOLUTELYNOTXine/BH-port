@@ -381,6 +381,11 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
                 this.leftBack.xRot = 0.72F;
                 this.rightBack.xRot = 0.72F;
                 this.tail.yRot = 0.0F;
+            } else if (maip.isRiderHit()) {
+                this.body.xRot = -0.16F;
+                this.neck.xRot = 0.2F;
+                this.head.xRot = 0.34F;
+                this.tail.yRot = Mth.sin(ageInTicks * 1.4F) * 0.08F;
             } else if (maip.isWakingUp()) {
                 float wake = Mth.sin(ageInTicks * 0.16F);
                 this.body.xRot = 0.18F - wake * 0.05F;

@@ -250,7 +250,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
 
     @Override
     public int getExperienceReward() {
-        return this.getLastHurtByPlayer() != null ? this.random.nextInt(3) + 1 : 0;
+        return this.getLastHurtByMob() instanceof Player ? this.random.nextInt(3) + 1 : 0;
     }
 
     @Override

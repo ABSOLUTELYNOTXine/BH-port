@@ -22,7 +22,9 @@ import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
@@ -107,6 +109,11 @@ public final class DiplocaulusEntity extends PortedFishEntity {
     @Override
     protected float getBabyScale() {
         return 0.58F;
+    }
+
+    @Override
+    public ItemStack getBucketItemStack() {
+        return new ItemStack(ModItems.CONTENT_ITEMS.get("diplocaulus_bucket").get());
     }
 
     @Override

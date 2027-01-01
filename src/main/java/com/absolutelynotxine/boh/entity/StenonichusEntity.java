@@ -354,6 +354,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
         if (rider == null) {
             return;
         }
+        rider.setBaby(true);
         rider.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
         rider.setPersistenceRequired();
         if (serverLevel.addFreshEntity(rider)) {

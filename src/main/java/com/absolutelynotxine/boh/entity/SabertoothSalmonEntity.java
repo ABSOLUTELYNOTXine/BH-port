@@ -1,6 +1,9 @@
 package com.absolutelynotxine.boh.entity;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.FluidTags;
+import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,6 +26,7 @@ import com.absolutelynotxine.boh.entity.control.CreatureSwimmingMoveControl;
 import com.absolutelynotxine.boh.entity.control.SmoothMoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -30,6 +34,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.EnumSet;
@@ -74,6 +79,11 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
             }
             if (this.tickCount % 20 == 0) {
                 this.trySurfaceLeap();
+            }
+            if (!inWater && this.onGround()
+                    && this.getNavigation().isInProgress()
+                    && this.getDeltaMovement().horizontalDistanceSqr() > 0.0001D) {
+                this.getJumpControl().jump();
             }
         }
     }
@@ -180,6 +190,11 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
     }
 
     @Override
+    public ItemStack getBucketItemStack() {
+        return new ItemStack(ModItems.CONTENT_ITEMS.get("saber_bucket").get());
+    }
+
+    @Override
     public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
         double visibleWidth = this.isBaby() ? 3.0D : 6.0D;
         double visibleHeight = this.isBaby() ? 1.5D : 2.5D;
@@ -211,6 +226,8 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        this.goalSelector.addGoal(0, new MoveToWaterGoal(this));
+        this.goalSelector.addGoal(1, new DryLandStrollGoal(this));
         this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Axolotl.class, 6.0F, 1.5D, 2.0D));
         this.goalSelector.addGoal(2, new WaterAwareMeleeAttackGoal(this, 2.3D, true));
         this.goalSelector.addGoal(2, new WaterAwareMeleeAttackGoal(this, 1.0D, false));
@@ -416,6 +433,107 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         @Override
         public boolean canContinueToUse() {
             return this.fish.isInWater() == this.waterMode && super.canContinueToUse();
+        }
+    }
+
+    private static final class DryLandStrollGoal extends RandomStrollGoal {
+        private final SabertoothSalmonEntity fish;
+
+        private DryLandStrollGoal(SabertoothSalmonEntity fish) {
+            super(fish, 1.0D, 1);
+            this.fish = fish;
+        }
+
+        @Override
+        public boolean canUse() {
+            return !this.fish.isInWater()
+                    && this.fish.getTarget() == null
+                    && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !this.fish.isInWater()
+                    && this.fish.getTarget() == null
+                    && super.canContinueToUse();
+        }
+    }
+
+    private static final class MoveToWaterGoal extends Goal {
+        private final SabertoothSalmonEntity fish;
+        private BlockPos target;
+        private int nextSearchTick;
+
+        private MoveToWaterGoal(SabertoothSalmonEntity fish) {
+            this.fish = fish;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.fish.isInWater()
+                    || this.fish.getTarget() != null
+                    || this.fish.tickCount < this.nextSearchTick) {
+                return false;
+            }
+            this.nextSearchTick = this.fish.tickCount + 20;
+            this.target = this.findNearestWater();
+            return this.target != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !this.fish.isInWater()
+                    && this.fish.getTarget() == null
+                    && this.target != null
+                    && this.fish.getNavigation().isInProgress();
+        }
+
+        @Override
+        public void start() {
+            this.updatePath();
+        }
+
+        @Override
+        public void tick() {
+            if (this.fish.tickCount % 10 == 0) {
+                this.updatePath();
+            }
+        }
+
+        @Override
+        public void stop() {
+            this.target = null;
+        }
+
+        private void updatePath() {
+            if (this.target != null) {
+                this.fish.getNavigation().moveTo(
+                        this.target.getX() + 0.5D,
+                        this.target.getY() + 0.5D,
+                        this.target.getZ() + 0.5D,
+                        1.0D
+                );
+            }
+        }
+
+        private BlockPos findNearestWater() {
+            BlockPos origin = this.fish.blockPosition();
+            for (int radius = 1; radius <= 16; radius++) {
+                for (int step = 0; step < 32; step++) {
+                    double angle = step * Math.PI / 16.0D;
+                    int x = origin.getX() + (int) Math.round(Math.cos(angle) * radius);
+                    int z = origin.getZ() + (int) Math.round(Math.sin(angle) * radius);
+                    for (int y = 8; y >= -8; y--) {
+                        BlockPos candidate = new BlockPos(x, origin.getY() + y, z);
+                        if (this.fish.level().hasChunkAt(candidate)
+                                && this.fish.level().getFluidState(candidate).is(FluidTags.WATER)) {
+                            return candidate;
+                        }
+                    }
+                }
+            }
+            return null;
         }
     }
 

@@ -47,6 +47,9 @@ final class BedrockAnimationPlayer {
             this.babyBoneParents = Map.of();
         }
         load("assets/boh/bedrock/animations/" + species + ".animation.json");
+        if (species.equals("stenonichus")) {
+            load("assets/boh/bedrock/animations/zzz.animation.json");
+        }
     }
 
     boolean hasAnimation(String name) {

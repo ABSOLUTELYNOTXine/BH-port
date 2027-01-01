@@ -12,6 +12,8 @@ import com.absolutelynotxine.boh.client.renderer.AraRenderer;
 import com.absolutelynotxine.boh.client.renderer.PalaeoniscumRenderer;
 import com.absolutelynotxine.boh.client.renderer.ArchelonRenderer;
 import com.absolutelynotxine.boh.client.renderer.GranAlcaRenderer;
+import com.absolutelynotxine.boh.client.particle.StenonichusZzzParticle;
+import com.absolutelynotxine.boh.registry.ModParticles;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -19,6 +21,7 @@ import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -37,6 +40,14 @@ public final class ClientEvents {
     };
 
     private ClientEvents() {
+    }
+
+    @SubscribeEvent
+    public static void registerParticleFactories(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(
+                ModParticles.STENONICHUS_ZZZ.get(),
+                StenonichusZzzParticle.Provider::new
+        );
     }
 
     @SubscribeEvent

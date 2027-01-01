@@ -34,6 +34,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.sounds.SoundEvent;
 import com.absolutelynotxine.boh.registry.ModSounds;
+import com.absolutelynotxine.boh.registry.ModParticles;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
@@ -52,6 +53,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
 
     private int eatTicks;
     private int sleepTicks;
+    private int sleepParticleTicks;
     private boolean jockeyPending;
     private int nextSleepCheck;
     private int roarTicks;
@@ -161,6 +163,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
 
     private void setSleeping(boolean sleeping) {
         this.entityData.set(SLEEPING, sleeping);
+        this.sleepParticleTicks = 0;
         if (sleeping) {
             this.setRoaring(false);
             this.getNavigation().stop();
@@ -331,6 +334,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
         if (this.isSleeping()) {
             this.getNavigation().stop();
             this.setDeltaMovement(Vec3.ZERO);
+            this.spawnSleepParticles();
             if (this.isInWater() || target != null || storming || --this.sleepTicks <= 0) {
                 this.setSleeping(false);
                 this.nextSleepCheck = this.tickCount + 1_600 + this.random.nextInt(201);
@@ -344,6 +348,21 @@ public final class StenonichusEntity extends GroundCreatureEntity {
             this.setSleeping(true);
         }
 
+    }
+
+    private void spawnSleepParticles() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        int cycleTick = this.sleepParticleTicks++ % 48;
+        if (cycleTick != 0 && cycleTick != 10 && cycleTick != 21 && cycleTick != 35) {
+            return;
+        }
+        Vec3 look = this.getLookAngle();
+        double x = this.getX() + look.x * 0.45D;
+        double y = this.getEyeY() + 0.25D;
+        double z = this.getZ() + look.z * 0.45D;
+        serverLevel.sendParticles(ModParticles.STENONICHUS_ZZZ.get(), x, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
     }
 
     private void spawnZombieJockey() {

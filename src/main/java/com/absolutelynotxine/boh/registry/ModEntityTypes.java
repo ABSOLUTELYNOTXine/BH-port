@@ -67,7 +67,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<BaluarEntity>> BALUAR = ENTITY_TYPES.register(
             "baluar",
             () -> EntityType.Builder.of(BaluarEntity::new, MobCategory.CREATURE)
-                    .sized(0.95F, 1.15F)
+                    .sized(0.6F, 1.0F)
                     .clientTrackingRange(8)
                     .build("baluar")
     );
@@ -121,7 +121,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<ThylacineEntity>> THYLACINE = ENTITY_TYPES.register(
             "thylacine",
             () -> EntityType.Builder.of(ThylacineEntity::new, MobCategory.CREATURE)
-                    .sized(0.80F, 0.75F)
+                    .sized(0.7F, 0.9F)
                     .clientTrackingRange(8)
                     .build("thylacine")
     );
@@ -272,7 +272,36 @@ public final class ModEntityTypes {
 
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
         registerGround(event, DODO);
-        registerGround(event, BALUAR);
+        event.register(
+                BALUAR.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason == MobSpawnType.NATURAL) {
+                        int brightness = level.getLevel().getMaxLocalRawBrightness(pos);
+                        if (brightness < 8 || brightness > 15) {
+                            return false;
+                        }
+
+                        int chunkX = pos.getX() >> 4;
+                        int chunkZ = pos.getZ() >> 4;
+                        AABB chunkBounds = new AABB(
+                                chunkX << 4,
+                                level.getLevel().getMinBuildHeight(),
+                                chunkZ << 4,
+                                (chunkX + 1) << 4,
+                                level.getLevel().getMaxBuildHeight(),
+                                (chunkZ + 1) << 4
+                        );
+                        return level.getLevel().getEntitiesOfClass(BaluarEntity.class, chunkBounds).size() < 8;
+                    }
+                    return true;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, CRAB);
         registerGround(event, GALLIMIMUS);
         registerGround(event, GRAN_ALCA);
@@ -298,7 +327,29 @@ public final class ModEntityTypes {
         registerGround(event, POSTOSUCHUS);
         registerGround(event, HUTARAPTOR);
         registerGround(event, STENONICHUS);
-        registerGround(event, THYLACINE);
+        event.register(
+                THYLACINE.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    int brightness = level.getLevel().getMaxLocalRawBrightness(pos);
+                    if (brightness < 8 || brightness > 15) {
+                        return false;
+                    }
+                    AABB densityArea = new AABB(pos).inflate(8.0D, 8.0D, 8.0D);
+                    return level.getLevel().getEntitiesOfClass(
+                            ThylacineEntity.class,
+                            densityArea
+                    ).size() < 8;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, ANUROGNATHUS);
         registerGround(event, ARA);
         registerGround(event, HUEHUECANUH_TLUS);

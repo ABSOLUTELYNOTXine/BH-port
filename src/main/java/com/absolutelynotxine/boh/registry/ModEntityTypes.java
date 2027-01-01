@@ -14,6 +14,7 @@ import com.absolutelynotxine.boh.entity.SlovenicusEntity;
 import com.absolutelynotxine.boh.entity.PlesiosaurusEntity;
 import com.absolutelynotxine.boh.entity.MaipEntity;
 import com.absolutelynotxine.boh.entity.MajungasaurusEntity;
+import com.absolutelynotxine.boh.entity.MicroraptorEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 import com.absolutelynotxine.boh.entity.ThylacineEntity;
 import com.absolutelynotxine.boh.entity.ThoracopterusEntity;
@@ -115,7 +116,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(10)
                     .build("majungasaurus")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> MICRORAPTOR = ground("microraptor", 0.55F, 0.65F);
+    public static final RegistryObject<EntityType<MicroraptorEntity>> MICRORAPTOR = ENTITY_TYPES.register(
+            "microraptor",
+            () -> EntityType.Builder.of(MicroraptorEntity::new, MobCategory.CREATURE)
+                    .sized(0.5F, 0.6F)
+                    .clientTrackingRange(10)
+                    .build("microraptor")
+    );
     public static final RegistryObject<EntityType<PebasiconchaEntity>> PEBASICONCHA = ENTITY_TYPES.register(
             "pebasiconcha",
             () -> EntityType.Builder.of(PebasiconchaEntity::new, MobCategory.CREATURE)
@@ -270,7 +277,7 @@ public final class ModEntityTypes {
         event.put(LAMBEOSAURUS.get(), GroundCreatureEntity.createAttributes(40.0D).build());
         event.put(MAIP.get(), MaipEntity.createAttributes().build());
         event.put(MAJUNGASAURUS.get(), MajungasaurusEntity.createAttributes().build());
-        event.put(MICRORAPTOR.get(), GroundCreatureEntity.createAttributes(8.0D).build());
+        event.put(MICRORAPTOR.get(), MicroraptorEntity.createAttributes().build());
         event.put(PEBASICONCHA.get(), GroundCreatureEntity.createAttributes(10.0D).build());
         event.put(POSTOSUCHUS.get(), GroundCreatureEntity.createAttributes().build());
         event.put(HUTARAPTOR.get(), HutaraptorEntity.createAttributes().build());
@@ -443,7 +450,28 @@ public final class ModEntityTypes {
                 },
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
-        registerGround(event, MICRORAPTOR);
+        event.register(
+                MICRORAPTOR.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    int brightness = level.getLevel().getMaxLocalRawBrightness(pos);
+                    if (brightness < 8 || brightness > 15) {
+                        return false;
+                    }
+                    AABB densityArea = new AABB(pos).inflate(8.0D, 6.0D, 8.0D);
+                    return level.getLevel().getEntitiesOfClass(
+                            MicroraptorEntity.class, densityArea
+                    ).size() < 8;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, PEBASICONCHA);
         registerGround(event, POSTOSUCHUS);
         registerGround(event, HUTARAPTOR);

@@ -149,7 +149,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<ArchelonEntity>> ARCHELON = ENTITY_TYPES.register(
             "archelon",
             () -> EntityType.Builder.of(ArchelonEntity::new, MobCategory.CREATURE)
-                    .sized(2.80F, 1.35F)
+                    .sized(2.60F, 1.60F)
                     .clientTrackingRange(10)
                     .build("archelon")
     );
@@ -303,7 +303,7 @@ public final class ModEntityTypes {
         registerWater(event, DUNKLEOSTEUS);
         event.register(
                 ARCHELON.get(),
-                SpawnPlacements.Type.ON_GROUND,
+                SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ArchelonEntity::checkSpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE

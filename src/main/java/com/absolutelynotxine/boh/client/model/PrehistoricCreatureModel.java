@@ -199,7 +199,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
     }
 
     private static boolean isAquatic(String species) {
-        return species.equals("dunkleosteus") || species.equals("diplocaulus")
+        return species.equals("archelon") || species.equals("dunkleosteus") || species.equals("diplocaulus")
                 || species.equals("palaeoniscum") || species.equals("pleciosaurus")
                 || species.equals("sabertooth_salmon") || species.equals("sacabambaspis")
                 || species.equals("slovenicus") || species.equals("thoracopterus");
@@ -279,7 +279,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             this.rightBack.visible = !shelled;
             this.head.visible = !shelled || pebasiconcha.isPeeking();
         } else {
-            this.shell.visible = this.species.equals("pebasiconcha");
+            this.shell.visible = this.species.equals("pebasiconcha") || this.species.equals("archelon");
         }
         this.body.xRot = this.aquatic
                 ? Mth.clamp((float) -entity.getDeltaMovement().y * 0.6F, -0.22F, 0.22F)

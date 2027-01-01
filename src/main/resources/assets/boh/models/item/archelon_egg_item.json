@@ -1,3 +1,6 @@
 {
-  "parent": "boh:block/archelon_egg"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "boh:item/archelon_egg_item"
+  }
 }

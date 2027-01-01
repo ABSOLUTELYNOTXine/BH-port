@@ -5,6 +5,7 @@ import com.absolutelynotxine.boh.entity.FertileDodoEggEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEggEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
 import com.absolutelynotxine.boh.entity.PebasiconchaEntity;
+import com.absolutelynotxine.boh.entity.ArchelonEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.absolutelynotxine.boh.registry.ModBlocks;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
@@ -89,11 +90,13 @@ public final class CreatureBreedingEvents {
             }
         }
 
-        if (firstType.equals("archelon") && secondType.equals("archelon")) {
-            BlockPos spot = findEggSpot(level, first, second, java.util.Set.of("sand"));
-            if (spot != null) {
+        if (first instanceof ArchelonEntity firstArchelon && second instanceof ArchelonEntity secondArchelon) {
+            ArchelonEntity gestatingParent = !firstArchelon.isPregnant()
+                    ? firstArchelon
+                    : !secondArchelon.isPregnant() ? secondArchelon : null;
+            if (gestatingParent != null) {
                 event.setCanceled(true);
-                level.setBlock(spot, ModBlocks.BLOCKS_BY_ID.get("archelon_egg").get().defaultBlockState(), 3);
+                gestatingParent.setPregnant(true);
             }
             return;
         }

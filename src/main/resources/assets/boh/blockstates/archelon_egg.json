@@ -49,100 +49,100 @@
       "model": "boh:block/archelon_egg"
     },
     "hatch=1,age=0": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=1": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=2": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=3": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=4": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=5": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=6": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=7": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=8": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=9": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=10": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=11": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=12": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=13": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=14": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=1,age=15": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_cracked"
     },
     "hatch=2,age=0": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=1": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=2": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=3": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=4": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=5": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=6": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=7": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=8": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=9": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=10": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=11": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=12": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=13": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=14": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     },
     "hatch=2,age=15": {
-      "model": "boh:block/archelon_egg"
+      "model": "boh:block/archelon_egg_very_cracked"
     }
   }
 }

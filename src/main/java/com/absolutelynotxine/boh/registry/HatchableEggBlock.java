@@ -6,6 +6,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.AgeableMob;
+import com.absolutelynotxine.boh.entity.ArchelonEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -132,6 +133,9 @@ public final class HatchableEggBlock extends Block {
             );
             if (hatchling instanceof AgeableMob ageable) {
                 ageable.setBaby(true);
+            }
+            if (hatchling instanceof ArchelonEntity archelon) {
+                archelon.initializeHatchling();
             }
             level.addFreshEntity(hatchling);
         }

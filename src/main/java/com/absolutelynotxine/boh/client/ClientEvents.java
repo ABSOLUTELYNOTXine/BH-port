@@ -2,7 +2,9 @@ package com.absolutelynotxine.boh.client;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.client.model.PrehistoricCreatureModel;
+import com.absolutelynotxine.boh.client.model.ArchelonModel;
 import com.absolutelynotxine.boh.client.renderer.PrehistoricCreatureRenderer;
+import com.absolutelynotxine.boh.client.renderer.ArchelonRenderer;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -23,7 +25,7 @@ public final class ClientEvents {
             "dodo", "dunkleosteus", "baluar", "crab", "gallimimus", "gran_alca",
             "lambeosaurus", "maip", "majungasaurus", "microraptor", "pebasiconcha",
             "postosuchus", "hutaraptor", "stenonichus", "thylacine", "anurognathus",
-            "ara", "huehuecanauhtlus", "ichtyornis", "archelon", "diplocaulus",
+            "ara", "huehuecanauhtlus", "ichtyornis", "diplocaulus",
             "palaeoniscum", "pleciosaurus", "sabertooth_salmon", "sacabambaspis",
             "slovenicus", "thoracopterus"
     };
@@ -33,6 +35,8 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(ArchelonModel.ADULT_LAYER, ArchelonModel::createAdultLayer);
+        event.registerLayerDefinition(ArchelonModel.BABY_LAYER, ArchelonModel::createBabyLayer);
         for (String species : SPECIES) {
             event.registerLayerDefinition(
                     PrehistoricCreatureModel.layerLocation(species),
@@ -65,7 +69,7 @@ public final class ClientEvents {
         register(event, ModEntityTypes.ARA.get(), "ara", 0.3F);
         register(event, ModEntityTypes.HUEHUECANUH_TLUS.get(), "huehuecanauhtlus", 0.6F);
         register(event, ModEntityTypes.ICHTYORNIS.get(), "ichtyornis", 0.3F);
-        register(event, ModEntityTypes.ARCHELON.get(), "archelon", 0.8F);
+        event.registerEntityRenderer(ModEntityTypes.ARCHELON.get(), ArchelonRenderer::new);
         register(event, ModEntityTypes.DIPLOCAULUS.get(), "diplocaulus", 0.3F);
         register(event, ModEntityTypes.PALA_EONISCUM.get(), "palaeoniscum", 0.2F);
         register(event, ModEntityTypes.PLECIOSAURUS.get(), "pleciosaurus", 0.75F);

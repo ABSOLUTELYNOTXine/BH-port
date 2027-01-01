@@ -89,6 +89,7 @@ sourceSets.main.resources {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    minecraftLibrary "com.eliotlash.mclib:mclib:${mclib_version}"
 }
 
 processResources {

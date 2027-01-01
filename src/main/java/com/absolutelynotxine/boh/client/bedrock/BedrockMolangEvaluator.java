@@ -18,7 +18,17 @@ public final class BedrockMolangEvaluator {
             double stateTime,
             boolean allAnimationsFinished
     ) {
-        Object value = evaluateValue(expression, entity, stateTime, allAnimationsFinished);
+        return evaluate(expression, entity, stateTime, allAnimationsFinished, false);
+    }
+
+    public static boolean evaluate(
+            String expression,
+            Entity entity,
+            double stateTime,
+            boolean allAnimationsFinished,
+            boolean anyAnimationFinished
+    ) {
+        Object value = evaluateValue(expression, entity, stateTime, allAnimationsFinished, anyAnimationFinished);
         return truthy(value);
     }
 
@@ -26,43 +36,45 @@ public final class BedrockMolangEvaluator {
             String expression,
             Entity entity,
             double stateTime,
-            boolean allAnimationsFinished
+            boolean allAnimationsFinished,
+            boolean anyAnimationFinished
     ) {
         String value = stripOuterParentheses(expression == null ? "" : expression.trim());
         if (value.isEmpty()) return 0.0D;
 
         int split = findTopLevel(value, "||");
         if (split >= 0) {
-            return truthy(evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished))
-                    || truthy(evaluateValue(value.substring(split + 2), entity, stateTime, allAnimationsFinished));
+            return truthy(evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished, anyAnimationFinished))
+                    || truthy(evaluateValue(value.substring(split + 2), entity, stateTime, allAnimationsFinished, anyAnimationFinished));
         }
 
         split = findTopLevel(value, "&&");
         if (split >= 0) {
-            return truthy(evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished))
-                    && truthy(evaluateValue(value.substring(split + 2), entity, stateTime, allAnimationsFinished));
+            return truthy(evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished, anyAnimationFinished))
+                    && truthy(evaluateValue(value.substring(split + 2), entity, stateTime, allAnimationsFinished, anyAnimationFinished));
         }
 
         if (value.startsWith("!")) {
-            return !truthy(evaluateValue(value.substring(1), entity, stateTime, allAnimationsFinished));
+            return !truthy(evaluateValue(value.substring(1), entity, stateTime, allAnimationsFinished, anyAnimationFinished));
         }
 
         split = findTopLevel(value, "??");
         if (split >= 0) {
-            Object left = evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished);
-            return left == null ? evaluateValue(value.substring(split + 2), entity, stateTime, allAnimationsFinished) : left;
+            Object left = evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished, anyAnimationFinished);
+            return left == null ? evaluateValue(value.substring(split + 2), entity, stateTime, allAnimationsFinished, anyAnimationFinished) : left;
         }
 
         split = findTernary(value);
         if (split >= 0) {
             int colon = findTernaryColon(value, split);
             if (colon > split) {
-                boolean condition = truthy(evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished));
+                boolean condition = truthy(evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished, anyAnimationFinished));
                 return evaluateValue(
                         condition ? value.substring(split + 1, colon) : value.substring(colon + 1),
                         entity,
                         stateTime,
-                        allAnimationsFinished
+                        allAnimationsFinished,
+                        anyAnimationFinished
                 );
             }
         }
@@ -70,8 +82,8 @@ public final class BedrockMolangEvaluator {
         for (String operator : new String[]{"==", "!=", ">=", "<=", ">", "<"}) {
             split = findTopLevel(value, operator);
             if (split >= 0) {
-                Object left = evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished);
-                Object right = evaluateValue(value.substring(split + operator.length()), entity, stateTime, allAnimationsFinished);
+                Object left = evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished, anyAnimationFinished);
+                Object right = evaluateValue(value.substring(split + operator.length()), entity, stateTime, allAnimationsFinished, anyAnimationFinished);
                 return compare(left, right, operator);
             }
         }
@@ -79,8 +91,8 @@ public final class BedrockMolangEvaluator {
         for (String operator : new String[]{"+", "-"}) {
             split = findArithmeticOperator(value, operator);
             if (split >= 0) {
-                double left = number(evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished));
-                double right = number(evaluateValue(value.substring(split + 1), entity, stateTime, allAnimationsFinished));
+                double left = number(evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished, anyAnimationFinished));
+                double right = number(evaluateValue(value.substring(split + 1), entity, stateTime, allAnimationsFinished, anyAnimationFinished));
                 return operator.equals("+") ? left + right : left - right;
             }
         }
@@ -88,8 +100,8 @@ public final class BedrockMolangEvaluator {
         for (String operator : new String[]{"*", "/"}) {
             split = findTopLevel(value, operator);
             if (split >= 0) {
-                double left = number(evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished));
-                double right = number(evaluateValue(value.substring(split + 1), entity, stateTime, allAnimationsFinished));
+                double left = number(evaluateValue(value.substring(0, split), entity, stateTime, allAnimationsFinished, anyAnimationFinished));
+                double right = number(evaluateValue(value.substring(split + 1), entity, stateTime, allAnimationsFinished, anyAnimationFinished));
                 if (operator.equals("/")) return right == 0.0D ? 0.0D : left / right;
                 return left * right;
             }
@@ -108,14 +120,15 @@ public final class BedrockMolangEvaluator {
         } catch (NumberFormatException ignored) {
         }
 
-        return queryValue(value, entity, stateTime, allAnimationsFinished);
+        return queryValue(value, entity, stateTime, allAnimationsFinished, anyAnimationFinished);
     }
 
     private static Object queryValue(
             String expression,
             Entity entity,
             double stateTime,
-            boolean allAnimationsFinished
+            boolean allAnimationsFinished,
+            boolean anyAnimationFinished
     ) {
         String value = expression.trim().toLowerCase(Locale.ROOT);
         if (value.startsWith("q.property(") || value.startsWith("query.property(")) {
@@ -131,9 +144,11 @@ public final class BedrockMolangEvaluator {
                 || value.equals("query.has_target")) {
             return entity instanceof Mob mob && mob.getTarget() != null;
         }
-        if (value.equals("query.all_animations_finished") || value.equals("q.all_animations_finished")
-                || value.equals("query.any_animation_finished") || value.equals("q.any_animation_finished")) {
+        if (value.equals("query.all_animations_finished") || value.equals("q.all_animations_finished")) {
             return allAnimationsFinished;
+        }
+        if (value.equals("query.any_animation_finished") || value.equals("q.any_animation_finished")) {
+            return anyAnimationFinished;
         }
         if (value.equals("q.state_time") || value.equals("query.state_time")) return stateTime;
         if (value.equals("query.ground_speed") || value.equals("q.ground_speed")) {
@@ -161,7 +176,10 @@ public final class BedrockMolangEvaluator {
             return readNumber(entity, "getBedrockAttackTime", "getAttackTime", "getAttackTicks", "getAttackTimer");
         }
         if (value.startsWith("math.random(")) {
-            return deterministicRandom(value, entity);
+            return deterministicRandom(value, entity, stateTime, allAnimationsFinished, anyAnimationFinished);
+        }
+        if (value.startsWith("math.") && value.endsWith(")")) {
+            return evaluateMathFunction(expression, entity, stateTime, allAnimationsFinished, anyAnimationFinished);
         }
         if (value.startsWith("variable.") || value.startsWith("v.")) {
             return variableValue(value, entity);
@@ -290,15 +308,97 @@ public final class BedrockMolangEvaluator {
         };
     }
 
-    private static double deterministicRandom(String expression, Entity entity) {
+    private static Object evaluateMathFunction(
+            String expression,
+            Entity entity,
+            double stateTime,
+            boolean allAnimationsFinished,
+            boolean anyAnimationFinished
+    ) {
+        int open = expression.indexOf('(');
+        int close = expression.lastIndexOf(')');
+        if (open < 0 || close <= open) return 0.0D;
+
+        String function = expression.substring(5, open).trim().toLowerCase(Locale.ROOT);
+        java.util.List<String> expressions = splitArguments(expression.substring(open + 1, close));
+        double[] args = new double[expressions.size()];
+        for (int i = 0; i < expressions.size(); i++) {
+            args[i] = number(evaluateValue(
+                    expressions.get(i), entity, stateTime, allAnimationsFinished, anyAnimationFinished
+            ));
+        }
+
+        double a = args.length > 0 ? args[0] : 0.0D;
+        double b = args.length > 1 ? args[1] : 0.0D;
+        return switch (function) {
+            case "abs" -> Math.abs(a);
+            case "mod" -> b == 0.0D ? 0.0D : a - b * Math.floor(a / b);
+            case "min" -> args.length < 2 ? a : Math.min(a, b);
+            case "max" -> args.length < 2 ? a : Math.max(a, b);
+            case "floor" -> Math.floor(a);
+            case "ceil" -> Math.ceil(a);
+            case "round" -> (double) Math.round(a);
+            case "sqrt" -> Math.sqrt(Math.max(0.0D, a));
+            case "pow" -> Math.pow(a, b);
+            case "sin" -> Math.sin(Math.toRadians(a));
+            case "cos" -> Math.cos(Math.toRadians(a));
+            case "clamp" -> args.length < 3 ? a : Math.max(b, Math.min(args[2], a));
+            case "lerp" -> args.length < 3 ? a : a + (b - a) * args[2];
+            case "random_integer" -> Math.floor(deterministicRandom(
+                    "math.random(" + a + "," + b + ")",
+                    entity,
+                    stateTime,
+                    allAnimationsFinished,
+                    anyAnimationFinished
+            ));
+            default -> 0.0D;
+        };
+    }
+
+    private static java.util.List<String> splitArguments(String expression) {
+        java.util.List<String> arguments = new java.util.ArrayList<>();
+        int depth = 0;
+        char quote = 0;
+        int start = 0;
+        for (int i = 0; i < expression.length(); i++) {
+            char current = expression.charAt(i);
+            if (quote != 0) {
+                if (current == quote && (i == 0 || expression.charAt(i - 1) != '\\\\')) quote = 0;
+                continue;
+            }
+            if (current == '\\'' || current == '"') quote = current;
+            else if (current == '(' || current == '[') depth++;
+            else if (current == ')' || current == ']') depth--;
+            else if (current == ',' && depth == 0) {
+                arguments.add(expression.substring(start, i).trim());
+                start = i + 1;
+            }
+        }
+        if (start < expression.length() || !expression.isBlank()) {
+            arguments.add(expression.substring(start).trim());
+        }
+        return arguments;
+    }
+
+    private static double deterministicRandom(
+            String expression,
+            Entity entity,
+            double stateTime,
+            boolean allAnimationsFinished,
+            boolean anyAnimationFinished
+    ) {
         int open = expression.indexOf('(');
         int close = expression.lastIndexOf(')');
         double minimum = 0.0D;
         double maximum = 1.0D;
         if (open >= 0 && close > open) {
-            String[] bounds = expression.substring(open + 1, close).split(",");
-            if (bounds.length > 0) minimum = number(evaluateValue(bounds[0], entity, 0.0D, false));
-            if (bounds.length > 1) maximum = number(evaluateValue(bounds[1], entity, 0.0D, false));
+            java.util.List<String> bounds = splitArguments(expression.substring(open + 1, close));
+            if (!bounds.isEmpty()) {
+                minimum = number(evaluateValue(bounds.get(0), entity, stateTime, allAnimationsFinished, anyAnimationFinished));
+            }
+            if (bounds.size() > 1) {
+                maximum = number(evaluateValue(bounds.get(1), entity, stateTime, allAnimationsFinished, anyAnimationFinished));
+            }
         }
         long seed = (long) entity.getId() * 341873128712L + (long) entity.tickCount * 132897987541L;
         long mixed = seed ^ (seed >>> 33);

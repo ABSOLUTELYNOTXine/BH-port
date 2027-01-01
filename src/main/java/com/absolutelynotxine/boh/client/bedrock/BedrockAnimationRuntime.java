@@ -59,15 +59,25 @@ public final class BedrockAnimationRuntime {
             if (initial == null || !states.has(initial)) initial = states.keySet().iterator().next();
             memory.enter(initial, entity.tickCount);
         }
-        if (memory.lastEvaluatedTick() != entity.tickCount) {
-            updateState(animatable.getSpecies(), states, entity, memory);
-            memory.setLastEvaluatedTick(entity.tickCount);
-        }
 
         JsonObject active = states.getAsJsonObject(memory.stateName());
         if (active == null) return PlayState.STOP;
-        String alias = animationAtTrack(animatable.getSpecies(), active, track, entity, memory);
+
+        FinishedAnimations finished = finishedAnimations(animatable.getSpecies(), active, entity, memory);
+        if (memory.lastEvaluatedTick() != entity.tickCount) {
+            updateState(animatable.getSpecies(), states, entity, memory, finished);
+            memory.setLastEvaluatedTick(entity.tickCount);
+            active = states.getAsJsonObject(memory.stateName());
+            if (active == null) return PlayState.STOP;
+            finished = finishedAnimations(animatable.getSpecies(), active, entity, memory);
+        }
+
+        animationState.getController().setTransitionLength(transitionTicks(active, definition));
+        String alias = animationAtTrack(
+                animatable.getSpecies(), active, track, entity, memory, finished.all(), finished.any()
+        );
         if (alias == null) return PlayState.STOP;
+
         String animationId = BedrockAssetCatalog.animationId(animatable.getSpecies(), alias);
         if (animationId == null) return PlayState.STOP;
 
@@ -85,7 +95,8 @@ public final class BedrockAnimationRuntime {
             String species,
             JsonObject states,
             Entity entity,
-            SourceBedrockAnimatable.ControllerMemory memory
+            SourceBedrockAnimatable.ControllerMemory memory,
+            FinishedAnimations finished
     ) {
         JsonObject current = states.getAsJsonObject(memory.stateName());
         if (current == null) {
@@ -94,7 +105,6 @@ public final class BedrockAnimationRuntime {
         }
 
         double stateTime = Math.max(0.0D, (entity.tickCount - memory.enteredTick()) / 20.0D);
-        boolean finished = allFinished(species, current, entity, memory);
         JsonArray transitions = current.getAsJsonArray("transitions");
         if (transitions == null) return;
 
@@ -102,7 +112,9 @@ public final class BedrockAnimationRuntime {
             if (!element.isJsonObject()) continue;
             for (Map.Entry<String, JsonElement> rule : element.getAsJsonObject().entrySet()) {
                 if (!states.has(rule.getKey())) continue;
-                if (BedrockMolangEvaluator.evaluate(stringValue(rule.getValue()), entity, stateTime, finished)) {
+                if (BedrockMolangEvaluator.evaluate(
+                        stringValue(rule.getValue()), entity, stateTime, finished.all(), finished.any()
+                )) {
                     memory.enter(rule.getKey(), entity.tickCount);
                     return;
                 }
@@ -115,7 +127,9 @@ public final class BedrockAnimationRuntime {
             JsonObject state,
             int track,
             Entity entity,
-            SourceBedrockAnimatable.ControllerMemory memory
+            SourceBedrockAnimatable.ControllerMemory memory,
+            boolean allFinished,
+            boolean anyFinished
     ) {
         JsonArray animations = state.getAsJsonArray("animations");
         if (animations == null || track >= animations.size()) return null;
@@ -126,32 +140,66 @@ public final class BedrockAnimationRuntime {
         double stateTime = Math.max(0.0D, (entity.tickCount - memory.enteredTick()) / 20.0D);
         for (Map.Entry<String, JsonElement> option : entry.getAsJsonObject().entrySet()) {
             String condition = stringValue(option.getValue());
-            if (condition == null || BedrockMolangEvaluator.evaluate(condition, entity, stateTime, false)) {
+            if (condition == null || BedrockMolangEvaluator.evaluate(
+                    condition, entity, stateTime, allFinished, anyFinished
+            )) {
                 return option.getKey();
             }
         }
         return null;
     }
 
-    private static boolean allFinished(
+    private static FinishedAnimations finishedAnimations(
             String species,
             JsonObject state,
             Entity entity,
             SourceBedrockAnimatable.ControllerMemory memory
     ) {
         JsonArray animations = state.getAsJsonArray("animations");
-        if (animations == null || animations.size() == 0) return true;
-        double duration = 0.0D;
-        boolean hasAnimation = false;
-        for (int i = 0; i < animations.size(); i++) {
-            String alias = animationAtTrack(species, state, i, entity, memory);
-            if (alias == null) continue;
-            hasAnimation = true;
-            if (BedrockAssetCatalog.animationLoopMode(species, alias) == 1) return false;
-            duration = Math.max(duration, BedrockAssetCatalog.animationLength(species, alias));
+        if (animations == null || animations.size() == 0) {
+            return new FinishedAnimations(true, false);
         }
+
         double stateTime = Math.max(0.0D, (entity.tickCount - memory.enteredTick()) / 20.0D);
-        return !hasAnimation || stateTime >= duration;
+        boolean hasAnimation = false;
+        boolean allFinished = true;
+        boolean anyFinished = false;
+        for (int track = 0; track < animations.size(); track++) {
+            String alias = animationAtTrack(species, state, track, entity, memory, false, false);
+            if (alias == null) continue;
+
+            hasAnimation = true;
+            if (BedrockAssetCatalog.animationLoopMode(species, alias) == 1) {
+                allFinished = false;
+                continue;
+            }
+
+            double duration = BedrockAssetCatalog.animationLength(species, alias);
+            if (stateTime >= duration) {
+                anyFinished = true;
+            } else {
+                allFinished = false;
+            }
+        }
+
+        return hasAnimation
+                ? new FinishedAnimations(allFinished, anyFinished)
+                : new FinishedAnimations(true, false);
+    }
+
+    private static int transitionTicks(JsonObject state, JsonObject controller) {
+        JsonElement blend = state.get("blend_transition");
+        if (blend == null || blend.isJsonNull()) blend = controller.get("blend_transition");
+
+        double seconds = 0.2D;
+        if (blend != null && blend.isJsonPrimitive()) {
+            try {
+                seconds = blend.getAsDouble();
+            } catch (NumberFormatException ignored) {
+                seconds = 0.2D;
+            }
+        }
+        return (int) Math.max(0L, Math.min(1200L, Math.round(seconds * 20.0D)));
     }
 
     private static JsonObject objectOrEmpty(JsonObject object, String key) {
@@ -165,5 +213,8 @@ public final class BedrockAnimationRuntime {
 
     private static String normalize(String value) {
         return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "_");
+    }
+
+    private record FinishedAnimations(boolean all, boolean any) {
     }
 }

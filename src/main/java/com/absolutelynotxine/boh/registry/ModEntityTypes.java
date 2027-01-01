@@ -13,6 +13,7 @@ import com.absolutelynotxine.boh.entity.CrabEntity;
 import com.absolutelynotxine.boh.entity.SlovenicusEntity;
 import com.absolutelynotxine.boh.entity.PlesiosaurusEntity;
 import com.absolutelynotxine.boh.entity.MaipEntity;
+import com.absolutelynotxine.boh.entity.PostosuchusEntity;
 import com.absolutelynotxine.boh.entity.MajungasaurusEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 import com.absolutelynotxine.boh.entity.ThylacineEntity;
@@ -123,7 +124,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(8)
                     .build("pebasiconcha")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> POSTOSUCHUS = ground("postosuchus", 1.40F, 1.40F);
+    public static final RegistryObject<EntityType<PostosuchusEntity>> POSTOSUCHUS = ENTITY_TYPES.register(
+            "postosuchus",
+            () -> EntityType.Builder.of(PostosuchusEntity::new, MobCategory.CREATURE)
+                    .sized(1.1F, 1.3F)
+                    .clientTrackingRange(10)
+                    .build("postosuchus")
+    );
     public static final RegistryObject<EntityType<HutaraptorEntity>> HUTARAPTOR = ENTITY_TYPES.register(
             "hutaraptor",
             () -> EntityType.Builder.of(HutaraptorEntity::new, MobCategory.CREATURE)
@@ -272,7 +279,7 @@ public final class ModEntityTypes {
         event.put(MAJUNGASAURUS.get(), MajungasaurusEntity.createAttributes().build());
         event.put(MICRORAPTOR.get(), GroundCreatureEntity.createAttributes(8.0D).build());
         event.put(PEBASICONCHA.get(), GroundCreatureEntity.createAttributes(10.0D).build());
-        event.put(POSTOSUCHUS.get(), GroundCreatureEntity.createAttributes().build());
+        event.put(POSTOSUCHUS.get(), PostosuchusEntity.createAttributes().build());
         event.put(HUTARAPTOR.get(), HutaraptorEntity.createAttributes().build());
         event.put(STENONICHUS.get(), GroundCreatureEntity.createAttributes().build());
         event.put(THYLACINE.get(), ThylacineEntity.createAttributes().build());

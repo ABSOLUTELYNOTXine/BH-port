@@ -140,7 +140,12 @@ public final class LambeosaurusEntity extends GroundCreatureEntity {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        this.removeAllGoals(goal -> goal instanceof PanicGoal || goal instanceof net.minecraft.world.entity.ai.goal.EatBlockGoal);
+        for (var wrapped : this.goalSelector.getAvailableGoals()) {
+            if (wrapped.getGoal() instanceof PanicGoal
+                    || wrapped.getGoal() instanceof net.minecraft.world.entity.ai.goal.EatBlockGoal) {
+                this.goalSelector.removeGoal(wrapped.getGoal());
+            }
+        }
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 3.5D, true));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
     }

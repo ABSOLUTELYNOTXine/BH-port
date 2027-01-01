@@ -25,9 +25,11 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,11 +41,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+@Mod.EventBusSubscriber(modid = "boh")
 public final class HuehuecanauhtlusEntity extends GroundCreatureEntity {
     private static final EntityDataAccessor<Integer> MARK_VARIANT =
             SynchedEntityData.defineId(HuehuecanauhtlusEntity.class, EntityDataSerializers.INT);
@@ -115,6 +121,16 @@ public final class HuehuecanauhtlusEntity extends GroundCreatureEntity {
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(
+                this,
+                Player.class,
+                12.0F,
+                2.5D,
+                2.5D,
+                player -> this.isBaby()
+                        && !this.isOrderedToSit()
+                        && !player.getTags().contains("safe_player")
+        ));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 2.5D, true));
         this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
     }
@@ -191,6 +207,10 @@ public final class HuehuecanauhtlusEntity extends GroundCreatureEntity {
         if (!this.isVehicle()) {
             this.removeTag("boh_rider_hit");
             this.removeTag("boh_rider_roar");
+        } else if (this.getMarkVariant() == 2 || this.getMarkVariant() == 3) {
+            this.setMarkVariant(0);
+            this.irrigationTicks = 0;
+            this.cropTarget = null;
         }
 
         if (this.roarTicks > 0) {
@@ -487,7 +507,9 @@ public final class HuehuecanauhtlusEntity extends GroundCreatureEntity {
                 } else if (!this.isVehicle()) {
                     this.setOrderedToSit(false);
                     this.setMarkVariant(0);
+                    this.irrigationTicks = 0;
                     this.cropTarget = null;
+                    this.getNavigation().stop();
                     player.startRiding(this);
                 }
             }
@@ -530,6 +552,21 @@ public final class HuehuecanauhtlusEntity extends GroundCreatureEntity {
             return 6;
         }
         return 0;
+    }
+
+    @SubscribeEvent
+    public static void updateSafePlayerTag(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) {
+            return;
+        }
+        var helmet = ModItems.CONTENT_ITEMS.get("huehue_helmet");
+        if (helmet != null && event.player.getItemBySlot(EquipmentSlot.HEAD).is(helmet.get())) {
+            event.player.addTag("has_huehue_helmet");
+            event.player.addTag("safe_player");
+        } else {
+            event.player.removeTag("has_huehue_helmet");
+            event.player.removeTag("safe_player");
+        }
     }
 
     @Override

@@ -323,7 +323,7 @@ public final class ModEntityTypes {
                             (chunkZ + 1) << 4
                     );
                     return level.getLevel().getEntitiesOfClass(DunkleosteusEntity.class, chunkBounds).size() < 5
-                            && Animal.checkAnimalSpawnRules(type, level, reason, pos, random);
+                            && WaterAnimal.checkSurfaceWaterAnimalSpawnRules(type, level, reason, pos, random);
                 },
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );

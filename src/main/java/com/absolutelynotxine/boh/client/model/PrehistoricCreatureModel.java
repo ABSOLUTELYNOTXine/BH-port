@@ -24,6 +24,9 @@ import com.absolutelynotxine.boh.entity.LambeosaurusEntity;
 import com.absolutelynotxine.boh.entity.PostosuchusEntity;
 import com.absolutelynotxine.boh.entity.AraEntity;
 import com.absolutelynotxine.boh.entity.MicroraptorEntity;
+import com.absolutelynotxine.boh.entity.StenonichusEntity;
+import com.absolutelynotxine.boh.entity.DiplocaulusEntity;
+import com.absolutelynotxine.boh.entity.SabertoothSalmonEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
     private final ModelPart root;
@@ -61,7 +64,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.aquatic = isAquatic(species);
         this.leftWing.visible = this.flying || this.aquatic || species.equals("microraptor") || species.equals("baluar") || species.equals("hutaraptor") || species.equals("huehuecanauhtlus") || species.equals("gran_alca");
         this.rightWing.visible = this.leftWing.visible;
-        this.leftFront.visible = !this.aquatic && !species.equals("archelon");
+        this.leftFront.visible = (!this.aquatic || species.equals("diplocaulus")) && !species.equals("archelon");
         this.rightFront.visible = this.leftFront.visible;
         this.leftBack.visible = this.leftFront.visible;
         this.rightBack.visible = this.leftFront.visible;
@@ -259,6 +262,51 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.head.yRot = netHeadYaw * Mth.DEG_TO_RAD;
         this.neck.xRot = this.species.equals("pleciosaurus") ? -0.12F + headPitch * Mth.DEG_TO_RAD * 0.25F : 0.0F;
         this.tail.yRot = Mth.sin(ageInTicks * 0.11F) * 0.12F + walk * 0.08F;
+
+        if (entity instanceof StenonichusEntity stenonichus) {
+            if (stenonichus.isSleeping()) {
+                this.body.xRot = 0.18F;
+                this.neck.xRot = 0.24F;
+                this.head.xRot = 0.28F;
+                this.leftFront.xRot = 0.72F;
+                this.rightFront.xRot = 0.72F;
+                this.leftBack.xRot = 0.66F;
+                this.rightBack.xRot = 0.66F;
+                this.tail.yRot = 0.0F;
+            } else if (stenonichus.isRoaring()) {
+                this.body.xRot = -0.08F;
+                this.neck.xRot = -0.28F;
+                this.head.xRot = -0.55F + Mth.sin(ageInTicks * 1.4F) * 0.08F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.5F) * 0.14F;
+            }
+            if (stenonichus.isStorming()) {
+                this.head.zRot = Mth.sin(ageInTicks * 0.7F) * 0.06F;
+            }
+        }
+
+        if (entity instanceof DiplocaulusEntity diplocaulus && diplocaulus.isResting()) {
+            this.body.xRot = 0.16F;
+            this.neck.xRot = 0.22F;
+            this.head.xRot = 0.26F;
+            this.leftFront.xRot = 0.25F;
+            this.rightFront.xRot = 0.25F;
+            this.leftBack.xRot = 0.35F;
+            this.rightBack.xRot = 0.35F;
+            this.tail.yRot = 0.0F;
+        }
+
+        if (entity instanceof SabertoothSalmonEntity salmon) {
+            if (salmon.isCharged()) {
+                this.body.xRot = -0.16F;
+                this.neck.xRot = -0.12F;
+                this.head.xRot = -0.24F;
+                this.tail.yRot = Mth.sin(ageInTicks * 1.2F) * 0.22F;
+            } else if (salmon.isChasing()) {
+                this.body.xRot = -0.08F;
+                this.head.xRot = -0.12F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.9F) * 0.16F;
+            }
+        }
         boolean baluarGliding = this.species.equals("baluar")
                 && entity.getVehicle() instanceof net.minecraft.world.entity.player.Player rider
                 && rider.getDeltaMovement().y < -0.2D;

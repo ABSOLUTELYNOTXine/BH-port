@@ -9,6 +9,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import com.absolutelynotxine.boh.entity.SlovenicusEntity;
 import com.absolutelynotxine.boh.entity.DodoEntity;
+import com.absolutelynotxine.boh.entity.PortedFishEntity;
 
 public final class PrehistoricCreatureRenderer<T extends Mob>
         extends MobRenderer<T, PrehistoricCreatureModel<T>> {
@@ -28,6 +29,9 @@ public final class PrehistoricCreatureRenderer<T extends Mob>
             poseStack.scale(0.5F, 0.5F, 0.5F);
         } else if (entity instanceof DodoEntity dodo && dodo.isBaby()) {
             poseStack.scale(0.5F, 0.5F, 0.5F);
+        } else if (entity instanceof PortedFishEntity fish && fish.isBaby()) {
+            float scale = fish.getBabyRenderScale();
+            poseStack.scale(scale, scale, scale);
         } else if (entity instanceof AgeableMob ageable && ageable.isBaby()) {
             poseStack.scale(0.55F, 0.55F, 0.55F);
         }

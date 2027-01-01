@@ -1,0 +1,311 @@
+package com.absolutelynotxine.boh.entity;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.level.Level;
+import com.absolutelynotxine.boh.entity.control.CreatureSwimmingMoveControl;
+import com.absolutelynotxine.boh.entity.control.SmoothMoveControl;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+
+import java.util.EnumSet;
+
+public final class SabertoothSalmonEntity extends PortedFishEntity {
+    private static final int[] VARIANT_WEIGHTS = {18, 18, 16, 16, 16, 16};
+    private static final Item[] ADULT_FOODS = {Items.BONE};
+    private static final Item[] BABY_FOODS = {Items.ROTTEN_FLESH};
+    private static final EntityDataAccessor<Boolean> CHASING =
+            SynchedEntityData.defineId(SabertoothSalmonEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> CHARGED =
+            SynchedEntityData.defineId(SabertoothSalmonEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private int chaseTicks;
+    private Boolean lastWaterState;
+
+    public SabertoothSalmonEntity(EntityType<? extends SabertoothSalmonEntity> type, Level level) {
+        super(type, level);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        AmphibiousPathNavigation navigation = new AmphibiousPathNavigation(this, level);
+        navigation.setCanFloat(true);
+        return navigation;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        boolean inWater = this.isInWater();
+        if (this.lastWaterState == null || this.lastWaterState != inWater) {
+            this.lastWaterState = inWater;
+            this.moveControl = inWater
+                    ? new CreatureSwimmingMoveControl(this, 85, 10, 0.1F, 0.1F, true, 7.0F)
+                    : new SmoothMoveControl(this, 7.0F);
+        }
+        if (!this.level().isClientSide && !inWater && this.onGround()
+                && this.getNavigation().isInProgress() && this.tickCount % 8 == 0) {
+            this.getJumpControl().jump();
+        }
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(CHASING, false);
+        this.entityData.define(CHARGED, false);
+    }
+
+    @Override
+    protected int getVariantCount() {
+        return 6;
+    }
+
+    @Override
+    protected int getSpawnVariant() {
+        int roll = this.random.nextInt(100);
+        int total = 0;
+        for (int i = 0; i < VARIANT_WEIGHTS.length; i++) {
+            total += VARIANT_WEIGHTS[i];
+            if (roll < total) {
+                return i;
+            }
+        }
+        return VARIANT_WEIGHTS.length - 1;
+    }
+
+    @Override
+    protected Item[] getAdultBreedingFoods() {
+        return ADULT_FOODS;
+    }
+
+    @Override
+    protected Item[] getBabyFoods() {
+        return BABY_FOODS;
+    }
+
+    @Override
+    protected float getAdultWidth() {
+        return 1.30F;
+    }
+
+    @Override
+    protected float getAdultHeight() {
+        return 0.80F;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.isBaby()
+                ? EntityDimensions.scalable(0.5F, 0.4F)
+                : EntityDimensions.scalable(1.3F, 0.8F);
+    }
+
+    public boolean isChasing() {
+        return this.entityData.get(CHASING);
+    }
+
+    public boolean isCharged() {
+        return this.entityData.get(CHARGED);
+    }
+
+    private void setChasing(boolean chasing) {
+        this.entityData.set(CHASING, chasing);
+    }
+
+    private void setCharged(boolean charged) {
+        this.entityData.set(CHARGED, charged);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Axolotl.class, 6.0F, 1.5D, 2.0D));
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.4D, true));
+        this.goalSelector.addGoal(3, new TemptGoal(
+                this,
+                1.2D,
+                Ingredient.of(Items.BONE, Items.ROTTEN_FLESH),
+                true
+        ));
+        this.goalSelector.addGoal(4, new SchoolGoal(this));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(
+                this,
+                LivingEntity.class,
+                10,
+                true,
+                false,
+                this::canHunt
+        ));
+    }
+
+    private boolean canHunt(LivingEntity target) {
+        if (this.isBaby() || !target.isAlive() || target == this || target.getType() == this.getType()) {
+            return false;
+        }
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getPath();
+        return target instanceof Player
+                || id.equals("cod")
+                || id.equals("tropical_fish")
+                || id.equals("drowned")
+                || id.equals("nautilus");
+    }
+
+    @Override
+    protected void tickSpeciesBehavior() {
+        AttributeInstance movement = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (movement != null) {
+            double speed = this.isInWater() ? 0.1D : 0.2D;
+            movement.setBaseValue(speed);
+        }
+
+        LivingEntity target = this.getTarget();
+        if (this.isBaby() || target == null || !target.isAlive()) {
+            this.setChasing(false);
+            this.setCharged(false);
+            this.chaseTicks = 0;
+            return;
+        }
+
+        if (this.isCharged()) {
+            return;
+        }
+        if (!this.isChasing()) {
+            this.setChasing(true);
+            this.chaseTicks = 100;
+            return;
+        }
+
+        if (--this.chaseTicks <= 0) {
+            this.setChasing(false);
+            this.setCharged(true);
+        }
+    }
+
+    @Override
+    public boolean doHurtTarget(Entity target) {
+        AttributeInstance attack = this.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (attack != null) {
+            attack.setBaseValue(this.isCharged() ? 8.0D : 4.0D);
+        }
+
+        boolean hit = super.doHurtTarget(target);
+
+        if (attack != null) {
+            attack.setBaseValue(4.0D);
+        }
+        if (hit && this.isCharged()) {
+            this.setCharged(false);
+            this.setChasing(true);
+            this.chaseTicks = 100;
+        }
+        return hit;
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 7.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.1D)
+                .add(Attributes.ATTACK_DAMAGE, 4.0D)
+                .add(Attributes.FOLLOW_RANGE, 20.0D);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("ChaseTicks", this.chaseTicks);
+        tag.putBoolean("IsChasing", this.isChasing());
+        tag.putBoolean("IsCharged", this.isCharged());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.chaseTicks = Math.max(0, Math.min(100, tag.getInt("ChaseTicks")));
+        this.setChasing(tag.getBoolean("IsChasing"));
+        this.setCharged(tag.getBoolean("IsCharged"));
+    }
+
+    private static final class SchoolGoal extends Goal {
+        private final SabertoothSalmonEntity fish;
+        private SabertoothSalmonEntity leader;
+        private int nextSearchTick;
+
+        private SchoolGoal(SabertoothSalmonEntity fish) {
+            this.fish = fish;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!this.fish.isInWater() || this.fish.getTarget() != null
+                    || this.fish.tickCount < this.nextSearchTick) {
+                return false;
+            }
+            this.nextSearchTick = this.fish.tickCount + 20;
+            this.leader = this.fish.level().getEntitiesOfClass(
+                    SabertoothSalmonEntity.class,
+                    this.fish.getBoundingBox().inflate(8.0D, 4.0D, 8.0D),
+                    other -> other != this.fish && other.isAlive() && other.isInWater()
+                            && !other.isBaby() && other.getTarget() == null
+            ).stream().min(java.util.Comparator.comparingDouble(this.fish::distanceToSqr)).orElse(null);
+            return this.leader != null && this.fish.distanceToSqr(this.leader) > 4.0D;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.leader != null
+                    && this.leader.isAlive()
+                    && this.leader.isInWater()
+                    && this.fish.isInWater()
+                    && this.fish.getTarget() == null
+                    && this.fish.distanceToSqr(this.leader) > 2.25D
+                    && this.fish.distanceToSqr(this.leader) < 256.0D;
+        }
+
+        @Override
+        public void start() {
+            if (this.leader != null) {
+                this.fish.getNavigation().moveTo(this.leader, 1.0D);
+            }
+        }
+
+        @Override
+        public void tick() {
+            if (this.leader != null && this.fish.distanceToSqr(this.leader) > 9.0D) {
+                this.fish.getNavigation().moveTo(this.leader, 1.0D);
+            } else {
+                this.fish.getNavigation().stop();
+            }
+        }
+
+        @Override
+        public void stop() {
+            this.leader = null;
+        }
+    }
+}

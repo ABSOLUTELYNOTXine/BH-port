@@ -2,6 +2,9 @@ package com.absolutelynotxine.boh.registry;
 
 import com.absolutelynotxine.boh.BeastsOfTheHorizon;
 import com.absolutelynotxine.boh.entity.AquaticCreatureEntity;
+import com.absolutelynotxine.boh.entity.DiplocaulusEntity;
+import com.absolutelynotxine.boh.entity.SabertoothSalmonEntity;
+import com.absolutelynotxine.boh.entity.StenonichusEntity;
 import com.absolutelynotxine.boh.entity.ArchelonEntity;
 import com.absolutelynotxine.boh.entity.AnurognathusEntity;
 import com.absolutelynotxine.boh.entity.AraEntity;
@@ -153,7 +156,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(10)
                     .build("hutaraptor")
     );
-    public static final RegistryObject<EntityType<GroundCreatureEntity>> STENONICHUS = ground("stenonichus", 0.90F, 1.10F);
+    public static final RegistryObject<EntityType<StenonichusEntity>> STENONICHUS = ENTITY_TYPES.register(
+            "stenonichus",
+            () -> EntityType.Builder.of(StenonichusEntity::new, MobCategory.CREATURE)
+                    .sized(0.80F, 1.30F)
+                    .clientTrackingRange(8)
+                    .build("stenonichus")
+    );
     public static final RegistryObject<EntityType<ThylacineEntity>> THYLACINE = ENTITY_TYPES.register(
             "thylacine",
             () -> EntityType.Builder.of(ThylacineEntity::new, MobCategory.CREATURE)
@@ -198,7 +207,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(10)
                     .build("archelon")
     );
-    public static final RegistryObject<EntityType<AquaticCreatureEntity>> DIPLOCAULUS = aquatic("diplocaulus", 0.90F, 0.45F);
+    public static final RegistryObject<EntityType<DiplocaulusEntity>> DIPLOCAULUS = ENTITY_TYPES.register(
+            "diplocaulus",
+            () -> EntityType.Builder.of(DiplocaulusEntity::new, MobCategory.WATER_CREATURE)
+                    .sized(0.82F, 0.48F)
+                    .clientTrackingRange(10)
+                    .build("diplocaulus")
+    );
     public static final RegistryObject<EntityType<PalaeoniscumEntity>> PALA_EONISCUM = ENTITY_TYPES.register(
             "palaeoniscum",
             () -> EntityType.Builder.of(PalaeoniscumEntity::new, MobCategory.WATER_AMBIENT)
@@ -213,7 +228,13 @@ public final class ModEntityTypes {
                     .clientTrackingRange(10)
                     .build("pleciosaurus")
     );
-    public static final RegistryObject<EntityType<AquaticCreatureEntity>> SABERTOOTH_SALMON = aquatic("sabertooth_salmon", 1.10F, 0.75F);
+    public static final RegistryObject<EntityType<SabertoothSalmonEntity>> SABERTOOTH_SALMON = ENTITY_TYPES.register(
+            "sabertooth_salmon",
+            () -> EntityType.Builder.of(SabertoothSalmonEntity::new, MobCategory.WATER_CREATURE)
+                    .sized(1.30F, 0.80F)
+                    .clientTrackingRange(10)
+                    .build("sabertooth_salmon")
+    );
     public static final RegistryObject<EntityType<SacabambaspisEntity>> SACABAMBASPIS = ENTITY_TYPES.register(
             "sacabambaspis",
             () -> EntityType.Builder.of(SacabambaspisEntity::new, MobCategory.WATER_CREATURE)
@@ -302,17 +323,17 @@ public final class ModEntityTypes {
         event.put(PEBASICONCHA.get(), GroundCreatureEntity.createAttributes(10.0D).build());
         event.put(POSTOSUCHUS.get(), PostosuchusEntity.createAttributes().build());
         event.put(HUTARAPTOR.get(), HutaraptorEntity.createAttributes().build());
-        event.put(STENONICHUS.get(), GroundCreatureEntity.createAttributes().build());
+        event.put(STENONICHUS.get(), StenonichusEntity.createAttributes().build());
         event.put(THYLACINE.get(), ThylacineEntity.createAttributes().build());
         event.put(ANUROGNATHUS.get(), AnurognathusEntity.createAttributes(6.0D).build());
         event.put(ARA.get(), AraEntity.createAttributes().build());
         event.put(HUEHUECANUH_TLUS.get(), HuehuecanauhtlusEntity.createAttributes().build());
         event.put(ICHTYORNIS.get(), IchtyornisEntity.createAttributes().build());
         event.put(ARCHELON.get(), ArchelonEntity.createAttributes().build());
-        event.put(DIPLOCAULUS.get(), AquaticCreatureEntity.createAttributes(14.0D).build());
+        event.put(DIPLOCAULUS.get(), DiplocaulusEntity.createAttributes().build());
         event.put(PALA_EONISCUM.get(), PalaeoniscumEntity.createAttributes().build());
         event.put(PLECIOSAURUS.get(), PlesiosaurusEntity.createAttributes().build());
-        event.put(SABERTOOTH_SALMON.get(), AquaticCreatureEntity.createAttributes().build());
+        event.put(SABERTOOTH_SALMON.get(), SabertoothSalmonEntity.createAttributes().build());
         event.put(SACABAMBASPIS.get(), SacabambaspisEntity.createAttributes(8.0D).build());
         event.put(SLOVENICUS.get(), SlovenicusEntity.createAttributes().build());
         event.put(THORACOPTERUS.get(), AquaticCreatureEntity.createAttributes().build());
@@ -475,7 +496,7 @@ public final class ModEntityTypes {
         registerGround(event, PEBASICONCHA);
         registerGround(event, POSTOSUCHUS);
         registerGround(event, HUTARAPTOR);
-        registerGround(event, STENONICHUS);
+        registerStenonichusSpawn(event);
         event.register(
                 THYLACINE.get(),
                 SpawnPlacements.Type.ON_GROUND,
@@ -635,7 +656,7 @@ public final class ModEntityTypes {
                 ArchelonEntity::checkSpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
-        registerWater(event, DIPLOCAULUS);
+        registerDiplocaulusSpawn(event);
         event.register(
                 PALA_EONISCUM.get(),
                 SpawnPlacements.Type.IN_WATER,
@@ -653,7 +674,7 @@ public final class ModEntityTypes {
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
         registerWater(event, PLECIOSAURUS);
-        registerWater(event, SABERTOOTH_SALMON);
+        registerSabertoothSalmonSpawn(event);
         event.register(
                 SACABAMBASPIS.get(),
                 SpawnPlacements.Type.IN_WATER,
@@ -726,6 +747,124 @@ public final class ModEntityTypes {
                 SpawnPlacements.Type.IN_WATER,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 WaterAnimal::checkSurfaceWaterAnimalSpawnRules,
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
+    }
+
+    private static void registerStenonichusSpawn(SpawnPlacementRegisterEvent event) {
+        event.register(
+                STENONICHUS.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+
+                    var world = level.getLevel();
+                    int brightness = world.getMaxLocalRawBrightness(pos);
+                    if (brightness < 8 || brightness > 15) {
+                        return false;
+                    }
+
+                    String biome = BuiltInRegistries.BIOME.getKey(world.getBiome(pos).value()).getPath();
+                    boolean allowedBiome = switch (biome) {
+                        case "plains", "dark_forest", "birch_forest", "old_growth_birch_forest",
+                                "savanna", "savanna_plateau", "windswept_savanna",
+                                "taiga", "snowy_taiga", "old_growth_pine_taiga",
+                                "old_growth_spruce_taiga" -> true;
+                        default -> false;
+                    };
+                    if (!allowedBiome) {
+                        return false;
+                    }
+
+                    int chunkX = pos.getX() >> 4;
+                    int chunkZ = pos.getZ() >> 4;
+                    AABB chunkBounds = new AABB(
+                            chunkX << 4,
+                            world.getMinBuildHeight(),
+                            chunkZ << 4,
+                            (chunkX + 1) << 4,
+                            world.getMaxBuildHeight(),
+                            (chunkZ + 1) << 4
+                    );
+                    return world.getEntitiesOfClass(StenonichusEntity.class, chunkBounds).size() < 8;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
+    }
+
+    private static void registerDiplocaulusSpawn(SpawnPlacementRegisterEvent event) {
+        event.register(
+                DIPLOCAULUS.get(),
+                SpawnPlacements.Type.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Mob.checkMobSpawnRules(type, level, reason, pos, random)
+                            || !level.getFluidState(pos).is(FluidTags.WATER)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+
+                    String biome = BuiltInRegistries.BIOME.getKey(level.getLevel().getBiome(pos).value()).getPath();
+                    boolean caveHabitat = biome.equals("lush_caves")
+                            && level.getLevel().getBlockState(pos.below()).is(Blocks.CLAY);
+                    boolean swampHabitat = (biome.equals("swamp") || biome.equals("mangrove_swamp"))
+                            && pos.getY() >= 0 && pos.getY() <= 64;
+                    if (!caveHabitat && !swampHabitat) {
+                        return false;
+                    }
+
+                    AABB populationArea = new AABB(pos).inflate(16.0D, 8.0D, 16.0D);
+                    return level.getLevel().getEntitiesOfClass(DiplocaulusEntity.class, populationArea).size() < 6;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
+    }
+
+    private static void registerSabertoothSalmonSpawn(SpawnPlacementRegisterEvent event) {
+        event.register(
+                SABERTOOTH_SALMON.get(),
+                SpawnPlacements.Type.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Mob.checkMobSpawnRules(type, level, reason, pos, random)
+                            || !level.getFluidState(pos).is(FluidTags.WATER)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    if (pos.getY() < 0 || pos.getY() > 64) {
+                        return false;
+                    }
+
+                    var biome = level.getLevel().getBiome(pos);
+                    String biomePath = BuiltInRegistries.BIOME.getKey(biome.value()).getPath();
+                    if (!biome.is(BiomeTags.IS_OCEAN)
+                            && !biomePath.equals("river")
+                            && !biomePath.equals("frozen_river")) {
+                        return false;
+                    }
+
+                    int chunkX = pos.getX() >> 4;
+                    int chunkZ = pos.getZ() >> 4;
+                    AABB chunkBounds = new AABB(
+                            chunkX << 4,
+                            level.getLevel().getMinBuildHeight(),
+                            chunkZ << 4,
+                            (chunkX + 1) << 4,
+                            level.getLevel().getMaxBuildHeight(),
+                            (chunkZ + 1) << 4
+                    );
+                    return level.getLevel().getEntitiesOfClass(SabertoothSalmonEntity.class, chunkBounds).size() < 5;
+                },
                 SpawnPlacementRegisterEvent.Operation.REPLACE
         );
     }

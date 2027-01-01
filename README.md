@@ -60,3 +60,15 @@ The Forge mod currently uses vanilla placeholders for several entity and item te
 A successful GitHub Actions build proves that the Forge project compiled, reobfuscated and packaged a JAR. It does not prove that every entity behaves correctly in a live Minecraft world.
 
 Natural spawn distribution, long-running lifecycle behavior, riding/inventory interactions, breeding/hatching, hitboxes, world generation and visual behavior still need owner in-game QA. Do not treat an unmerged branch, successful compile or placeholder renderer as completed feature parity.
+
+## Dedicated species port wave 1
+
+The first dedicated conversion wave replaces generic registrations for Stenonichus, Diplocaulus and Sabertooth Salmon with species-specific entity classes.
+
+- Stenonichus: dedicated 20 HP / 16 damage predator, 3 persisted variants, source-filtered prey selection, adult sword/axe pickup, water avoidance, fall-damage immunity, 70-80 second rest scheduling, wake-on-threat/water/weather, roar pose and thunderstorm response. Breeding drops the existing throwable Stenonichus egg item instead of spawning a live juvenile.
+- Diplocaulus: dedicated amphibious navigation and land movement, seek nearby water, source-rate land rest, lava damage, 9 persisted variants, 1,200-tick baby growth/feeding and same-species breeding.
+- Sabertooth Salmon: dedicated 6-way weighted variant state, axolotl avoidance, aquatic schooling and juvenile parent-follow, walk/hop movement on land, source target filtering, five-second chase-to-charged strike cycle, 1,200-tick baby growth/feeding and same-species breeding.
+
+The three species now have dedicated registry types, attributes and natural-spawn conditions. Existing spawn eggs / buckets are retained, and the source Stenonichus egg item now drops from breeding and hatches through the existing egg projectile. The procedural model already provides Diplocaulus head lobes and Sabertooth Salmon teeth; this wave adds state-driven poses. No Bedrock RP model, texture or sound files are copied into Forge runtime assets.
+
+The porting checklist and parity rules are documented in [PORTING_METHOD.md](PORTING_METHOD.md). This wave is source-driven but not a claim of exact parity: Stenonichus storm shelter/equipment selection is partial, Diplocaulus freezing damage and exact underwater movement are outstanding, Sabertooth flock cohesion/separation and exact movement timing are approximated, and all three still require in-game spawn, egg/bucket, growth, breeding, model and combat QA.

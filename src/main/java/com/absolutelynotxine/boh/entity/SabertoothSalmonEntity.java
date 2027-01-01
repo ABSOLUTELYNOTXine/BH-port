@@ -276,7 +276,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
     protected void tickSpeciesBehavior() {
         AttributeInstance movement = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (movement != null) {
-            double speed = this.isInWater() ? 0.1D : 0.2D;
+            double speed = this.isInWater() ? 0.25D : 0.2D;
             movement.setBaseValue(speed);
         }
 

@@ -148,6 +148,20 @@ public final class MicroraptorEntity extends GroundCreatureEntity {
         return this.entityData.get(ATTACHED);
     }
 
+    public boolean isGliding() {
+        Vec3 motion = this.getDeltaMovement();
+        double horizontalSpeed = Math.sqrt(motion.x * motion.x + motion.z * motion.z);
+        return !this.isBaby()
+                && !this.isAttached()
+                && !this.isSleeping()
+                && !this.isInWater()
+                && !this.isUnderWater()
+                && !this.isInLava()
+                && !this.onGround()
+                && motion.y < -0.01D
+                && horizontalSpeed < MAX_GLIDE_HORIZONTAL_SPEED;
+    }
+
     public void initializeHatchVariant() {
         this.setVariant(this.random.nextInt(4));
         if (this.isBaby()) {

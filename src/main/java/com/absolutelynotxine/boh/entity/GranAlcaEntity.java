@@ -246,15 +246,6 @@ public final class GranAlcaEntity extends GroundCreatureEntity implements MenuPr
     }
 
 
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(SLEEPING, false);
-        this.entityData.define(GLIDING, false);
-        this.entityData.define(CHESTED, false);
-        this.entityData.define(EATING, false);
-    }
-
     public boolean isEating() {
         return this.entityData.get(EATING);
     }

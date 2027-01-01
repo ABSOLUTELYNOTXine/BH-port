@@ -5,6 +5,14 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
+
+repositories {
+    maven {
+        name = 'CreeperHostForgeMirror'
+        url = 'https://maven.creeperhost.net/'
+    }
+}
+
 version = mod_version
 group = mod_group_id
 

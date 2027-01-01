@@ -2,6 +2,7 @@ package com.absolutelynotxine.boh.entity;
 
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -28,6 +29,8 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -160,6 +163,31 @@ public final class MicroraptorEntity extends GroundCreatureEntity {
                 && !this.onGround()
                 && motion.y < -0.01D
                 && horizontalSpeed < MAX_GLIDE_HORIZONTAL_SPEED;
+    }
+
+    public boolean isClimbing() {
+        return !this.isBaby() && this.horizontalCollision && this.onClimbable();
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new WallClimberNavigation(this, level);
+    }
+
+    @Override
+    public boolean onClimbable() {
+        if (!this.isBaby() && !this.isInWater() && !this.isInLava() && this.horizontalCollision) {
+            BlockPos origin = this.blockPosition();
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                for (int height = 0; height <= 1; height++) {
+                    BlockState state = this.level().getBlockState(origin.relative(direction).above(height));
+                    if (state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return super.onClimbable();
     }
 
     public void initializeHatchVariant() {

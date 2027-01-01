@@ -1,6 +1,10 @@
 package com.absolutelynotxine.boh.entity;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
@@ -12,9 +16,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -23,7 +31,96 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = "boh")
 public final class ThylacineEntity extends GroundCreatureEntity {
+    private static final EntityDataAccessor<Integer> ACTION_STATE =
+            SynchedEntityData.defineId(ThylacineEntity.class, EntityDataSerializers.INT);
+    private int actionTicks;
+    private int nextShakeTick;
+    private boolean noAiBeforeAction;
     private static final String ANGER_TAG = "boh_thylacine_anger";
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ACTION_STATE, 0);
+    }
+
+    public int getActionState() {
+        return this.entityData.get(ACTION_STATE);
+    }
+
+    private void setActionState(int state) {
+        this.entityData.set(ACTION_STATE, state);
+    }
+
+    private void beginAction(int state, int duration) {
+        this.noAiBeforeAction = this.isNoAi();
+        this.setNoAi(true);
+        this.getNavigation().stop();
+        this.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        this.setActionState(state);
+        this.actionTicks = duration;
+    }
+
+    private void finishAction() {
+        int state = this.getActionState();
+        this.actionTicks = 0;
+        if (state == 1) {
+            this.setNoAi(this.noAiBeforeAction);
+            this.setActionState(2);
+            this.actionTicks = 160;
+            return;
+        }
+        this.setNoAi(this.noAiBeforeAction);
+        this.setActionState(0);
+        if (state == 6) {
+            this.nextShakeTick = this.tickCount + 800 + this.random.nextInt(201);
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide) {
+            return;
+        }
+
+        if (this.getActionState() != 0) {
+            if (this.actionTicks > 0) {
+                this.actionTicks--;
+            }
+            if (this.actionTicks == 0) {
+                this.finishAction();
+            }
+            return;
+        }
+
+        if (this.nextShakeTick == 0) {
+            this.nextShakeTick = this.tickCount + 800 + this.random.nextInt(201);
+        }
+        if (!this.isInWater() && !this.isOrderedToSit()
+                && this.tickCount >= this.nextShakeTick) {
+            this.beginAction(6, 45);
+        }
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        ItemStack trickTreat = ModItems.CONTENT_ITEMS.get("thyla_treat").get().getDefaultInstance();
+        if (this.isTame() && held.is(trickTreat.getItem())) {
+            if (!this.level().isClientSide) {
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+                int roll = this.random.nextInt(100);
+                this.beginAction(roll < 33 ? 3 : roll < 66 ? 4 : 5,
+                        roll < 33 ? 50 : roll < 66 ? 45 : 41);
+                this.playSound(SoundEvents.GENERIC_EAT, 0.8F, 1.0F);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
+    }
+
     public ThylacineEntity(EntityType<? extends ThylacineEntity> type, Level level) {
         super(type, level);
     }
@@ -93,7 +190,36 @@ public final class ThylacineEntity extends GroundCreatureEntity {
                 && !(this.isTame() && attacker instanceof Player)) {
             attacker.addTag(ANGER_TAG);
         }
+        if (damaged && !this.level().isClientSide && this.isAlive()
+                && !this.isTame() && !this.isInWater()
+                && this.getActionState() == 0) {
+            this.beginAction(1, 45);
+            this.playSound(SoundEvents.WOLF_GROWL, 1.3F, 0.9F + this.random.nextFloat() * 0.2F);
+        }
         return damaged;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("ThylacineActionState", this.getActionState());
+        tag.putInt("ThylacineActionTicks", this.actionTicks);
+        tag.putInt("ThylacineNextShakeTick", this.nextShakeTick);
+        tag.putBoolean("ThylacineNoAiBeforeAction", this.noAiBeforeAction);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.setActionState(tag.getInt("ThylacineActionState"));
+        this.actionTicks = tag.getInt("ThylacineActionTicks");
+        this.nextShakeTick = tag.getInt("ThylacineNextShakeTick");
+        this.noAiBeforeAction = tag.getBoolean("ThylacineNoAiBeforeAction");
+        if (this.getActionState() == 1 || this.getActionState() == 3
+                || this.getActionState() == 4 || this.getActionState() == 5
+                || this.getActionState() == 6) {
+            this.setNoAi(true);
+        }
     }
 
     @SubscribeEvent

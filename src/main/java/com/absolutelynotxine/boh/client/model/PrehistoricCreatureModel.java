@@ -22,6 +22,7 @@ import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import com.absolutelynotxine.boh.entity.MaipEntity;
 import com.absolutelynotxine.boh.entity.LambeosaurusEntity;
 import com.absolutelynotxine.boh.entity.PostosuchusEntity;
+import com.absolutelynotxine.boh.entity.AraEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
     private final ModelPart root;
@@ -471,6 +472,46 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             }
         }
 
+        if (entity instanceof AraEntity ara) {
+            if (ara.isSleeping()) {
+                this.body.xRot = 0.12F;
+                this.head.xRot = 0.28F;
+                this.neck.xRot = 0.12F;
+                this.leftWing.zRot = -0.14F;
+                this.rightWing.zRot = 0.14F;
+                this.leftWing.xRot = 0.12F;
+                this.rightWing.xRot = -0.12F;
+                this.tail.yRot = 0.0F;
+            } else if (ara.isMissile()) {
+                this.body.xRot = -0.18F;
+                this.head.xRot = -0.12F;
+                this.leftWing.zRot = -0.85F;
+                this.rightWing.zRot = 0.85F;
+                this.leftWing.xRot = 0.2F;
+                this.rightWing.xRot = -0.2F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.9F) * 0.1F;
+            } else if (ara.isAirMode()) {
+                float flap = Mth.sin(ageInTicks * 1.9F) * 0.48F;
+                this.body.xRot = -0.12F;
+                this.neck.xRot = 0.08F;
+                this.head.xRot = 0.02F;
+                this.leftWing.zRot = -0.2F - flap;
+                this.rightWing.zRot = 0.2F + flap;
+                this.leftWing.xRot = 0.1F + flap * 0.12F;
+                this.rightWing.xRot = -0.1F - flap * 0.12F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.55F) * 0.08F;
+            } else {
+                this.body.xRot = 0.0F;
+                this.neck.xRot = -0.04F;
+                this.head.xRot = 0.0F;
+                this.leftWing.zRot = -0.06F;
+                this.rightWing.zRot = 0.06F;
+                this.leftWing.xRot = 0.0F;
+                this.rightWing.xRot = 0.0F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.3F) * 0.04F;
+            }
+        }
+
         if (entity instanceof GallimimusEntity gallimimus && gallimimus.getBurrowPhase() != 0) {
             int phase = gallimimus.getBurrowPhase();
             this.tail.yRot = 0.0F;
@@ -498,6 +539,10 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
                 this.rightFront.xRot = 0.45F;
             }
         }
+    }
+
+    public ModelPart getHeadPart() {
+        return this.head;
     }
 
     @Override

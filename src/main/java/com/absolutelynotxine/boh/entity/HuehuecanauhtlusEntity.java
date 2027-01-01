@@ -618,8 +618,19 @@ public final class HuehuecanauhtlusEntity extends GroundCreatureEntity {
     }
 
     @Override
-    public boolean spawnChildFromBreeding(ServerLevel level, Animal partner) {
-        return false;
+    public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
+        if (!(partner instanceof HuehuecanauhtlusEntity)) {
+            return;
+        }
+        this.setAge(6000);
+        partner.setAge(6000);
+        this.resetLove();
+        partner.resetLove();
+        level.broadcastEntityEvent(this, (byte) 18);
+        var egg = ModItems.CONTENT_ITEMS.get("huehuecanauhtlus_egg");
+        if (egg != null) {
+            this.spawnAtLocation(egg.get());
+        }
     }
 
     @Override

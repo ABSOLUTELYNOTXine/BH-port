@@ -31,8 +31,8 @@ public final class StenonichusZzzParticle extends TextureSheetParticle {
         this.lifetime = 36 + this.random.nextInt(13);
         this.baseSize = 0.07F + (float) Math.pow(this.random.nextFloat(), 3.0D) * 0.15F;
         this.quadSize = this.baseSize * 0.5F;
-        this.gravity = -0.02F;
-        this.friction = 0.98F;
+        this.gravity = 0.0F;
+        this.friction = 0.99F;
         this.hasPhysics = false;
         this.alpha = 0.0F;
         this.setSpriteFromAge(sprites);
@@ -52,12 +52,10 @@ public final class StenonichusZzzParticle extends TextureSheetParticle {
             this.alpha = 0.9F * (1.0F - (ageRatio - 0.7F) / 0.3F);
         }
 
-        this.quadSize = this.baseSize * Math.min(0.5F + this.age, 1.2F);
-        this.xd += Math.cos(this.age * 200.0D) * 0.0035D;
-        this.yd += 0.001D;
-        this.xd *= 0.98D;
-        this.yd *= 0.98D;
-        this.zd *= 0.98D;
+        double ageSeconds = this.age / 20.0D;
+        this.quadSize = this.baseSize * (float) Math.min(0.5D + ageSeconds, 1.2D);
+        this.xd += Math.cos(Math.toRadians(ageSeconds * 200.0D)) * (0.35D / 400.0D);
+        this.yd += 0.02D / 400.0D;
     }
 
     @Override
@@ -83,15 +81,15 @@ public final class StenonichusZzzParticle extends TextureSheetParticle {
                 double ySpeed,
                 double zSpeed
         ) {
-            double horizontalX = (level.random.nextDouble() * 0.6D - 0.25D) * 0.4D;
-            double horizontalZ = (level.random.nextDouble() * 0.5D - 0.25D) * 0.4D;
+            double horizontalX = (level.random.nextDouble() * 0.6D - 0.25D) * 0.02D;
+            double horizontalZ = (level.random.nextDouble() * 0.5D - 0.25D) * 0.02D;
             return new StenonichusZzzParticle(
                     level,
                     x,
                     y,
                     z,
                     horizontalX + xSpeed,
-                    0.4D + ySpeed,
+                    0.02D + ySpeed,
                     horizontalZ + zSpeed,
                     this.sprites
             );

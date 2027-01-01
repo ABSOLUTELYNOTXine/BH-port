@@ -168,13 +168,26 @@ public final class StenonichusEntity extends GroundCreatureEntity {
             this.setRoaring(false);
             this.getNavigation().stop();
         }
+        this.updateSpeciesMovementSpeed();
     }
 
     private void setRoaring(boolean roaring) {
         boolean wasRoaring = this.isRoaring();
         this.entityData.set(ROARING, roaring);
+        if (roaring) {
+            this.getNavigation().stop();
+            this.setDeltaMovement(Vec3.ZERO);
+        }
+        this.updateSpeciesMovementSpeed();
         if (roaring && !wasRoaring && !this.level().isClientSide) {
             this.playSound(ModSounds.STENONICHUS_ROAR.get(), 1.0F, 1.0F);
+        }
+    }
+
+    private void updateSpeciesMovementSpeed() {
+        var movement = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (movement != null) {
+            movement.setBaseValue(this.isSleeping() || this.isRoaring() ? 0.0D : 0.2D);
         }
     }
 
@@ -264,14 +277,15 @@ public final class StenonichusEntity extends GroundCreatureEntity {
 
     @Override
     public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
-        double visibleWidth = this.isBaby() ? 3.0D : 6.0D;
-        double visibleHeight = this.isBaby() ? 1.5D : 3.5D;
-        double horizontalExpansion = Math.max(0.0D, (visibleWidth - this.getBbWidth()) * 0.5D);
-        double verticalExpansion = Math.max(0.0D, (visibleHeight - this.getBbHeight()) * 0.5D);
-        return this.getBoundingBox().inflate(
-                horizontalExpansion,
-                verticalExpansion,
-                horizontalExpansion
+        boolean baby = this.isBaby();
+        double visibleWidth = baby ? 3.0D : 6.0D;
+        double visibleHeight = baby ? 1.5D : 3.5D;
+        double visibleOffsetY = baby ? 0.25D : 1.25D;
+        return net.minecraft.world.phys.AABB.ofSize(
+                new Vec3(this.getX(), this.getY() + visibleOffsetY, this.getZ()),
+                visibleWidth,
+                visibleHeight,
+                visibleWidth
         );
     }
 

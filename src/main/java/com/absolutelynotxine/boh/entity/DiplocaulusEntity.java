@@ -121,12 +121,12 @@ public final class DiplocaulusEntity extends PortedFishEntity {
         double scale = this.isBaby() ? this.getBabyRenderScale() : 1.0D;
         double visibleWidth = 4.0D * scale;
         double visibleHeight = 1.5D * scale;
-        double horizontalExpansion = Math.max(0.0D, (visibleWidth - this.getBbWidth()) * 0.5D);
-        double verticalExpansion = Math.max(0.0D, (visibleHeight - this.getBbHeight()) * 0.5D);
-        return this.getBoundingBox().inflate(
-                horizontalExpansion,
-                verticalExpansion,
-                horizontalExpansion
+        double visibleOffsetY = 0.25D * scale;
+        return net.minecraft.world.phys.AABB.ofSize(
+                new Vec3(this.getX(), this.getY() + visibleOffsetY, this.getZ()),
+                visibleWidth,
+                visibleHeight,
+                visibleWidth
         );
     }
 

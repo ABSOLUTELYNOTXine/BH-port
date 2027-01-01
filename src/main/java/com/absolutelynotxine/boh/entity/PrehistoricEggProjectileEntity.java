@@ -4,6 +4,7 @@ import com.absolutelynotxine.boh.item.PrehistoricEggItem;
 import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import com.absolutelynotxine.boh.entity.AraEntity;
 import com.absolutelynotxine.boh.entity.MaipEntity;
+import com.absolutelynotxine.boh.entity.MicroraptorEntity;
 import com.absolutelynotxine.boh.entity.LambeosaurusEntity;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
 import net.minecraft.world.entity.AgeableMob;
@@ -71,6 +72,9 @@ public final class PrehistoricEggProjectileEntity extends ThrowableItemProjectil
                 }
                 if (hatchling instanceof AraEntity ara) {
                     ara.initializeHatchVariant();
+                }
+                if (hatchling instanceof MicroraptorEntity microraptor) {
+                    microraptor.initializeHatchVariant();
                 }
                 this.level().addFreshEntity(hatchling);
             }

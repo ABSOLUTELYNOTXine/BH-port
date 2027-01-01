@@ -85,7 +85,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<GranAlcaEntity>> GRAN_ALCA = ENTITY_TYPES.register(
             "gran_alca",
             () -> EntityType.Builder.of(GranAlcaEntity::new, MobCategory.CREATURE)
-                    .sized(0.80F, 1.15F)
+                    .sized(0.9F, 1.8F)
                     .clientTrackingRange(8)
                     .build("gran_alca")
     );

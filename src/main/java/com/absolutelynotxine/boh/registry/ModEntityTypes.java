@@ -28,6 +28,7 @@ import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
@@ -134,7 +135,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<HuehuecanauhtlusEntity>> HUEHUECANUH_TLUS = ENTITY_TYPES.register(
             "huehuecanauhtlus",
             () -> EntityType.Builder.of(HuehuecanauhtlusEntity::new, MobCategory.CREATURE)
-                    .sized(1.30F, 0.90F)
+                    .sized(1.5F, 2.2F)
                     .clientTrackingRange(10)
                     .build("huehuecanauhtlus")
     );
@@ -298,7 +299,36 @@ public final class ModEntityTypes {
         registerGround(event, THYLACINE);
         registerGround(event, ANUROGNATHUS);
         registerGround(event, ARA);
-        registerGround(event, HUEHUECANUH_TLUS);
+        event.register(
+                HUEHUECANUH_TLUS.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason == MobSpawnType.NATURAL) {
+                        int brightness = level.getLevel().getMaxLocalRawBrightness(pos);
+                        if (brightness < 8 || brightness > 15) {
+                            return false;
+                        }
+
+                        int chunkX = pos.getX() >> 4;
+                        int chunkZ = pos.getZ() >> 4;
+                        AABB chunkBounds = new AABB(
+                                chunkX << 4,
+                                level.getLevel().getMinBuildHeight(),
+                                chunkZ << 4,
+                                (chunkX + 1) << 4,
+                                level.getLevel().getMaxBuildHeight(),
+                                (chunkZ + 1) << 4
+                        );
+                        return level.getLevel().getEntitiesOfClass(HuehuecanauhtlusEntity.class, chunkBounds).size() < 8;
+                    }
+                    return true;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, ICHTYORNIS);
         registerWater(event, DUNKLEOSTEUS);
         event.register(

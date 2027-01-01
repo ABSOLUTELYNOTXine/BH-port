@@ -4,6 +4,9 @@ import com.absolutelynotxine.boh.registry.ModItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.absolutelynotxine.boh.entity.control.CreatureSwimmingMoveControl;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.MobSpawnType;
@@ -48,6 +51,9 @@ public final class DunkleosteusEntity extends Cod {
     private static final int BABY_GROWTH_TICKS = 24_000;
     private static final int GRAB_COOLDOWN_TICKS = 240;
     private static final float TAME_CHANCE = 0.7F;
+    private static final EntityDataAccessor<Boolean> BABY_FORM =
+            SynchedEntityData.defineId(DunkleosteusEntity.class, EntityDataSerializers.BOOLEAN);
+
     private static final Set<String> TARGET_ENTITY_IDS = Set.of(
             "minecraft:cod",
             "minecraft:salmon",
@@ -68,11 +74,39 @@ public final class DunkleosteusEntity extends Cod {
     private int loveTicks;
     private int breedingCooldownUntil;
     private boolean lastBabyState;
+    private int babyAgeTicks;
 
     public DunkleosteusEntity(EntityType<? extends Cod> type, Level level) {
         super(type, level);
         this.moveControl = new CreatureSwimmingMoveControl(this, 85, 10, 0.1F, 0.1F, true, 3.5F);
-        this.lastBabyState = this.isBaby();
+        this.lastBabyState = false;
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(BABY_FORM, false);
+    }
+
+    @Override
+    public boolean isBaby() {
+        return this.entityData.get(BABY_FORM);
+    }
+
+    private void setBabyForm(boolean baby) {
+        this.entityData.set(BABY_FORM, baby);
+        this.lastBabyState = baby;
+        this.refreshDimensions();
+    }
+
+    private void tickBabyGrowth() {
+        if (!this.isBaby() || this.babyAgeTicks <= 0) {
+            return;
+        }
+        this.babyAgeTicks--;
+        if (this.babyAgeTicks == 0) {
+            this.setBabyForm(false);
+        }
     }
 
     @Override
@@ -85,7 +119,9 @@ public final class DunkleosteusEntity extends Cod {
     ) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
         if (reason == MobSpawnType.NATURAL) {
-            this.setAge(this.random.nextInt(100) < 5 ? -BABY_GROWTH_TICKS : 0);
+            boolean baby = this.random.nextInt(100) < 5;
+            this.setBabyForm(baby);
+            this.babyAgeTicks = baby ? BABY_GROWTH_TICKS : 0;
         }
         this.lastBabyState = this.isBaby();
         return result;
@@ -194,6 +230,7 @@ public final class DunkleosteusEntity extends Cod {
         }
 
         this.updateGrab();
+        this.tickBabyGrowth();
         this.updateBabyDimensions();
         this.tickBreeding();
 
@@ -367,7 +404,8 @@ public final class DunkleosteusEntity extends Cod {
         if (child == null) {
             return;
         }
-        child.setAge(-BABY_GROWTH_TICKS);
+        child.setBabyForm(true);
+        child.babyAgeTicks = BABY_GROWTH_TICKS;
         child.moveTo(
                 (this.getX() + partner.getX()) * 0.5D,
                 (this.getY() + partner.getY()) * 0.5D,
@@ -376,8 +414,6 @@ public final class DunkleosteusEntity extends Cod {
                 0.0F
         );
         this.level().addFreshEntity(child);
-        this.setAge(6000);
-        partner.setAge(6000);
         this.loveTicks = 0;
         partner.loveTicks = 0;
         this.breedingCooldownUntil = this.tickCount + 6000;
@@ -422,6 +458,8 @@ public final class DunkleosteusEntity extends Cod {
         if (this.getPersistentData().hasUUID("Owner")) {
             tag.putUUID("Owner", this.getPersistentData().getUUID("Owner"));
         }
+        tag.putBoolean("BabyForm", this.isBaby());
+        tag.putInt("BabyAgeRemaining", this.babyAgeTicks);
         tag.putInt("GrabCooldownRemaining", Math.max(0, this.grabCooldownUntil - this.tickCount));
         tag.putInt("LoveTicks", this.loveTicks);
         tag.putInt("BreedingCooldownRemaining", Math.max(0, this.breedingCooldownUntil - this.tickCount));
@@ -433,6 +471,10 @@ public final class DunkleosteusEntity extends Cod {
         if (tag.hasUUID("Owner")) {
             this.getPersistentData().putUUID("Owner", tag.getUUID("Owner"));
         }
+        this.setBabyForm(tag.getBoolean("BabyForm"));
+        this.babyAgeTicks = this.isBaby()
+                ? Math.max(0, tag.getInt("BabyAgeRemaining"))
+                : 0;
         this.grabCooldownUntil = this.tickCount + Math.max(0, tag.getInt("GrabCooldownRemaining"));
         this.loveTicks = Math.max(0, tag.getInt("LoveTicks"));
         this.breedingCooldownUntil = this.tickCount + Math.max(0, tag.getInt("BreedingCooldownRemaining"));

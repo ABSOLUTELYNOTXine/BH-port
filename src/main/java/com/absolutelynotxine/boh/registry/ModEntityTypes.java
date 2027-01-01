@@ -452,7 +452,28 @@ public final class ModEntityTypes {
         );
         registerGround(event, MICRORAPTOR);
         registerGround(event, PEBASICONCHA);
-        registerGround(event, POSTOSUCHUS);
+        event.register(
+                POSTOSUCHUS.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    int brightness = level.getLevel().getMaxLocalRawBrightness(pos);
+                    if (brightness < 7 || brightness > 15) {
+                        return false;
+                    }
+                    AABB densityArea = new AABB(pos).inflate(16.0D, 8.0D, 16.0D);
+                    return level.getLevel().getEntitiesOfClass(
+                            PostosuchusEntity.class, densityArea
+                    ).size() < 3;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, HUTARAPTOR);
         registerGround(event, STENONICHUS);
         event.register(

@@ -4,11 +4,18 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
 
 import java.lang.reflect.Method;
 import java.util.Locale;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 public final class BedrockMolangEvaluator {
+    private static final Map<UUID, DanceCache> DANCE_CACHE = new HashMap<>();
+
     private BedrockMolangEvaluator() {
     }
 
@@ -260,13 +267,22 @@ public final class BedrockMolangEvaluator {
                 yield action == null ? "none" : action.toString().toLowerCase(Locale.ROOT);
             }
             case "boh:carried" -> entity.isPassenger() || flag(entity, "isCarried");
-            case "both:sit_state" -> flag(entity, "isSleeping") ? "dormido" : "none";
+            case "both:sit_state" -> {
+                if (flag(entity, "isSleeping")
+                        || entity instanceof LivingEntity living && living.isSleeping()) {
+                    yield "dormido";
+                }
+                if (entity instanceof TamableAnimal tamable && tamable.isOrderedToSit()) {
+                    yield "sentado";
+                }
+                yield "normal";
+            }
             case "boh:action" -> {
                 Object action = readValue(entity, "getAction");
                 yield action == null ? "none" : action.toString().toLowerCase(Locale.ROOT);
             }
             case "boh:shell" -> flag(entity, "isShelled", "isHiding") ? "in" : "out";
-            case "boh:can_dance" -> flag(entity, "canDance");
+            case "boh:can_dance" -> canDance(entity);
             default -> {
                 Object value = readValue(entity, methodName(key));
                 yield value;
@@ -528,6 +544,45 @@ public final class BedrockMolangEvaluator {
             }
         }
         return name.toString();
+    }
+
+    private static boolean canDance(Entity entity) {
+        UUID id = entity.getUUID();
+        int checkTick = Math.floorDiv(entity.tickCount, 10);
+        DanceCache cached = DANCE_CACHE.get(id);
+        if (cached != null && cached.tick() == checkTick) {
+            return cached.playing();
+        }
+
+        boolean playing = false;
+        BlockPos origin = entity.blockPosition();
+        for (int dx = -7; dx <= 7 && !playing; dx++) {
+            for (int dy = -7; dy <= 7 && !playing; dy++) {
+                for (int dz = -7; dz <= 7; dz++) {
+                    if (dx * dx + dy * dy + dz * dz > 49) {
+                        continue;
+                    }
+                    if (entity.level().getBlockEntity(origin.offset(dx, dy, dz))
+                            instanceof JukeboxBlockEntity jukebox
+                            && jukebox.isRecordPlaying()) {
+                        playing = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        DANCE_CACHE.put(id, new DanceCache(checkTick, playing));
+        if (DANCE_CACHE.size() > 4096) {
+            UUID oldest = DANCE_CACHE.keySet().iterator().next();
+            if (!oldest.equals(id)) {
+                DANCE_CACHE.remove(oldest);
+            }
+        }
+        return playing;
+    }
+
+    private record DanceCache(int tick, boolean playing) {
     }
 
     private static Object readValue(Entity entity, String methodName) {

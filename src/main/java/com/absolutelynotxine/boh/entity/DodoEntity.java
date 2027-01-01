@@ -70,6 +70,12 @@ public final class DodoEntity extends TamableAnimal {
             SynchedEntityData.defineId(DodoEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> BEDROCK_SKIN_VARIANT =
             SynchedEntityData.defineId(DodoEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> BEDROCK_ACTION =
+            SynchedEntityData.defineId(DodoEntity.class, EntityDataSerializers.INT);
+
+    private static final int ACTION_NONE = 0;
+    private static final int ACTION_LOOK = 1;
+    private static final int ACTION_DIG = 2;
     private static final int NAP_CHECK_INTERVAL = 100;
     private int nextNapCheck;
     private int sleepUntilTick;
@@ -78,6 +84,8 @@ public final class DodoEntity extends TamableAnimal {
     private int nextCropSearchTick;
     private int digStartTick = -1;
     private int cropStayTicks;
+    private int nextLookTick;
+    private int lookUntilTick = -1;
     private BlockPos cropTarget;
     private ItemStack diggingItem = ItemStack.EMPTY;
     private boolean flowerDig;
@@ -88,6 +96,7 @@ public final class DodoEntity extends TamableAnimal {
     public DodoEntity(EntityType<? extends TamableAnimal> type, Level level) {
         super(type, level);
         this.moveControl = new SmoothMoveControl(this, 7.0F);
+        this.nextLookTick = this.tickCount + 300 + this.random.nextInt(301);
         if (!level.isClientSide) {
             this.entityData.set(BEDROCK_SKIN_VARIANT, this.random.nextInt(3));
         }
@@ -98,6 +107,7 @@ public final class DodoEntity extends TamableAnimal {
         super.defineSynchedData();
         this.entityData.define(SLEEPING, false);
         this.entityData.define(BEDROCK_SKIN_VARIANT, 0);
+        this.entityData.define(BEDROCK_ACTION, ACTION_NONE);
     }
 
     public boolean isSleeping() {
@@ -106,6 +116,18 @@ public final class DodoEntity extends TamableAnimal {
 
     public int getBedrockSkinVariant() {
         return this.entityData.get(BEDROCK_SKIN_VARIANT);
+    }
+
+    public String getAction() {
+        return switch (this.entityData.get(BEDROCK_ACTION)) {
+            case ACTION_LOOK -> "mirar";
+            case ACTION_DIG -> "escarbar";
+            default -> "none";
+        };
+    }
+
+    private void setBedrockAction(int action) {
+        this.entityData.set(BEDROCK_ACTION, action);
     }
 
     @Override
@@ -191,6 +213,7 @@ public final class DodoEntity extends TamableAnimal {
         }
 
         this.updateMovementMode();
+        this.tickLookAction();
 
         if (this.eggLayTicks > 0) {
             this.getNavigation().stop();
@@ -239,6 +262,30 @@ public final class DodoEntity extends TamableAnimal {
         }
 
         this.tryStartNightNap();
+    }
+
+    private void tickLookAction() {
+        if (this.tickCount >= this.nextLookTick) {
+            this.nextLookTick = this.tickCount + 300 + this.random.nextInt(301);
+            boolean eligible = !this.isBaby()
+                    && this.onGround()
+                    && !this.isInWater()
+                    && this.getTarget() == null
+                    && !this.isSleeping()
+                    && !this.isPassenger()
+                    && !this.isOrderedToSit()
+                    && this.digStartTick < 0;
+            if (eligible) {
+                this.lookUntilTick = this.tickCount + 58;
+                this.setBedrockAction(ACTION_LOOK);
+            }
+        }
+        if (this.lookUntilTick <= this.tickCount) {
+            this.lookUntilTick = -1;
+            if (this.entityData.get(BEDROCK_ACTION) == ACTION_LOOK) {
+                this.setBedrockAction(ACTION_NONE);
+            }
+        }
     }
 
     private void tryPassiveTamingFromGroundFood() {
@@ -376,6 +423,7 @@ public final class DodoEntity extends TamableAnimal {
         }
         this.flowerDig = flowerDig;
         this.digStartTick = this.tickCount;
+        this.setBedrockAction(ACTION_DIG);
         this.digConsumed = false;
         this.diggingItem = ItemStack.EMPTY;
         this.cropTarget = null;
@@ -427,6 +475,7 @@ public final class DodoEntity extends TamableAnimal {
         this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         this.diggingItem = ItemStack.EMPTY;
         this.digStartTick = -1;
+        this.setBedrockAction(ACTION_NONE);
         this.flowerDig = false;
         this.digConsumed = false;
         this.nextDigTick = this.tickCount + DIG_INTERVAL;
@@ -503,6 +552,9 @@ public final class DodoEntity extends TamableAnimal {
             return;
         }
         this.setSleeping(false);
+        if (this.entityData.get(BEDROCK_ACTION) == ACTION_LOOK) {
+            this.setBedrockAction(ACTION_NONE);
+        }
         this.setNoAi(false);
         this.sleepUntilTick = 0;
         this.nextNapCheck = this.tickCount + NAP_CHECK_INTERVAL;

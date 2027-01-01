@@ -7,9 +7,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Mob;
@@ -30,7 +27,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
-import java.util.Set;
 
 public final class StenonichusEntity extends GroundCreatureEntity {
     private static final EntityDataAccessor<Integer> COLOR_VARIANT =
@@ -42,13 +38,6 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     private static final EntityDataAccessor<Boolean> STORMING =
             SynchedEntityData.defineId(StenonichusEntity.class, EntityDataSerializers.BOOLEAN);
 
-    private static final Set<Item> PICKUP_ITEMS = Set.of(
-            Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD,
-            Items.GOLDEN_SWORD, Items.DIAMOND_SWORD, Items.NETHERITE_SWORD,
-            Items.WOODEN_AXE, Items.STONE_AXE, Items.IRON_AXE,
-            Items.GOLDEN_AXE, Items.DIAMOND_AXE, Items.NETHERITE_AXE
-    );
-
     private int sleepTicks;
     private int nextSleepCheck;
     private int roarTicks;
@@ -57,7 +46,6 @@ public final class StenonichusEntity extends GroundCreatureEntity {
 
     public StenonichusEntity(EntityType<? extends StenonichusEntity> type, Level level) {
         super(type, level);
-        this.setCanPickUpLoot(true);
         if (!level.isClientSide) {
             this.setVariant(this.rollVariant());
         }
@@ -169,13 +157,6 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack stack) {
-        return !this.isBaby()
-                && PICKUP_ITEMS.contains(stack.getItem())
-                && super.wantsToPickUp(stack);
-    }
-
-    @Override
     public EntityDimensions getDimensions(Pose pose) {
         return this.isBaby()
                 ? EntityDimensions.scalable(0.4F, 0.5F)
@@ -204,7 +185,6 @@ public final class StenonichusEntity extends GroundCreatureEntity {
             return;
         }
 
-        this.setCanPickUpLoot(!this.isBaby());
         boolean storming = this.level().isThundering();
         if (this.isStorming() != storming) {
             this.entityData.set(STORMING, storming);

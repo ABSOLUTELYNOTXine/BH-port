@@ -65,7 +65,7 @@ Natural spawn distribution, long-running lifecycle behavior, riding/inventory in
 
 The first dedicated conversion wave replaces generic registrations for Stenonichus, Diplocaulus and Sabertooth Salmon with species-specific entity classes.
 
-- Stenonichus: dedicated 20 HP / 16 damage predator, 3 persisted variants, source-filtered prey selection, adult sword/axe pickup, water avoidance, fall-damage immunity, 70-80 second rest scheduling, wake-on-threat/water/weather, roar pose and thunderstorm response. Breeding drops the existing throwable Stenonichus egg item instead of spawning a live juvenile.
+- Stenonichus: dedicated 20 HP / 16 damage predator, 3 persisted variants, source-filtered prey selection, water avoidance, fall-damage immunity, 70-80 second rest scheduling, wake-on-threat/water/weather, roar pose and thunderstorm response. Breeding drops the existing throwable Stenonichus egg item instead of spawning a live juvenile.
 - Diplocaulus: dedicated amphibious navigation and land movement, seek nearby water, source-rate land rest, lava damage, 9 persisted variants, 1,200-tick baby growth/feeding and same-species breeding.
 - Sabertooth Salmon: dedicated 6-way weighted variant state, axolotl avoidance, aquatic schooling and juvenile parent-follow, walk/hop movement on land, source target filtering, five-second chase-to-charged strike cycle, 1,200-tick baby growth/feeding and same-species breeding.
 

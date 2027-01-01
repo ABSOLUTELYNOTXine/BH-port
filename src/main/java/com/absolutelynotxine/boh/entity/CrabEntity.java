@@ -239,7 +239,7 @@ public final class CrabEntity extends GroundCreatureEntity {
 
         if (threat != null) {
             if (state == RELAXING || state == EMERGING) {
-                this.entityData.set(BURROW_STATE, BURIED);
+                this.setBurrowState(BURIED);
                 this.stateTicks = 400 + this.random.nextInt(301);
                 this.setInvisible(true);
                 return;
@@ -296,7 +296,7 @@ public final class CrabEntity extends GroundCreatureEntity {
     }
 
     private void finishSeekingHide() {
-        this.entityData.set(BURROW_STATE, UNBURIED);
+        this.setBurrowState(UNBURIED);
         this.seekTicks = 0;
         this.seekTarget = null;
         this.getNavigation().stop();

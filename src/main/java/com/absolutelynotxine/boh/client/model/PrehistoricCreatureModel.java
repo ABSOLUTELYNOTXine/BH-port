@@ -49,7 +49,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.shell = root.getChild("shell");
         this.flying = isFlying(species);
         this.aquatic = isAquatic(species);
-        this.leftWing.visible = this.flying || this.aquatic || species.equals("microraptor") || species.equals("baluar") || species.equals("hutaraptor");
+        this.leftWing.visible = this.flying || this.aquatic || species.equals("microraptor") || species.equals("baluar") || species.equals("hutaraptor") || species.equals("huehuecanauhtlus");
         this.rightWing.visible = this.leftWing.visible;
         this.leftFront.visible = !this.aquatic && !species.equals("archelon");
         this.rightFront.visible = this.leftFront.visible;
@@ -195,7 +195,7 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
 
     private static boolean isFlying(String species) {
         return species.equals("anurognathus") || species.equals("ara")
-                || species.equals("huehuecanauhtlus") || species.equals("ichtyornis");
+                || species.equals("ichtyornis");
     }
 
     private static boolean isAquatic(String species) {

@@ -204,7 +204,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
                 .add(Attributes.MAX_HEALTH, 20.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.2D)
                 .add(Attributes.ATTACK_DAMAGE, 16.0D)
-                .add(Attributes.FOLLOW_RANGE, 35.0D);
+                .add(Attributes.FOLLOW_RANGE, 25.0D);
     }
 
     @Override

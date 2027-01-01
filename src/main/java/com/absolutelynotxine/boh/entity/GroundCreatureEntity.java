@@ -93,7 +93,8 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
             }
             String prey = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getPath();
             return switch (prey) {
-                case "sheep", "cow", "pig", "llama", "rabbit" -> true;
+                case "sheep", "cow", "pig", "llama", "rabbit",
+                        "baluar", "gallimimus", "lambeosaurus" -> true;
                 default -> false;
             };
         }

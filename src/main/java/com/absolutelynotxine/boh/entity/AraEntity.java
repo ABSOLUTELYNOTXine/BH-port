@@ -33,7 +33,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.ParticleTypes;
 
@@ -190,9 +189,11 @@ public final class AraEntity extends FlyingCreatureEntity {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return FlyingCreatureEntity.createAttributes(6.0D)
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 6.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.3D)
                 .add(Attributes.FLYING_SPEED, 0.6D)
+                .add(Attributes.FOLLOW_RANGE, 24.0D)
                 .add(Attributes.ATTACK_DAMAGE, 2.0D);
     }
 
@@ -614,27 +615,6 @@ public final class AraEntity extends FlyingCreatureEntity {
                 this.getBoundingBox().inflate(3.0D, 4.0D, 3.0D),
                 entity -> entity != this && entity.isAlive()
         ).isEmpty();
-    }
-
-    private void switchFlightModeSafe(boolean airMode) {
-        this.switchFlightMode(airMode);
-    }
-
-    private void switchFlightMode(boolean airMode) {
-        if (this.entityData.get(AIR_MODE) == airMode && this.navigation != null) {
-            return;
-        }
-        this.entityData.set(AIR_MODE, airMode);
-        this.getNavigation().stop();
-        if (airMode) {
-            this.navigation = new FlyingPathNavigation(this, this.level());
-            this.moveControl = new SmoothFlyingMoveControl(this, 12, true, 7.0F);
-            this.setNoGravity(true);
-        } else {
-            this.navigation = new GroundPathNavigation(this, this.level());
-            this.moveControl = new SmoothMoveControl(this, 7.0F);
-            this.setNoGravity(false);
-        }
     }
 
     private int getHealingAmount(ItemStack stack) {

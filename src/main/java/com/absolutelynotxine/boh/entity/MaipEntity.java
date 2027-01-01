@@ -484,7 +484,7 @@ public final class MaipEntity extends GroundCreatureEntity {
     }
 
     @Override
-    protected double getPassengersRidingOffset() {
+    public double getPassengersRidingOffset() {
         return 3.1D;
     }
 

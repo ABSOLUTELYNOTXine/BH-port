@@ -28,6 +28,12 @@ import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
@@ -141,7 +147,7 @@ public final class ModEntityTypes {
     public static final RegistryObject<EntityType<IchtyornisEntity>> ICHTYORNIS = ENTITY_TYPES.register(
             "ichtyornis",
             () -> EntityType.Builder.of(IchtyornisEntity::new, MobCategory.CREATURE)
-                    .sized(0.65F, 0.75F)
+                    .sized(0.5F, 0.9F)
                     .clientTrackingRange(10)
                     .build("ichtyornis")
     );
@@ -299,7 +305,53 @@ public final class ModEntityTypes {
         registerGround(event, ANUROGNATHUS);
         registerGround(event, ARA);
         registerGround(event, HUEHUECANUH_TLUS);
-        registerGround(event, ICHTYORNIS);
+        event.register(
+                ICHTYORNIS.get(),
+                SpawnPlacements.Type.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+
+                    int chunkX = pos.getX() >> 4;
+                    int chunkZ = pos.getZ() >> 4;
+                    AABB chunkBounds = new AABB(
+                            chunkX << 4,
+                            level.getLevel().getMinBuildHeight(),
+                            chunkZ << 4,
+                            (chunkX + 1) << 4,
+                            level.getLevel().getMaxBuildHeight(),
+                            (chunkZ + 1) << 4
+                    );
+                    if (level.getLevel().getEntitiesOfClass(IchtyornisEntity.class, chunkBounds).size() >= 4) {
+                        return false;
+                    }
+
+                    var biome = level.getLevel().getBiome(pos);
+                    boolean coldBiome = biome.is(BiomeTags.IS_COLD) || biome.is(BiomeTags.IS_FREEZING);
+                    boolean inWater = level.getLevel().getBlockState(pos).getFluidState().is(FluidTags.WATER);
+                    if (inWater) {
+                        return pos.getY() >= 54
+                                && pos.getY() <= 62
+                                && biome.is(BiomeTags.IS_OCEAN)
+                                && !biome.is(BiomeTags.IS_DEEP_OCEAN)
+                                && !coldBiome;
+                    }
+
+                    BlockPos ground = pos.below();
+                    boolean validSurface = level.getLevel().getBlockState(ground).is(Blocks.SAND)
+                            || level.getLevel().getBlockState(ground).is(Blocks.GRAVEL);
+                    int brightness = level.getLevel().getMaxLocalRawBrightness(pos);
+                    return validSurface
+                            && brightness >= 7
+                            && brightness <= 15
+                            && biome.is(BiomeTags.IS_BEACH)
+                            && !coldBiome
+                            && Animal.checkAnimalSpawnRules(type, level, reason, pos, random);
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerWater(event, DUNKLEOSTEUS);
         event.register(
                 ARCHELON.get(),

@@ -27,6 +27,7 @@ public final class SourceBedrockRenderer<E extends Entity>
         super(context, new SourceBedrockGeoModel(species), animatable);
         this.sourceAnimatable = animatable;
         this.shadowRadius = shadowRadius;
+        this.addRenderLayer(new SourceBedrockTextureLayer(this));
     }
 
     @Override

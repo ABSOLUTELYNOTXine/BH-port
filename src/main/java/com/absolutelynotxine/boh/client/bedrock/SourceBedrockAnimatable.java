@@ -49,6 +49,10 @@ public final class SourceBedrockAnimatable implements GeoReplacedEntity {
         return this.currentEntity;
     }
 
+    public String getSpecies() {
+        return this.species;
+    }
+
     public void setCurrentEntity(Entity entity) {
         this.currentEntity = entity;
     }
@@ -65,10 +69,14 @@ public final class SourceBedrockAnimatable implements GeoReplacedEntity {
             animationId = animation(entity, "sleep", "rest", "idle");
         } else if (flag(entity, "isRoaring")) {
             animationId = animation(entity, "roar", "scream", "attack");
+        } else if (flag(entity, "isHiding")) {
+            animationId = animation(entity, "hide", "hiding", "curl", "idle");
+        } else if (flag(entity, "isStalking")) {
+            animationId = animation(entity, "stalk", "sneak", "walk", "idle");
         } else if (flag(entity, "isEating")) {
             animationId = animation(entity, "eat", "feeding", "idle");
-        } else if (flag(entity, "isBuried")) {
-            animationId = animation(entity, "buried_idle", "burrow_idle", "dig");
+        } else if (flag(entity, "isBuried", "isBurrowed", "isDigging")) {
+            animationId = animation(entity, "buried_idle", "burrow_idle", "burrow", "dig");
         } else if (flag(entity, "isPeeking")) {
             animationId = animation(entity, "peek", "look", "idle");
         } else if (flag(entity, "isShelled")) {

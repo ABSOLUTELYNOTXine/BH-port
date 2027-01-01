@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Mob;
 import com.absolutelynotxine.boh.entity.DodoEntity;
+import com.absolutelynotxine.boh.entity.ThylacineEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
@@ -284,6 +285,33 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
         this.body.xRot = this.aquatic
                 ? Mth.clamp((float) -entity.getDeltaMovement().y * 0.6F, -0.22F, 0.22F)
                 : 0.0F;
+        if (entity instanceof ThylacineEntity thylacine) {
+            int action = thylacine.getActionState();
+            this.body.yRot = 0.0F;
+            if (action == 1) {
+                this.body.xRot = -0.08F;
+                this.neck.xRot = -0.22F;
+                this.head.xRot = -0.35F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.5F) * 0.08F;
+            } else if (action == 3) {
+                this.body.xRot = -0.04F;
+                this.leftFront.xRot = -0.9F;
+                this.rightFront.xRot = 0.25F;
+                this.head.xRot = -0.12F;
+                this.tail.yRot = 0.0F;
+            } else if (action == 4) {
+                this.body.yRot = Mth.sin(ageInTicks * 0.8F) * 0.75F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.8F) * 0.35F;
+            } else if (action == 5) {
+                this.body.xRot = Mth.sin(ageInTicks * 0.45F) * 0.65F;
+                this.head.xRot = -this.body.xRot * 0.7F;
+                this.tail.xRot = -0.3F;
+            } else if (action == 6) {
+                this.head.yRot = Mth.sin(ageInTicks * 1.7F) * 0.18F;
+                this.body.zRot = Mth.sin(ageInTicks * 1.1F) * 0.08F;
+            }
+        }
+
         if (entity instanceof DodoEntity dodo && dodo.isSleeping()) {
             this.body.xRot = 0.18F;
             this.head.xRot = 0.35F;

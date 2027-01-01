@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -51,6 +52,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
 
     private int eatTicks;
     private int sleepTicks;
+    private boolean jockeyPending;
     private int nextSleepCheck;
     private int roarTicks;
     private LivingEntityTargetSnapshot previousTarget;
@@ -144,6 +146,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     public void initializeHatchVariant() {
         this.setVariant(this.rollVariant());
         this.setAge(-1_200);
+        this.jockeyPending = this.random.nextInt(100) < 5;
     }
 
     @Override
@@ -233,6 +236,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
         this.setVariant(this.rollVariant());
         if (reason != MobSpawnType.BREEDING && this.random.nextInt(100) < 8) {
             this.setAge(-1_200);
+            this.jockeyPending = this.random.nextInt(100) < 5;
         }
         this.nextSleepCheck = this.tickCount + 1_400 + this.random.nextInt(201);
         return result;
@@ -275,6 +279,11 @@ public final class StenonichusEntity extends GroundCreatureEntity {
         super.tick();
         if (this.level().isClientSide) {
             return;
+        }
+
+        if (this.jockeyPending) {
+            this.jockeyPending = false;
+            this.spawnZombieJockey();
         }
 
         if (this.eatTicks > 0 && --this.eatTicks == 0) {
@@ -324,6 +333,21 @@ public final class StenonichusEntity extends GroundCreatureEntity {
 
     }
 
+    private void spawnZombieJockey() {
+        if (!this.isBaby() || !(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        Zombie rider = EntityType.ZOMBIE.create(serverLevel);
+        if (rider == null) {
+            return;
+        }
+        rider.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+        rider.setPersistenceRequired();
+        if (serverLevel.addFreshEntity(rider)) {
+            rider.startRiding(this, true);
+        }
+    }
+
     private int previousTargetId() {
         return this.previousTarget == null ? -1 : this.previousTarget.entityId();
     }
@@ -336,6 +360,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
         tag.putBoolean("StenonichusRoaring", this.isRoaring());
         tag.putInt("StenonichusSleepTicks", this.sleepTicks);
         tag.putInt("StenonichusEatTicks", this.eatTicks);
+        tag.putBoolean("StenonichusJockeyPending", this.jockeyPending);
         tag.putInt("StenonichusRoarTicks", this.roarTicks);
     }
 
@@ -346,6 +371,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
         this.sleepTicks = Math.max(0, tag.getInt("StenonichusSleepTicks"));
         this.eatTicks = Math.max(0, Math.min(55, tag.getInt("StenonichusEatTicks")));
         this.entityData.set(EATING, this.eatTicks > 0);
+        this.jockeyPending = tag.getBoolean("StenonichusJockeyPending");
         this.roarTicks = Math.max(0, Math.min(40, tag.getInt("StenonichusRoarTicks")));
         this.setSleeping(tag.getBoolean("StenonichusSleeping"));
         this.setRoaring(tag.getBoolean("StenonichusRoaring"));

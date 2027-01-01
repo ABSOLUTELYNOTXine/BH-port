@@ -347,6 +347,7 @@ public final class AraEntity extends FlyingCreatureEntity {
         this.entityData.set(ATTACHED, true);
         this.entityData.set(MISSILE, false);
         this.missileReturning = false;
+        this.setOrderedToSit(false);
         this.setNoAi(true);
         this.setNoGravity(true);
         this.getNavigation().stop();
@@ -381,6 +382,7 @@ public final class AraEntity extends FlyingCreatureEntity {
         }
         this.attachedOwner = null;
         this.entityData.set(ATTACHED, false);
+        this.setOrderedToSit(false);
         this.setNoAi(false);
         this.setNoGravity(this.isAirMode());
         this.scheduleModeChange();
@@ -393,6 +395,7 @@ public final class AraEntity extends FlyingCreatureEntity {
         }
         this.attachedOwner = null;
         this.entityData.set(ATTACHED, false);
+        this.setOrderedToSit(false);
         CompoundTag data = player.getPersistentData();
         if (data.hasUUID("boh_ara_shoulder")
                 && data.getUUID("boh_ara_shoulder").equals(this.getUUID())) {
@@ -671,20 +674,11 @@ public final class AraEntity extends FlyingCreatureEntity {
         this.entityData.set(MISSILE, false);
         this.missileReturning = false;
         this.entityData.set(SLEEPING, tag.getBoolean("AraSleeping"));
-        if (this.isSleeping()) {
+        if (this.isAttached() || this.isSleeping()) {
             this.setNoAi(true);
+        } else {
+            this.setNoAi(false);
         }
-    }
-
-    public static AraEntity createChild(ServerLevel level, AraEntity parent) {
-        AraEntity child = ModEntityTypes.ARA.get().create(level);
-        if (child != null) {
-            child.setVariant(parent.random.nextInt(5));
-            child.setBaby(true);
-            child.refreshDimensions();
-            child.lastBabyState = true;
-        }
-        return child;
     }
 
     @Override

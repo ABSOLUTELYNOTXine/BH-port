@@ -33,13 +33,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.minecraft.core.particles.ParticleTypes;
 
 import java.util.Set;
 
-@Mod.EventBusSubscriber(modid = "boh", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class PostosuchusEntity extends GroundCreatureEntity {
     private static final EntityDataAccessor<Integer> VARIANT =
             SynchedEntityData.defineId(PostosuchusEntity.class, EntityDataSerializers.INT);
@@ -57,15 +54,6 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
     private static final int ROAR_TICKS = 55;
     private static final int ROAR_COOLDOWN_TICKS = 600;
     private static final int SHAKE_TICKS = 30;
-        private static final int BLEED_TICKS = 100;
-    private static final int BLEED_INTERVAL = 20;
-
-    private static final Set<String> BLOODLESS = Set.of(
-            "skeleton", "wither_skeleton", "stray", "bogged", "skeleton_horse",
-            "iron_golem", "snow_golem", "vex", "allay", "breeze", "guardian",
-            "elder_guardian", "copper_golem", "creaking"
-    );
-
     private static final int SIESTA_CHECK_INTERVAL = 10;
 
     private static final Set<String> LARGE_ADULT_PREY_EXCLUSIONS = Set.of(
@@ -239,25 +227,6 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
             this.lastHurtGameTime = this.level().getGameTime();
         }
         return damaged;
-    }
-
-    @Override
-    public boolean doHurtTarget(Entity target) {
-        boolean hit = super.doHurtTarget(target);
-        if (hit && !this.level().isClientSide && target instanceof LivingEntity living) {
-            String id = BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()).getPath();
-            if (!BLOODLESS.contains(id)) {
-                CompoundTag data = living.getPersistentData();
-                data.putInt("BoHPostosuchusBleedTicks", BLEED_TICKS);
-                data.putInt("BoHPostosuchusBleedDelay", BLEED_INTERVAL);
-                if (this.level() instanceof ServerLevel server) {
-                    server.sendParticles(ParticleTypes.DAMAGE_INDICATOR,
-                            living.getX(), living.getY() + living.getBbHeight() * 0.6D, living.getZ(),
-                            3, 0.2D, 0.2D, 0.2D, 0.0D);
-                }
-            }
-        }
-        return hit;
     }
 
     @Override
@@ -575,29 +544,4 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
         }
         this.updateAgeState();
     }
-    @SubscribeEvent
-    public static void updateBleeding(LivingEvent.LivingTickEvent event) {
-        LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide || !entity.isAlive()) {
-            return;
-        }
-        CompoundTag data = entity.getPersistentData();
-        int remaining = data.getInt("BoHPostosuchusBleedTicks");
-        if (remaining <= 0) {
-            return;
-        }
-        int delay = data.getInt("BoHPostosuchusBleedDelay") - 1;
-        if (delay <= 0) {
-            entity.hurt(entity.damageSources().generic(), 1.0F);
-            if (entity.level() instanceof ServerLevel server) {
-                server.sendParticles(ParticleTypes.DAMAGE_INDICATOR,
-                        entity.getX(), entity.getY() + entity.getBbHeight() * 0.6D, entity.getZ(),
-                        1, 0.08D, 0.08D, 0.08D, 0.0D);
-            }
-            delay = BLEED_INTERVAL;
-        }
-        data.putInt("BoHPostosuchusBleedTicks", remaining - 1);
-        data.putInt("BoHPostosuchusBleedDelay", delay);
-    }
-
 }

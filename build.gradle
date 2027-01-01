@@ -13,6 +13,7 @@ repositories {
         url = 'https://maven.creeperhost.net/'
         content {
             includeGroup 'net.minecraftforge'
+            includeGroup 'net.minecraftforge.gradle'
             includeGroup 'cpw.mods'
             includeGroup 'org.spongepowered'
         }

@@ -356,6 +356,18 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
                 this.leftWing.zRot = -0.12F;
                 this.rightWing.zRot = 0.12F;
                 this.tail.yRot = Mth.sin(ageInTicks * 0.5F) * 0.12F;
+            } else if (microraptor.isClimbing()) {
+                float climb = Mth.sin(ageInTicks * 0.72F) * 0.18F;
+                this.body.xRot = -0.08F;
+                this.neck.xRot = 0.16F;
+                this.head.xRot = -0.04F;
+                this.leftFront.xRot = -0.62F + climb;
+                this.rightFront.xRot = -0.62F - climb;
+                this.leftBack.xRot = 0.38F - climb;
+                this.rightBack.xRot = 0.38F + climb;
+                this.leftWing.zRot = -0.08F;
+                this.rightWing.zRot = 0.08F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.45F) * 0.08F;
             } else if (microraptor.isGliding()) {
                 float glide = Mth.sin(ageInTicks * 1.8F) * 0.08F;
                 this.body.xRot = -0.12F;

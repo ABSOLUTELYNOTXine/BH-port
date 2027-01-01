@@ -1,0 +1,63 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.sabertooth_salmon.baby.idle": {
+			"loop": true,
+			"animation_length": 8,
+			"bones": {
+				"Root": {
+					"rotation": [-5, "math.sin(query.anim_time*180)*-5", "math.sin(query.anim_time*180+90)*5"],
+					"position": ["math.sin(query.anim_time*180-90)*1.5", 0, "math.sin(query.anim_time*90)*1"]
+				},
+				"Head": {
+					"rotation": [5, "math.sin(query.anim_time*180-60)*5", "math.sin(query.anim_time*180+60)*-5"],
+					"position": [0, 0.5, 0.5]
+				},
+				"Tail1": {
+					"rotation": [-10, "math.sin(query.anim_time*180+105)*10", "math.sin(query.anim_time*180+195)*-10"]
+				},
+				"Tail2": {
+					"rotation": [-12.5, "math.sin(query.anim_time*180+45)*15", "math.sin(query.anim_time*180+135)*-10"]
+				}
+			}
+		},
+		"animation.sabertooth_salmon.baby.swim": {
+			"loop": true,
+			"animation_length": 6,
+			"bones": {
+				"Root": {
+					"rotation": ["math.sin(query.anim_time*180)*5", "math.sin(query.anim_time*360/0.75)*-10", "math.sin(query.anim_time*360/0.75+90)*5"],
+					"position": ["math.sin(query.anim_time*360/0.75-120)*2", "math.sin(query.anim_time*180-90)*-1", "math.sin(query.anim_time*180/3)*1"]
+				},
+				"Head": {
+					"rotation": ["math.sin(query.anim_time*180-60)*-5", "math.sin(query.anim_time*360/0.75-60)*10", "math.sin(query.anim_time*360/0.75+60)*-5"]
+				},
+				"Tail1": {
+					"rotation": [0, "math.sin(query.anim_time*360/0.75+105)*20", "math.sin(query.anim_time*360/0.75+195)*-10"]
+				},
+				"Tail2": {
+					"rotation": [0, "math.sin(query.anim_time*360/0.75+45)*30", "math.sin(query.anim_time*360/0.75+135)*-10"]
+				}
+			}
+		},
+		"animation.sabertooth_salmon.baby.land": {
+			"loop": true,
+			"animation_length": 6,
+			"bones": {
+				"Root": {
+					"rotation": [0, "math.sin(query.anim_time*720)*-5", "100+math.sin(query.anim_time*720)*-5"],
+					"position": [0, "math.sin(query.anim_time*720-60)*-1", 0]
+				},
+				"Head": {
+					"rotation": [10, "math.sin(query.anim_time*720-60)*10", "-10+math.sin(query.anim_time*720-90)*5"]
+				},
+				"Tail1": {
+					"rotation": ["math.sin(query.anim_time*360+60)*-10", "math.sin(query.anim_time*720+105)*20", "-10+math.sin(query.anim_time*720+105)*10"]
+				},
+				"Tail2": {
+					"rotation": ["math.sin(query.anim_time*360)*-10", "math.sin(query.anim_time*720+45)*30", "-10+math.sin(query.anim_time*720+45)*10"]
+				}
+			}
+		}
+	}
+}

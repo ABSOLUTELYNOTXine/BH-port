@@ -1,0 +1,623 @@
+package com.absolutelynotxine.boh.client.model;
+
+import com.absolutelynotxine.boh.entity.SabertoothSalmonEntity;
+import com.absolutelynotxine.boh.entity.StenonichusEntity;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+final class BedrockAnimationPlayer {
+    private final Map<String, AnimationClip> animations = new HashMap<>();
+    private final Map<UUID, AnimationClock> clocks = new HashMap<>();
+
+    BedrockAnimationPlayer(String species) {
+        load("assets/boh/bedrock/animations/" + species + ".animation.json");
+        if (species.equals("stenonichus") || species.equals("sabertooth_salmon")) {
+            load("assets/boh/bedrock/animations/baby_" + species + ".animation.json");
+        }
+    }
+
+    boolean hasAnimation(String name) {
+        return this.animations.containsKey(name);
+    }
+
+    void apply(ModelPart root, Mob entity, String mainAnimation,
+               List<String> additiveAnimations, float partialTick) {
+        root.y = 24.0F;
+        resetChildren(root);
+        Map<String, ModelPart> parts = new LinkedHashMap<>();
+        for (Map.Entry<String, ModelPart> child : root.children.entrySet()) {
+            collect(child.getValue(), child.getKey(), parts);
+        }
+        float mainTime = this.animationTime(entity, mainAnimation, partialTick);
+        applyAnimation(this.animations.get(mainAnimation), mainTime, entity, parts, partialTick);
+        for (String name : additiveAnimations) {
+            AnimationClip clip = this.animations.get(name);
+            if (clip != null) {
+                float time = (entity.tickCount + partialTick) / 20.0F;
+                applyAnimation(clip, time, entity, parts, partialTick);
+            }
+        }
+    }
+
+    private float animationTime(Mob entity, String name, float partialTick) {
+        UUID id = entity.getUUID();
+        AnimationClock clock = this.clocks.computeIfAbsent(id, ignored -> new AnimationClock());
+        if (!name.equals(clock.animation)) {
+            clock.animation = name;
+            clock.startTick = entity.tickCount;
+        }
+        return Math.max(0.0F, (entity.tickCount - clock.startTick + partialTick) / 20.0F);
+    }
+
+    private void load(String path) {
+        try (InputStream stream = BedrockAnimationPlayer.class.getClassLoader().getResourceAsStream(path)) {
+            if (stream == null) {
+                return;
+            }
+            try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+                JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+                JsonObject sourceAnimations = root.getAsJsonObject("animations");
+                if (sourceAnimations == null) {
+                    return;
+                }
+                for (Map.Entry<String, JsonElement> entry : sourceAnimations.entrySet()) {
+                    JsonObject source = entry.getValue().getAsJsonObject();
+                    float length = source.has("animation_length")
+                            ? source.get("animation_length").getAsFloat()
+                            : 0.0F;
+                    boolean looping = source.has("loop")
+                            && source.get("loop").isJsonPrimitive()
+                            && source.get("loop").getAsJsonPrimitive().isBoolean()
+                            && source.get("loop").getAsBoolean();
+                    Map<String, BoneAnimation> bones = new LinkedHashMap<>();
+                    JsonObject sourceBones = source.has("bones")
+                            ? source.getAsJsonObject("bones")
+                            : new JsonObject();
+                    for (Map.Entry<String, JsonElement> boneEntry : sourceBones.entrySet()) {
+                        JsonObject channels = boneEntry.getValue().getAsJsonObject();
+                        BoneAnimation animation = new BoneAnimation();
+                        if (channels.has("rotation")) {
+                            animation.rotation = Channel.read(channels.get("rotation"));
+                        }
+                        if (channels.has("position")) {
+                            animation.position = Channel.read(channels.get("position"));
+                        }
+                        if (channels.has("scale")) {
+                            animation.scale = Channel.read(channels.get("scale"));
+                        }
+                        bones.put(boneEntry.getKey(), animation);
+                    }
+                    this.animations.put(entry.getKey(), new AnimationClip(length, looping, bones));
+                }
+            }
+        } catch (IOException | RuntimeException exception) {
+            throw new IllegalStateException("Unable to load Bedrock animation " + path, exception);
+        }
+    }
+
+    private static void resetChildren(ModelPart root) {
+        for (ModelPart child : root.children.values()) {
+            reset(child);
+        }
+    }
+
+    private static void reset(ModelPart part) {
+        part.resetPose();
+        for (ModelPart child : part.children.values()) {
+            reset(child);
+        }
+    }
+
+    private static void collect(ModelPart part, String name, Map<String, ModelPart> parts) {
+        parts.put(name, part);
+        for (Map.Entry<String, ModelPart> child : part.children.entrySet()) {
+            collect(child.getValue(), child.getKey(), parts);
+        }
+    }
+
+    private static void applyAnimation(AnimationClip clip, float time, Mob entity,
+                                       Map<String, ModelPart> parts, float partialTick) {
+        if (clip == null) {
+            return;
+        }
+        float animationTime = time;
+        if (clip.length > 0.0F) {
+            animationTime = clip.looping
+                    ? animationTime % clip.length
+                    : Math.min(animationTime, clip.length);
+        }
+        Map<String, Double> variables = variables(entity, animationTime, partialTick);
+        for (Map.Entry<String, BoneAnimation> entry : clip.bones.entrySet()) {
+            ModelPart part = parts.get(entry.getKey());
+            if (part == null) {
+                continue;
+            }
+            BoneAnimation bone = entry.getValue();
+            if (bone.rotation != null) {
+                float[] value = bone.rotation.sample(animationTime, variables);
+                part.xRot += Mth.DEG_TO_RAD * -value[0];
+                part.yRot += Mth.DEG_TO_RAD * value[1];
+                part.zRot += Mth.DEG_TO_RAD * -value[2];
+            }
+            if (bone.position != null) {
+                float[] value = bone.position.sample(animationTime, variables);
+                part.x += value[0];
+                part.y -= value[1];
+                part.z += value[2];
+            }
+            if (bone.scale != null) {
+                float[] value = bone.scale.sample(animationTime, variables);
+                part.xScale *= value[0];
+                part.yScale *= value[1];
+                part.zScale *= value[2];
+            }
+        }
+    }
+
+    private static Map<String, Double> variables(Mob entity, float animationTime, float partialTick) {
+        Map<String, Double> values = new HashMap<>();
+        double horizontalSpeed = entity.getDeltaMovement().horizontalDistance();
+        LivingEntity target = entity.getTarget();
+        boolean baby = entity instanceof AgeableMob ageable && ageable.isBaby();
+        double inWater = entity.isInWater() ? 1.0D : 0.0D;
+        double onGround = entity.onGround() ? 1.0D : 0.0D;
+        double moving = horizontalSpeed > 0.01D ? 1.0D : 0.0D;
+        double targetPitch = target == null ? 0.0D : target.getXRot();
+        double targetYaw = target == null ? 0.0D : Mth.wrapDegrees(target.getYRot() - entity.getYRot());
+
+        put(values, "query.anim_time", animationTime);
+        put(values, "query.life_time", (entity.tickCount + partialTick) / 20.0D);
+        put(values, "query.delta_time", 0.05D);
+        put(values, "query.vertical_speed", entity.getDeltaMovement().y);
+        put(values, "query.modified_move_speed", horizontalSpeed * 20.0D);
+        put(values, "query.ground_speed", horizontalSpeed * 20.0D);
+        put(values, "query.target_x_rotation", targetPitch);
+        put(values, "query.target_y_rotation", targetYaw);
+        put(values, "query.body_y_rotation", entity.getYRot());
+        put(values, "query.is_in_water", inWater);
+        put(values, "query.is_on_ground", onGround);
+        put(values, "query.is_baby", baby ? 1.0D : 0.0D);
+        put(values, "query.is_moving", moving);
+        put(values, "query.is_sprinting", entity.isSprinting() ? 1.0D : 0.0D);
+        put(values, "query.has_target", target == null ? 0.0D : 1.0D);
+        put(values, "query.is_alive", entity.isAlive() ? 1.0D : 0.0D);
+        put(values, "query.is_sleeping",
+                entity instanceof StenonichusEntity steno && steno.isSleeping() ? 1.0D : 0.0D);
+        put(values, "query.is_sitting",
+                entity instanceof StenonichusEntity steno && steno.isOrderedToSit() ? 1.0D : 0.0D);
+        put(values, "query.is_charged",
+                entity instanceof SabertoothSalmonEntity salmon && salmon.isCharged() ? 1.0D : 0.0D);
+        put(values, "query.is_stunned",
+                entity instanceof SabertoothSalmonEntity salmon && salmon.isCharged() ? 1.0D : 0.0D);
+        put(values, "query.is_delayed_attacking", entity.getAttackAnim(partialTick) > 0.01F ? 1.0D : 0.0D);
+        put(values, "query.is_eating", 0.0D);
+        put(values, "query.is_item_equipped", 0.0D);
+        put(values, "variable.rot_v", 0.0D);
+        put(values, "v.gp_root", 0.0D);
+        put(values, "v.gp_t1", 0.0D);
+        put(values, "v.gp_t2", 0.0D);
+        return values;
+    }
+
+    private static void put(Map<String, Double> values, String key, double value) {
+        values.put(key, value);
+        if (key.startsWith("query.")) {
+            values.put("q." + key.substring(6), value);
+        }
+    }
+
+    private static final class AnimationClock {
+        private String animation = "";
+        private int startTick;
+    }
+
+    private static final class AnimationClip {
+        private final float length;
+        private final boolean looping;
+        private final Map<String, BoneAnimation> bones;
+
+        private AnimationClip(float length, boolean looping, Map<String, BoneAnimation> bones) {
+            this.length = length;
+            this.looping = looping;
+            this.bones = bones;
+        }
+    }
+
+    private static final class BoneAnimation {
+        private Channel rotation;
+        private Channel position;
+        private Channel scale;
+    }
+
+    private static final class Channel {
+        private final JsonElement staticVector;
+        private final List<Keyframe> keyframes;
+
+        private Channel(JsonElement staticVector, List<Keyframe> keyframes) {
+            this.staticVector = staticVector;
+            this.keyframes = keyframes;
+        }
+
+        private static Channel read(JsonElement source) {
+            if (source.isJsonArray()) {
+                return new Channel(source, List.of());
+            }
+            if (!source.isJsonObject()) {
+                return new Channel(null, List.of());
+            }
+            JsonObject object = source.getAsJsonObject();
+            if (object.has("pre") || object.has("post")) {
+                return new Channel(null, List.of(Keyframe.read(0.0F, object)));
+            }
+            List<Keyframe> frames = new ArrayList<>();
+            for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+                try {
+                    float time = Float.parseFloat(entry.getKey());
+                    frames.add(Keyframe.read(time, entry.getValue()));
+                } catch (NumberFormatException ignored) {
+                    return new Channel(source, List.of());
+                }
+            }
+            frames.sort(Comparator.comparingDouble(frame -> frame.time));
+            return new Channel(null, frames);
+        }
+
+        private float[] sample(float time, Map<String, Double> variables) {
+            if (this.staticVector != null) {
+                return vector(this.staticVector, variables);
+            }
+            if (this.keyframes.isEmpty()) {
+                return new float[]{0.0F, 0.0F, 0.0F};
+            }
+            if (time <= this.keyframes.get(0).time) {
+                return vector(this.keyframes.get(0).preOrPost(), variables);
+            }
+            Keyframe last = this.keyframes.get(this.keyframes.size() - 1);
+            if (time >= last.time) {
+                return vector(last.postOrPre(), variables);
+            }
+            for (int i = 0; i < this.keyframes.size() - 1; i++) {
+                Keyframe left = this.keyframes.get(i);
+                Keyframe right = this.keyframes.get(i + 1);
+                if (time >= left.time && time <= right.time) {
+                    float span = right.time - left.time;
+                    float amount = span <= 0.0F ? 1.0F : (time - left.time) / span;
+                    float[] start = vector(left.postOrPre(), variables);
+                    float[] end = vector(right.preOrPost(), variables);
+                    if ("step".equals(right.mode)) {
+                        return start;
+                    }
+                    if ("catmullrom".equals(right.mode)) {
+                        float[] before = i > 0
+                                ? vector(this.keyframes.get(i - 1).postOrPre(), variables)
+                                : start;
+                        float[] after = i + 2 < this.keyframes.size()
+                                ? vector(this.keyframes.get(i + 2).preOrPost(), variables)
+                                : end;
+                        return catmull(before, start, end, after, amount);
+                    }
+                    return lerp(start, end, amount);
+                }
+            }
+            return vector(last.postOrPre(), variables);
+        }
+
+        private static float[] vector(JsonElement element, Map<String, Double> variables) {
+            float[] result = new float[]{0.0F, 0.0F, 0.0F};
+            if (element == null || !element.isJsonArray()) {
+                return result;
+            }
+            JsonArray array = element.getAsJsonArray();
+            for (int i = 0; i < Math.min(3, array.size()); i++) {
+                JsonElement component = array.get(i);
+                result[i] = component.isJsonPrimitive() && component.getAsJsonPrimitive().isNumber()
+                        ? component.getAsFloat()
+                        : (float) new Molang(component.getAsString(), variables).evaluate();
+            }
+            return result;
+        }
+
+        private static float[] lerp(float[] from, float[] to, float amount) {
+            return new float[]{
+                    Mth.lerp(amount, from[0], to[0]),
+                    Mth.lerp(amount, from[1], to[1]),
+                    Mth.lerp(amount, from[2], to[2])
+            };
+        }
+
+        private static float[] catmull(float[] p0, float[] p1, float[] p2, float[] p3, float t) {
+            float t2 = t * t;
+            float t3 = t2 * t;
+            float[] result = new float[3];
+            for (int i = 0; i < 3; i++) {
+                result[i] = 0.5F * (
+                        2.0F * p1[i]
+                                + (-p0[i] + p2[i]) * t
+                                + (2.0F * p0[i] - 5.0F * p1[i] + 4.0F * p2[i] - p3[i]) * t2
+                                + (-p0[i] + 3.0F * p1[i] - 3.0F * p2[i] + p3[i]) * t3
+                );
+            }
+            return result;
+        }
+    }
+
+    private static final class Keyframe {
+        private final float time;
+        private final JsonElement pre;
+        private final JsonElement post;
+        private final String mode;
+
+        private Keyframe(float time, JsonElement pre, JsonElement post, String mode) {
+            this.time = time;
+            this.pre = pre;
+            this.post = post;
+            this.mode = mode;
+        }
+
+        private static Keyframe read(float time, JsonElement source) {
+            if (source.isJsonObject()) {
+                JsonObject object = source.getAsJsonObject();
+                JsonElement pre = object.get("pre");
+                JsonElement post = object.get("post");
+                String mode = object.has("lerp_mode") ? object.get("lerp_mode").getAsString() : "linear";
+                return new Keyframe(time, pre, post, mode);
+            }
+            return new Keyframe(time, source, source, "linear");
+        }
+
+        private JsonElement preOrPost() {
+            return this.pre != null ? this.pre : this.post;
+        }
+
+        private JsonElement postOrPre() {
+            return this.post != null ? this.post : this.pre;
+        }
+    }
+
+    private static final class Molang {
+        private final String source;
+        private final Map<String, Double> variables;
+        private int cursor;
+
+        private Molang(String source, Map<String, Double> variables) {
+            this.source = source;
+            this.variables = variables;
+        }
+
+        private double evaluate() {
+            try {
+                double value = conditional();
+                return Double.isFinite(value) ? value : 0.0D;
+            } catch (RuntimeException exception) {
+                return 0.0D;
+            }
+        }
+
+        private double conditional() {
+            double condition = or();
+            if (eat("?")) {
+                double whenTrue = conditional();
+                eat(":");
+                double whenFalse = conditional();
+                return truthy(condition) ? whenTrue : whenFalse;
+            }
+            return condition;
+        }
+
+        private double or() {
+            double value = and();
+            while (eat("||")) {
+                double right = and();
+                value = truthy(value) || truthy(right) ? 1.0D : 0.0D;
+            }
+            return value;
+        }
+
+        private double and() {
+            double value = comparison();
+            while (eat("&&")) {
+                double right = comparison();
+                value = truthy(value) && truthy(right) ? 1.0D : 0.0D;
+            }
+            return value;
+        }
+
+        private double comparison() {
+            double value = additive();
+            while (true) {
+                if (eat("==")) {
+                    value = Math.abs(value - additive()) < 0.000001D ? 1.0D : 0.0D;
+                } else if (eat("!=")) {
+                    value = Math.abs(value - additive()) >= 0.000001D ? 1.0D : 0.0D;
+                } else if (eat(">=")) {
+                    value = value >= additive() ? 1.0D : 0.0D;
+                } else if (eat("<=")) {
+                    value = value <= additive() ? 1.0D : 0.0D;
+                } else if (eat(">")) {
+                    value = value > additive() ? 1.0D : 0.0D;
+                } else if (eat("<")) {
+                    value = value < additive() ? 1.0D : 0.0D;
+                } else {
+                    return value;
+                }
+            }
+        }
+
+        private double additive() {
+            double value = multiplicative();
+            while (true) {
+                if (eat("+")) {
+                    value += multiplicative();
+                } else if (eat("-")) {
+                    value -= multiplicative();
+                } else {
+                    return value;
+                }
+            }
+        }
+
+        private double multiplicative() {
+            double value = unary();
+            while (true) {
+                if (eat("*")) {
+                    value *= unary();
+                } else if (eat("/")) {
+                    double divisor = unary();
+                    value = divisor == 0.0D ? 0.0D : value / divisor;
+                } else if (eat("%")) {
+                    double divisor = unary();
+                    value = divisor == 0.0D ? 0.0D : value % divisor;
+                } else {
+                    return value;
+                }
+            }
+        }
+
+        private double unary() {
+            if (eat("!")) {
+                return truthy(unary()) ? 0.0D : 1.0D;
+            }
+            if (eat("-")) {
+                return -unary();
+            }
+            if (eat("+")) {
+                return unary();
+            }
+            return primary();
+        }
+
+        private double primary() {
+            skipWhitespace();
+            if (eat("(")) {
+                double value = conditional();
+                eat(")");
+                return value;
+            }
+            skipWhitespace();
+            if (this.cursor < this.source.length()
+                    && (Character.isDigit(this.source.charAt(this.cursor))
+                    || this.source.charAt(this.cursor) == '.')) {
+                return number();
+            }
+            String identifier = identifier();
+            if (identifier.isEmpty()) {
+                return 0.0D;
+            }
+            if (identifier.equalsIgnoreCase("true")) {
+                return 1.0D;
+            }
+            if (identifier.equalsIgnoreCase("false")) {
+                return 0.0D;
+            }
+            if (eat("(")) {
+                List<Double> arguments = new ArrayList<>();
+                if (!eat(")")) {
+                    do {
+                        arguments.add(conditional());
+                    } while (eat(","));
+                    eat(")");
+                }
+                return function(identifier, arguments);
+            }
+            return this.variables.getOrDefault(identifier.toLowerCase(java.util.Locale.ROOT), 0.0D);
+        }
+
+        private double number() {
+            skipWhitespace();
+            int start = this.cursor;
+            while (this.cursor < this.source.length()) {
+                char c = this.source.charAt(this.cursor);
+                if (Character.isDigit(c) || c == '.' || c == 'e' || c == 'E') {
+                    this.cursor++;
+                } else if ((c == '+' || c == '-') && this.cursor > start
+                        && (this.source.charAt(this.cursor - 1) == 'e'
+                        || this.source.charAt(this.cursor - 1) == 'E')) {
+                    this.cursor++;
+                } else {
+                    break;
+                }
+            }
+            return Double.parseDouble(this.source.substring(start, this.cursor));
+        }
+
+        private String identifier() {
+            skipWhitespace();
+            int start = this.cursor;
+            while (this.cursor < this.source.length()) {
+                char c = this.source.charAt(this.cursor);
+                if (Character.isLetterOrDigit(c) || c == '_' || c == '.' || c == ':') {
+                    this.cursor++;
+                } else {
+                    break;
+                }
+            }
+            return this.source.substring(start, this.cursor);
+        }
+
+        private double function(String name, List<Double> args) {
+            String function = name.toLowerCase(java.util.Locale.ROOT);
+            if (function.startsWith("math.")) {
+                function = function.substring(5);
+            }
+            double a = args.size() > 0 ? args.get(0) : 0.0D;
+            double b = args.size() > 1 ? args.get(1) : 0.0D;
+            double c = args.size() > 2 ? args.get(2) : 0.0D;
+            return switch (function) {
+                case "sin" -> Math.sin(Math.toRadians(a));
+                case "cos" -> Math.cos(Math.toRadians(a));
+                case "tan" -> Math.tan(Math.toRadians(a));
+                case "abs" -> Math.abs(a);
+                case "floor" -> Math.floor(a);
+                case "ceil" -> Math.ceil(a);
+                case "round" -> Math.floor(a + 0.5D);
+                case "sqrt" -> Math.sqrt(Math.max(0.0D, a));
+                case "min" -> Math.min(a, b);
+                case "max" -> Math.max(a, b);
+                case "clamp" -> Math.max(b, Math.min(c, a));
+                case "lerp" -> a + (b - a) * c;
+                case "pow" -> Math.pow(a, b);
+                case "atan2" -> Math.toDegrees(Math.atan2(a, b));
+                default -> 0.0D;
+            };
+        }
+
+        private boolean eat(String token) {
+            skipWhitespace();
+            if (this.source.startsWith(token, this.cursor)) {
+                this.cursor += token.length();
+                return true;
+            }
+            return false;
+        }
+
+        private void skipWhitespace() {
+            while (this.cursor < this.source.length()
+                    && Character.isWhitespace(this.source.charAt(this.cursor))) {
+                this.cursor++;
+            }
+        }
+
+        private static boolean truthy(double value) {
+            return Math.abs(value) > 0.000001D;
+        }
+    }
+}

@@ -2,6 +2,7 @@ package com.absolutelynotxine.boh.entity;
 
 import com.absolutelynotxine.boh.item.PrehistoricEggItem;
 import com.absolutelynotxine.boh.entity.GranAlcaEntity;
+import com.absolutelynotxine.boh.entity.AraEntity;
 import com.absolutelynotxine.boh.entity.MaipEntity;
 import com.absolutelynotxine.boh.entity.LambeosaurusEntity;
 import com.absolutelynotxine.boh.registry.ModEntityTypes;
@@ -67,6 +68,9 @@ public final class PrehistoricEggProjectileEntity extends ThrowableItemProjectil
                 }
                 if (hatchling instanceof LambeosaurusEntity lambeosaurus) {
                     lambeosaurus.initializeHatchVariant();
+                }
+                if (hatchling instanceof AraEntity ara) {
+                    ara.initializeHatchVariant();
                 }
                 this.level().addFreshEntity(hatchling);
             }

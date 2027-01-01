@@ -50,7 +50,7 @@ public final class BedrockAnimationRuntime {
         Entity entity = animatable.getCurrentEntity();
         if (!(entity instanceof LivingEntity) || !entity.isAlive()) return PlayState.STOP;
         JsonObject states = objectOrEmpty(definition, "states");
-        if (states.isEmpty()) return PlayState.STOP;
+        if (states.size() == 0) return PlayState.STOP;
 
         SourceBedrockAnimatable.ControllerMemory memory =
                 animatable.controllerMemory(controllerAlias, entity.getId());
@@ -140,7 +140,7 @@ public final class BedrockAnimationRuntime {
             SourceBedrockAnimatable.ControllerMemory memory
     ) {
         JsonArray animations = state.getAsJsonArray("animations");
-        if (animations == null || animations.isEmpty()) return true;
+        if (animations == null || animations.size() == 0) return true;
         double duration = 0.0D;
         boolean hasAnimation = false;
         for (int i = 0; i < animations.size(); i++) {

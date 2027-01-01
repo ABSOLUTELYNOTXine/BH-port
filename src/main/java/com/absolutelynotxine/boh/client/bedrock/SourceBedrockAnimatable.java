@@ -4,6 +4,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import software.bernie.geckolib.animatable.GeoReplacedEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimationController;
@@ -13,6 +14,7 @@ import software.bernie.geckolib.core.animation.PlayState;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -57,30 +59,57 @@ public final class SourceBedrockAnimatable implements GeoReplacedEntity {
             return PlayState.STOP;
         }
 
-        String animationId;
-        if (living.isSleeping()) {
-            animationId = BedrockAssetCatalog.animation(this.species, "sleep", "sleep_baby", "asslep");
-        } else if (entity.isPassenger() || entity instanceof Mob mob && mob.isOrderedToSit()) {
-            animationId = BedrockAssetCatalog.animation(this.species, "sit", "ride", "idle");
-        } else if (isEating(entity)) {
-            animationId = BedrockAssetCatalog.animation(this.species, "eat", "feeding", "idle");
+        String animationId = null;
+
+        if (living.isSleeping() || flag(entity, "isSleeping", "isNapping")) {
+            animationId = animation(entity, "sleep", "rest", "idle");
+        } else if (flag(entity, "isRoaring")) {
+            animationId = animation(entity, "roar", "scream", "attack");
+        } else if (flag(entity, "isEating")) {
+            animationId = animation(entity, "eat", "feeding", "idle");
+        } else if (flag(entity, "isBuried")) {
+            animationId = animation(entity, "buried_idle", "burrow_idle", "dig");
+        } else if (flag(entity, "isPeeking")) {
+            animationId = animation(entity, "peek", "look", "idle");
+        } else if (flag(entity, "isShelled")) {
+            animationId = animation(entity, "shell_inside", "shell", "idle");
+        } else if (flag(entity, "isDiving")) {
+            animationId = animation(entity, "dive", "swim", "glide");
+        } else if (flag(entity, "isSliding")) {
+            animationId = animation(entity, "slide", "land", "run");
+        } else if (flag(entity, "isGliding")) {
+            animationId = animation(entity, "glide", "fly", "fall");
+        } else if (flag(entity, "isDashing")) {
+            animationId = animation(entity, "lunge", "dash", "run", "attack");
+        } else if (flag(entity, "isAttackAnimating")) {
+            animationId = animation(entity, "attack", "bite", "charge");
+        } else if (flag(entity, "isSpecialIdling")) {
+            animationId = animation(entity, "special_idle", "idle", "rest");
+        } else if (flag(entity, "isAttached", "isClimbing")) {
+            animationId = animation(entity, "climb", "hang", "attached", "idle");
+        } else if (flag(entity, "isShaking")) {
+            animationId = animation(entity, "shake", "roar", "idle");
+        } else if (flag(entity, "isRunningOnWater")) {
+            animationId = animation(entity, "run_water", "run", "walk");
+        } else if (entity.isPassenger() || entity instanceof TamableAnimal tamable && tamable.isOrderedToSit()) {
+            animationId = animation(entity, "sit", "ride", "idle");
+        } else if (entity instanceof Mob mob && mob.getTarget() != null) {
+            animationId = animation(entity, "attack", "run", "walk", "move", "swim");
         } else if (living.isInWater()) {
             boolean moving = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0008;
             animationId = moving
-                    ? BedrockAssetCatalog.animation(this.species, "swim", "move", "idle_swim")
-                    : BedrockAssetCatalog.animation(this.species, "idle_swim", "idle", "swim");
-        } else if (entity instanceof Mob mob && mob.getTarget() != null) {
-            animationId = BedrockAssetCatalog.animation(this.species, "attack", "run", "walk", "move");
-        } else if (!entity.onGround() && hasAnimation("fly", "glide", "fall")) {
-            animationId = BedrockAssetCatalog.animation(this.species, "fly", "glide", "fall");
+                    ? animation(entity, "swim", "move", "glide")
+                    : animation(entity, "idle_swim", "swim_idle", "idle", "rest");
+        } else if (!entity.onGround() && hasAnimation(entity, "fly", "glide", "fall")) {
+            animationId = animation(entity, "fly", "glide", "fall");
         } else if (entity.getDeltaMovement().horizontalDistanceSqr() > 0.0008) {
             boolean running = entity.isSprinting()
                     || entity.getDeltaMovement().horizontalDistanceSqr() > 0.035;
             animationId = running
-                    ? BedrockAssetCatalog.animation(this.species, "run", "walk", "move")
-                    : BedrockAssetCatalog.animation(this.species, "walk", "move", "run");
+                    ? animation(entity, "run", "sprint", "walk", "move")
+                    : animation(entity, "walk", "move", "run", "sprint");
         } else {
-            animationId = BedrockAssetCatalog.animation(this.species, "idle", "idle_swim", "move", "walk");
+            animationId = animation(entity, "idle", "special_idle", "rest", "idle_swim", "swim_idle", "move", "walk");
         }
 
         if (animationId == null) {
@@ -94,15 +123,36 @@ public final class SourceBedrockAnimatable implements GeoReplacedEntity {
         return state.setAndContinue(animation);
     }
 
-    private boolean hasAnimation(String... aliases) {
-        return BedrockAssetCatalog.animation(this.species, aliases) != null;
+    private String animation(Entity entity, String... aliases) {
+        if (entity instanceof LivingEntity living && living.isBaby()) {
+            for (String alias : aliases) {
+                String animation = BedrockAssetCatalog.animation(
+                        this.species,
+                        alias + "_baby",
+                        "baby_" + alias
+                );
+                if (animation != null) {
+                    return animation;
+                }
+            }
+        }
+        return BedrockAssetCatalog.animation(this.species, aliases);
     }
 
-    private static boolean isEating(Entity entity) {
-        try {
-            return Boolean.TRUE.equals(entity.getClass().getMethod("isEating").invoke(entity));
-        } catch (ReflectiveOperationException ignored) {
-            return false;
+    private boolean hasAnimation(Entity entity, String... aliases) {
+        return animation(entity, aliases) != null;
+    }
+
+    private static boolean flag(Entity entity, String... methods) {
+        for (String methodName : methods) {
+            try {
+                Method method = entity.getClass().getMethod(methodName);
+                if (Boolean.TRUE.equals(method.invoke(entity))) {
+                    return true;
+                }
+            } catch (ReflectiveOperationException ignored) {
+            }
         }
+        return false;
     }
 }

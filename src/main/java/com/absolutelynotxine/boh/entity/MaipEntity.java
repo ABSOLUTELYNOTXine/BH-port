@@ -199,11 +199,6 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
             return false;
         }
         boolean damaged = super.hurt(source, amount);
-        if (damaged && !this.level().isClientSide && this.isAlive()
-                && !this.isTame() && !this.isBaby() && !this.isKnockedOut()
-                && this.getHealth() <= 30.0F) {
-            this.enterKnockout();
-        }
         return damaged;
     }
 
@@ -271,6 +266,11 @@ public final class MaipEntity extends GroundCreatureEntity implements PlayerRide
         this.updateAgeState();
         this.updateMovementProfile();
         this.updateHuntRange();
+        if (this.tickCount % 5 == 0 && this.isAlive()
+                && !this.isTame() && !this.isBaby() && !this.isKnockedOut()
+                && this.getHealth() <= 30.0F) {
+            this.enterKnockout();
+        }
         if (this.riderHitTicks > 0) {
             this.riderHitTicks--;
             if (this.riderHitTicks == 0) {

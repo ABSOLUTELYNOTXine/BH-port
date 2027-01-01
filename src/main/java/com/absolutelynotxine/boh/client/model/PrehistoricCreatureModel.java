@@ -19,6 +19,7 @@ import com.absolutelynotxine.boh.entity.BaluarEntity;
 import com.absolutelynotxine.boh.entity.GallimimusEntity;
 import com.absolutelynotxine.boh.entity.HutaraptorEntity;
 import com.absolutelynotxine.boh.entity.GranAlcaEntity;
+import com.absolutelynotxine.boh.entity.MicroraptorEntity;
 
 public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalModel<T> {
     private final ModelPart root;
@@ -368,6 +369,31 @@ public final class PrehistoricCreatureModel<T extends Mob> extends HierarchicalM
             this.neck.xRot = 0.28F + eatingCycle * 0.24F;
             this.head.xRot = 0.35F - eatingCycle * 0.30F;
             this.tail.yRot = Mth.sin(ageInTicks * 0.45F) * 0.06F;
+        }
+
+        if (entity instanceof MicroraptorEntity microraptor) {
+            if (microraptor.isSleeping()) {
+                this.body.xRot = 0.16F;
+                this.head.xRot = 0.28F;
+                this.neck.xRot = 0.12F;
+                this.leftFront.xRot = 0.75F;
+                this.rightFront.xRot = 0.75F;
+                this.leftWing.xRot = 0.38F;
+                this.rightWing.xRot = 0.38F;
+                this.tail.yRot = 0.0F;
+            } else if (microraptor.isGliding()) {
+                float glide = Mth.sin(ageInTicks * 0.65F) * 0.05F;
+                this.body.xRot = 0.08F;
+                this.leftWing.xRot = -0.28F + glide;
+                this.rightWing.xRot = -0.28F - glide;
+                this.leftWing.zRot = -0.5F;
+                this.rightWing.zRot = 0.5F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.25F) * 0.04F;
+            } else if (microraptor.isChirping()) {
+                this.neck.xRot = -0.22F;
+                this.head.xRot = -0.34F + Mth.sin(ageInTicks * 1.4F) * 0.08F;
+                this.tail.yRot = Mth.sin(ageInTicks * 0.5F) * 0.08F;
+            }
         }
 
         if (entity instanceof GallimimusEntity gallimimus && gallimimus.getBurrowPhase() != 0) {

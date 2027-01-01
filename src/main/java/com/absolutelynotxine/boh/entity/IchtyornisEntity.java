@@ -1,10 +1,25 @@
 package com.absolutelynotxine.boh.entity;
 
 import com.absolutelynotxine.boh.registry.ModItems;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -40,9 +55,100 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
     private int carryingTicks;
     private int eatingTicks;
     private boolean diving;
+    private Boolean lastBabyMovementState;
 
     public IchtyornisEntity(EntityType<? extends IchtyornisEntity> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            MobSpawnType reason,
+            SpawnGroupData spawnData,
+            CompoundTag dataTag
+    ) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        if (reason == MobSpawnType.NATURAL) {
+            this.setAge(this.random.nextInt(100) < 8 ? -24_000 : 0);
+        }
+        this.updateAgeMovement();
+        return result;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.isBaby()
+                ? EntityDimensions.scalable(0.4F, 0.6F)
+                : EntityDimensions.scalable(0.5F, 0.9F);
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    private void updateAgeMovement() {
+        boolean baby = this.isBaby();
+        if (this.lastBabyMovementState != null && this.lastBabyMovementState == baby) {
+            return;
+        }
+        var movement = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        var flying = this.getAttribute(Attributes.FLYING_SPEED);
+        if (movement != null) {
+            movement.setBaseValue(baby ? 0.2D : 0.18D);
+        }
+        if (flying != null) {
+            flying.setBaseValue(0.2D);
+        }
+        this.lastBabyMovementState = baby;
+    }
+
+    @Override
+    protected Item[] getBreedingItems() {
+        return this.getFishFoods();
+    }
+
+    @Override
+    protected Item[] getTamingItems() {
+        return this.getFishFoods();
+    }
+
+    @Override
+    protected Item[] getTemptItems() {
+        return this.getFishFoods();
+    }
+
+    private Item[] getFishFoods() {
+        return new Item[]{
+                Items.COD,
+                Items.SALMON,
+                Items.TROPICAL_FISH,
+                Items.PUFFERFISH,
+                Items.COOKED_COD,
+                Items.COOKED_SALMON,
+                ModItems.CONTENT_ITEMS.get("raw_small_fish_meat").get(),
+                ModItems.CONTENT_ITEMS.get("cooked_small_fish_meat").get(),
+                ModItems.CONTENT_ITEMS.get("raw_medium_fish_meat").get(),
+                ModItems.CONTENT_ITEMS.get("cooked_medium_fish_meat").get()
+        };
+    }
+
+    @Override
+    public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
+        if (!(partner instanceof IchtyornisEntity)) {
+            return;
+        }
+        this.setAge(6000);
+        partner.setAge(6000);
+        this.resetLove();
+        partner.resetLove();
+        level.broadcastEntityEvent(this, (byte) 18);
+        var egg = ModItems.CONTENT_ITEMS.get("ichtyornis_egg");
+        if (egg != null) {
+            this.spawnAtLocation(egg.get());
+        }
     }
 
     @Override
@@ -50,6 +156,11 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
         super.tick();
         if (this.level().isClientSide) {
             return;
+        }
+
+        this.updateAgeMovement();
+        if (!this.hasEffect(MobEffects.SLOW_FALLING)) {
+            this.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20_000, 0, true, false, false));
         }
 
         if (this.tickPerching()) {
@@ -312,6 +423,9 @@ public final class IchtyornisEntity extends FlyingCreatureEntity {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return FlyingCreatureEntity.createAttributes(10.0D);
+        return FlyingCreatureEntity.createAttributes(10.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.18D)
+                .add(Attributes.FLYING_SPEED, 0.2D)
+                .add(Attributes.ATTACK_DAMAGE, 2.0D);
     }
 }

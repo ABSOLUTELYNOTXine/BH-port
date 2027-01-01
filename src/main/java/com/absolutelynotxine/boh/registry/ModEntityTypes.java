@@ -28,6 +28,8 @@ import com.absolutelynotxine.boh.entity.GranAlcaEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
@@ -295,7 +297,29 @@ public final class ModEntityTypes {
         registerGround(event, POSTOSUCHUS);
         registerGround(event, HUTARAPTOR);
         registerGround(event, STENONICHUS);
-        registerGround(event, THYLACINE);
+        event.register(
+                THYLACINE.get(),
+                SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, random) -> {
+                    if (!Animal.checkAnimalSpawnRules(type, level, reason, pos, random)) {
+                        return false;
+                    }
+                    if (reason != MobSpawnType.NATURAL) {
+                        return true;
+                    }
+                    int brightness = level.getLevel().getMaxLocalRawBrightness(pos);
+                    if (brightness < 8 || brightness > 15) {
+                        return false;
+                    }
+                    AABB densityArea = new AABB(pos).inflate(8.0D, 8.0D, 8.0D);
+                    return level.getLevel().getEntitiesOfClass(
+                            ThylacineEntity.class,
+                            densityArea
+                    ).size() < 8;
+                },
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
         registerGround(event, ANUROGNATHUS);
         registerGround(event, ARA);
         registerGround(event, HUEHUECANUH_TLUS);

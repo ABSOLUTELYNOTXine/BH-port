@@ -9,13 +9,11 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerLevelAccessor;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -28,8 +26,6 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -89,10 +85,6 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
             "minecraft:trader_llama",
             "minecraft:polar_bear",
             "minecraft:panda"
-    );
-
-    private static final Set<String> SOURCE_BREEDING_FOOD_IDS = Set.of(
-            "beef", "porkchop", "mutton", "chicken", "rabbit"
     );
 
     private int actionTicks;
@@ -472,7 +464,7 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
     ) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
         this.setVariant(this.random.nextInt(3));
-        if (reason == MobSpawnType.NATURAL && this.random.nextInt(100) < 12) {
+        if (reason != MobSpawnType.BREEDING && this.random.nextInt(100) < 12) {
             this.setAge(-BABY_GROWTH_TICKS);
             this.setHealth(10.0F);
         }
@@ -540,6 +532,7 @@ public final class PostosuchusEntity extends GroundCreatureEntity {
         this.wasWet = tag.getBoolean("PostosuchusWasWet");
         this.noAiBeforeAction = tag.getBoolean("PostosuchusNoAiBeforeAction");
         this.lastBabyState = this.isBaby();
+        this.stopWaterRun();
         if (this.isBusy()) {
             this.setNoAi(true);
         }

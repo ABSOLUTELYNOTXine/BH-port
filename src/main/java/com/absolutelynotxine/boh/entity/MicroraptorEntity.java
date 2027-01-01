@@ -702,7 +702,10 @@ public final class MicroraptorEntity extends GroundCreatureEntity {
                         if (!MicroraptorEntity.this.level().isEmptyBlock(position.above())) {
                             continue;
                         }
-                        double distance = position.distToCenterSqr(MicroraptorEntity.this.position());
+                        double dx = position.getX() + 0.5D - MicroraptorEntity.this.getX();
+                        double dy = position.getY() + 0.5D - MicroraptorEntity.this.getY();
+                        double dz = position.getZ() + 0.5D - MicroraptorEntity.this.getZ();
+                        double distance = dx * dx + dy * dy + dz * dz;
                         if (distance < 1.0D || distance > 64.0D || distance >= bestDistance) {
                             continue;
                         }

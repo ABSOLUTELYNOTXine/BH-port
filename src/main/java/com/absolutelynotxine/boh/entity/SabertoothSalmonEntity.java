@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
 import com.absolutelynotxine.boh.entity.control.CreatureSwimmingMoveControl;
@@ -63,11 +64,26 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         return this.flockLoner;
     }
 
-    @Override
-    protected PathNavigation createNavigation(Level level) {
+    private PathNavigation createLandNavigation(Level level) {
+        GroundPathNavigation navigation = new GroundPathNavigation(this, level);
+        navigation.setCanFloat(true);
+        return navigation;
+    }
+
+    private PathNavigation createWaterNavigation(Level level) {
         AmphibiousPathNavigation navigation = new AmphibiousPathNavigation(this, level);
         navigation.setCanFloat(true);
         return navigation;
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return this.createLandNavigation(level);
+    }
+
+    @Override
+    protected int getMateGoalPriority() {
+        return 2;
     }
 
     @Override
@@ -76,6 +92,10 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         boolean inWater = this.isInWater();
         if (this.lastWaterState == null || this.lastWaterState != inWater) {
             this.lastWaterState = inWater;
+            this.getNavigation().stop();
+            this.navigation = inWater
+                    ? this.createWaterNavigation(this.level())
+                    : this.createLandNavigation(this.level());
             this.moveControl = inWater
                     ? new CreatureSwimmingMoveControl(this, 85, 10, 0.1F, 0.1F, true, 7.0F)
                     : new SmoothMoveControl(this, 7.0F);
@@ -257,7 +277,7 @@ public final class SabertoothSalmonEntity extends PortedFishEntity {
         this.goalSelector.addGoal(5, new SchoolGoal(this));
         this.goalSelector.addGoal(6, new AquaticMovementGoals.SwimIdleGoal(this, 0.1D, 100));
         this.targetSelector.addGoal(
-                1,
+                3,
                 new HurtByTargetGoal(this).setAlertOthers(SabertoothSalmonEntity.class)
         );
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(

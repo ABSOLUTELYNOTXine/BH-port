@@ -150,7 +150,8 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 7.0F));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
         if (this.isPredatorySpecies()) {
-            this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(
+            int targetPriority = this.species.equals("stenonichus") ? 2 : 1;
+            this.targetSelector.addGoal(targetPriority, new NearestAttackableTargetGoal<>(
                     this,
                     LivingEntity.class,
                     10,
@@ -159,8 +160,10 @@ public class GroundCreatureEntity extends TamableAnimal implements PlayerRideabl
                     this::canHunt
             ));
         }
-        this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+        if (!this.species.equals("stenonichus")) {
+            this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
+            this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {

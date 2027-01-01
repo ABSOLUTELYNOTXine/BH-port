@@ -42,10 +42,14 @@ public abstract class PortedFishEntity extends AquaticCreatureEntity {
         super(type, level);
     }
 
+    protected int getMateGoalPriority() {
+        return 3;
+    }
+
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        this.goalSelector.addGoal(3, new MateGoal(this));
+        this.goalSelector.addGoal(this.getMateGoalPriority(), new MateGoal(this));
     }
 
     @Override

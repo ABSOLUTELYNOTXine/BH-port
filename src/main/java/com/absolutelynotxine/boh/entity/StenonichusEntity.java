@@ -202,7 +202,7 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        this.targetSelector.addGoal(0, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
         this.goalSelector.addGoal(0, new StormShelterGoal(this));
         this.goalSelector.addGoal(9, new WaterAvoidanceGoal(this));
     }

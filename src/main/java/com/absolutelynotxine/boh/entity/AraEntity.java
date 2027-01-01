@@ -18,6 +18,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -495,13 +496,6 @@ public final class AraEntity extends FlyingCreatureEntity {
                 this.getBoundingBox().inflate(3.0D, 4.0D, 3.0D),
                 entity -> entity != this && entity.isAlive()
         ).isEmpty();
-    }
-
-    private int getHealingAmount(ItemStack stack) {
-        if (stack.is(Items.PITCHER_POD) || stack.is(Items.TORCHFLOWER_SEEDS)) return 9;
-        if (stack.is(Items.MELON_SEEDS) || stack.is(Items.PUMPKIN_SEEDS)) return 4;
-        if (stack.is(Items.BEETROOT_SEEDS) || stack.is(Items.WHEAT_SEEDS)) return 6;
-        return 0;
     }
 
     @Override

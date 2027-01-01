@@ -249,8 +249,18 @@ public final class StenonichusEntity extends GroundCreatureEntity {
     }
 
     @Override
+    public int getExperienceReward() {
+        return this.getLastHurtByPlayer() != null ? this.random.nextInt(3) + 1 : 0;
+    }
+
+    @Override
     public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
         this.spawnAtLocation(new ItemStack(ModItems.CONTENT_ITEMS.get("stenonichus_egg").get()));
+        net.minecraft.world.entity.ExperienceOrb.award(
+                level,
+                this.position(),
+                this.random.nextInt(7) + 1
+        );
         this.setAge(6_000);
         partner.setAge(6_000);
         this.setInLoveTime(0);

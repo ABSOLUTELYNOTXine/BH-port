@@ -10,6 +10,7 @@ import com.absolutelynotxine.boh.item.PrehistoricEggItem;
 import com.absolutelynotxine.boh.item.SlovenicusFlaskItem;
 import com.absolutelynotxine.boh.item.GallimimusEggItem;
 import com.absolutelynotxine.boh.item.GoldenPufferfishItem;
+import com.absolutelynotxine.boh.item.HuehuecanauhtlusHoofItem;
 import net.minecraft.world.item.Tiers;
 import com.absolutelynotxine.boh.item.GoldenPufferfishItem;
 import com.absolutelynotxine.boh.item.BestiaryItem;
@@ -98,7 +99,7 @@ public final class ModItems {
         items.put("gran_alca_egg", ITEMS.register("gran_alca_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.GRAN_ALCA)));
         items.put("huehuecanauhtlus_egg", ITEMS.register("huehuecanauhtlus_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.HUEHUECANUH_TLUS)));
         items.put("huehue_helmet", ITEMS.register("huehuecanauhtlus_helmet", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET, new Item.Properties())));
-        items.put("huehue_hoof", ITEMS.register("huehuecanauhtlus_hoof", () -> new Item(new Item.Properties())));
+        items.put("huehue_hoof", ITEMS.register("huehuecanauhtlus_hoof", () -> new HuehuecanauhtlusHoofItem(new Item.Properties())));
         items.put("huehue_scale", ITEMS.register("huehuecanauhtlus_scale", () -> new Item(new Item.Properties())));
         items.put("ichtyornis_egg", ITEMS.register("ichtyornis_egg", () -> new PrehistoricEggItem(new Item.Properties(), ModEntityTypes.ICHTYORNIS)));
         items.put("ichtyornis_feather", ITEMS.register("ichtyornis_feather", () -> new Item(new Item.Properties())));

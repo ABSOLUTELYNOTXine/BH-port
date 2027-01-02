@@ -11,6 +11,7 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.molang.MolangParser;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -19,6 +20,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.UUID;
+import java.util.HashSet;
+import java.util.Set;
 
 public final class SourceBedrockAnimatable implements GeoReplacedEntity {
     private final EntityType<?> replacingType;
@@ -27,6 +30,9 @@ public final class SourceBedrockAnimatable implements GeoReplacedEntity {
     private final Map<String, RawAnimation> animationCache = new HashMap<>();
     private final Map<String, Map<Integer, ControllerMemory>> controllerStates = new HashMap<>();
     private final Map<UUID, Map<String, Double>> molangVariables = new HashMap<>();
+    private final Map<UUID, Long> lastRenderNanos = new HashMap<>();
+    private final Map<UUID, Double> frameDeltaSeconds = new HashMap<>();
+    private final Set<UUID> initializedMolangEntities = new HashSet<>();
     private Entity currentEntity;
 
     public SourceBedrockAnimatable(EntityType<?> replacingType, String species) {
@@ -74,6 +80,97 @@ public final class SourceBedrockAnimatable implements GeoReplacedEntity {
             if (!oldest.equals(entityId)) {
                 this.molangVariables.remove(oldest);
             }
+        }
+    }
+
+    public void loadMolangVariables(Entity entity) {
+        UUID entityId = entity.getUUID();
+        Map<String, Double> values = this.molangVariables.getOrDefault(entityId, Map.of());
+        MolangParser parser = MolangParser.INSTANCE;
+        for (String name : BedrockAssetCatalog.molangVariableNames()) {
+            double value = values.getOrDefault(name, 0.0D);
+            parser.setValue("variable." + name, () -> value);
+        }
+
+        long now = System.nanoTime();
+        Long previous = this.lastRenderNanos.put(entityId, now);
+        double delta = previous == null ? 1.0D / 60.0D : (now - previous) / 1_000_000_000.0D;
+        this.frameDeltaSeconds.put(entityId, Math.max(0.0D, Math.min(0.1D, delta)));
+    }
+
+    public void saveMolangVariables(Entity entity) {
+        UUID entityId = entity.getUUID();
+        Map<String, Double> values = this.molangVariables.computeIfAbsent(
+                entityId, ignored -> new HashMap<>()
+        );
+        MolangParser parser = MolangParser.INSTANCE;
+        for (String name : BedrockAssetCatalog.molangVariableNames()) {
+            values.put(name, parser.getVariable("variable." + name).get());
+        }
+    }
+
+    public double frameDeltaSeconds(Entity entity) {
+        return this.frameDeltaSeconds.getOrDefault(entity.getUUID(), 1.0D / 60.0D);
+    }
+
+    public void applySourceMolangScripts(Entity entity) {
+        UUID entityId = entity.getUUID();
+        if (!this.initializedMolangEntities.contains(entityId)) {
+            runScripts(entity, "initialize");
+            this.initializedMolangEntities.add(entityId);
+        }
+        runScripts(entity, "pre_animation");
+    }
+
+    private void runScripts(Entity entity, String scriptName) {
+        for (String source : BedrockAssetCatalog.sourceScripts(this.species, scriptName)) {
+            String prepared = prepareSourceScript(entity, scriptName, source);
+            if (prepared == null || prepared.isBlank()) continue;
+            try {
+                MolangParser.parseExpression(prepared).get();
+            } catch (Exception exception) {
+                throw new IllegalStateException(
+                        "Failed to execute original Bedrock " + scriptName + " script for "
+                                + this.species + " (" + entity.getUUID() + "): " + prepared,
+                        exception
+                );
+            }
+        }
+    }
+
+    private String prepareSourceScript(Entity entity, String scriptName, String source) {
+        if (this.species.equals("thoracopterus") && scriptName.equals("pre_animation")) {
+            if (source.startsWith("v.th_base =")) {
+                return "v.th_base = " + readEntityNumber(entity, "getBedrockBaseVariant") + ";";
+            }
+            if (source.startsWith("v.th_eyes =")) {
+                return "v.th_eyes = " + readEntityNumber(entity, "getBedrockEyeVariant") + ";";
+            }
+            if (source.startsWith("v.th_fins =")) {
+                return "v.th_fins = " + readEntityNumber(entity, "getBedrockFinVariant") + ";";
+            }
+            if (source.startsWith("v.th_tail =")) {
+                return "v.th_tail = " + readEntityNumber(entity, "getBedrockTailVariant") + ";";
+            }
+        }
+
+        if (this.species.equals("majungasaurus") && scriptName.equals("pre_animation")) {
+            double deltaX = entity.getX() - entity.xo;
+            double deltaZ = entity.getZ() - entity.zo;
+            source = source.replace("q.position_delta(0)", Double.toString(deltaX))
+                    .replace("query.position_delta(0)", Double.toString(deltaX))
+                    .replace("q.position_delta(2)", Double.toString(deltaZ))
+                    .replace("query.position_delta(2)", Double.toString(deltaZ));
+        }
+        return source;
+    }
+
+    private static double readEntityNumber(Entity entity, String methodName) {
+        try {
+            Object result = entity.getClass().getMethod(methodName).invoke(entity);
+            return result instanceof Number number ? number.doubleValue() : 0.0D;
+        } catch (ReflectiveOperationException ignored) {
+            return 0.0D;
         }
     }
 

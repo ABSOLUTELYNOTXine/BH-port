@@ -19,12 +19,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class BedrockAssetCatalog {
     private static final ResourceLocation INDEX_LOCATION =
             ResourceLocation.fromNamespaceAndPath(BeastsOfTheHorizon.MOD_ID, "bedrock/asset_index.json");
     private static final String ANIMATION_LOCATION = "animations/entity/source.animation.json";
     private static volatile Index cachedIndex;
+    private static final Map<String, Set<String>> SCRIPT_ASSIGNED_VARIABLES = new ConcurrentHashMap<>();
 
     private static final Map<String, List<String>> IDENTIFIER_ALIASES = Map.ofEntries(
             Map.entry("crab", List.of("crab", "horseshoe_crab")),
@@ -460,6 +464,45 @@ public final class BedrockAssetCatalog {
         return ResourceLocation.fromNamespaceAndPath(BeastsOfTheHorizon.MOD_ID, ANIMATION_LOCATION);
     }
 
+    public static List<String> sourceScripts(String species, String scriptName) {
+        JsonObject scripts = objectOrEmpty(entityDescription(species), "scripts");
+        JsonElement element = scripts.get(scriptName);
+        if (element == null || element.isJsonNull()) return List.of();
+        if (element.isJsonPrimitive()) return List.of(element.getAsString());
+
+        if (element.isJsonArray()) {
+            List<String> result = new ArrayList<>();
+            for (JsonElement entry : element.getAsJsonArray()) {
+                if (entry != null && entry.isJsonPrimitive()) {
+                    result.add(entry.getAsString());
+                }
+            }
+            return List.copyOf(result);
+        }
+        return List.of();
+    }
+
+    public static Set<String> molangVariableNames() {
+        return index().molangVariables;
+    }
+
+    public static boolean sourceScriptAssigns(String species, String variableName) {
+        Set<String> assigned = SCRIPT_ASSIGNED_VARIABLES.computeIfAbsent(species, key -> {
+            Set<String> names = new LinkedHashSet<>();
+            Pattern assignment = Pattern.compile("(?:variable|v)\\.([a-zA-Z_][a-zA-Z0-9_]*)\\s*=");
+            for (String scriptName : List.of("initialize", "pre_animation")) {
+                for (String source : sourceScripts(key, scriptName)) {
+                    Matcher matcher = assignment.matcher(source);
+                    while (matcher.find()) {
+                        names.add(matcher.group(1).toLowerCase(Locale.ROOT));
+                    }
+                }
+            }
+            return Set.copyOf(names);
+        });
+        return assigned.contains(variableName.toLowerCase(Locale.ROOT));
+    }
+
     private static JsonObject entityDescription(String species) {
         return findEntityDefinition(species);
     }
@@ -531,12 +574,37 @@ public final class BedrockAssetCatalog {
         throw new IllegalStateException("No original Bedrock client-entity definition found for " + species);
     }
 
+    private static void collectMolangVariables(JsonElement element, Set<String> names) {
+        if (element == null || element.isJsonNull()) return;
+        if (element.isJsonPrimitive()) {
+            if (!element.getAsJsonPrimitive().isString()) return;
+            Matcher matcher = Pattern.compile("(?:variable|v)\\.([a-zA-Z_][a-zA-Z0-9_]*)")
+                    .matcher(element.getAsString());
+            while (matcher.find()) {
+                names.add(matcher.group(1).toLowerCase(Locale.ROOT));
+            }
+            return;
+        }
+        if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                collectMolangVariables(child, names);
+            }
+            return;
+        }
+        if (element.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
+                collectMolangVariables(entry.getValue(), names);
+            }
+        }
+    }
+
     private static final class Index {
         private final JsonObject root;
         private final JsonObject renderControllers;
         private final JsonObject animationControllers;
         private final JsonObject animations;
         private final Map<String, JsonObject> entities;
+        private final Set<String> molangVariables;
 
         private Index(JsonObject root, Map<String, JsonObject> entities, JsonObject animations) {
             this.root = root;
@@ -544,6 +612,12 @@ public final class BedrockAssetCatalog {
             this.animationControllers = objectOrEmpty(root, "animation_controllers");
             this.animations = animations;
             this.entities = new LinkedHashMap<>(entities);
+
+            Set<String> variables = new LinkedHashSet<>();
+            collectMolangVariables(root, variables);
+            collectMolangVariables(animations, variables);
+            collectMolangVariables(this.animationControllers, variables);
+            this.molangVariables = Set.copyOf(variables);
         }
     }
 }

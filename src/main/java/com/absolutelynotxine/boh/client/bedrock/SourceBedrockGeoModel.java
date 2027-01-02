@@ -60,10 +60,11 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
 
         MolangParser parser = MolangParser.INSTANCE;
         parser.setValue("query.life_time", () -> entity.tickCount / 20.0D);
+        parser.setValue("query.delta_time", () -> animatable.frameDeltaSeconds(entity));
         parser.setValue("query.distance_from_camera", () ->
                 Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.position()));
         parser.setValue("query.modified_distance_moved", () -> readFieldNumber(entity, "walkDist"));
-        parser.setValue("query.body_y_rotation", entity::getYRot);
+        parser.setValue("query.body_y_rotation", () -> bodyYaw(entity));
         parser.setValue("query.target_x_rotation", () -> lookRotation(entity).x);
         parser.setValue("query.target_y_rotation", () -> lookRotation(entity).y);
         parser.setValue("query.rotation_to_camera", () ->
@@ -112,38 +113,35 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
         parser.setValue("query.ticks_since_last_kinetic_weapon_hit", () ->
                 readNumber(entity, "getTicksSinceLastKineticWeaponHit", "getTicksSinceLastHit"));
 
-        parser.setValue("variable.rot_v", () ->
-                animatable.molangVariable(entity.getUUID(), "rot_v", 0.0D));
-        parser.setValue("variable.attack_time", () -> readNumber(
-                entity, "getBedrockAttackTime", "getAttackTime", "getAttackTicks", "getAttackTimer"
-        ));
-        parser.setValue("variable.special_idle_cooldown", () -> readNumber(
-                entity, "getSpecialIdleCooldown", "getBedrockSpecialIdleCooldown"
-        ));
-        parser.setValue("variable.mj_e1", () -> BedrockMolangEvaluator.majungasaurusHeadOffset(entity));
-        parser.setValue("variable.mj_move", () -> majungasaurusMovement(entity));
-        parser.setValue("variable.mj_spd", () -> entity.getDeltaMovement().horizontalDistance() * 20.0D);
-        parser.setValue("variable.gp_root", () -> turnDelta(entity));
-        parser.setValue("variable.gp_t1", () -> turnDelta(entity) * 0.72D);
-        parser.setValue("variable.gp_t2", () -> turnDelta(entity) * 0.52D);
-        parser.setValue("variable.gp_t3", () -> turnDelta(entity) * 0.36D);
-        parser.setValue("variable.anuro_pitch", () -> flightPitch(entity));
-        parser.setValue("variable.anuro_roll", () -> -turnDelta(entity) * 0.5D);
-        parser.setValue("variable.alca_pitch", () -> flightPitch(entity));
-        parser.setValue("variable.alca_tilt", () -> -turnDelta(entity) * 0.5D);
-        parser.setValue("variable.ichty_pitch", () -> flightPitch(entity));
-        parser.setValue("variable.ichty_roll", () -> -turnDelta(entity) * 0.5D);
-        parser.setValue("variable.micro_roll", () -> -turnDelta(entity) * 0.5D);
-        parser.setValue("variable.dl_lean", () -> turnDelta(entity) * 0.5D);
-        parser.setValue("variable.th_pitch", () -> flightPitch(entity));
-        parser.setValue("variable.th_ec", () -> turnDelta(entity) * 0.35D);
-        parser.setValue("variable.th_ed", () -> turnDelta(entity) * 0.2D);
-        parser.setValue("variable.alca_wet", () -> bool(entity.isInWaterOrRain() || flag(entity, "isWet")));
-        parser.setValue("variable.ar_next", () -> readNumber(entity, "getArNext", "getAraNext"));
-        parser.setValue("variable.ar_spd", () -> readNumber(entity, "getArSpd", "getAraSpeed", "getBedrockAraSpeed"));
-        parser.setValue("variable.ar_w", () -> readNumber(entity, "getArW", "getAraW"));
-        parser.setValue("variable.dl_err", () -> readNumber(entity, "getDlErr", "getDiplocaulusError"));
-        parser.setValue("variable.ichty_look_t", () -> lookPhase(entity.getUUID()));
+        setFallbackMolangVariable(animatable, entity, parser, "rot_v", () -> animatable.molangVariable(entity.getUUID(), "rot_v", 0.0D));
+        setFallbackMolangVariable(animatable, entity, parser, "attack_time", () -> readNumber(entity, "getBedrockAttackTime", "getAttackTime", "getAttackTicks", "getAttackTimer"));
+        setFallbackMolangVariable(animatable, entity, parser, "special_idle_cooldown", () -> readNumber(entity, "getSpecialIdleCooldown", "getBedrockSpecialIdleCooldown"));
+        setFallbackMolangVariable(animatable, entity, parser, "mj_e1", () -> BedrockMolangEvaluator.majungasaurusHeadOffset(entity));
+        setFallbackMolangVariable(animatable, entity, parser, "mj_move", () -> majungasaurusMovement(entity));
+        setFallbackMolangVariable(animatable, entity, parser, "mj_spd", () -> entity.getDeltaMovement().horizontalDistance() * 20.0D);
+        setFallbackMolangVariable(animatable, entity, parser, "gp_root", () -> turnDelta(entity));
+        setFallbackMolangVariable(animatable, entity, parser, "gp_t1", () -> turnDelta(entity) * 0.72D);
+        setFallbackMolangVariable(animatable, entity, parser, "gp_t2", () -> turnDelta(entity) * 0.52D);
+        setFallbackMolangVariable(animatable, entity, parser, "gp_t3", () -> turnDelta(entity) * 0.36D);
+        setFallbackMolangVariable(animatable, entity, parser, "anuro_pitch", () -> flightPitch(entity));
+        setFallbackMolangVariable(animatable, entity, parser, "anuro_roll", () -> -turnDelta(entity) * 0.5D);
+        setFallbackMolangVariable(animatable, entity, parser, "alca_pitch", () -> flightPitch(entity));
+        setFallbackMolangVariable(animatable, entity, parser, "alca_tilt", () -> -turnDelta(entity) * 0.5D);
+        setFallbackMolangVariable(animatable, entity, parser, "ichty_pitch", () -> flightPitch(entity));
+        setFallbackMolangVariable(animatable, entity, parser, "ichty_roll", () -> -turnDelta(entity) * 0.5D);
+        setFallbackMolangVariable(animatable, entity, parser, "micro_roll", () -> -turnDelta(entity) * 0.5D);
+        setFallbackMolangVariable(animatable, entity, parser, "dl_lean", () -> turnDelta(entity) * 0.5D);
+        setFallbackMolangVariable(animatable, entity, parser, "th_pitch", () -> flightPitch(entity));
+        setFallbackMolangVariable(animatable, entity, parser, "th_ec", () -> turnDelta(entity) * 0.35D);
+        setFallbackMolangVariable(animatable, entity, parser, "th_ed", () -> turnDelta(entity) * 0.2D);
+        setFallbackMolangVariable(animatable, entity, parser, "alca_wet", () -> bool(entity.isInWaterOrRain() || flag(entity, "isWet")));
+        setFallbackMolangVariable(animatable, entity, parser, "ar_next", () -> readNumber(entity, "getArNext", "getAraNext"));
+        setFallbackMolangVariable(animatable, entity, parser, "ar_spd", () -> readNumber(entity, "getArSpd", "getAraSpeed", "getBedrockAraSpeed"));
+        setFallbackMolangVariable(animatable, entity, parser, "ar_w", () -> readNumber(entity, "getArW", "getAraW"));
+        setFallbackMolangVariable(animatable, entity, parser, "dl_err", () -> readNumber(entity, "getDlErr", "getDiplocaulusError"));
+        setFallbackMolangVariable(animatable, entity, parser, "ichty_look_t", () -> lookPhase(entity.getUUID()));
+
+        animatable.applySourceMolangScripts(entity);
     }
 
     @Override
@@ -179,7 +177,7 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
         }
         if (target == null) {
             double headYaw = readNumber(entity, "getYHeadRot");
-            return new Vec3(entity.getXRot(), wrapDegrees(headYaw - entity.getYRot()), 0.0D);
+            return new Vec3(entity.getXRot(), wrapDegrees(headYaw - bodyYaw(entity)), 0.0D);
         }
         return rotationTo(entity, new Vec3(target.getX(), target.getEyeY(), target.getZ()));
     }
@@ -191,7 +189,7 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         double yaw = Math.toDegrees(Math.atan2(dz, dx)) - 90.0D;
         double pitch = -Math.toDegrees(Math.atan2(dy, Math.max(1.0E-6D, horizontal)));
-        return new Vec3(pitch, wrapDegrees(yaw - entity.getYRot()), 0.0D);
+        return new Vec3(pitch, wrapDegrees(yaw - bodyYaw(entity)), 0.0D);
     }
 
     private static double wrapDegrees(double value) {
@@ -202,7 +200,9 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
     }
 
     private static double turnDelta(Entity entity) {
-        return wrapDegrees(entity.getYRot() - entity.yRotO);
+        double current = bodyYaw(entity);
+        double previous = entity instanceof LivingEntity living ? living.yBodyRotO : entity.yRotO;
+        return wrapDegrees(current - previous);
     }
 
     private static double flightPitch(Entity entity) {
@@ -223,6 +223,22 @@ public final class SourceBedrockGeoModel extends GeoModel<SourceBedrockAnimatabl
             }
         }
         return 0.0D;
+    }
+
+    private void setFallbackMolangVariable(
+            SourceBedrockAnimatable animatable,
+            Entity entity,
+            MolangParser parser,
+            String name,
+            java.util.function.DoubleSupplier supplier
+    ) {
+        if (!BedrockAssetCatalog.sourceScriptAssigns(this.species, name)) {
+            parser.setValue("variable." + name, supplier);
+        }
+    }
+
+    private static double bodyYaw(Entity entity) {
+        return entity instanceof LivingEntity living ? living.yBodyRot : entity.getYRot();
     }
 
     private static double majungasaurusMovement(Entity entity) {
